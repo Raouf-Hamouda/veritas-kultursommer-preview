@@ -147,6 +147,9 @@ main .open+section,main .inside+section{padding-top:clamp(36px,2.7vw,64px)}
 .peek.on{opacity:1;scale:1 1}
 .peek canvas{height:100%}
 @media (max-width:1100px),(hover:none){.peek{display:none}}
+.send{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:26px 48px;padding:clamp(56px,6vw,104px) var(--m) 0}
+.send .say{max-width:21em;text-wrap:balance}
+.until[hidden]{display:none}
 .after{display:flex;flex-wrap:wrap;gap:8px 34px;padding:26px var(--m) 0}
 
 /* ---- programme: the week as a wall of windows ---- */
@@ -364,7 +367,7 @@ main .open+section,main .inside+section{padding-top:clamp(36px,2.7vw,64px)}
   .now .btn{grid-column:3;height:46px;font-size:var(--low);padding:0 16px}
   .hours button{font-weight:500}
   .row{min-height:76px;grid-template-columns:minmax(0,1fr) auto auto;column-gap:14px}
-  .row>a.at{grid-column:1;grid-template-columns:92px minmax(0,1fr)}
+  .row>a.at{grid-column:1;grid-template-columns:97px minmax(0,1fr)}
   .row time{grid-column:1;font-size:27px}
   .row .who{grid-column:2}
   .row .who b{font-size:18px}.row .who span{font-size:15px}
@@ -382,6 +385,7 @@ main .open+section,main .inside+section{padding-top:clamp(36px,2.7vw,64px)}
   .sift button::after{inset:auto 24% 2px}
   .about>.txt,.part>.txt,.about.one .say,.about.one p:not(.say){grid-column:1/-1}
   .about .acts .btn{width:100%}
+  .send .btn{width:100%}
   .w8,.w6,.w4{grid-column:1/-1}
   .w12 .lamp{aspect-ratio:3/2}
   .half{grid-column:span 6}
