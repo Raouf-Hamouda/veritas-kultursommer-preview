@@ -1,0 +1,40 @@
+/* Only for the page "Take part": the arc of the disciplines, the dates, the halls and the poster. */
+.arc{position:absolute;inset:0}
+.arc a{position:absolute;left:0;top:0;width:100px;height:100px;border-radius:50%;transform-origin:50% 50%;will-change:transform;-webkit-tap-highlight-color:transparent}
+.arc a span{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+.arc .says{position:absolute;left:0;top:0;font-size:clamp(20px,1.7vw,28px);line-height:1;font-weight:500;letter-spacing:-.022em;white-space:nowrap;pointer-events:none;will-change:transform}
+.open .title{pointer-events:none}
+
+.dates{padding:clamp(56px,6vw,104px) var(--m) 0}
+.dates li{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));column-gap:var(--g);align-items:center;border-top:1px solid var(--rule);padding:20px 0 21px;min-height:92px}
+.dates li:last-child{border-bottom:1px solid var(--rule)}
+.dates time,.dates b{grid-column:1/span 6;font:400 clamp(34px,3.6vw,62px)/1 VAC,serif;text-transform:uppercase;white-space:nowrap}
+.dates p{grid-column:7/-1;font-size:clamp(19px,1.67vw,26px);line-height:1.24;font-weight:600;letter-spacing:-.016em;text-wrap:balance}
+.dates p span{display:block;font-weight:400;font-size:var(--low);letter-spacing:-.006em;color:var(--soft);padding-top:3px;text-wrap:balance}
+
+.hall{width:100%}
+.hall .cap i{border-bottom:1.5px solid transparent}
+.hall[aria-pressed=true] .cap i{color:inherit;font-weight:600}
+.hall[aria-pressed=true] .lamp.day .lit{clip-path:inset(0)}
+@media (hover:hover){.hall:hover .cap i{color:inherit;border-color:currentColor}}
+
+.bill{grid-column:9/-1;align-self:start;position:sticky;top:calc(var(--bar) + 8px);container-type:inline-size;aspect-ratio:1000/1414;max-height:calc(100vh - var(--bar) - 32px);justify-self:end;width:min(100%,calc((100vh - var(--bar) - 32px)/1.414));overflow:hidden;color:#000}
+.bill canvas{position:absolute;inset:0;height:100%}
+.bill .band{position:absolute;left:4cqw;right:4cqw;top:calc(var(--y,600)*.1cqw);transition:top .75s var(--io),color .5s}
+.bill .facts{display:flex;flex-wrap:nowrap;justify-content:space-between;gap:3cqw;font-size:calc(var(--fz,7.4)*1cqw);line-height:1;height:5.2cqw;letter-spacing:-.03em;font-weight:500;white-space:nowrap;margin-top:3.8cqw;padding:0;align-items:flex-end}
+.bill .facts span{line-height:.72}
+.bill .who{line-height:normal}
+.bill .who span{display:block;font:400 10cqw/.7 VAC,serif;white-space:nowrap;letter-spacing:0;width:max-content}
+.bill .foot{position:absolute;left:4cqw;right:4cqw;bottom:4cqw;height:7.2cqw;display:flex;justify-content:space-between}
+.bill .foot svg{height:100%;width:auto;aspect-ratio:249.94/40}
+.bill .foot p{font-size:3cqw;line-height:1.2;font-weight:500;letter-spacing:-.012em;padding-top:.55cqw;white-space:nowrap}
+
+@media (max-width:1100px){.bill{grid-column:9/-1}}
+@media (max-width:860px){
+  .dates{padding-top:44px}
+  .dates li{grid-template-columns:1fr;row-gap:8px;padding:18px 0 20px}
+  .dates time,.dates b,.dates p{grid-column:1}
+  .dates time,.dates b{font-size:36px}
+  .dates p{font-size:19px}
+  .bill{grid-column:1/-1;position:relative;top:0;justify-self:start;width:100%;max-height:none;margin-top:44px}
+}
