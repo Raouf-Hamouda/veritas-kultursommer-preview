@@ -88,6 +88,7 @@ h1,h2,h3,b,strong{font-weight:600}
 .open{position:relative;overflow:hidden;height:clamp(480px,76svh,1060px);background:linear-gradient(#8e7ffd,#c9c2fb 34%,#e4e2f6 52%,#ffe9e1 68%,#ff6633 88%)}
 .open canvas.sky{position:absolute;inset:0;height:100%}
 .open .title{position:absolute;inset:auto 0 0 var(--m);color:var(--on,#000)}
+.open .title span{position:relative;top:calc(.0035em + .9px)}   /* the feet stand on the edge, no light under them */
 .inside{position:relative;display:flex;flex-direction:column;height:clamp(480px,76svh,1060px);background:#000;color:#fff;overflow:hidden}
 .inside .pic{position:relative;flex:1;min-height:0;overflow:hidden}
 .inside .pic>canvas{position:absolute;inset:0;height:100%}
