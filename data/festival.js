@@ -11,6 +11,37 @@ examples: true,
 preview: '2027-05-22',
 mail: 'contact@veritas-park.eu',
 
+opens: '2027-05',   /* the first day of the festival. Only the month is fixed: the countdown counts months. With a whole date ('2027-05-17') it counts the days */
+send: '',           /* the address that takes the forms of the site. Empty: a form opens the visitor's own mail program, filled in */
+
+/* ---- the box office. The visitor chooses on our page and pays in the window of the ticket platform (pretix).
+   shop: the address of the shop, for example 'https://pretix.eu/veritas/kultursommer/'. As long as it is empty, the site shows a preview and charges nothing.
+   dates: the number of each date in the shop, { 'concert': { '2027-05-22': '12345' } }. demo: the public demonstration shop of the platform ---- */
+platform: { shop: '', dates: {}, demo: 'https://pretix.eu/demo/democon/', demoItems: { full: '6424', reduced: '6425', student: '6425', child: '6425' } },
+/* k: the part of the full price. item: the number of the ticket in the shop. EXAMPLES, also the prices */
+rates: [
+  { id: 'full', k: 1, item: '', name: ['Full price', 'Vollpreis'], who: ['For everybody', 'Für alle'] },
+  { id: 'reduced', k: .5, item: '', name: ['Reduced', 'Ermäßigt'], who: ['Pupils, trainees, out of work or with a disability, with proof', 'Schule, Ausbildung, arbeitslos oder mit Behinderung, mit Nachweis'] },
+  { id: 'student', k: .5, item: '', name: ['Student', 'Studierende'], who: ['With your student card', 'Mit Studierendenausweis'] },
+  { id: 'child', k: 0, item: '', name: ['Child', 'Kind'], who: ['Up to six years', 'Bis sechs Jahre'] }
+],
+prices: { 'morning-yoga': 8, 'guided-tour': 9, workshop: 12, reading: 8, tasting: 29, 'fashion-show': 16, 'film-night': 9, concert: 22, 'dance-evening': 18, 'closing-night': 20 },
+pass: { price: 95, item: '', name: ['Festival pass', 'Festivalpass'], days: ['17 to 23 May 2027', '17. bis 23. Mai 2027'], text: ['Every event, all seven days', 'Alle Veranstaltungen, alle sieben Tage'] },
+
+/* ---- the shop. of: the motifs. pic: a picture in img/, canvas: a drawing, {v} is the motif. No prices yet ---- */
+shop: [
+  { id: 'bag', of: ['photography', 'fine-arts', 'art-installations', 'music', 'dance', 'fashion', 'literature', 'culinary-arts', 'film', 'theatre', 'creative-workshops', 'sports', 'health-wellness'], pic: 'bag/{v}.webp', name: ['Bag', 'Tasche'], text: ['Black cotton, 38 × 42 cm, printed to the seams. A white double stitch closes the hem.', 'Schwarze Baumwolle, 38 × 42 cm, bis an die Nähte bedruckt. Eine weiße Doppelnaht schließt den Saum.'] },
+  { id: 'poster', of: ['festival', 'photography', 'fine-arts', 'art-installations', 'music', 'dance', 'fashion', 'literature', 'culinary-arts', 'film', 'theatre', 'creative-workshops', 'sports', 'health-wellness'], canvas: 'poster.{v}', name: ['Poster', 'Plakat'], text: ['A2, 42 × 59 cm, one for each discipline and one for the festival.', 'A2, 42 × 59 cm, eines für jede Sparte und eines für das Festival.'] },
+  { id: 'cards', wide: 1, canvas: 'cards36', name: ['Postcards', 'Postkarten'], text: ['Thirty-six cards in a box: the lights, the disciplines and the tower.', 'Sechsunddreißig Karten in einer Schachtel: die Lichter, die Sparten und der Turm.'] },
+  { id: 'books', pic: 'obj/books.webp', name: ['Notebooks', 'Notizbücher'], text: ['Twelve, one for each hour from noon to midnight. In a pile their spines go from orange to black.', 'Zwölf, eines für jede Stunde von Mittag bis Mitternacht. Im Stapel gehen die Rücken von Orange nach Schwarz.'] },
+  { id: 'camera', pic: 'obj/camera.webp', name: ['Camera', 'Kamera'], text: ['For one day: thirty-six pictures, and we develop them at the festival.', 'Für einen Tag: sechsunddreißig Bilder, und entwickelt werden sie auf dem Festival.'] },
+  { id: 'scarf', pic: 'obj/scarf.webp', name: ['Scarf', 'Tuch'], text: ['Black, with twelve arcs of light.', 'Schwarz, mit zwölf Bögen aus Licht.'] },
+  { id: 'disc', pic: 'obj/disc.webp', name: ['Programme disc', 'Programmscheibe'], text: ['Turn it to the hour, and the window says what is on.', 'Drehen Sie sie auf die Stunde, und das Fenster zeigt, was läuft.'] },
+  { id: 'pins', pic: 'obj/pins.webp', name: ['Pins', 'Buttons'], text: ['Thirteen on one card, one for each discipline.', 'Dreizehn auf einer Karte, einer für jede Sparte.'] },
+  { id: 'stickers', pic: 'obj/stickers.webp', name: ['Stickers', 'Aufkleber'], text: ['One sheet with all the signs of the festival.', 'Ein Bogen mit allen Zeichen des Festivals.'] },
+  { id: 'tape', pic: 'obj/tape.webp', name: ['Tape', 'Klebeband'], text: ['50 mm wide, for boxes, floors and posters without a nail.', '50 mm breit, für Kisten, Böden und Plakate ohne Nagel.'] }
+],
+
 days: ['2027-05-17', '2027-05-18', '2027-05-19', '2027-05-20', '2027-05-21', '2027-05-22', '2027-05-23'],
 
 /* ---- the thirteen disciplines, in their fixed order ----
@@ -126,11 +157,11 @@ events: [
     text: [['At eight we close the curtains, and the projector starts. Six short films run one after the other on the end wall of the hall.', 'Um acht ziehen wir die Vorhänge zu, und der Projektor läuft an. Sechs Kurzfilme laufen nacheinander auf der Stirnwand der Halle.'],
       ['Take any seat you like. Between the third film and the fourth there is time to talk about the first three.', 'Den Platz suchen Sie sich aus. Zwischen dem dritten und dem vierten Film ist Zeit, über die ersten drei zu reden.']],
     length: ['Two hours', 'Zwei Stunden'], lang: ['Original with German subtitles', 'Original mit deutschen Untertiteln'], note: ['At the end of the hall', 'Am Ende der Halle'] },
-  { id: 'concert', d: 'music', from: '20:30', to: '22:30', doors: '20:00', on: [18, 19, 21, 22], place: '2', by: 'the-sextet',
+  { id: 'concert', d: 'music', from: '20:30', to: '22:30', doors: '20:00', on: [18, 19, 21, 22], place: '2', acts: { '2027-05-18': 'the-choir', '2027-05-19': 'the-brass', '2027-05-21': 'the-trio', '2027-05-22': 'the-sextet' },
     name: ['Concert', 'Konzert'],
-    lead: ['A sextet in the power house', 'Ein Sextett im Kraftwerk'],
-    text: [['A sextet plays in the middle of the hall. You sit all around it, close enough to read the notes.', 'Ein Sextett spielt in der Mitte der Halle. Sie sitzen ringsum, nah genug, um die Noten mitzulesen.'],
-      ['The power house once supplied the whole factory. Tonight six people are enough to fill it.', 'Das Kraftwerk hat früher die ganze Fabrik versorgt. Heute Abend reichen sechs Menschen, um es zu füllen.']],
+    lead: ['Two hours of music in the power house', 'Zwei Stunden Musik im Kraftwerk'],
+    text: [['The musicians play in the middle of the hall. You sit all around them, close enough to read the notes.', 'Gespielt wird in der Mitte der Halle. Sie sitzen ringsum, nah genug, um die Noten mitzulesen.'],
+      ['The power house once supplied the whole factory. Tonight a few people are enough to fill it.', 'Das Kraftwerk hat früher die ganze Fabrik versorgt. Heute Abend reichen ein paar Menschen, um es zu füllen.']],
     length: ['Two hours, with one break', 'Zwei Stunden, mit einer Pause'], lang: ['Music', 'Musik'], note: ['In the large hall', 'In der großen Halle'] },
   { id: 'dance-evening', d: 'dance', from: '21:15', to: '22:45', doors: '21:00', on: [20, 22], place: '4', by: 'two-dancers',
     name: ['Dance evening', 'Tanzabend'], set: ['Dance/Evening', 'Tanzabend'],
@@ -168,7 +199,8 @@ exhibitions: [
     pics: [['steel', ['The steel hall, still empty', 'Die Stahlhalle, noch leer']]] }
 ],
 
-/* ---- artists: until real people have agreed, a role stands in the place of a name. EXAMPLES ---- */
+/* ---- artists: until real people have agreed, a role stands in the place of a name. EXAMPLES
+   players: who plays in the group. [name, instrument]. While there is no name yet, the instrument stands in its place ---- */
 artists: {
   'the-photographers': { d: 'photography', name: ['The photographers', 'Die Fotografen'], set: ['The Photo-/graphers', 'Die Foto-/grafen'],
     text: ['They came to Wittenberge with their cameras while the halls stood empty, and they kept coming back for years. At the opening they tell you where each picture was taken.', 'Sie kamen mit der Kamera nach Wittenberge, als die Hallen leer standen, und sie kamen jahrelang wieder. Bei der Vernissage erzählen sie, wo jedes Bild entstanden ist.'] },
@@ -177,7 +209,21 @@ artists: {
   'the-builders': { d: 'art-installations', name: ['The builders', 'Die Baumeister'], set: ['The/Builders', 'Die/Baumeister'],
     text: ['They build with cloth, light and a lot of rope. The twelve rooms were made for the steel hall and fit nowhere else.', 'Sie bauen mit Stoff, Licht und viel Seil. Die zwölf Räume sind für die Stahlhalle gemacht und passen nirgendwo sonst hinein.'] },
   'the-sextet': { d: 'music', name: ['The sextet', 'Das Sextett'], set: ['The/Sextet', 'Das/Sextett'],
-    text: ['They play two violins, two violas and two cellos, in the middle of the hall and without a stage. Before the first note you hear them breathe.', 'Sie spielen zwei Geigen, zwei Bratschen und zwei Celli, mitten in der Halle und ohne Bühne. Vor dem ersten Ton hört man sie atmen.'] },
+    lead: ['A sextet in the power house', 'Ein Sextett im Kraftwerk'], short: ['Two violins, two violas, two cellos', 'Zwei Geigen, zwei Bratschen, zwei Celli'],
+    text: ['They play two violins, two violas and two cellos, in the middle of the hall and without a stage. Before the first note you hear them breathe.', 'Sie spielen zwei Geigen, zwei Bratschen und zwei Celli, mitten in der Halle und ohne Bühne. Vor dem ersten Ton hört man sie atmen.'],
+    players: [['', ['First violin', 'Erste Geige']], ['', ['Second violin', 'Zweite Geige']], ['', ['First viola', 'Erste Bratsche']], ['', ['Second viola', 'Zweite Bratsche']], ['', ['First cello', 'Erstes Cello']], ['', ['Second cello', 'Zweites Cello']]] },
+  'the-choir': { d: 'music', name: ['The choir', 'Der Chor'], set: ['The/Choir', 'Der/Chor'],
+    lead: ['A choir in the power house', 'Ein Chor im Kraftwerk'], short: ['Twenty voices', 'Zwanzig Stimmen'],
+    text: ['Twenty people from the region stand in a circle around you and sing without microphones. The high hall carries every voice up to the windows.', 'Zwanzig Menschen aus der Region stehen im Kreis um Sie herum und singen ohne Mikrofon. Die hohe Halle trägt jede Stimme bis zu den Fenstern.'],
+    players: [['', ['Soprano', 'Sopran'], ['Six voices', 'Sechs Stimmen']], ['', ['Alto', 'Alt'], ['Six voices', 'Sechs Stimmen']], ['', ['Tenor', 'Tenor'], ['Four voices', 'Vier Stimmen']], ['', ['Bass', 'Bass'], ['Four voices', 'Vier Stimmen']]] },
+  'the-brass': { d: 'music', name: ['The brass band', 'Die Bläser'], set: ['The Brass/Band', 'Die/Bläser'],
+    lead: ['Five brass players in the power house', 'Fünf Bläser im Kraftwerk'], short: ['Two trumpets, horn, trombone, tuba', 'Zwei Trompeten, Horn, Posaune, Tuba'],
+    text: ['They start outside in front of the door and walk in while they play. Between the brick walls five people sound like twenty.', 'Sie fangen draußen vor der Tür an und kommen spielend herein. Zwischen den Backsteinwänden klingen fünf Leute wie zwanzig.'],
+    players: [['', ['First trumpet', 'Erste Trompete']], ['', ['Second trumpet', 'Zweite Trompete']], ['', ['Horn', 'Horn']], ['', ['Trombone', 'Posaune']], ['', ['Tuba', 'Tuba']]] },
+  'the-trio': { d: 'music', name: ['The trio', 'Das Trio'], set: ['The/Trio', 'Das/Trio'],
+    lead: ['A trio in the power house', 'Ein Trio im Kraftwerk'], short: ['Piano, double bass, drums', 'Klavier, Kontrabass, Schlagzeug'],
+    text: ['A piano, a double bass and a set of drums stand under the tall windows. The three of them play until it is dark outside.', 'Ein Klavier, ein Kontrabass und ein Schlagzeug stehen unter den hohen Fenstern. Die drei spielen, bis es draußen dunkel ist.'],
+    players: [['', ['Piano', 'Klavier']], ['', ['Double bass', 'Kontrabass']], ['', ['Drums', 'Schlagzeug']]] },
   'two-dancers': { d: 'dance', name: ['The two dancers', 'Das Tanzpaar'], set: ['The two/Dancers', 'Das/Tanzpaar'],
     text: ['They have danced together for years and need no stage, only a long floor. In Building 4 you walk beside them from one end of the hall to the other.', 'Die beiden tanzen seit Jahren zusammen und brauchen keine Bühne, nur einen langen Boden. In Gebäude 4 gehen Sie neben ihnen her, von einem Ende der Halle zum anderen.'] },
   'the-labels': { d: 'fashion', name: ['The labels', 'Die Labels'], set: ['The/Labels', 'Die/Labels'],

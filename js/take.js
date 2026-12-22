@@ -1,8 +1,7 @@
-/* The page "Take part": the sun passes the disciplines, and the poster beside the letter carries the name that is being written.
-   site.js calls this just before the light goes on. */
-VAC.begin = () => {
-const V = window.VAC, { S, clamp, lerp, seg, ease, measure, mar, ink, dial, figure, two, $, $$, calm, now, smooth: io, HEAD, again, grow, slug, skyHead } = V, K = '#000000', W0 = '#ffffff', FREE = 13;
-const D = [...V.IDS, 'free'];
+/* The page "Take part": the sun passes the disciplines, and the poster beside the form carries the name that is being written. */
+VAC.site.PAGE.part = () => {
+const V = window.VAC, { S, clamp, lerp, seg, ease } = V, { measure, mar, ink, dial, figure, two, $, $$, calm, now, smooth: io, HEAD, again, slug, skyHead, IDS, UP, turns } = V.site, K = '#000000', W0 = '#ffffff', FREE = 13;
+const D = [...IDS, 'free'];
 
 /* ---- the day over the Park. The figures stand on the path of the sun; where the sun is, a figure is large and says its name.
    One journey from sunrise to evening, then the light rests at the free place. A pointer moves the sun ---- */
@@ -38,22 +37,23 @@ V.piece('site.bill', { w: 1000, h: SH, dur: 3600, live: true, still: 6, draw(s, 
   if (cut.length) s.clip(cut.map(([u, v]) => S.rect(0, u, 1000, v - u)).join(''), () => { s.rect(0, 0, 1000, SH, K); if (same || k >= 1) figOf(s, B.i, y0, hb, t); else { figOf(s, B.was, B.fy, B.fhb, t); s.flush(); const c = y0 + hb / 2, u = lerp(c, 0, q), v = lerp(c, SH, q); s.rect(0, u - 14, 1000, v - u + 28, K); s.clip(S.rect(0, u, 1000, v - u), () => { figOf(s, B.i, B.y0, B.hb, t); s.flush(); }); } s.flush(); });
   s.flush(); if (a0 > GAP) s.rect(0, a0 - GAP, 1000, GAP, K); if (a1 < low - 2 * GAP) { s.rect(0, a1, 1000, GAP, K); s.rect(0, low - GAP, 1000, GAP, K); } } });
 /* a name in lines, each cut to the width of the sheet: the fewest lines whose letters are large enough */
-const lines = (str, w = 920, room = 520, max = 300, gap = 18) => { const U = V.UP(str.trim()).split(/\s+/).flatMap(q => q.split(/(?<=.-)(?=.)/)).slice(0, 7), n = U.length, all = []; for (let m = 0; m < 1 << (n - 1); m++) { const L = [U[0]]; for (let i = 1; i < n; i++) if (m >> (i - 1) & 1) L.push(U[i]); else L[L.length - 1] += (L[L.length - 1].endsWith('-') ? '' : ' ') + U[i]; if (L.length > 4) continue; const z = L.map(l => { const q = measure(l), fz = Math.min(w / q.w, max / .7); return { l, fz, cap: fz * .7, up: q.up * fz, down: q.down * fz, x: q.l * fz }; }); all.push({ z, k: L.length, lo: Math.min(...z.map(q => q.cap)), h: z.reduce((a, q, i) => a + q.cap + (i ? gap + q.up + z[i - 1].down : 0), 0), rise: z[0].up, fall: z.at(-1).down }); }
+const lines = (str, w = 920, room = 520, max = 300, gap = 18) => { const U = UP(str.trim()).split(/\s+/).flatMap(q => q.split(/(?<=.-)(?=.)/)).slice(0, 7), n = U.length, all = []; for (let m = 0; m < 1 << (n - 1); m++) { const L = [U[0]]; for (let i = 1; i < n; i++) if (m >> (i - 1) & 1) L.push(U[i]); else L[L.length - 1] += (L[L.length - 1].endsWith('-') ? '' : ' ') + U[i]; if (L.length > 4) continue; const z = L.map(l => { const q = measure(l), fz = Math.min(w / q.w, max / .7); return { l, fz, cap: fz * .7, up: q.up * fz, down: q.down * fz, x: q.l * fz }; }); all.push({ z, k: L.length, lo: Math.min(...z.map(q => q.cap)), h: z.reduce((a, q, i) => a + q.cap + (i ? gap + q.up + z[i - 1].down : 0), 0), rise: z[0].up, fall: z.at(-1).down }); }
   const by = {}; for (const q of all) if (!by[q.k] || q.lo > by[q.k].lo) by[q.k] = q; const fit = Object.values(by).filter(q => q.h <= room); return fit.find(q => q.lo >= 92) || fit.sort((a, b) => b.lo - a.lo)[0] || all.sort((a, b) => a.h - b.h)[0]; };
 
-/* ---- the letter and its poster belong together ---- */
-const form = $('.letter'), f = form.elements, who = $('.bill .who'), facts = $$('.bill .facts span'), band = $('.bill .band'), halls = $$('.hall'), chosen = two('In your letter', 'In Ihrem Brief'), ask = two('Choose', 'Auswählen');
+/* ---- the form and its poster belong together ---- */
+const form = $('form.form5'), f = form.elements, who = $('.bill .who'), facts = $$('.bill .facts span'), band = $('.bill .band'), halls = $$('.halls1 .names a');
 const setBill = () => { const L = lines(f.name.value.trim() || who.dataset.empty), i = f.field.selectedIndex, z = 74, cz = 53, pad = 38, d1 = Math.max(31, L.rise ? L.rise + 20 : 0), hb = pad + cz + d1 + L.h + Math.max(40, L.fall + 16), base = pad + cz + d1 + L.h, y0 = lerp(0, SH - FOOT - hb, clamp((HOURS[i] - 10) / 13)), B = bill, k = io(calm ? 1 : seg(now() - B.t0, 0, .85));
   if (i !== B.i || Math.abs(y0 - B.y0) > .5 || Math.abs(hb - B.hb) > .5) { B.fy = lerp(B.fy, B.y0, k); B.fhb = lerp(B.fhb, B.hb, k); B.fbase = lerp(B.fbase, B.base, k); B.was = B.i; B.i = i; B.y0 = y0; B.hb = hb; B.base = base; B.t0 = B.set ? now() : -9; if (!B.set) { B.set = true; B.was = i; B.fy = y0; B.fhb = hb; B.fbase = base; } }
   who.textContent = ''; L.z.forEach((q, j) => { const e = document.createElement('span'); e.textContent = q.l; e.style.cssText = `font-size:${(q.fz / 10).toFixed(3)}cqw;margin-left:${(q.x / 10).toFixed(3)}cqw;margin-top:${((j ? 18 + q.up + L.z[j - 1].down : d1) / 10).toFixed(3)}cqw`; who.append(e); });
-  facts[0].textContent = i < FREE ? f.field.value : two('Your idea', 'Ihre Idee'); const p = f.place.value; facts[1].textContent = p ? $(`.hall[data-p="${p}"] .cap`).firstChild.data : two('May 2027', 'Mai 2027');
+  facts[0].textContent = f.field.options[i].text; facts[1].textContent = f.place.value ? f.place.options[f.place.selectedIndex].text : two('May 2027', 'Mai 2027');
   band.style.setProperty('--y', y0.toFixed(1)); band.style.color = evLight(HOURS[i]).c; band.style.setProperty('--fz', '7.4'); const room = band.clientWidth, need = facts[0].offsetWidth + facts[1].offsetWidth + room * .035; if (need > room) band.style.setProperty('--fz', (7.4 * room / need).toFixed(3)); if (calm) again($('.bill canvas')); };
 /* what somebody of this discipline might bring */
-const BRING = two(['a series of portraits', 'twelve large paintings', 'a room made of light', 'a concert', 'a piece for two', 'a fashion show', 'a reading', 'a dinner for thirty', 'a short film', 'a play in four scenes', 'a printing class', 'an open training', 'morning yoga', 'my idea'], ['eine Serie Porträts', 'zwölf große Bilder', 'einen Raum aus Licht', 'ein Konzert', 'ein Stück für zwei', 'eine Modenschau', 'eine Lesung', 'ein Essen für dreißig Gäste', 'einen Kurzfilm', 'ein Stück in vier Szenen', 'einen Druckkurs', 'ein offenes Training', 'Yoga am Morgen', 'meine Idee']);
-const field = i => { f.field.selectedIndex = i; grow(f.field); f.what.placeholder = BRING[i]; grow(f.what); setBill(); }, place = p => { f.place.value = p; grow(f.place); halls.forEach(b => { const on = b.dataset.p === p; b.setAttribute('aria-pressed', on); $('.cap i', b).textContent = on ? chosen : ask; }); setBill(); };
-halls.forEach(b => b.addEventListener('click', () => place(b.getAttribute('aria-pressed') === 'true' ? '' : b.dataset.p)));
-form.addEventListener('input', e => { if (e.target === f.field) field(f.field.selectedIndex); else if (e.target === f.place) place(f.place.value); else if (e.target === f.name) setBill(); });
-/* a figure or a discipline that is pressed comes along into the letter */
-$$('a[href="#apply"][data-i]').forEach(a => a.addEventListener('click', () => { field(+a.dataset.i); setTimeout(() => f.name.focus({ preventScroll: true }), calm ? 0 : 900); }));
-addEventListener('resize', setBill); const i0 = D.indexOf(slug); field(i0 >= 0 ? i0 : f.field.selectedIndex); place(f.place.value);
+const BRING = two(['A series of portraits', 'Twelve large paintings', 'A room made of light', 'A concert', 'A piece for two', 'A fashion show', 'A reading', 'A dinner for thirty', 'A short film', 'A play in four scenes', 'A printing class', 'An open training', 'Morning yoga', 'My idea'], ['Eine Serie Porträts', 'Zwölf große Bilder', 'Einen Raum aus Licht', 'Ein Konzert', 'Ein Stück für zwei', 'Eine Modenschau', 'Eine Lesung', 'Ein Essen für dreißig Gäste', 'Einen Kurzfilm', 'Ein Stück in vier Szenen', 'Einen Druckkurs', 'Ein offenes Training', 'Yoga am Morgen', 'Meine Idee']);
+const field = i => { f.field.selectedIndex = i; f.what.placeholder = BRING[i]; setBill(); };
+form.addEventListener('input', e => { if (e.target === f.field) field(f.field.selectedIndex); else if (e.target === f.place || e.target === f.name) setBill(); });
+/* a hall or a discipline that is pressed comes along into the form */
+const write = () => setTimeout(() => f.name.focus({ preventScroll: true }), calm ? 0 : 900);
+turns($('.halls1')); halls.forEach(a => a.addEventListener('click', () => { f.place.value = a.dataset.p; setBill(); write(); }));
+$$('a[href="#apply"][data-i]').forEach(a => a.addEventListener('click', () => { field(+a.dataset.i); write(); }));
+addEventListener('resize', setBill); const i0 = D.indexOf(slug); field(i0 >= 0 ? i0 : f.field.selectedIndex); document.fonts.ready.then(setBill);
 };
