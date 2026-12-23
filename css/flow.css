@@ -13,35 +13,32 @@
 .last2 .form{position:relative;z-index:2;width:min(44%,680px);margin:0 0 0 var(--m);display:flex;flex-direction:column;gap:clamp(16px,2.7svh,28px)}
 .last2 .form h2{font-size:clamp(28px,min(3vw,5.8svh),54px)}
 
-/* ---- the foot: the sky of this hour from edge to edge. In it stand the logo, as wide as the page, and every way of the site; the power house stands on its lawn at the very end. The last window shows all of it ---- */
-.end{--pass:clamp(150px,34svh,340px);position:relative;overflow:hidden;overflow:clip;box-sizing:border-box;display:grid;grid-template-columns:minmax(0,1fr);grid-template-rows:auto auto 1fr auto auto;justify-items:start;min-height:calc(var(--pass) + max(100svh,600px));margin:0;padding:calc(var(--pass) + clamp(84px,13.4svh,120px)) var(--m) clamp(14px,3svh,28px);color:#000}
-.end .band{position:absolute;inset:0;grid-area:auto;height:auto;overflow:hidden;overflow:clip}
+/* ---- the foot: the sky of this hour from edge to edge, with the logo and the power house in it. Under it the ground is plain white, and there stand the address and every way of the site. The last window shows all of it ---- */
+.end{--pass:clamp(150px,34svh,340px);--gr:274px;--sk:max(calc(100svh - var(--gr)),360px);--hh:min(calc(var(--sk) - 132px),30vw);--hw:calc(var(--hh)*1.332);--under:46px;position:relative;overflow:hidden;overflow:clip;box-sizing:border-box;margin:0;padding:0 0 clamp(14px,2.6svh,24px);background:#fff;color:#000}
+.end .band{position:relative;height:calc(var(--pass) + var(--sk));overflow:hidden;overflow:clip}
 .end .band canvas{position:absolute;inset:0;width:100%;height:100%}
 .top0,.day0{position:absolute;left:0;right:0;visibility:hidden;pointer-events:none}
 .top0{top:0;height:12%}.band.dark .top0{display:none}.day0{top:12%;bottom:0}
-.end .in{display:contents}
-.end :is(.name1,.ways,.who1,.legal){position:relative;z-index:1}
-.end .name1{grid-row:1;display:block;width:min(100%,171svh)}
+.end .hs{position:absolute;right:var(--m);bottom:var(--under);height:var(--hh);width:var(--hw)}
+.end .hs img{position:absolute;inset:0;width:100%;height:100%;opacity:0}
+.end .name1{position:absolute;z-index:1;left:var(--m);top:calc(var(--pass) + var(--bar) + clamp(24px,6svh,64px));display:block;width:min(calc(100% - 2*var(--m) - var(--hw) - 3vw),1040px)}
 .end .name1 canvas{display:block;width:100%;height:auto}
-.end .ways{grid-row:2;display:grid;grid-template-columns:repeat(3,max-content);gap:clamp(12px,2.2svh,22px) clamp(28px,3.2vw,64px);margin-top:clamp(22px,4.4svh,52px);font-size:clamp(18px,1.34vw,22px)}
-.end .ways div:nth-child(-n+2){grid-row:1/span 2}
-.end .ways div:nth-child(3){grid-area:1/3}
-.end .ways div:nth-child(4){grid-area:2/3}
+.end .in{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));gap:0 var(--g);padding:8px var(--m) 0;font-size:clamp(17px,1.24vw,21px)}
+.end .who1{grid-column:1/span 4;line-height:1.42;padding:4px 0}
+.end .ways{grid-column:5/-1;display:grid;grid-template-columns:repeat(4,max-content);justify-content:space-between;gap:0 16px}
 .end .ways a{display:block;width:max-content;max-width:100%;padding:4px 0;line-height:1.35;text-decoration:none}
-.end .who1{grid-row:4;font-size:var(--low);line-height:1.42}
-.end .legal{grid-row:5;display:flex;flex-wrap:wrap;gap:0 clamp(20px,2vw,34px);font-size:var(--low)}
+.end .legal{display:flex;flex-wrap:wrap;gap:0 clamp(20px,2vw,34px);padding:clamp(6px,1.4svh,14px) var(--m) 0;font-size:var(--low)}
 .end .legal :is(a,button){padding:7px 0;text-decoration:none}
-.end :is(.ways a,.who1,.legal a,.legal button){transition:color .5s}
 @media (hover:hover){.end :is(.ways,.legal) :is(a,button):hover{text-decoration:underline;text-decoration-thickness:2px;text-underline-offset:.24em}}
-@media (max-width:860px),(max-width:1100px) and (orientation:portrait){
-  .end{--hw:1.12;grid-template-rows:none;min-height:0;padding:calc(var(--pass)*.86) var(--m) calc(100vw*var(--hw)*.585 + 18px)}
-  .end :is(.name1,.ways,.who1,.legal){grid-row:auto}
-  .end .name1{width:100%}
-  .end .ways{grid-template-columns:repeat(2,minmax(0,1fr));width:100%;margin-top:34px;gap:20px var(--g);font-size:19px}
-  .end .ways div:nth-child(n){grid-area:auto}
-  .end .ways a{padding:7px 0}
-  .end .who1{margin-top:28px}
-  .end .legal{gap:0 26px}
+/* on a narrow window the logo stands over the house, and both are as wide as the page */
+@media (max-width:719px),(max-width:1100px) and (orientation:portrait){
+  .end{--pass:clamp(130px,26svh,260px);--hw:calc(100vw - 2*var(--m));--hh:calc(var(--hw)*.7508);--under:38px;--sk:calc(var(--bar) + 26px + var(--hw)*.116 + 26px + var(--hh) + var(--under))}
+  .end .name1{top:calc(var(--pass) + var(--bar) + 22px);width:calc(100% - 2*var(--m))}
+  .end .in{display:block;font-size:19px;padding-top:14px}
+  .end .ways{grid-template-columns:repeat(2,minmax(0,1fr));justify-content:stretch;gap:22px var(--g)}
+  .end .ways a{padding:8px 0}
+  .end .who1{padding:26px 0 0}.end .in{display:flex;flex-direction:column-reverse}
+  .end .legal{gap:0 26px;padding-top:14px}.end .legal :is(a,button){padding:11px 0}
 }
 @media (max-width:860px){
   .last2 .form{width:min(62%,560px)}
@@ -51,8 +48,11 @@
   .last2{padding-top:70px;padding-bottom:40px}
   .last2 .fest{position:relative;right:auto;top:auto;width:122%;margin:0 -11% 10px;transform:none}
   .last2 .form{width:auto;margin:0 var(--m)}
-  .end{--hw:1.34}
 }
+
+/* what lies over the foot of the window never hides the last lines of the page */
+@media (max-width:860px){:root.has-stick .end{padding-bottom:calc(92px + env(safe-area-inset-bottom))}:root:has(.choice) .end{padding-bottom:96px}:root.has-stick:has(.choice) .end{padding-bottom:calc(166px + env(safe-area-inset-bottom))}}
+@media (min-width:861px){.choice{max-width:calc((100vw - 2*var(--m))/3 - 14px)}}
 
 /* ---- the lines of the programme on a white page ---- */
 .onwhite .la,.onwhite .la :is(i,.eu,.tk,b){color:#000}.onwhite .la .wh{color:#4c4862}.onwhite .la .wh i{color:#000}.onwhite .la::before{background:rgb(0 0 0/.18)}.onwhite .la{--p:#000;--q:#fff}.onwhite .la .tk i b{color:#fff}
