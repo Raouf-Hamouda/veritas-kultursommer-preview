@@ -186,3 +186,6 @@ main:has(.last2)+.end .band{display:none}
   .your1{grid-template-columns:1fr;gap:20px;padding-top:70px}.your1 h2 b{font-size:min(50px,11.6vw)}.your1 p{font-size:25px}.your1 .btn{justify-self:stretch;height:76px;font-size:36px}
   .your1 .bag img{height:auto;width:78%;margin:0 auto}
 }
+
+/* the last screen on a black page */
+.last2.dark{color:#fff}.last2.dark .f :is(input,textarea,select){--field:#000}.last2.dark .err{color:var(--orange)}

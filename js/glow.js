@@ -56,7 +56,7 @@ float place(int j,vec2 g){ int t=T[j]; float as=A[j]; vec4 a=Q[j*4],b=Q[j*4+1],c
  if(t==9) return sat(((1.-x)*.80+y*.34+a.x)*1.02-.06);
  if(t==10){ vec2 q=(uv-a.xy)*box.zw; float r=length(q),an=fract((atan(q.y,q.x)-a.z)/TAU),v=via(an,b,c,d,int(a.w)),w=(an>.5?an-1.:an)*TAU*r; vec2 z=int(a.w)>5?d.zw:int(a.w)>4?d.xy:c.zw; if(abs(w)<1.) v=mix(z.y,b.y,w*.5+.5); return v; }
  if(t==11) return mix(a.z,a.w,sat((y-a.x)/(a.y-a.x)));
- if(t==12){ float px=(1.03-x)*as,e=abs(y-.30-.03*px)/max(.02,px*.25+.045); return sat(exp(-pow(e,2.4))*mix(1.05,.26,sat(px/1.7))); }
+ if(t==12){ float px=(1.03-x)*as,e=abs(y-a.x-a.y*px)/max(.02,px*a.z+.045); return sat(exp(-pow(e,2.4))*mix(1.05,.26,sat(px/1.7))); }
  return 0.; }
 /* the colour of a place. Below 0 the ramp goes on into the night */
 vec3 look(float p,int s){ int row=s*2; float u=p; if(p<0.){row+=1;u=-p;} u=sat(u)*${(N - 1).toFixed(1)}; int i=int(min(u,${(N - 2).toFixed(1)})); return mix(texelFetch(R,ivec2(i,row),0).xyz,texelFetch(R,ivec2(i+1,row),0).xyz,u-float(i)); }

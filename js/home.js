@@ -43,7 +43,6 @@ const saysScene = sec => { if (!sec) return; Y.sec = sec; const got = new Set(),
   const row = $('.sold', sec), c = $('canvas', sec); for (const [e, v] of [['pointerenter', true], ['pointerleave', false], ['focusin', true], ['focusout', false]]) row.addEventListener(e, () => { Y.held = v; if (!v) Y.f = Math.max(Y.f, HOLD - 1.6); }); c.addEventListener('click', () => nextWord()); };
 
 /* the clock logo of the festival, exactly as in the identity, standing in the last white of the page. Its hands go round, and then it rests for a while */
-V.piece('site.fest', { fluid: true, w: 1448, h: 760, dur: 3600, live: true, still: 9, draw(s, t) { const c = V.onto, u = calm ? 12 : came(c, .8), P = V.pieces['mark.fest'], g = s.ground, turn = 24; if (u <= 0) return; s.ground = () => {}; try { P.draw(s, calm ? 9 : Math.min(9, u % turn), { once: true, ink: K }); } finally { s.ground = g; } if (c) c._fps = u % turn < 4 ? 60 : 4; } });
 
 const home0 = PAGE.home; PAGE.home = () => { home0(); V.actsScene($('.scene.figs')); saysScene($('.scene.says1')); V.signsScene($('.signs3')); V.fanScene($('.fan1 canvas')); const u = $('.scene.until1'); if (u && !LEFT().L.length) u.hidden = true; };
 })();

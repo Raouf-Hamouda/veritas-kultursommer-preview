@@ -110,7 +110,7 @@
 .gift3 .btn{margin-top:clamp(24px,4.4svh,44px)}
 .gift3 img{width:100%;height:auto;max-height:64svh;object-fit:contain}
 /* ---- what comes next, at the end of a page ---- */
-.next3.white .lines .la :is(i,.eu,.tk,b){color:#000}.next3.white .lines .la{color:#000}.next3.white .lines .la .wh{color:#4c4862}.next3.white .lines .la::before{background:rgb(0 0 0/.18)}
+.next3.white .lines .la :is(i,.eu,.tk,b){color:#000}.next3.white .lines .la{color:#000;--p:#000;--q:#fff}.next3.white .lines .la .tk i b{color:#fff}.next3.white .lines .la .wh{color:#4c4862}.next3.white .lines .la::before{background:rgb(0 0 0/.18)}
 .next3{padding-block:clamp(50px,11svh,120px) clamp(70px,15svh,150px)}
 .next3 .hd3 :is(h2 span,.link){white-space:nowrap}
 
