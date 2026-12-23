@@ -14,7 +14,12 @@
 .thing9 :is(img,canvas){position:absolute;inset:0;width:100%;height:100%;user-select:none;-webkit-user-drag:none}
 .thing9 .hi{opacity:0}.thing9 .hi.ok{opacity:1}
 .fl2{position:absolute;left:82.3%;top:17.8%;width:150%;aspect-ratio:1;margin:-75% 0 0 -75%;border-radius:50%;background:radial-gradient(circle,#fff 0,rgb(255 255 255/.96) 9%,rgb(255 246 242/.72) 24%,rgb(255 233 225/.34) 44%,rgb(255 233 225/0) 70%)}
-.b-poster .sw{box-shadow:14px 20px 46px rgb(30 14 80/.30)}
+.b-poster .sw{box-shadow:14px 20px 46px rgb(30 14 80/.30);transition:box-shadow .3s}
+/* a thing that can be turned: the shape lies exactly on its picture */
+.thing9.can3{pointer-events:auto;touch-action:pan-y;cursor:grab}.held .thing9.can3{cursor:grabbing}
+.thing9 .md{right:auto;bottom:auto;opacity:0;pointer-events:none;transition:opacity .24s}.sw.solid .md{opacity:1}
+.sw.solid :is(img,.hi){opacity:0;transition:opacity 0s .24s}.b-poster .sw.solid{box-shadow:0 0 0 rgb(30 14 80/0)}
+.tn9{display:none}.can3 .tn9{display:inline-block}
 .b-cards canvas{touch-action:pan-y;cursor:ew-resize}
 
 /* ---- the words of the thing ---- */
