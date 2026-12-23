@@ -109,4 +109,4 @@ const home0 = PAGE.home; PAGE.home = () => { home0(); const sec = $('.first'), h
   $$('.hours button', sec).forEach((b, i) => { b.addEventListener('focus', () => { if (b.matches(':focus-visible')) { clearTimeout(back); sun.hand = 12 + i; wake(); } }); b.addEventListener('blur', () => rest(0)); }); hold.addEventListener('click', e => { if (!P().at || Z.p > .02 || e.target.closest('a')) return; const y = e.clientY - hold.getBoundingClientRect().top; if (y > P().top - 48 && matchMedia('(hover:none)').matches) { clearTimeout(back); sun.hand = hourOf(P(), e.clientX, y); wake(); rest(9000); } });
   if (!LEFT().L.length) { sec.classList.add('still'); return; } V.SC.pin({ el: sec, hold, f: q => { Z.to = q; wake(); } }); };
 })();
-;window.VACV&&VACV('240033',document.currentScript);
+;window.VACV&&VACV('240035',document.currentScript);

@@ -40,4 +40,4 @@ const waysScene = sec => { if (!sec) return; const c = $('canvas', sec); $$('a',
 
 const home0 = PAGE.home; PAGE.home = () => { home0(); V.actsScene($('.scene.figs')); saysScene($('.scene.says1')); waysScene($('.offers')); V.signsScene($('.signs3')); V.fanScene($('.fan1 canvas')); $$('[data-price]').forEach(e => { const q = F.shop.find(g => g.id === e.dataset.price); if (q) e.textContent = eur(q.price); }); };
 })();
-;window.VACV&&VACV('240033',document.currentScript);
+;window.VACV&&VACV('240035',document.currentScript);

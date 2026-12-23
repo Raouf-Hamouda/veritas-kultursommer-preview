@@ -184,4 +184,4 @@ PAGE.shop = () => { const { eur, wallets, field, check, mountIn } = V.desk, sec 
 /* a poster that is rolled up: the light of its drawing goes round it */
 V.piece('site.roll', { w: 120, h: 760, dur: 3600, live: true, still: 2, draw(s, t, o) { const R = S.rect; V.maskClip(s, `M6 26C6 12 114 12 114 26L114 734C114 748 6 748 6 734Z`, () => { V.shed(s, [6, 10, 108, 740], V.LIT12[o.l].f ? V.LIT12[o.l] : V.LIT12[3], t * .5); s.flush(); for (let i = 0; i < 18; i++) { const u = i / 17, a = .62 * Math.pow(Math.abs(u - .36) / .64, 1.9); s.flat(R(6 + i * 6, 8, 6.4, 744), K, null, null, a); } }); s.flat('M6 26C6 12 114 12 114 26C114 40 6 40 6 26Z', '#f4f1fb'); s.flat('M18 26C18 17 102 17 102 26C102 35 18 35 18 26Z', '#b9b2d6'); s.flat('M30 26.5C30 20 90 20 90 26.5C90 33 30 33 30 26.5Z', '#5d5488'); s.flat(R(6, 372, 108, 15), '#ffffff', null, null, .92); s.flush(); if (V.onto) V.onto._fps = 2; } });
 })();
-;window.VACV&&VACV('240033',document.currentScript);
+;window.VACV&&VACV('240035',document.currentScript);
