@@ -53,7 +53,7 @@ main:has(.last2)+.end .band{display:none}
 .sheet[open] nav>a{animation:none}
 .sheet[open] nav>a{animation:rise .7s var(--out) both;animation-delay:calc(var(--i,0)*.055s + .1s)}
 /* ---- the lines of the programme on a white page ---- */
-.onwhite .la,.onwhite .la :is(i,.eu,.tk,b){color:#000}.onwhite .la .wh{color:#4c4862}.onwhite .la::before{background:rgb(0 0 0/.18)}.onwhite .la{--p:#000;--q:#fff}.onwhite .la .tk i b{color:#fff}
+.onwhite .la,.onwhite .la :is(i,.eu,.tk,b){color:#000}.onwhite .la .wh{color:#4c4862}.onwhite .la .wh i{color:#000}.onwhite .la::before{background:rgb(0 0 0/.18)}.onwhite .la{--p:#000;--q:#fff}.onwhite .la .tk i b{color:#fff}
 /* ---- the choice: a narrow strip of light at the foot of the window ---- */
 .choice{position:fixed;z-index:60;left:0;right:0;bottom:0;box-sizing:border-box;display:flex;align-items:center;justify-content:space-between;gap:16px 40px;padding:12px var(--m);background:linear-gradient(90deg,#8e7ffd,#e4e2f6 32%,#ffe9e1 64%,#ff9a75);color:#000;transform:translateY(101%);transition:transform .7s var(--out)}
 .choice.here{transform:none}

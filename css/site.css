@@ -56,6 +56,8 @@ h1,h2,h3,b,strong{font-weight:600}
 .head{--gr:255 255 255;position:fixed;inset:0 0 auto;z-index:30;height:var(--bar);padding:0 var(--m);display:flex;align-items:center;gap:clamp(16px,1.9vw,32px);color:var(--sky,#000);transition:translate .6s var(--out),color .35s}
 .head::before{content:"";position:absolute;inset:0 0 -64px;z-index:-1;pointer-events:none;opacity:0;transition:opacity .4s;background:linear-gradient(rgb(var(--gr)/.97),rgb(var(--gr)/.94) 38%,rgb(var(--gr)/.74) 58%,rgb(var(--gr)/.36) 77%,rgb(var(--gr)/.1) 91%,rgb(var(--gr)/0))}
 .head.veil::before{opacity:1}
+.head.solid::before{inset:0;background:rgb(var(--gr))}
+.head.away:not(:focus-within)::before{opacity:0}
 .head.dark{--gr:0 0 0}
 .head.away:not(:focus-within){translate:0 -110%}
 :root.away{--at:0px}
