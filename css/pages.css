@@ -174,23 +174,29 @@ main:has(.last1)+.end .band{display:none}
 .lines.flat .wh{left:55%}
 .lines.flat:not(.all) li{cursor:pointer}
 .lines.flat .la::before{right:var(--in,var(--m))}
-.lines.flat .lb .wh,.lines.flat .lb .by{position:absolute;top:0;bottom:auto;height:var(--c);display:flex;align-items:center;padding:0;white-space:nowrap}
+.lines.flat .lb .wh,.lines.flat .lb .by,.lines.flat .lc .by{position:absolute;top:0;bottom:auto;height:var(--c);display:flex;align-items:center;padding:0;white-space:nowrap}
 .lines.flat .lb .wh i{margin-left:.28em}
-.lines.flat .eu,.lines.flat .lb .by .eu{font-size:clamp(18px,1.36vw,22px);letter-spacing:-.016em}
-.lines.flat .la .eu,.lines.flat .lb .by{right:var(--in,var(--m));font-weight:600}
+.lines.flat .eu,.lines.flat .lb .by .eu,.lines.flat .lc .eu{line-height:1.2;font-size:clamp(18px,1.36vw,22px);letter-spacing:-.016em}
+.lines.flat .la .eu,.lines.flat .lb .by,.lines.flat .lc .by{right:var(--in,var(--m));font-weight:600}
 .lines.flat .link,.black .lines.flat .link:hover{font-size:var(--low);line-height:1.12;padding:3px 0 1px;color:inherit}
 .lines.flat.tight .la .wh,.lines.flat.tight .lb .wh{left:var(--x);top:calc(var(--c)/2 + 6px);height:20px;font-size:15px}
 .lines.flat.small .wh{left:var(--x);top:calc(var(--c)/2 + 4px);height:20px;font-size:14px}
 .lines.flat:is(.small,.tight) .dw{display:none}
 .lines.flat.small.all .wh{max-width:calc(100% - var(--x) - 8px);display:block;overflow:hidden;text-overflow:ellipsis}
-.lines.flat.small .la .eu,.lines.flat.small .lb .by{right:var(--m);top:0;height:calc(var(--c) - 16px);font-size:17px}
+.lines.flat.small .la .eu,.lines.flat.small .lb .by,.lines.flat.small .lc .by{right:var(--m);top:0;height:calc(var(--c) - 16px);font-size:17px}
 
 /* ---- the box office. One chooses on the left; on the right the ticket lies in the light of its hour ---- */
 #reserve{margin-top:var(--bar)}
-.box{--in:clamp(18px,2vw,34px);display:grid;grid-template-columns:minmax(0,54fr) minmax(0,46fr);min-height:var(--scr)}
+/* one sheet lies under everything: the lines, the light that runs along the one that is chosen, and the room into which it opens. At the foot it goes over into the white of the page */
+.box{--in:clamp(18px,2vw,34px);--to:0px;display:grid;grid-template-columns:minmax(0,54fr) minmax(0,46fr);min-height:var(--scr);padding-bottom:var(--to)}
+#reserve{--to:clamp(170px,34svh,340px)}
+.box .flood{position:absolute;inset:0;height:100%}
+.box .lines{overflow:visible}
+.lit3 :is(.la,.lb) .wh{left:var(--wx)}.lit3.brief:not(.tight) :is(.sn,.dw),.lit3.lean .ac1,.lines.flat.small.all .ac1{display:none}.lit3 .sn i{margin-left:0!important}
+.lines .lc{position:absolute;inset:0;color:#fff;pointer-events:none}.lines li.on .lc{color:var(--i2)}.lines .lc .by{pointer-events:auto;color:inherit}
 .box>h1{font:400 clamp(40px,4.1vw,70px)/.8 VAC,serif;text-transform:uppercase;padding:clamp(8px,1vw,18px) var(--m)}
 .box .steps{position:relative;z-index:2;display:flex;flex-direction:column;min-height:var(--scr)}
-.box .hd3{padding-right:var(--in)}
+.box .hd3{padding:clamp(34px,6.2svh,64px) var(--in) clamp(18px,3.2svh,32px) var(--m)}
 .box .hd3:not(:has(h1)):has([hidden]){display:none}
 .box .week7{margin-right:calc(clamp(7px,.8vw,14px)*-1)}
 .box .st{flex:1;display:flex;flex-direction:column}
@@ -212,6 +218,7 @@ main:has(.last1)+.end .band{display:none}
 .rates .who b{display:block;font-size:clamp(18px,1.36vw,22px);line-height:1.2;letter-spacing:-.016em}
 .rates .who>span{display:block;font-size:15px;line-height:1.25;color:var(--soft)}
 .rates .eu{font-size:clamp(18px,1.36vw,22px)}
+@media (min-width:861px){.box:has(.mine li+li) .rates li{min-height:clamp(45px,6.5svh,60px);padding:2px 0}}
 .num{display:grid;grid-template-columns:44px 40px 44px;align-items:center;text-align:center}
 .num button{height:44px;text-align:center;font-size:26px;line-height:1;border:2px solid var(--ink);transition:background-color .15s,color .15s}
 .num button:active{background:var(--ink);color:var(--paper)}
@@ -222,7 +229,7 @@ main:has(.last1)+.end .band{display:none}
 .pay{display:grid;gap:12px;position:sticky;bottom:0;z-index:2;background:var(--paper);padding:10px 0 clamp(16px,2.4svh,28px);margin-top:auto}
 .pay .tt{display:flex;justify-content:space-between;align-items:baseline;font-size:clamp(22px,1.95vw,32px);line-height:1.2;font-weight:500;letter-spacing:-.024em;font-variant-numeric:tabular-nums}
 .pay .two1{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
-.pay .btn{width:100%;height:58px;padding:0 12px;font-size:20px}
+.pay .btn{width:100%;height:58px;padding:0 10px;font-size:clamp(16px,1.55vw,20px)}
 .pay .soft{font-size:var(--low);line-height:1.35}
 .wal{display:flex;align-items:center;justify-content:center;height:58px;background:#000;color:#fff;width:100%;transition:opacity .2s}
 .black .wal{background:#fff;color:#000}
@@ -236,9 +243,7 @@ main:has(.last1)+.end .band{display:none}
 @media (hover:hover){.btn.plain:hover{background:var(--ink);color:var(--paper)}.wal:hover{opacity:.84}}
 
 .box .show{position:sticky;top:var(--bar);height:var(--scr);overflow:hidden;display:grid;place-items:center;color:var(--on4,#fff)}
-.box .show>canvas{position:absolute;inset:0;height:100%;opacity:0;transition:opacity .6s}
-.box .show>canvas.on{opacity:1}
-.box .pr{position:absolute;z-index:2;inset:auto auto clamp(16px,2.6svh,30px) var(--in);max-width:min(64%,29em);font-size:var(--low);font-weight:500;line-height:1.35;text-wrap:balance}
+.box .pr{position:absolute;z-index:2;inset:auto var(--m) clamp(26px,4.4svh,46px) auto;text-align:right;transition:color .4s;max-width:min(56%,19em);font-size:var(--low);font-weight:500;line-height:1.35;text-wrap:balance}
 .box.paid .pr{display:none}
 .box .pr button{text-decoration:underline;text-underline-offset:.2em;font-weight:600;text-align:inherit}
 .stack{position:relative;z-index:1;width:min(86%,calc((var(--scr) - 200px)*2),760px);aspect-ratio:2100/800;rotate:-3deg}
@@ -277,22 +282,35 @@ dialog.buy[open]{animation:pull .55s var(--out)}
 .buy .bar .big{font-size:clamp(34px,3.2vw,54px);line-height:.8}
 .shut{font-weight:600;font-size:var(--low);padding:14px 0 14px 14px}
 
-/* ---- a price is a length of light ---- */
-.fees{height:var(--scr);min-height:520px;display:flex;flex-direction:column;overflow:hidden}
-.fees ul{flex:1;min-height:0;display:flex;flex-direction:column}
-.fees li{position:relative;flex:1;min-height:0;display:grid;grid-template-columns:repeat(12,minmax(0,1fr));column-gap:var(--g);align-items:center;padding:0 var(--m)}
-.fees li::before{content:"";position:absolute;left:var(--m);right:0;top:0;height:1px;background:rgb(255 255 255/.2)}
-.fees .who{grid-column:1/span 3}
-.fees .who b{display:block;font:400 clamp(28px,min(3vw,5.6svh),50px)/.8 VAC,serif;text-transform:uppercase;white-space:nowrap}
-.fees .who span{display:block;padding-top:10px;font-size:var(--low);line-height:1.3;color:var(--soft);text-wrap:balance}
-.fees .br::after{content:"";position:absolute;inset:0 0 auto;height:1px;background:rgb(0 0 0/.34)}
-.fees .br{position:absolute;right:0;top:0;bottom:0;left:calc(var(--m) + (100% - 2*var(--m) + var(--g))*5/12)}
-.fees .br canvas{height:100%;width:var(--k)}
-.fees .is{grid-column:4/span 2;justify-self:end;white-space:nowrap;padding-right:clamp(10px,1.4vw,24px);display:grid;justify-items:end;gap:2px;font-size:clamp(19px,1.5vw,25px);line-height:1.2;font-weight:500;letter-spacing:-.02em}
+/* ---- a price is a length of light. The words stand on it: the whole price goes from one edge of the window to the other, half a price goes out in the middle, and the pass is seven lights that run into one another ---- */
+.scene.fees{padding-bottom:var(--air)}
+.fees ul{display:grid;grid-template-columns:minmax(0,1fr);gap:clamp(12px,2.1svh,22px)}
+.fees li{position:relative;display:flex;align-items:center;min-height:clamp(92px,16.4svh,150px);transition:opacity .4s}
+.fees .br{position:absolute;inset:0 auto 0 0;width:calc(var(--k)*100%);clip-path:inset(0 100% 0 0);transition:clip-path 1.25s var(--out) calc(var(--i)*.1s)}
+.fees .shone .br{clip-path:inset(0)}
+@media (prefers-reduced-motion:reduce){.fees .br{clip-path:none;transition:none}}
+.fees .br canvas{height:100%}
+.fees .part5 .br canvas{-webkit-mask:linear-gradient(90deg,#000 46%,rgb(0 0 0/.72) 66%,rgb(0 0 0/.26) 84%,transparent);mask:linear-gradient(90deg,#000 46%,rgb(0 0 0/.72) 66%,rgb(0 0 0/.26) 84%,transparent)}
+.fees .in{position:relative;display:flex;align-items:center;justify-content:space-between;gap:clamp(20px,3vw,50px);width:max(calc(var(--k)*100%),50%);padding:clamp(14px,2.4svh,24px) clamp(20px,2.6vw,46px) clamp(14px,2.4svh,24px) var(--m)}
+.fees .all1 .in{padding-right:var(--m)}
+.fees .who b{display:block;font:400 clamp(32px,min(3.2vw,6svh),56px)/.8 VAC,serif;text-transform:uppercase;white-space:nowrap}
+.fees .who span{display:block;padding-top:11px;font-size:var(--low);line-height:1.3;color:#000;text-wrap:balance}
+.fees .is{display:flex;align-items:center;justify-content:flex-end;gap:clamp(14px,1.6vw,28px);white-space:nowrap;font-size:clamp(19px,1.5vw,25px);line-height:1.2;font-weight:500;letter-spacing:-.02em}
+.fees .part5 .is{flex-direction:column;align-items:flex-end;gap:2px}
 .fees .is .link{font-size:var(--low);letter-spacing:-.01em;padding:4px 0 2px}
+.fees .pass7{flex-direction:column;align-items:stretch;justify-content:space-between;min-height:clamp(210px,38svh,340px);margin-top:clamp(12px,2.1svh,22px)}
+.fees .pass7 .in{padding-top:clamp(26px,4.4svh,44px)}
+.fees .pass7 .who b{font-size:clamp(44px,min(4.6vw,8.4svh),84px)}
+.fees .pass7 .is{font-size:clamp(28px,2.7vw,46px);letter-spacing:-.03em}
+.fees .pass7 .btn{height:60px;padding:0 32px}
+.fees .d7{position:relative;display:grid;grid-template-columns:repeat(7,minmax(0,1fr));padding:0 var(--m) clamp(16px,2.8svh,28px);font-size:var(--low);font-weight:600;line-height:1.2;text-align:center}
+.fees .d7 i{font-style:normal;font-weight:400}
 
-/* ---- a ticket as a present ---- */
-.gift1 .two3{flex:1;min-height:0;display:grid;grid-template-columns:repeat(12,minmax(0,1fr));column-gap:var(--g);align-items:center;padding:0 var(--m) clamp(20px,3svh,40px)}
+/* ---- a ticket as a present. Its light comes out of the white of the page and goes back into it ---- */
+.lit2.gift1{height:auto;min-height:0;overflow:visible;padding-bottom:calc(var(--air)*1.1)}
+.scene.gift1 .hd3{padding:calc(var(--air)*1.25) var(--m) clamp(26px,4.6svh,54px)}
+.scene.gift1 .hd3 h2 b{font-size:clamp(48px,4.6vw,84px)}
+.gift1 .two3{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));column-gap:var(--g);align-items:center;padding:0 var(--m)}
 .gift1 .give{grid-column:1/span 6;display:grid;gap:clamp(24px,4.4svh,44px)}
 .gift1 .give p{font-size:clamp(20px,min(1.75vw,3.4svh),30px);line-height:1.22;letter-spacing:-.022em;font-weight:500;max-width:24em;text-wrap:balance}
 .gift1 .tk1{position:relative;rotate:-3deg;aspect-ratio:2100/800}
@@ -303,9 +321,9 @@ dialog.buy[open]{animation:pull .55s var(--out)}
 .gift1 .f input:not([type=radio]):not([type=checkbox]),.gift1 .f select{height:clamp(50px,7.6svh,60px);--field:rgb(255 255 255/.5)}
 
 /* ---- questions ---- */
-.asks1{padding-bottom:clamp(50px,6vw,100px);background:url(../img/grain.png),linear-gradient(0deg,#000 4%,rgb(0 0 0/0) 62%),radial-gradient(70% 120% at 100% 0,#4a3cb0,#2c2466 34%,#130f28 68%,#000);background-blend-mode:soft-light,normal,normal}
-.asks1 details{border-top:1px solid rgb(255 255 255/.24);margin:0 var(--m)}
-.asks1 details:last-of-type{border-bottom:1px solid rgb(255 255 255/.24)}
+.scene.asks1{padding-bottom:calc(var(--air)*1.2)}
+.asks1 details{border-top:1px solid var(--rule);margin:0 var(--m)}
+.asks1 details:last-of-type{border-bottom:1px solid var(--rule)}
 .asks1 summary{list-style:none;cursor:pointer;display:grid;grid-template-columns:1fr auto;gap:20px;align-items:center;padding:clamp(16px,2.6svh,24px) 0;font-size:clamp(20px,1.84vw,30px);line-height:1.2;font-weight:500;letter-spacing:-.024em}
 .asks1 summary::-webkit-details-marker{display:none}
 .asks1 summary::after{content:"";width:20px;height:20px;background:linear-gradient(currentColor,currentColor) 50%/20px 2.5px no-repeat,linear-gradient(currentColor,currentColor) 50%/2.5px 20px no-repeat;transition:rotate .4s var(--out)}
@@ -358,34 +376,38 @@ dialog.buy[open]{animation:pull .55s var(--out)}
 
 /* ---- buying on a tablet and on a phone ---- */
 @media (max-width:860px){
-  .box{grid-template-columns:minmax(0,1fr);min-height:0}
+  .box{grid-template-columns:minmax(0,1fr);min-height:0;--in:var(--m)}
+  #reserve{--to:clamp(150px,26svh,230px)}
   .box .steps{min-height:0}
+  .box:not([data-step="1"]) .hd3{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+  .pay .btn{font-size:20px}
+  .fees .in{width:max(calc(var(--k)*100%),64%)}
   .box .hd3{padding-right:var(--m)}
+  .box:not([data-step="1"],.paid) .steps{padding-top:0}
   .box:not([data-step="1"]) .st>.on,.box .st>.had{padding-inline:var(--m)}
-  .box .show{position:relative;top:0;height:auto;order:-1;padding:18px var(--m) 20px}
+  .box .show{position:relative;top:0;height:auto;order:-1;padding:34px var(--m) 38px}
   .box .show>.pr{position:relative;inset:auto;max-width:none;font-size:14px;line-height:1.3}
   .box:not(.paid):not([data-step="1"]) .show>.pr{display:none}
   .pay .pr2{display:block;font-size:14px;line-height:1.3;text-wrap:balance}
   .box .stack{width:min(82%,330px)}
-  .box[data-step="1"] .show{order:2;display:block;padding:14px var(--m) 0;color:var(--soft)}
+  .box[data-step="1"] .show{order:2;display:block;padding:20px var(--m) 0;color:var(--soft)}
   .box[data-step="1"] .show>.pr{text-align:left}
-  .box[data-step="1"] .show>canvas{display:none}
-  .box.paid .show{gap:18px;padding:24px var(--m) 18px}
+  .box.paid .show{gap:18px;padding:34px var(--m) 58px}
   .paid .stack{width:min(62vw,40svh)}
   .pay{margin-inline:calc(var(--m)*-1);padding:12px var(--m) calc(14px + env(safe-area-inset-bottom));border-top:1px solid var(--rule);gap:9px}
   .box[data-step="3"] .pay{position:static}
   .buy .box .week7{margin-left:-5px}
+  .box .week7 button{min-width:44px}
+  .box .week7:not(:has(button:nth-child(4))) button span{display:inline}
   .box .st>.fin{padding-block:24px 30px}
-  .gift1{height:auto}
-  .gift1 .two3{align-items:start;padding-bottom:36px}
+  .gift1 .two3{align-items:start}
   .gift1 .give,.gift1 .form{grid-column:1/-1}
   .gift1 .give{padding:14px 0 30px}
 }
 @media (max-width:719px){
-  .box .hd3{flex-wrap:wrap;padding:6px var(--m) 8px;row-gap:4px}
+  .box .hd3{flex-wrap:wrap;padding:34px var(--m) 18px;row-gap:16px}
+  .scene.gift1 .hd3 h2 b{font-size:min(50px,11.6vw)}
   .box .week7{order:3;margin-right:-5px;justify-content:flex-start;gap:clamp(6px,4.2vw,18px)}
-  .box,.fees,.asks1{padding-bottom:40px}.gift1>.hd3,.asks1>.hd3{padding-top:26px}
-  .box:not([data-step="1"]) .hd3{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
   .rates li{grid-template:"name eu num" auto "who who num" auto/minmax(0,1fr) auto auto;gap:1px 18px;padding:8px 0;min-height:60px;align-content:center}
   .rates .who{display:contents}.rates .who b{grid-area:name}.rates .who>span{grid-area:who;font-size:14px;line-height:1.25;text-wrap:balance}
   .rates .eu{grid-area:eu}.num{grid-area:num;grid-template-columns:44px 32px 44px}
@@ -399,13 +421,16 @@ dialog.buy[open]{animation:pull .55s var(--out)}
   .fin .acts{display:grid;justify-items:start;width:100%}.fin .acts .btn{width:100%}
   dialog.buy{margin:auto 0 0;height:auto;max-height:100dvh;min-height:60dvh}
   @keyframes pull{from{transform:translateY(100%)}}
-  .buy>.bar{height:56px}
-  .fees{height:auto;min-height:0}
-  .fees .hd3{flex-wrap:wrap;row-gap:4px}.fees .hd3 h2{flex-basis:100%}
-  .fees li{flex:none;grid-template-columns:minmax(0,1fr) auto;align-items:last baseline;gap:0 14px;padding:16px var(--m) 58px}
-  .fees .who{grid-column:1}.fees .who b{font-size:30px}.fees .who span{font-size:15px;padding-top:8px}
-  .fees .is{grid-column:2;padding:0;font-size:18px;text-align:right}
-  .fees .br{left:0;top:auto;height:44px}.fees li:not(:has(.br)){padding-bottom:18px}
+  .buy>.bar{height:70px}
+  .fees .hd3 h2{flex-basis:100%}
+  .fees ul{gap:14px}
+  .fees li{min-height:112px}
+  .fees .in,.fees .part5 .in{width:100%;padding:18px var(--m);gap:16px}
+  .fees .who{flex:1 1 0;min-width:0}.fees .who b{font-size:32px}.fees .who span{font-size:15px;padding-top:9px}
+  .fees .is{flex:0 1 auto;font-size:18px;text-align:right;white-space:normal;max-width:8.4em;text-wrap:balance}
+  .fees .part5 .br{width:64%}
+  .fees .pass7{min-height:290px}.fees .pass7 .in{align-items:flex-start;padding-top:26px}.fees .pass7 .who b{font-size:min(38px,9.6vw)}.fees .pass7 .is{flex-direction:column;align-items:flex-end;gap:12px;font-size:28px;max-width:none}.fees .pass7 .btn{height:50px;padding:0 24px;font-size:20px}
+  .fees .d7{padding-bottom:18px;font-size:15px}.fees .d7 i{display:block}
   .asks1 summary{padding:17px 0;font-size:20px}
   .fs{grid-template-columns:1fr}
 }

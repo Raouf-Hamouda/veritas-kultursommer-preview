@@ -21,7 +21,7 @@ platform: { shop: '', dates: {}, demo: 'https://pretix.eu/demo/democon/', demoIt
 /* k: the part of the full price. item: the number of the ticket in the shop. EXAMPLES, also the prices */
 rates: [
   { id: 'full', k: 1, item: '', name: ['Full price', 'Vollpreis'], who: ['For everybody', 'Für alle'] },
-  { id: 'reduced', k: .5, item: '', name: ['Reduced', 'Ermäßigt'], who: ['Pupils, trainees, out of work or with a disability, with proof', 'Schule, Ausbildung, arbeitslos oder mit Behinderung, mit Nachweis'] },
+  { id: 'reduced', k: .5, item: '', name: ['Reduced', 'Ermäßigt'], who: ['Pupils, trainees, out of work or with a disability, with proof', 'Schule, Ausbildung, arbeitslos, Behinderung, mit Nachweis'] },
   { id: 'student', k: .5, item: '', name: ['Student', 'Studierende'], who: ['With your student card', 'Mit Studierendenausweis'] },
   { id: 'child', k: 0, item: '', name: ['Child', 'Kind'], who: ['Up to six years', 'Bis sechs Jahre'] }
 ],
