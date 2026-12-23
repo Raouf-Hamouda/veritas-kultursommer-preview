@@ -838,5 +838,5 @@ V.piece('ticket.dial', { w: 1200, h: 1200, dur: 12 * STEP, still: 5 * STEP + .5,
 /* ---- page2.js ---- */
 (() => {
 const V = window.VAC, $ = (q, r = document) => r.querySelector(q), $$ = (q, r = document) => [...r.querySelectorAll(q)], { clamp, wrap } = V, root = document.documentElement, W = '#ffffff', esc = s => s.replace(/&/g, '&amp;');
-{ const L = ['photo.set', 'seam.map', 'power.live', 'tower.sky', 'web.shot'], c = document.createElement('canvas'), idle = f => setTimeout(() => window.requestIdleCallback ? requestIdleCallback(f, { timeout: 3000 }) : f(), 160), go = (i, again) => { if (i >= L.length) return; if (V.rolls && V.rolls()) return idle(() => go(i, again)); const p = V.pieces[L[i]]; c.width = 160; c.height = Math.round(160 * p.h / p.w); V.prep = { done: false, more: false }; try { V.render(c, p, p.still, {}); } catch (e) {} const more = V.prep.more; V.prep = null; const open = Object.values(V.imgs || {}).some(m => !m.complete); if (more) idle(() => go(i, again)); else if (open && again < 12) setTimeout(() => go(i, again + 1), 250); else idle(() => go(i + 1, 0)); }; setTimeout(() => go(0, 0), 5200); }
+/* every page prepares only its own pictures, see light.js */
 })();
