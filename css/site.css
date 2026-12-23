@@ -408,7 +408,8 @@ main .open+section,main .inside+section{padding-top:clamp(36px,2.7vw,64px)}
 .film{position:relative;display:grid;justify-content:center;background:#000}
 .film video{display:block;height:auto;aspect-ratio:16/9;width:min(100vw,calc((100svh - var(--bar))*1.7778));background:#000;cursor:pointer}
 .film.tall video{aspect-ratio:9/16;width:min(100vw,calc((100svh - var(--bar))*.5625))}
-.film button{position:absolute;left:var(--m);bottom:18px;color:#fff;font-weight:600;font-size:var(--low);height:44px;padding:0 16px;background:rgb(0 0 0/.72)}
+.film button{position:absolute;left:var(--m);bottom:18px;color:#fff;font-weight:600;font-size:var(--low);height:44px;padding:0 16px;background:#000;transition:opacity .3s}
+@media (hover:hover){.film.plays:not(:hover,:focus-within) button{opacity:0}}
 
 /* ---- the posters ---- */
 .sheets{display:grid;grid-template-columns:repeat(4,minmax(0,calc((var(--scr) - 2*clamp(26px,2.8vw,48px))*.7072)));justify-content:space-between;gap:var(--g);padding:clamp(26px,2.8vw,48px) var(--m)}
@@ -524,7 +525,7 @@ dialog.buy[open]{animation:pull .55s var(--out)}
 .stick .who{text-decoration:none}
 .stick .who b{font-size:19px;line-height:1.2;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .stick .who>span{color:inherit;display:block;font-size:15px;font-weight:500;line-height:1.25;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.stick .btn{height:52px;padding:0 20px;font-size:19px;background:#000;color:#fff}
+.stick .btn{height:52px;padding:0 20px;font-size:19px;background:#000;color:#fff}.stick.late .btn{background:#fff;color:#000}
 
 /* ---- forms ---- */
 .form{display:grid;gap:22px;align-content:start}
@@ -725,7 +726,7 @@ dialog.finder[open]{animation:down .45s var(--out)}
 .bar2{display:flex;justify-content:space-between;align-items:center;gap:20px;padding:12px var(--m) 0}
 .with .bag1 img{display:block;width:auto;max-width:100%;height:auto;max-height:calc(100svh - var(--bar) - 60px);margin-inline:auto}
 .way1{grid-column:6/-1;align-self:center;display:grid;gap:14px}
-.way1 .cap{display:flex;justify-content:space-between;align-items:baseline;gap:20px;font-weight:500}
+.way1 .cap{display:flex;justify-content:space-between;align-items:baseline;gap:20px;font-weight:500}.way1 .cap a{white-space:nowrap;flex:none}
 .sheet1{width:min(100%,calc((100svh - var(--bar) - 60px)*.7072))}
 
 /* ---- the kinds of spaces: each has its light ---- */
@@ -898,7 +899,8 @@ dialog.finder[open]{animation:down .45s var(--out)}
   .col1 .low1 .btn,.scr1>.acts .btn{width:100%}
   .hd2{display:block}.hd2 .say{padding-top:14px;font-size:21px}
   .scr1{padding-top:64px}
-  .life{height:66vw}.life canvas{width:138%;left:-16%}
+  .life{height:52vw}.life canvas{width:116%;left:-8%}
+  .film{padding:var(--m) var(--m) 0}.film.tall video{width:min(100vw - 2*var(--m),calc((100svh - var(--bar) - 154px)*.5625))}.film button{position:static;justify-self:start;height:56px;padding:0;background:none}
   .kinds.three{grid-template-columns:1fr}.four.costs{grid-template-columns:1fr}.with .call1{grid-column:1/-1}.bar2{padding:8px 0 0}.bar2 .hint{padding-right:var(--m);text-align:right;font-size:14px;line-height:1.25}
   .three3{row-gap:26px}
   .row .sign{display:none}.row .do.btn{display:inline-flex}
