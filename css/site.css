@@ -921,7 +921,7 @@ dialog.finder[open]{animation:down .45s var(--out)}
   .strips .in{display:none}.strips .h{top:12px;font-size:12.5px;opacity:1}
   .said1{display:grid;grid-template-columns:auto 1fr;gap:20px;align-items:center;padding:16px var(--m) 0;text-decoration:none;min-height:76px}
   .said1 time{font:400 36px/1 VAC,serif}
-  .spoken{height:min(92vw,58svh)}
+  .spoken{height:min(112vw,66svh)}
   .sheets{grid-template-columns:1fr 1fr;gap:12px}
   .bags{grid-template-columns:repeat(3,minmax(0,1fr))}
   .fan{width:100%;margin-inline:0}
