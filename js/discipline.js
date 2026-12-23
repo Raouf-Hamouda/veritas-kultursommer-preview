@@ -23,4 +23,4 @@ PAGE.discipline = () => { const d = id = F.disciplines[slug] ? slug : X.IDS[0], 
   const box = $('.ex'); if (ex.length) box.innerHTML = ex.map(X.show1).join('').replaceAll('pair black show1', 'pair pale show1').replaceAll('data-paper="black"', 'data-paper="white"'); else box.remove();
   $('.melt1 canvas').dataset.o = JSON.stringify({ ...V.SAYD[d], from: 'white', ink: '#000000' }); $('[data-apply]').href = to('part', d, '', 'apply'); $('.bag1').innerHTML = V.bagRow([d]); V.signsScene($('.signs3'), d); };
 })();
-;window.VACV&&VACV('240013',document.currentScript);
+;window.VACV&&VACV('240021',document.currentScript);

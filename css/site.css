@@ -363,7 +363,7 @@ main .open+section,main .inside+section{padding-top:var(--air)}
 .signs14 a:last-child{background:#000;color:#fff}
 @media (hover:hover){.signs14 a:hover i{opacity:1}.signs14 a:hover{color:#fff!important}.signs14 a:hover .sign{scale:1.14}}
 .pair.top{padding-top:calc(var(--bar) + var(--pad))}
-.klass{align-self:stretch;display:grid;place-items:center;background:var(--mist);overflow:hidden;margin:calc(var(--pad)*-1) calc(var(--m)*-1) calc(var(--pad)*-1) 0}
+.klass{align-self:stretch;display:grid;place-items:center;margin:calc(var(--pad)*-1) calc(var(--m)*-1) calc(var(--pad)*-1) 0}
 .klass canvas{width:86%;aspect-ratio:2100/800;filter:drop-shadow(0 18px 24px rgb(10 0 40/.28));rotate:-4deg}
 .pair .form{gap:clamp(10px,min(1vw,1.5svh),18px)}.pair .form .fs{gap:clamp(10px,min(1vw,1.5svh),18px) var(--g)}:is(.pair,.ask) .f input:not([type=radio]):not([type=checkbox]),:is(.pair,.ask) .f select{height:clamp(50px,7svh,60px)}.pair .form .btn{height:56px}
 .pair .lead2{display:grid;gap:clamp(12px,1.2vw,20px);align-content:start}
@@ -525,6 +525,7 @@ fieldset{border:0;min-width:0}
 .done canvas{height:clamp(100px,11vw,190px)}
 .ask{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));gap:clamp(36px,4vw,64px) var(--g);padding:clamp(26px,2.8vw,48px) var(--m);align-items:start}
 /* a form that opens a page: the title above it, what it makes beside it, all on one screen */
+.ask .lead1 .pass5{grid-column:auto}
 .ask .lead1{grid-column:1/span 7;display:grid;grid-template-columns:minmax(0,1fr);gap:clamp(16px,1.6vw,28px)}.ask .f{min-width:0}.ask .f :is(select,input){min-width:0;max-width:100%}
 @media (max-width:345px){.ask .lead1 .big{font-size:11.6vw}}
 .ask .lead1 .big{line-height:.8}
@@ -537,7 +538,13 @@ fieldset{border:0;min-width:0}
 .ask .f textarea{min-height:clamp(62px,8.4svh,120px);height:clamp(62px,8.4svh,120px)}
 .ask .bill{grid-column:8/-1}
 .ask .acts{display:flex;flex-wrap:wrap;align-items:center;gap:10px 24px}.ask .acts .soft{font-size:var(--low)}
-.ask .hall2{grid-column:8/-1;top:var(--bar);height:var(--scr);margin-right:calc(var(--m)*-1);overflow:hidden;background:var(--mist);display:grid;align-items:start;justify-items:center;padding-top:clamp(56px,9svh,110px)}
+.ask .hall2{grid-column:8/-1;top:var(--bar);height:var(--scr);margin-right:calc(var(--m)*-1);--drop:clamp(56px,9svh,110px);display:grid;align-items:start;justify-items:center;padding-top:var(--drop)}
+.ask .hall2 .hang::before{height:calc(var(--drop) + 26px);background:linear-gradient(to top,#000 32px,#333048 52%,rgb(142 127 253/0))}
+/* the light behind a pass or a ticket (js/forms.js, site.halo) */
+.ask.top,.pair.lit9{position:relative;isolation:isolate}.ask.top .opts label:not(:has(:checked)),.ask.top :is(input:not([type=radio]),select){background-color:#fff}
+.halo{position:absolute;z-index:-1;inset:calc(var(--bar)*-1) 0 0 auto;width:60%;height:calc(100% + var(--bar));pointer-events:none}
+.lit9 .halo{inset:-9% 0 auto auto;width:68%;height:118%}
+@media (min-width:861px) and (max-width:1100px){.pair.lit9{grid-template-columns:minmax(0,1.2fr) minmax(0,1fr)}.lit9 .fs{align-items:end}.form.badge .opts{grid-template-columns:repeat(4,minmax(0,1fr))}.form.badge .opts label{font-size:16px}}
 .ask .hall2 .hang{width:min(66%,calc((var(--scr) - clamp(56px,9svh,110px) - 50px)*.6667))}
 .ask .aside{grid-column:8/-1;position:sticky;top:calc(var(--bar) + clamp(26px,2.8vw,48px))}
 .ask .seen1{grid-column:8/-1;position:sticky;top:calc(var(--bar) + 20px)}
@@ -551,6 +558,8 @@ fieldset{border:0;min-width:0}
 .hang.turned .in1{transform:rotateY(180deg)}
 .hang canvas{position:absolute;inset:0;height:100%;backface-visibility:hidden;-webkit-backface-visibility:hidden}
 .hang .back{transform:rotateY(180deg)}
+/* which side shows is decided here, in the middle of the turn: Safari shows both sides of a canvas */
+.hang .back,.hang.turned .front{visibility:hidden}.hang.turned .back{visibility:visible}.hang :is(.front,.back){transition:visibility 0s .4s}
 .passes{display:grid;grid-template-columns:repeat(5,minmax(0,calc((var(--scr) - 330px)*.6667)));justify-content:space-between;gap:var(--g);padding:0 var(--m)}
 .passes canvas{aspect-ratio:100/150;border-radius:8px}
 .passes figcaption{padding-top:14px;line-height:1.3}
@@ -767,7 +776,7 @@ dialog.finder[open]{animation:down .45s var(--out)}
 }
 /* the German words are longer: before they reach the edge, the menu takes them in */
 @media (min-width:861px) and (max-width:990px){:lang(de)>body>.head :is(nav,.tongue){display:none}:lang(de)>body>.head .open-menu{display:flex}:lang(de)>body>.head .logo{margin-right:auto}}
-@media (min-width:861px) and (max-width:886px){.head :is(nav,.tongue){display:none}.head .open-menu{display:flex}.head .logo{margin-right:auto}}
+@media (min-width:861px) and (max-width:979px){.head :is(nav,.tongue){display:none}.head .open-menu{display:flex}.head .logo{margin-right:auto}}
 /* ---- phone ---- */
 @media (max-width:860px){
   :root{--bar:64px}
@@ -866,7 +875,7 @@ dialog.finder[open]{animation:down .45s var(--out)}
   .pair.about .names{order:1;margin-top:-10px}.pair.about .frame+.names{order:1}.names button,.names.tight button{padding:11px 0 12px}
   .years1 .list button{display:block;text-align:left}.years1 .list b{display:block;font:400 clamp(50px,15vw,72px)/.8 VAC,serif;padding-top:.05em}.years1 .list span{display:block;font-size:20px;font-weight:600;padding:8px 0 4px;line-height:1.2}
   .years1 .win .frame{aspect-ratio:3/2}.years1 .win .pane{height:auto}
-  .ask.top{min-height:0}.ask .hall2{order:-1;height:auto;margin-inline:calc(var(--m)*-1);padding:40px 0 34px}.ask .hall2 .hang{width:min(46vw,190px)}
+  .ask.top{min-height:0}.ask .hall2{order:-1;height:auto;--drop:40px;margin-inline:calc(var(--m)*-1);padding:40px 0 34px}.ask.top .halo{width:100%;height:calc(min(69vw,285px) + 210px)}.lit9 .halo{width:100%;inset:0 0 auto;height:min(118vw,560px)}.ask .hall2 .hang{width:min(46vw,190px)}
   .ask.top .lead1{padding-top:24px}
   .pair .klass{order:1;margin:0 calc(var(--m)*-1);padding:36px 0}
   .form .acts .btn{width:100%}
