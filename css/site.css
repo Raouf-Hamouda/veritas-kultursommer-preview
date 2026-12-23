@@ -419,7 +419,6 @@ main .open+section,main .inside+section{padding-top:clamp(36px,2.7vw,64px)}
 .sheet1 canvas{box-shadow:0 1px 0 rgb(0 0 0/.06),0 24px 50px rgb(20 10 60/.2)}
 
 /* ---- bags, cards ---- */
-/* the bags hang from a rail */
 .bags{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:clamp(8px,1.6vw,28px);padding:0 var(--m);border-top:clamp(5px,.45vw,8px) solid #000}
 .bag img{width:126%;max-width:none;height:auto;margin-left:-11%;transition:rotate .7s var(--out);transform-origin:50% 4%}
 .bag:nth-child(odd):hover img{rotate:2.2deg}.bag:nth-child(even):hover img{rotate:-2.2deg}
@@ -517,54 +516,33 @@ fieldset{border:0;min-width:0}
 .passes figcaption span{color:var(--soft);font-size:var(--low)}
 
 /* ---- the shop ---- */
-.rail{background:#fff;color:#000}
-.line13{position:relative;flex:1;min-height:0;margin:0 var(--m) 40px}
-.rail .says{position:absolute;left:var(--m);top:0;font-weight:600;font-size:clamp(19px,1.5vw,24px);letter-spacing:-.016em;white-space:nowrap;pointer-events:none}
-.rail::before{content:"";position:absolute;inset:var(--bar) 0 auto;height:clamp(5px,.45vw,8px);background:#000}
-.inside.rail{height:var(--scr);max-height:none;margin-top:var(--bar)}.rail::before{top:0;z-index:2}
-.rail .foot{margin-top:auto;display:grid;grid-template-columns:auto minmax(0,1fr);align-items:last baseline;gap:20px clamp(40px,6vw,110px)}
-.rail .foot .say{justify-self:end;max-width:17em;font-size:clamp(22px,2.3vw,40px);line-height:1.16;text-wrap:balance}
-.line13 a{position:absolute;left:0;top:0;width:300px;transform-origin:0 0;will-change:transform}
-.line13 img{width:100%;height:auto}
-.goods{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));gap:0 var(--g);padding:0 var(--m)}
-.good{grid-column:span 4;display:grid;grid-template-columns:minmax(0,1fr);grid-template-rows:auto 1fr;gap:16px;align-content:start;scroll-margin-top:var(--bar);padding-top:clamp(28px,3vw,52px)}
-.good .pic1{display:grid;place-items:center;height:clamp(240px,min(25vw,44svh),440px);background:#f1eff8;min-width:0}
-.good .pic1 img{width:100%;height:100%;object-fit:contain;padding:18px;min-height:0}
-.good .tx{display:grid;gap:10px;align-content:start;justify-items:start}
-.good .tx p{max-width:28em;font-size:clamp(17px,1.3vw,20px);line-height:1.36}
-.g-books .pic1 img,.g-camera .pic1 img,.g-tape .pic1 img,.g-scarf .pic1 img{padding:0 0 10px;-webkit-mask:linear-gradient(90deg,transparent,#000 8%,#000 92%,transparent),linear-gradient(transparent,#000 8%,#000 92%,transparent);-webkit-mask-composite:source-in;mask:linear-gradient(90deg,transparent,#000 8%,#000 92%,transparent) intersect,linear-gradient(transparent,#000 8%,#000 92%,transparent)}
-.good .say{font-size:clamp(24px,2vw,34px)}
-.good .btn{margin-top:4px;height:54px;padding:0 26px;font-size:20px}
+
+
+
+
+
+
+
+
+
 /* the bag and the poster: the words on the left, the thing whole on the right, one screen each */
-.good.big1{grid-column:1/-1;grid-template-columns:repeat(12,minmax(0,1fr));grid-template-rows:minmax(0,1fr);column-gap:var(--g);height:var(--scr);padding:clamp(20px,2.2vw,38px) 0}
-.big1 .tx{grid-area:1/1/2/6;gap:clamp(12px,1.3vw,22px)}
-.big1 .tx p,.wide1 .tx p{font-size:clamp(21px,1.9vw,32px);line-height:1.22;letter-spacing:-.02em;max-width:19em}
-.big1 .big,.wide1 .big{line-height:.8}
-.big1 .pic1{grid-area:1/6/2/-1;height:100%;min-height:0}
-.big1 .pic1 img{padding:0 0 3%}
-.good .pic1.cv{padding:3%}
-.good .pic1.cv canvas{width:auto;height:100%;max-width:100%;aspect-ratio:1000/1414;box-shadow:0 18px 40px rgb(20 10 60/.22)}
-.good.big1 .pic1.cv canvas{height:calc(var(--scr) - 2*clamp(20px,2.2vw,38px) - 60px)}
-.big1 .mot{margin-top:auto}
-.big1 .motifs{order:2}.big1 .mot{order:1;font-size:clamp(22px,1.95vw,32px);font-weight:500;letter-spacing:-.024em}.big1 .btn{order:3}
+
+
+
+
+
+
 /* the cards lie as a fan under their name */
-.good.wide1{grid-column:1/-1;gap:8px}
-.wide1 .tx{grid-row:1;grid-template-columns:auto minmax(0,1fr) auto;align-items:last baseline;gap:14px clamp(30px,4vw,80px);justify-items:start}
-.wide1 .pic1,.good.wide1 .pic1.cv{grid-row:2;height:auto;background:none;padding:0}
-.good.wide1 .pic1.cv canvas{width:min(100%,calc((var(--scr) - 190px)*2.2222));height:auto;aspect-ratio:1600/720;box-shadow:none}
+
+
 /* seven small things: three, then four */
-.goods .good:nth-child(n+7){grid-column:span 3}
-.motifs{display:grid;grid-template-columns:repeat(14,minmax(0,46px));width:100%;margin-left:-8px}
-.motifs button{display:grid;place-items:center;aspect-ratio:1;transition:background-color .2s,color .2s}
-.motifs .sign{width:66%;height:66%}
-.motifs button[aria-pressed=true]{background:var(--ink);color:var(--paper)}
-.mot{font-weight:600}
-.basket1{position:fixed;right:var(--m);bottom:calc(22px + env(safe-area-inset-bottom));z-index:24;display:flex;align-items:center;gap:12px;height:60px;padding:0 22px;background:#000;color:#fff;font-weight:600;text-decoration:none}
-.basket1 b{display:grid;place-items:center;min-width:30px;height:30px;border-radius:50%;background:var(--orange);color:#000;font-size:17px}
-.basket1.hop b{animation:hop .5s var(--out)}
+
+
+
+
+
 @keyframes hop{40%{scale:1.5}}
-.lines1 li{display:grid;grid-template-columns:auto 1fr auto;gap:18px;align-items:center;border-top:1px solid var(--rule);padding:12px 0}
-.lines1 .no{display:block;color:var(--soft)}
+
 .th{display:block;width:64px}.th img{width:64px;height:64px;object-fit:contain}.th .tile{width:64px}
 
 /* ---- the week as a calendar ---- */
@@ -864,22 +842,14 @@ dialog.finder[open]{animation:down .45s var(--out)}
   .opts{grid-template-columns:1fr 1fr}
   .hang{width:min(70vw,290px)}
   .passes{grid-template-columns:1fr 1fr;row-gap:34px}
-  .inside.rail{height:auto;margin-top:var(--bar);overflow-x:clip;overflow-y:visible}.rail::before,.rail .says{display:none}
-  .rail .foot{grid-template-columns:minmax(0,1fr)}.rail .foot .say{justify-self:start}
-  .line13{display:flex;flex-wrap:wrap;justify-content:center;gap:10px 0;flex:none;margin-bottom:14px}
-  .line13 a{position:relative;width:20%;padding:0 1.5%}
-  .line13 a::before{content:"";position:absolute;inset:0 -100vw auto;height:4px;background:#000;z-index:1}
-  .goods{row-gap:0;column-gap:14px}.goods .say{hyphens:auto;overflow-wrap:break-word}.good{grid-column:1/-1;padding-top:44px}
-  .good.big1{height:auto;grid-template-columns:minmax(0,1fr);grid-template-rows:auto auto;padding:44px 0 0;gap:20px}
-  .big1 .tx,.big1 .pic1{grid-area:auto}.big1 .pic1{height:min(104vw,56svh);order:-1;margin-inline:calc(var(--m)*-1)}
-  .good.big1 .pic1.cv canvas{height:calc(min(104vw,56svh) - 40px)}.big1 .pic1 img{padding:0 0 12px}
-  .big1 .tx p,.wide1 .tx p{font-size:20px}
-  .good.wide1{gap:16px}.wide1 .tx{grid-template-columns:1fr;gap:12px}.wide1 .pic1{margin-inline:calc(var(--m)*-1)}
-  .goods .good:nth-child(n+4){grid-column:span 6;gap:12px;padding-top:34px}.goods .good:nth-child(4){grid-column:1/-1}
-  .goods .good:nth-child(n+5) .pic1{height:44vw}.goods .good:nth-child(n+5) .tx p{font-size:15px;line-height:1.3}.goods .good:nth-child(n+5) .btn{height:48px;padding:0 8px;font-size:17px;margin-top:auto}.goods .good:nth-child(n+5) .tx{grid-template-rows:auto 1fr auto;height:100%}
-  .good .btn{width:100%}
-  .motifs{grid-template-columns:repeat(7,1fr);margin:0}.motifs .sign{width:58%;height:58%}
-  .basket1{left:0;right:0;bottom:0;justify-content:center;height:auto;padding:16px var(--m) calc(16px + env(safe-area-inset-bottom))}
+  
+  
+  
+  
+  
+  
+  
+  
   .week{padding-top:14px}
   .deck{grid-template-columns:1fr;gap:14px}
   .views{padding:0 calc(var(--m) - 6px);gap:12px}.views button{padding-inline:6px}.views button::after{inset-inline:6px}

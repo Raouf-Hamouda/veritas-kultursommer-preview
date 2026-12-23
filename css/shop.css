@@ -1,0 +1,148 @@
+/* The shop: a bag in the light of its drawing, thirteen drawings to choose from, every other thing in a light of its own, and the basket. */
+[hidden]{display:none!important}
+
+/* ---- the bag ---- */
+.shop1{--in:clamp(18px,2vw,34px);--key:clamp(66px,10.4svh,88px);--up:clamp(12px,2svh,20px);position:relative;display:grid;grid-template-columns:minmax(0,68fr) minmax(0,32fr);grid-template-rows:minmax(0,1fr) var(--key);height:var(--scr);min-height:540px;margin-top:var(--bar);overflow:hidden}
+.room1{position:relative;grid-area:1/1/3/2;overflow:hidden;color:var(--on1,#000)}
+.room1>canvas{position:absolute;inset:0;height:100%;opacity:0;transition:opacity .6s}
+.room1>canvas.on{opacity:1}
+.room1 .hd3{position:relative;z-index:2;pointer-events:none}
+.room1 h1 b{transition:color .4s}
+.hang1{position:absolute;z-index:1;top:0;bottom:calc(var(--key) + 1.2svh);right:clamp(20px,5vw,96px);aspect-ratio:720/1100}
+.hang1 img{position:absolute;inset:0;width:100%;height:100%;transform-origin:50% 0;will-change:transform}
+
+.side1{grid-area:1/2/2/3;display:flex;flex-direction:column;min-height:0;padding:0 var(--m) clamp(14px,2.2svh,24px) var(--in)}
+.side1 .hd3{padding-inline:0}
+.mo{height:calc(clamp(40px,4.1vw,70px)*.8);display:flex;align-items:flex-end}
+.side1 .mo b{white-space:nowrap;height:.8em}
+.side1 .rates li{grid-template:"name eu num" auto "who who who" auto/minmax(0,1fr) auto auto;gap:4px 16px;padding:clamp(10px,1.7svh,16px) 0 clamp(12px,2.1svh,20px)}
+.side1 .rates .who{display:contents}.side1 .rates .who b{grid-area:name}.side1 .rates .who>span{grid-area:who}.side1 .rates .eu{grid-area:eu}.side1 .rates .num{grid-area:num}
+.side1 .rates .who b{font-size:clamp(21px,1.6vw,27px);letter-spacing:-.024em;font-weight:500}
+.side1 .rates .who>span{font-size:var(--low);line-height:1.36;max-width:27em;text-wrap:pretty}
+.side1 .rates .eu{line-height:44px}
+.side1 .pay{position:static;padding:14px 0 0;background:none}
+.side1 .pay p:not(.tt,.soft){font-size:clamp(18px,1.36vw,22px);line-height:1.3;letter-spacing:-.016em;text-wrap:balance}
+.num.zero{grid-template-columns:44px;justify-content:end}
+.side1 .num,.cart1 .num{width:128px}
+
+/* ---- thirteen drawings, each in its light. The chosen one stands a little higher ---- */
+.keys13{position:relative;grid-area:2/1/3/3;z-index:3;display:grid;grid-template-columns:repeat(13,minmax(0,1fr))}
+.keys13 canvas{position:absolute;inset:0;height:100%;clip-path:var(--steps);transition:clip-path .45s var(--out)}
+.keys13 button{position:relative;display:grid;place-items:center;padding-top:var(--up);color:var(--i,#000)}
+.keys13 .sign{width:clamp(30px,2.5vw,42px);height:clamp(30px,2.5vw,42px);transition:transform .45s var(--out)}
+.keys13 [aria-pressed=true] .sign{transform:translateY(calc(var(--up)*-.5)) scale(1.16)}
+.keys13 button:focus-visible{outline:3px solid currentColor;outline-offset:-7px}
+
+/* ---- everything else ---- */
+.wall2{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));grid-template-rows:repeat(4,max(270px,calc(var(--scr)/2)));grid-template-areas:"a a b d" "a a c d" "e f f h" "e g g h"}
+.g{position:relative;overflow:hidden;display:grid;grid-template:auto minmax(0,1fr) auto/minmax(0,1fr) auto;gap:clamp(4px,1svh,12px) 16px;padding:clamp(16px,1.5vw,26px) clamp(16px,1.6vw,28px) clamp(14px,1.4vw,24px);background:#e4e2f6;scroll-margin-top:var(--bar)}
+.g-cards{grid-area:a;padding-inline:var(--m) clamp(16px,1.6vw,28px)}.g-books{grid-area:b}.g-camera{grid-area:c}.g-scarf{grid-area:d}.g-pins{grid-area:e}.g-disc{grid-area:f}.g-tape{grid-area:g}.g-stickers{grid-area:h}
+.g>canvas{position:absolute;inset:0;height:100%}
+.g>:not(canvas:first-child){position:relative;z-index:1}
+.g h2{hyphens:manual;font:400 clamp(26px,2.35vw,40px)/.8 VAC,serif;text-transform:uppercase;color:var(--i1,#000);padding-top:.1em}
+.g .eu{justify-self:end;padding-top:.3em;color:var(--i4,#000);font-size:clamp(18px,1.36vw,22px);line-height:1}
+.g .pc{grid-column:1/-1;min-height:0;min-width:0;display:grid;place-items:center;transition:transform .7s var(--out)}
+.g .pc>*{max-width:100%;max-height:100%;min-height:0;object-fit:contain}
+.g .pc img{width:100%;height:100%}
+.g p{align-self:end;color:var(--i2,#000);font-size:var(--low);line-height:1.32;max-width:23em;text-wrap:pretty}
+.g .num{align-self:end;justify-self:end;--ink:var(--i3,#000);--paper:var(--i5,#fff);color:var(--i3,#000)}
+.g .num button{border-color:currentColor}
+.g .num button:active{background:currentColor}
+@media (min-width:861px){.g-disc,.g-tape{grid-template:auto minmax(0,1fr) auto auto/minmax(0,4fr) minmax(0,6fr)}:is(.g-disc,.g-tape) .pc{grid-area:1/2/5/3;margin:-6px 0}:is(.g-disc,.g-tape) .eu{grid-area:4/1;justify-self:start;align-self:center;padding:0}:is(.g-disc,.g-tape) .num{grid-area:4/1;margin-left:0}:is(.g-disc,.g-tape) p{grid-area:3/1;padding-bottom:6px}.g-books .pc,.g-camera .pc{margin:-14px 0 -8px}}
+@media (hover:hover){.g:hover .pc{transform:scale(1.035)}.num button:not(:disabled):hover{background:var(--ink);color:var(--paper)}}
+.g-cards h2{font-size:clamp(40px,4.1vw,70px);line-height:.76}
+.g-cards p{font-size:clamp(18px,1.36vw,22px)}
+.g-cards .pc canvas{width:95%;height:auto;aspect-ratio:1600/720}
+.fly{position:fixed;z-index:60;pointer-events:none;transform-origin:50% 50%}
+
+/* ---- the basket in the head and at the foot of the phone ---- */
+.head .basket1{display:flex;align-items:center;gap:10px;margin-right:calc(clamp(16px,1.9vw,32px)*-1 + 10px);background:none;color:inherit;box-shadow:inset 0 0 0 2px currentColor}
+.head.on .basket1,.head.on.dark .basket1{background:none;color:inherit}
+.basket1 b{font-variant-numeric:tabular-nums}
+.cart2{background:#000;color:#fff;border-top:1px solid rgb(255 255 255/.24)}
+.cart2 .who{text-align:left}
+.cart2 .btn{background:#fff;color:#000}
+.cart .steps{min-height:0}
+.cart .pay::before{content:"";position:absolute;inset:auto 0 100%;height:30px;background:linear-gradient(rgb(0 0 0/0),#000);pointer-events:none}
+.cart [tabindex="-1"]{outline:0}
+.cart .cart1{margin-top:2px}
+.cart1 li{grid-template-columns:auto 1fr auto auto;min-height:clamp(64px,10svh,84px)}
+.cart1 .th{position:relative;width:clamp(52px,8svh,68px);height:clamp(52px,8svh,68px);display:grid;place-items:center;color:#000}
+.cart1 .th canvas{position:absolute;inset:0;height:100%}
+.cart1 .th img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain}
+/* a bag hangs from the line above it */
+.cart1 .hung{align-self:stretch;height:auto;margin:-5px 0}
+.cart1 .hung img{object-position:50% 0}
+.cart1 .th .sign{position:relative;width:62%;height:62%}
+.cart1 .ph{display:none}
+.way2x{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;padding-top:4px}
+.way2x label{position:relative;display:flex;align-items:center;gap:12px;min-height:56px;padding:8px 16px;box-shadow:inset 0 0 0 1px var(--rule);font-weight:500;font-size:var(--low);line-height:1.2;cursor:pointer}
+.way2x label:has(:checked){box-shadow:inset 0 0 0 2px currentColor}
+.way2x input{appearance:none;flex:none;width:20px;height:20px;margin:0;border-radius:50%;box-shadow:inset 0 0 0 2px currentColor}
+.way2x input:checked{box-shadow:inset 0 0 0 6px currentColor}
+.way2x label:has(:focus-visible){outline:3px solid var(--purple,#8e7ffd);outline-offset:3px}.way2x input:focus-visible{outline:0}
+.cart .tt small{font-size:var(--low);font-weight:500;letter-spacing:-.01em;color:var(--soft);margin-left:.7em}
+.none1{justify-content:center;align-items:flex-start;gap:24px!important}
+.none1 .btn{flex:none}
+
+/* the things themselves, together in one light */
+.still{position:absolute;inset:0;z-index:1}
+.still .hg{position:absolute;top:0;left:calc(50% + var(--i)*var(--dx,0px));height:var(--hh,86%);width:auto;aspect-ratio:720/1100;translate:-50% 0;animation:hung .8s var(--out) backwards}
+.still.h2{--hh:70%;--dx:min(44%,280px)}.still.h3{--hh:56%;--dx:min(31%,200px)}.still.h4{--hh:46%;--dx:min(24%,150px)}
+.still:not(.s0).h1{--hh:60%}.still:not(.s0).h2{--hh:56%}.still:not(.s0).h3{--hh:48%}.still:not(.s0).h4{--hh:42%}
+@keyframes hung{from{transform:translateY(-104%)}}
+.sd{position:absolute;inset:auto 5% 5%;height:32%;display:flex;justify-content:center;align-items:flex-end;gap:3%}
+.still.h0 .sd{height:62%;bottom:18%}.still.h0.s1 .sd{height:74%;bottom:13%}
+.sd>*{flex:0 1 auto;min-width:0;max-width:100%;max-height:100%;object-fit:contain;object-position:50% 100%}
+.sd .rl{flex:none;width:auto;height:96%;aspect-ratio:120/760;filter:drop-shadow(10px 8px 14px rgb(20 8 60/.34))}
+.sd .cd{flex:1 1 0;width:auto;height:auto;aspect-ratio:1600/720;align-self:center}
+
+/* ---- what comes next, at the end of a page ---- */
+.next3{padding-bottom:clamp(28px,3.4vw,60px)}
+.next3 .hd3 :is(h2 span,.link){white-space:nowrap}
+
+@media (max-width:860px){
+  .shop1{height:auto;min-height:0;grid-template-columns:minmax(0,1fr);grid-template-rows:auto auto auto;overflow:visible}
+  .room1{grid-area:auto;height:clamp(300px,54svh,min(98vw,560px))}
+  .hang1{bottom:auto;height:min(100% - 14px,94vw);right:clamp(12px,5vw,60px)}
+  .keys13{grid-area:auto;grid-template-columns:repeat(7,minmax(0,1fr));--up:0px}
+  .keys13 canvas{clip-path:none}
+  .keys13 button{height:52px;padding:0}
+  .keys13 button:last-of-type{grid-column:span 2}
+  .keys13 .sign{width:28px;height:28px}
+  .keys13 [aria-pressed=true]{outline:3px solid currentColor;outline-offset:-6px}.keys13 [aria-pressed=true] .sign{transform:none}
+  .side1{grid-area:auto;padding:12px var(--m) 30px}
+  .side1 .rates li{padding:12px 0 16px}
+  .side1 .rates .who b{font-size:22px}
+  .side1 .rates .who>span{font-size:16px;line-height:1.34}
+  .side1 .pay{margin:0;border:0;padding:16px 0 0}
+  .side1 .pay p:not(.tt,.soft){font-size:18px}
+  .has-cart .side1 .pay{display:none}
+  .wall2{display:block}
+  .g,.g-cards{grid-template:auto auto minmax(0,1fr) auto/minmax(0,43fr) minmax(0,57fr);gap:0 18px;padding:18px var(--m) 18px;min-height:204px}
+  .g>.pc{grid-area:1/1/5/2;align-self:center;margin-left:-8px}
+  .g .pc img{height:auto;max-height:200px}
+  .g h2,.g-cards h2{font-size:28px;grid-area:1/2/2/3;line-height:.86}
+  .g .eu{grid-area:4/2/5/3;align-self:center;justify-self:start;padding:0;font-size:19px}
+  .g p,.g-cards p{grid-area:2/2/3/3;font-size:15px;line-height:1.32;align-self:start;padding-top:9px}
+  .g .num{grid-area:4/2/5/3;justify-self:end}
+  .g-cards{grid-template:auto auto auto auto/minmax(0,1fr) auto}
+  .g-cards>.pc{grid-area:3/1/4/3;margin:6px 0 10px}
+  .g-cards h2{grid-area:1/1/2/3}.g-cards p{grid-area:2/1/3/3}.g-cards .eu{grid-area:4/1/5/2}.g-cards .num{grid-area:4/2/5/3}
+  .head .basket1{display:none}
+  .has-cart .stick:not(.cart2){display:none}
+  .has-cart .end{padding-bottom:84px}
+  .cart .show{height:clamp(150px,28svh,290px);padding:0}
+  .cart .way2x{order:2}
+  .cart{padding-bottom:0}.cart .pay::before{display:none}
+  .cart .st>.had{padding-top:16px}
+  .cart1 li{grid-template:"th name num" auto "th who num" auto/auto minmax(0,1fr) auto;gap:1px 14px;padding:5px 0;min-height:66px}
+  .cart1 .th{grid-area:th;width:52px;height:52px}
+  .cart1 .hung{height:auto}
+  .cart1 .who b{align-self:end}.cart1 .who>span{align-self:start}
+  .cart1 .num{width:120px;align-self:center}.cart1 .eu,.cart1 .ds{display:none}.cart1 .ph{display:inline}
+  .way2x{gap:8px}.way2x label{min-height:58px;padding:8px 10px;gap:9px;font-size:16px}
+  .next3 .hd3{flex-wrap:wrap;row-gap:4px}.next3.now h2 span{display:none}
+  .cart .pay .soft{font-size:14px}
+}
+.cart2{grid-template-columns:minmax(0,1fr) auto}

@@ -29,7 +29,10 @@ main:has(.last1)+.end .band{display:none}
 .lines .by .btn{background:var(--i2);color:var(--i3);height:60px;padding:0 32px}
 .lines li.over .la{color:#8b86a3}.lines li.over .la .wh{color:inherit}
 @media (hover:hover){.lines .by .btn:hover{background:var(--i3);color:var(--i2)}}
+.lines.mid .la .wh{left:var(--x);top:calc(var(--c)/2 + 8px);height:22px}
 .lines.small .la .wh{left:var(--x);top:35px;height:20px;font-size:14px}
+.lines .ac{margin-right:.28em}.lines.mid .un{width:auto;right:calc(var(--m) + 250px)}
+@media (max-width:385px){.lines.small .la .ac{display:none}}
 .lines.small .la .eu{right:var(--m);top:35px;height:20px;font-size:15px}
 .lines.small .la .tk{display:none}
 .lines.small .un{width:auto;right:var(--m)}
@@ -54,6 +57,7 @@ main:has(.last1)+.end .band{display:none}
 .sift2 button[aria-pressed=true]{color:#fff}.sift2 button[aria-pressed=true]::after{scale:1 1}
 @media (hover:hover){.sift2 button:hover{color:#fff}}
 .tools .one{display:none}
+@media (min-width:720px) and (max-width:980px){.tools .sift2{display:none}.tools .one{display:block;width:260px}.tools .one select{width:100%;height:46px;font-size:17px;font-weight:600;background:#000;color:#fff;border:2px solid #fff;padding:0 44px 0 14px;appearance:none;-webkit-appearance:none}}
 .day2>.hd3{padding-top:clamp(12px,1.1vw,20px);padding-bottom:clamp(11px,1vw,18px)}
 .day2>.hd3 h2 span{font-size:var(--low);color:var(--soft)}
 .day2+.day2>.hd3{padding-top:clamp(44px,5vw,84px)}
@@ -114,6 +118,7 @@ main:has(.last1)+.end .band{display:none}
 .lines.flat .eu,.lines.flat .lb .by .eu{font-size:clamp(18px,1.36vw,22px);letter-spacing:-.016em}
 .lines.flat .la .eu,.lines.flat .lb .by{right:var(--in,var(--m));font-weight:600}
 .lines.flat .link,.black .lines.flat .link:hover{font-size:var(--low);line-height:1.12;padding:3px 0 1px;color:inherit}
+.lines.flat.tight .la .wh,.lines.flat.tight .lb .wh{left:var(--x);top:calc(var(--c)/2 + 6px);height:20px;font-size:15px}
 .lines.flat.small .wh{left:var(--x);top:calc(var(--c)/2 + 4px);height:20px;font-size:14px}
 .lines.flat:is(.small,.tight) .dw{display:none}
 .lines.flat.small.all .wh{max-width:calc(100% - var(--x) - 8px);display:block;overflow:hidden;text-overflow:ellipsis}
