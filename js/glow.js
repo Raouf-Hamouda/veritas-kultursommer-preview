@@ -93,7 +93,7 @@ const begin = () => { if (card || pre) return card || pre; if (V.soft || fails >
   const got = new Map(), write = frag => { let p = got.get(frag); if (p) return p; p = gl.createProgram(); for (const [t, s] of [[gl.VERTEX_SHADER, VERT], [gl.FRAGMENT_SHADER, frag]]) { const o = gl.createShader(t); gl.shaderSource(o, s); gl.compileShader(o); gl.attachShader(p, o); } gl.linkProgram(p); got.set(frag, p); return p; };
   cv.addEventListener('webglcontextlost', e => { e.preventDefault(); if (pre && pre.cv === cv) pre = null; if (card && card.cv === cv) card = null; fails++; setTimeout(() => V.redrawAll(), 80); });
   write(FRAG); gl.flush(); return pre = { cv, gl, write, par, t0: performance.now() }; };
-const done = b => b.ok ||= !b.par || b.gl.isContextLost() || !!b.gl.getProgramParameter(b.write(FRAG), 0x91B1);
+const WAIT = false, done = b => b.ok ||= !WAIT || !b.par || b.gl.isContextLost() || !!b.gl.getProgramParameter(b.write(FRAG), 0x91B1);
 /* a quick card is ready before the first picture: that long everybody waits. For a slow one the light is drawn the simple way until its program is there */
 V.holds = () => !!pre && !card && !V.soft && performance.now() - pre.t0 < 450 && !done(pre);
 let asked = 0; const soon = () => { if (asked) return; asked = 1; const look = () => { if (pre && !card && !V.soft && !done(pre)) { if (performance.now() - pre.t0 > 40000) { fails = 9; pre = null; asked = 0; } else setTimeout(look, 60); return; } asked = 0; if (card || open()) V.redrawAll(); }; setTimeout(look, 60); };
