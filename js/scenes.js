@@ -67,7 +67,7 @@ V.dayScene = (sec, o = {}) => { if (!sec) return; DAY.sec = sec; DAY.o = o; cons
   const eye = new IntersectionObserver(q => { if (q[0].isIntersecting) { DAY.t0 ||= now(); eye.disconnect(); } }, { threshold: .35 }); eye.observe($('.day', sec)); };
 
 /* ==== a scene that stays while the page is scrolled: how far somebody is in it, from 0 to 1 ==== */
-const PINS = []; let pq = 0; const pins = () => { pq = 0; const top = 0; for (const p of PINS) { const r = p.el.getBoundingClientRect(); if (r.bottom < -400 || r.top > innerHeight + 400) { if (!p.off) { p.off = true; p.out?.(); } continue; } p.off = false; p.f(clamp((top - r.top) / Math.max(1, r.height - p.hold.offsetHeight)), r); } }, roll = () => { if (!pq) pq = requestAnimationFrame(pins); };
+const PINS = []; let pq = 0; const pins = () => { pq = 0; const top = 0; for (const p of PINS) { const r = p.el.getBoundingClientRect(); if (r.bottom < -400 || r.top > innerHeight + 400) { if (!p.off) { p.off = true; p.out?.(); } continue; } p.off = false; const u = clamp((top - r.top) / Math.max(1, r.height - p.hold.offsetHeight)); p.f(u, r); if ((V.soft || calm) && u !== p.u) { p.u = u; p.hold.querySelectorAll('canvas').forEach(c => V.byHand(c)); } } }, roll = () => { if (!pq) pq = requestAnimationFrame(pins); };
 const pin = p => { if (!PINS.length) { addEventListener('scroll', roll, { passive: true }); addEventListener('resize', roll); } PINS.push(p); roll(); };
 
 /* ==== the place: the roofs of the factory, from the afternoon into the night. The page is the clock: the hour, the light, the tower and the sentence follow it ==== */
