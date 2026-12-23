@@ -58,8 +58,8 @@
 .how1{padding:clamp(44px,9svh,96px) var(--m) clamp(20px,4svh,44px)}
 .how1 p{font-size:clamp(24px,2.35vw,42px);line-height:1.2;letter-spacing:-.024em;max-width:24em;text-wrap:balance}
 /* with a basket in the head the menu takes the words in a little sooner */
-@media (min-width:861px) and (max-width:1020px){.has-cart .head :is(nav,.tongue){display:none}.has-cart .head .open-menu{display:block}.has-cart .head .logo{margin-right:auto}}
-@media (min-width:861px) and (max-width:1140px){.has-cart:lang(de) .head :is(nav,.tongue){display:none}.has-cart:lang(de) .head .open-menu{display:block}.has-cart:lang(de) .head .logo{margin-right:auto}}
+@media (min-width:861px) and (max-width:1020px){.has-cart .head :is(nav,.tongue){display:none}.has-cart .head .open-menu{display:flex}.has-cart .head .logo{margin-right:auto}}
+@media (min-width:861px) and (max-width:1140px){.has-cart:lang(de) .head :is(nav,.tongue){display:none}.has-cart:lang(de) .head .open-menu{display:flex}.has-cart:lang(de) .head .logo{margin-right:auto}}
 
 /* ---- the basket in the head and at the foot of the phone ---- */
 .head .basket1{display:flex;align-items:center;gap:10px;margin-right:calc(clamp(16px,1.9vw,32px)*-1 + 10px);background:none;color:inherit;box-shadow:inset 0 0 0 2px currentColor}

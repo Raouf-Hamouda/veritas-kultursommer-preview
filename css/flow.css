@@ -13,46 +13,32 @@
 .last2 .form{position:relative;z-index:2;width:min(44%,680px);margin:0 0 0 var(--m);display:flex;flex-direction:column;gap:clamp(16px,2.7svh,28px)}
 .last2 .form h2{font-size:clamp(28px,min(3vw,5.8svh),54px)}
 
-/* ---- the foot: the sky of this hour with the power house in it, whose foot goes down into the dark; under it the logo as wide as the page, the address and every way of the site ---- */
-.end{position:relative;margin:0;padding:0;background:#000;color:#fff;--soft:#b9b5cc;--rule:#3b3650;overflow:hidden;overflow:clip}
-.end .band{position:relative;height:clamp(560px,132svh,1340px);overflow:hidden;overflow:clip}
+/* ---- the foot is one window: the sky of this hour with the power house in it, right under it the logo as wide as the page, and five short columns of three lines ---- */
+.end{position:relative;display:grid;min-height:140svh;transition:padding-bottom .5s var(--out);margin:0;padding:0;background:#000;color:#fff;--soft:#b9b5cc;--rule:#3b3650;overflow:hidden;overflow:clip}
+.end .band{position:absolute;inset:0;overflow:hidden;overflow:clip}
 .end .band canvas{position:absolute;inset:0;width:100%;height:100%}
 .top0,.day0,.night0{position:absolute;left:0;right:0;visibility:hidden;pointer-events:none}
-.top0{top:0;height:12%}.day0{top:12%;height:50%}.night0{top:62%;bottom:0}
-.band.dark .top0{display:none}.band.live .top0{display:block}.band.dark .day0{top:18%;height:44%}
-.end .name1{display:block;margin:clamp(20px,4svh,50px) var(--m) clamp(46px,8.5svh,96px)}
+.top0{top:0;height:12%}.day0{top:12%;height:38%}.night0{top:50%;bottom:0}
+.band.dark .top0{display:none}.band.live .top0{display:block}.band.dark .day0{top:18%;height:32%}
+.end .in{position:relative;align-self:end;padding:0 var(--m) clamp(22px,3.4svh,38px)}
+.end .name1{display:block;margin:0 0 clamp(24px,4.4svh,44px)}
 .end .name1 canvas{display:block;width:100%;height:auto}
-/* under the logo: the seven pages of the menu in one line, as wide as the logo; under them the smaller pages on the left and the ways to write on the right; last the address and the legal pages */
-.end .in{--em7:39;display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:baseline;gap:0 var(--g);padding:0 var(--m) clamp(16px,2vw,28px)}
-:lang(de)>body .end .in{--em7:44}
-.end .ways{grid-column:1/-1;display:flex;flex-wrap:wrap;justify-content:space-between;align-items:baseline;gap:0 3em;font-size:clamp(17px,1.24vw,20px)}
-.end .ways a{text-decoration:none;white-space:nowrap}
-.end .big1{flex:0 0 100%;display:flex;justify-content:space-between;align-items:baseline;padding-bottom:clamp(14px,2.4svh,26px);font:400 min(calc((100vw - 2*var(--m))/var(--em7)),48px)/1 VAC,serif;text-transform:uppercase}
-.end .big1 a{padding:.2em 0 .14em}
-.end :is(.more1,.out1){display:flex;flex-wrap:wrap;gap:0 1.5em}
-.end :is(.more1,.out1) a{padding:6px 0;line-height:1.35}
-.end .who1{margin:0;padding:clamp(34px,6.4svh,70px) 0 0;font-size:var(--low);line-height:1.5;color:var(--soft)}
-.end .who1 i{font-style:normal}
-.end .legal{display:flex;flex-wrap:wrap;gap:0 clamp(20px,2vw,34px);font-size:var(--low);color:var(--soft)}
-.end .legal :is(a,button){padding:7px 0;text-decoration:none}
-@media (hover:hover){.end :is(.ways,.legal) :is(a,button):hover{text-decoration:underline;text-decoration-thickness:2px;text-underline-offset:.24em}}
-@media (max-width:719px),(max-width:1100px) and (orientation:portrait){
-  .end .band{height:104svh}
-  .end .name1{margin:10px var(--m) 26px}
-}
-/* in a narrow window the seven pages stand one under the other, as in the menu; the smaller pages on the left and the ways to write on the right */
+.end .five{display:flex;justify-content:space-between;gap:0 28px;font-size:clamp(17px,1.24vw,20px);line-height:1.6}
+.end .five>*{display:flex;flex-direction:column;align-items:flex-start;margin:0;font-style:normal;white-space:nowrap}
+.end .five .legal{color:var(--soft)}
+.end .five :is(a,button){position:relative;font:inherit;color:inherit;text-align:left;text-decoration:none;padding:0}
+.end .five :is(a,button)::after{content:"";position:absolute;left:0;right:0;bottom:.08em;height:2px;background:currentColor;scale:0 1;transform-origin:100% 0;transition:scale .5s var(--out)}
+@media (hover:hover){.end .five :is(a,button):hover::after{scale:1 1;transform-origin:0 0}}
+@media (max-width:1180px) and (min-width:901px){.end .five{font-size:15.5px;gap:0 16px}}
+/* in a narrow window two columns, and the legal pages in one line */
 @media (max-width:900px),(max-width:1100px) and (orientation:portrait){
-  .end .in{display:block;padding-bottom:12px}
-  .end .ways{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 var(--g);font-size:19px}
-  .end .big1{grid-column:1/-1;flex-direction:column;padding-bottom:18px;font-size:clamp(28px,8vw,38px)}
-  .end .big1 a{padding:.24em 0 .16em}
-  .end :is(.more1,.out1){flex-direction:column;flex-wrap:nowrap}
-  .end :is(.more1,.out1) a{padding:8px 0;white-space:normal}
-  .end .nb{white-space:nowrap}
-  .end .who1{padding:26px 0 6px}.end .who1 i{display:block;font-size:0}
-  .end .legal{gap:0 26px}.end .legal :is(a,button){padding:11px 0}
+  .end{min-height:132svh}
+  .end .in{padding-bottom:10px}
+  .end .name1{margin-bottom:16px}
+  .end .five{display:grid;grid-template-columns:auto auto;grid-template-rows:auto auto auto;grid-auto-flow:column;justify-content:space-between;gap:12px 18px;font-size:clamp(15.5px,4.1vw,19px);line-height:1.3}
+  .end .five>* :is(a,button){padding:clamp(6px,.95svh,9px) 0}
+  .end .five .legal{grid-area:3/1/4/3;flex-direction:row;gap:0 28px;font-size:16px}
 }
-@media (max-width:400px){.end .ways{font-size:17px}}
 @media (max-width:860px){
   .last2 .form{width:min(62%,560px)}
 }
@@ -64,7 +50,7 @@
 }
 
 /* what lies over the foot of the window never hides the last lines of the page */
-@media (max-width:860px){:root.has-stick .end{padding-bottom:calc(92px + env(safe-area-inset-bottom))}:root.asks .end{padding-bottom:96px}:root.has-stick.asks .end{padding-bottom:calc(166px + env(safe-area-inset-bottom))}}
+@media (max-width:860px){:root.asks .end{padding-bottom:96px}}
 @media (min-width:861px){:root.asks .end{padding-bottom:84px}.choice{max-width:calc((100vw - 2*var(--m))/3 - 14px)}}
 
 /* ---- the lines of the programme on a white page ---- */
@@ -76,7 +62,7 @@
 .choice p a{white-space:nowrap}
 .choice div{display:grid;grid-template-columns:1fr 1fr;gap:8px;flex:none}
 .choice .btn{height:42px;min-height:0;padding:0 18px;font-size:16px;background:#000;color:#fff;white-space:nowrap}
-@media (max-width:860px){.choice{left:0;right:0;bottom:0;justify-content:space-between;padding:10px var(--m)}.has-stick .choice{bottom:72px}.choice .btn{height:44px;padding:0 16px}}
+@media (max-width:860px){.choice{left:0;right:0;bottom:0;justify-content:space-between;padding:10px var(--m)}.stick.here~.choice.here{transform:translateY(-72px)}.choice .btn{height:44px;padding:0 16px}}
 .legal button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:pointer}
 /* ==== a page that opens with a photograph: it fills the window, its foot goes into the dark, and out of the dark comes the white of the page ==== */
 .duo.top1{--pass:clamp(250px,52svh,540px);display:block;position:relative;height:calc(var(--win) + var(--pass));padding:0;overflow:hidden;background:#fff;color:#fff}

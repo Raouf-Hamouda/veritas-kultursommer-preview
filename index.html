@@ -23,28 +23,30 @@
 <link rel="preload" href="fonts/VACCapitals-Bold.woff2" as="font" type="font/woff2" crossorigin>
 <script>if(!document.referrer.startsWith(location.origin)&&/^de\b/i.test(navigator.language))location.replace("de/"+location.hash)</script>
 <link rel="preload" href="img/tower-tall.webp" as="image">
-<link rel="stylesheet" href="css/site.css?v=231904">
-<link rel="stylesheet" href="css/scenes.css?v=231904">
-<link rel="stylesheet" href="css/pages.css?v=231904">
-<link rel="stylesheet" href="css/flow.css?v=231904">
-<link rel="stylesheet" href="css/home.css?v=231904">
-<link rel="stylesheet" href="css/rent.css?v=231904">
-<script src="js/letters.js?v=231904" defer></script>
-<script src="js/light.js?v=231904" defer></script>
-<script src="js/identity.js?v=231904" defer></script>
-<script src="js/glow.js?v=231904" defer></script>
-<script src="data/drawings.js?v=231904" defer></script>
-<script src="data/festival.js?v=231904" defer></script>
-<script src="js/site.js?v=231904" defer></script>
-<script src="js/turn.js?v=231904" defer></script>
-<script src="js/more.js?v=231904" defer></script>
-<script src="js/scenes.js?v=231904" defer></script>
-<script src="js/flow.js?v=231904" defer></script>
-<script src="js/pages.js?v=231904" defer></script>
-<script src="js/home.js?v=231904" defer></script>
-<script src="js/rent.js?v=231904" defer></script>
-<script src="js/opening.js?v=231904" defer></script>
-<script src="js/forms.js?v=231904" defer></script>
+<link rel="stylesheet" href="css/site.css?v=231928">
+<link rel="stylesheet" href="css/scenes.css?v=231928">
+<link rel="stylesheet" href="css/pages.css?v=231928">
+<link rel="stylesheet" href="css/flow.css?v=231928">
+<link rel="stylesheet" href="css/home.css?v=231928">
+<link rel="stylesheet" href="css/rent.css?v=231928">
+<script src="js/letters.js?v=231928" defer></script>
+<script src="js/light.js?v=231928" defer></script>
+<script src="js/identity.js?v=231928" defer></script>
+<script src="js/glow.js?v=231928" defer></script>
+<script src="js/glass.js?v=231928" defer></script>
+<script src="data/drawings.js?v=231928" defer></script>
+<script src="data/festival.js?v=231928" defer></script>
+<script src="js/site.js?v=231928" defer></script>
+<script src="js/turn.js?v=231928" defer></script>
+<script src="js/more.js?v=231928" defer></script>
+<script src="js/scenes.js?v=231928" defer></script>
+<script src="js/flow.js?v=231928" defer></script>
+<script src="js/menu.js?v=231928" defer></script>
+<script src="js/pages.js?v=231928" defer></script>
+<script src="js/home.js?v=231928" defer></script>
+<script src="js/rent.js?v=231928" defer></script>
+<script src="js/opening.js?v=231928" defer></script>
+<script src="js/forms.js?v=231928" defer></script>
 <script>try{if(!sessionStorage.getItem('seal')&&!location.hash&&!matchMedia('(prefers-reduced-motion:reduce)').matches){document.documentElement.classList.add('opening');setTimeout(function(){document.documentElement.classList.remove('opening')},6500)}}catch(e){}</script>
 </head>
 <body data-page="home">
@@ -64,20 +66,20 @@
   <button class="find" type="button" aria-haspopup="dialog">Search</button>
   <a class="tongue" href="de/" lang="de" hreflang="de" aria-label="Deutsch">DE</a>
   <a class="btn" href="tickets/">Tickets</a>
-  <button class="open-menu" type="button" aria-haspopup="dialog">Menu</button>
+  <button class="open-menu" type="button" aria-haspopup="dialog"><span class="wd">Menu</span><span class="st12" aria-hidden="true"></span></button>
 </header>
 <dialog class="sheet" aria-label="Menu">
-  <div class="sky4" aria-hidden="true"><canvas></canvas></div>
-  <div class="bar"><a class="logo" href="./" aria-label="VERITAS Arts &amp; Culture, home"><svg aria-hidden="true"><use href="#logo"/></svg></a><button type="button">Close</button></div>
+  <canvas class="sky4" aria-hidden="true"></canvas>
+  <div class="bar"><a class="logo" href="./" aria-label="VERITAS Arts &amp; Culture, home"><svg aria-hidden="true"><use href="#logo"/></svg></a><button class="open-menu" type="button" aria-label="Close"><span class="wd" aria-hidden="true"><i>Menu</i><i>Close</i></span><span class="st12" aria-hidden="true"></span></button></div>
   <nav aria-label="Menu">
-    <a href="programme/">Programme</a>
-    <a href="exhibitions/">Exhibitions</a>
-    <a href="visit/">Visit</a>
-    <a href="take-part/">Take part</a>
-    <a href="spaces/">Rent a space</a>
-    <a href="shop/">Shop</a>
-    <a href="tickets/">Tickets</a>
-    <div class="less"><button class="find" type="button">Search</button><a href="students/">Students</a><a href="badge/">Badge</a><a href="park/">The Park</a><a class="tongue" href="de/" lang="de" hreflang="de">Deutsch</a></div>
+    <a data-k="programme" href="programme/"><b>Programme</b><span>Every day, from ten to midnight</span></a>
+    <a data-k="exhibitions" href="exhibitions/"><b>Exhibitions</b><span>Three exhibitions, every day</span></a>
+    <a data-k="visit" href="visit/"><b>Visit</b><span>An hour by train from Berlin or Hamburg</span></a>
+    <a data-k="part" href="take-part/"><b>Take part</b><span>Open call for the first summer</span></a>
+    <a data-k="spaces" href="spaces/"><b>Rent a space</b><span>Studios, halls and open-air festivals</span></a>
+    <a data-k="shop" href="shop/"><b>Shop</b><span>Bags, posters and notebooks</span></a>
+    <a data-k="tickets" href="tickets/"><b>Tickets</b><span>One event or all seven days</span></a>
+    <div class="less"><button class="find" type="button">Search</button><a href="artists/">Artists</a><a href="park/">The Park</a><a href="press/">Press</a><a href="students/">Students</a><a href="badge/">Badge</a><a href="./#news">News</a><a class="tongue" href="de/" lang="de" hreflang="de">Deutsch</a></div>
   </nav>
 </dialog>
 
@@ -252,15 +254,15 @@
 
 <footer class="end black" data-paper="black">
   <div class="band" aria-hidden="true"><canvas data-piece="site.eve"></canvas></div>
-  <a class="name1" href="./" aria-label="VERITAS Arts &amp; Culture, home"><canvas data-piece="site.foot" aria-hidden="true"></canvas></a>
   <div class="in">
-    <nav class="ways" aria-label="All pages">
-      <div class="big1"><a href="programme/">Programme</a><a href="exhibitions/">Exhibitions</a><a href="visit/">Visit</a><a href="take-part/">Take part</a><a href="spaces/">Rent a space</a><a href="shop/">Shop</a><a href="tickets/">Tickets</a></div>
-      <div class="more1"><a href="artists/">Artists</a><a href="park/">The Park</a><a href="press/">Press</a><a href="students/">Students</a><a href="badge/">Badge</a><a href="./#news">News by <span class="nb">e-mail</span></a></div>
-      <div class="out1"><a href="mailto:contact@veritas-park.eu">Write to us</a><a href="https://www.instagram.com/veritas.park/" target="_blank" rel="noopener">Instagram</a><a href="https://www.linkedin.com/company/veritaspark/" target="_blank" rel="noopener">LinkedIn</a><a href="https://veritas-park.eu" target="_blank" rel="noopener">veritas-park.eu</a></div>
-    </nav>
-    <p class="who1">VERITAS Park<i>, </i>Bad Wilsnacker Straße 48<i>, </i>19322 Wittenberge</p>
-    <div class="legal"><a href="imprint.html">Imprint</a><a href="privacy.html">Privacy</a></div>
+    <a class="name1" href="./" aria-label="VERITAS Arts &amp; Culture, home"><canvas data-piece="site.foot" aria-hidden="true"></canvas></a>
+    <div class="five">
+      <address><a href="https://veritas-park.eu" target="_blank" rel="noopener">VERITAS Park</a><a href="visit/" aria-label="Bad Wilsnacker Straße 48, How to get here">Bad Wilsnacker Straße 48</a><a href="visit/" aria-label="19322 Wittenberge, How to get here">19322 Wittenberge</a></address>
+      <div><a href="mailto:contact@veritas-park.eu">contact@veritas-park.eu</a><a href="https://www.instagram.com/veritas.park/" target="_blank" rel="noopener">Instagram</a><a href="https://www.linkedin.com/company/veritaspark/" target="_blank" rel="noopener">LinkedIn</a></div>
+      <nav aria-label="More pages"><a href="artists/">Artists</a><a href="park/">The Park</a><a href="press/">Press</a></nav>
+      <nav aria-label="More pages, 2"><a href="students/">Students</a><a href="badge/">Badge</a><a href="./#news">News by <span class="nb">e-mail</span></a></nav>
+      <div class="legal"><a href="imprint.html">Imprint</a><a href="privacy.html">Privacy</a></div>
+    </div>
   </div>
 </footer>
 </body>
