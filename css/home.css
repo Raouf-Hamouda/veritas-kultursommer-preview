@@ -5,7 +5,7 @@
 [data-page=home] .scene .hd3 h2 b{font-size:clamp(48px,4.6vw,84px)}
 
 /* ---- the opening: the sky goes on under the horizon and melts into the page ---- */
-.first{position:relative;display:block;height:auto;min-height:0;max-height:none;padding-bottom:clamp(150px,32svh,360px);background:linear-gradient(#8e7ffd,#c9c2fb 26%,#e4e2f6 40%,#ffe9e1 52%,#ff6633 68%,#ffb9a0 82%,#fff 96%)}
+.first{position:relative;display:block;height:auto;min-height:0;max-height:none;padding-bottom:clamp(120px,22svh,240px);background:linear-gradient(#8e7ffd,#c9c2fb 26%,#e4e2f6 40%,#ffe9e1 52%,#ff6633 68%,#ffb9a0 82%,#fff 96%)}
 .first>canvas.sky{position:absolute;inset:0;height:100%}
 .first .open{position:relative;height:clamp(436px,calc(100svh - 124px),1116px);background:none}
 .first .now{color:var(--ink);background:none;height:124px}

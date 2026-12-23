@@ -41,3 +41,6 @@ main:has(.last2)+.end .band{display:none}
   .end .band img.pw{width:112%;height:auto}
   .end .name1{margin:26px var(--m) 34px}
 }
+
+/* nothing of the evening may stick out of the page */
+.end .band{overflow:hidden;overflow:clip;aspect-ratio:auto;width:auto;min-width:0;max-width:100%}

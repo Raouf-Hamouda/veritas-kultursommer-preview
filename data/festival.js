@@ -36,9 +36,10 @@ shop: [
   { id: 'books', price: 36, light: 4, pic: 'obj/books.webp', name: ['Notebooks', 'Notizbücher'], text: ['Twelve, one for each hour from noon to midnight.', 'Zwölf, eines für jede Stunde von Mittag bis Mitternacht.'] },
   { id: 'camera', price: 24, light: 2, pic: 'obj/camera.webp', name: ['Camera', 'Kamera'], text: ['Thirty-six pictures. We develop them at the festival.', 'Sechsunddreißig Bilder. Wir entwickeln sie auf dem Festival.'] },
   { id: 'scarf', price: 29, light: 'dusk', pic: 'obj/scarf.webp', name: ['Scarf', 'Tuch'], text: ['Black, with twelve arcs of light.', 'Schwarz, mit zwölf Bögen aus Licht.'] },
-  { id: 'disc', price: 6, light: 3, pic: 'obj/disc.webp', name: ['Programme disc', 'Programm­scheibe'], text: ['Turn it to the hour, and the window says what is on.', 'Drehen Sie sie auf die Stunde, und das Fenster zeigt, was läuft.'] },
+  { id: 'disc', gift: true, light: 3, pic: 'obj/disc.webp', name: ['Programme disc', 'Programm­scheibe'], text: ['Turn it to the hour, and the window says what is on.', 'Drehen Sie sie auf die Stunde, und das Fenster zeigt, was läuft.'] },
   { id: 'pins', price: 14, light: 5, pic: 'obj/pins.webp', name: ['Pins', 'Buttons'], text: ['Thirteen on one card, one for each discipline.', 'Dreizehn auf einer Karte, einer für jede Sparte.'] },
   { id: 'stickers', price: 4, light: 'back', pic: 'obj/stickers.webp', name: ['Stickers', 'Aufkleber'], text: ['One sheet with all the signs of the festival.', 'Ein Bogen mit allen Zeichen des Festivals.'] },
+  { id: 'stamps', price: 5, light: 3, canvas: 'site.stamp', name: ['Stamps', 'Briefmarken'], text: ['Ten on a sheet, 25 mm wide.', 'Zehn auf einem Bogen, 25 mm breit.'] },
   { id: 'tape', price: 7, light: 0, pic: 'obj/tape.webp', name: ['Tape', 'Klebeband'], text: ['50 mm wide, for boxes, floors and posters without a nail.', '50 mm breit, für Kisten, Böden und Plakate ohne Nagel.'] }
 ],
 

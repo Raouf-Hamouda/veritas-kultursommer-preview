@@ -34,11 +34,11 @@ $$('.logo,.name1').forEach(a => a.addEventListener('pointerenter', e => { if (e.
 
 /* ---- once in a visit the seal opens the site: it unrolls and becomes the logo, then the sun comes up behind the name ---- */
 const seal = { on: false, t0: 0 }; try { seal.on = page === 'home' && !calm && !location.hash && !document.hidden && (X.opt('seal') || !sessionStorage.getItem('seal')); sessionStorage.setItem('seal', '1'); } catch (e) {}
-if (seal.on) { root.classList.add('opening'); const E = ['pointerdown', 'wheel', 'keydown', 'touchmove', 'scroll'], skip = () => { for (const e of E) removeEventListener(e, skip); if (!seal.on) return; seal.on = false; sun.t0 = now() - 9; root.classList.remove('opening'); V.rise = null; }; for (const e of E) addEventListener(e, skip, { passive: true }); V.begin = () => setTimeout(skip, 5200); }
-V.opening = (s, sky, P) => { if (!seal.on) return 1; const n = now(); if (!seal.t0) { seal.t0 = n; sun.t0 = n + 1.35; } const t = n - seal.t0, p = seg(t, .7, 2.9);
-  if (t > 4.4) { seal.on = false; V.rise = null; root.classList.remove('opening'); return 1; } V.rise = i => 1 - io(seg(t, 2 + i * .045, 2.9 + i * .045));
-  if (p < 1) { const h = narrow.matches ? clamp(VW() * .08, 26, 32) : 36, l = { h, u: h / 4, x: P.M, y: (HEAD() - h) / 2, w: V.lineW(h) }, col = V.mixHex(ink(sky, .5), ink(sky, 38 / P.H), io(seg(p, .2, .8))); s.group(null, () => V.spool(s, p, l, col, { R0: Math.min(P.W, P.H) * .31 }), io(seg(t, 0, .6))); s.flush(); } else root.classList.add('opened');
-  return seg(t, 1.9, 3.7); };
+if (seal.on) { root.classList.add('opening'); const E = ['pointerdown', 'wheel', 'keydown', 'touchmove', 'scroll'], skip = () => { for (const e of E) removeEventListener(e, skip); if (!seal.on) return; seal.on = false; sun.t0 = now() - 9; root.classList.remove('opening'); V.rise = null; }; for (const e of E) addEventListener(e, skip, { passive: true }); V.begin = () => setTimeout(skip, 4600); } else root.classList.remove('opening');
+V.opening = (s, sky, P) => { if (!seal.on) return 1; const n = now(); if (!seal.t0) { seal.t0 = n; sun.t0 = n + .45; } const t = n - seal.t0, p = seg(t, .7, 2.1);
+  if (t > 3.4) { seal.on = false; V.rise = null; V.sunIn = 1; root.classList.remove('opening'); return 1; } V.sunIn = seg(t, 1.9, 2.7); V.rise = i => 1 - io(seg(t, 1.8 + i * .035, 2.65 + i * .035));
+  if (p < 1) { const h = narrow.matches ? clamp(VW() * .08, 26, 32) : 36, l = { h, u: h / 4, x: P.M, y: (HEAD() - h) / 2, w: V.lineW(h) }, col = V.mixHex(ink(sky, .5), ink(sky, 38 / P.H), io(seg(p, .2, .8))); const h0 = s.h; s.h = Math.min(h0, root.clientHeight); s.group(null, () => V.spool(s, p, l, col, { R0: Math.min(P.W, P.H) * .31 }), io(seg(t, 0, .4))); s.flush(); s.h = h0; } else root.classList.add('opened');
+  return seg(t, 1.8, 3.2); };
 
 /* ---- the countdown: one heavy mark for each month that is left, and the second runs through the fine ones ---- */
 const left = V.left = () => { const [y, m, d] = (F.opens || '2027-05').split('-').map(Number), [a, b, c] = X.berlin().day.split('-').map(Number); if (d) { const n = Math.round((Date.UTC(y, m - 1, d) - Date.UTC(a, b - 1, c)) / 864e5); if (n <= 60) return { n, days: true }; } return { n: y * 12 + m - a * 12 - b }; };

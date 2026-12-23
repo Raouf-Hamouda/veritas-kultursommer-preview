@@ -651,6 +651,8 @@ dialog.finder[open]{animation:down .45s var(--out)}
 
 /* ---- the name of a discipline in the logo ---- */
 .said text{font-family:Sans,sans-serif;font-weight:500;font-size:16.67px;letter-spacing:-.02em}
+.opening:not(.opened) :is(.head .logo,.head nav,.head .tongue,.head .find,.head .btn,.head .open-menu,.hours,.now){transition:none!important}
+.opening .now{opacity:0}.now{transition:opacity .6s}.opening.opened .now{opacity:1}
 .opening .head .logo,.opening .head nav,.opening .head .tongue,.opening .head .find,.opening .head .btn,.opening .head .open-menu,.opening .hours{opacity:0}
 .opened .head .logo{opacity:1}
 .head .logo,.head nav,.head .tongue,.head .find,.head .btn,.head .open-menu,.hours{transition:opacity .5s}
