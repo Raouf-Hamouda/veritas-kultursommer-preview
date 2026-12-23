@@ -26,4 +26,4 @@ const a0 = PAGE.artists; PAGE.artists = () => { a0(); const sec = $('.cast1'), u
   /* where the light stays at the top, the name just under it is the one it belongs to */
   const held = matchMedia('(max-width:860px)'); let q = 0; addEventListener('scroll', () => { if (!held.matches || q) return; q = requestAnimationFrame(() => { q = 0; if (!cv._vis) return; const y = cv.getBoundingClientRect().bottom - 6; L.forEach(e => { const o = clamp((e.getBoundingClientRect().top - y + 16) / 22), v = o > .99 ? '' : o.toFixed(2); if (e._o1 !== v) e.style.opacity = e._o1 = v; }); const li = L.find(e => { const b = e.getBoundingClientRect(); return b.top + b.height * .5 > y; }); if (li && L[0].getBoundingClientRect().top < innerHeight * .8) show(li); }); }, { passive: true }); };
 })();
-;window.VACV&&VACV('240021',document.currentScript);
+;window.VACV&&VACV('240027',document.currentScript);

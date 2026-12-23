@@ -35,7 +35,10 @@
 @media (hover:hover){.lines .lb .tk:hover i{background:var(--q)}.lines .lb .tk:hover i b{color:var(--p)}}
 .lines.mid .la .wh{left:var(--x);top:calc(var(--c)/2 + 8px);height:22px}
 .lines.small .la .wh{left:var(--x);top:35px;height:20px;font-size:14px}
-.lines .ac{margin-right:.28em}.lines.mid .un{width:auto;right:calc(var(--m) + 250px)}
+.lines .ac{margin-right:.28em}.lines .la u+.ac,.lines.flat .lb u+.ac{margin-left:.28em}
+/* on the page of an artist the list does not say the name again, and in a narrow line with a date there is no room for it */
+[data-page=artists] .lines .ac,.lines.dated.small .ac{display:none}
+.lines.mid .un{width:auto;right:calc(var(--m) + 250px)}
 @media (max-width:385px){.lines.small .la .ac{display:none}}
 .lines.small .la .by{top:35px;bottom:auto}.lines.small .la .eu{font-size:15px;line-height:20px;font-weight:600}.lines.flat.small .la .eu{top:35px;height:20px;font-size:15px}
 .lines.small .la .tk{display:none}
@@ -130,7 +133,7 @@
 .lines.flat.even .tk i{height:2px;bottom:0}.lines.even .tk i b{display:none}
 .lines.flat.even .lb .tk{color:var(--i2)}.lines.flat.even .lb .tk i{background:var(--i2)}
 .lines.flat.even .wh{left:52%}
-.lines u{text-decoration:none}.lines .s1,.lines.small .w1{display:none}.lines.small .s1{display:inline}
+.lines u{text-decoration:none}.lines .s1,.lines.small .w1{display:none}.lines.small .s1{display:inline}.cm{text-decoration:none}.lines .sh1 .w1,.lines .sh2 .wh i u,.lines .sh3 .wh :is(i,.cm){display:none}.lines .sh1 .s1{display:inline}
 .lines.flat.even:is(.tight,.small) .tk{display:none}
 .lines.flat.even.tight .la .by,.lines.flat.even.tight .lb .by{grid-template-columns:auto}
 /* in a narrow window: the name, and under it the place on the left and the price on the right */
