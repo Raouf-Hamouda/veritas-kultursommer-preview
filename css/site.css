@@ -23,6 +23,8 @@
 }
 *{box-sizing:border-box;margin:0;padding:0}
 html{background:var(--paper);color:var(--ink);-webkit-text-size-adjust:100%;text-size-adjust:100%;scroll-behavior:smooth;scroll-padding-top:var(--bar)}
+/* the page ends where it ends: nothing is pulled out beyond its first and its last line */
+html,body{overscroll-behavior:none}
 body{font:400 var(--txt)/1.42 Sans,system-ui,sans-serif;letter-spacing:-.01em;overflow-x:clip;-webkit-font-smoothing:antialiased;text-rendering:optimizeLegibility}
 canvas,img,svg{display:block}
 canvas{width:100%}
