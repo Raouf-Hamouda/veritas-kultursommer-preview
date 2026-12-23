@@ -6,41 +6,53 @@
 .scene>.dawn,.scene>.dusk{position:absolute;left:0;right:0;pointer-events:none;visibility:hidden}
 .scene>.dawn{top:0}.scene>.dusk{bottom:0}
 
-/* ---- the evening: news by e-mail in the last white of the page, then the light goes down over the power house ---- */
-.last2{--eve:clamp(560px,132svh,1340px);overflow:hidden;padding:clamp(100px,18svh,200px) 0 var(--eve)}
+/* ---- news by e-mail in the last white of the page ---- */
+.last2{overflow:hidden;padding:clamp(100px,18svh,200px) 0 clamp(50px,9svh,110px)}
 .last2 .fest{position:absolute;z-index:1;right:var(--m);top:clamp(70px,13svh,150px);width:min(56%,110svh);transform:translateX(16%)}
 .last2 .fest canvas{aspect-ratio:1448/760}
 .last2 .form{position:relative;z-index:2;width:min(44%,680px);margin:0 0 0 var(--m);display:flex;flex-direction:column;gap:clamp(16px,2.7svh,28px)}
 .last2 .form h2{font-size:clamp(28px,min(3vw,5.8svh),54px)}
 
-.top0,.day0,.night0{position:absolute;left:0;right:0;visibility:hidden;pointer-events:none}
-.band .top0{top:0;height:12%}.band.dark .top0,.last2 .top0{display:none}.band .day0{top:12%;height:50%}.band.dark .day0{top:18%;height:44%}.band .night0{top:62%;bottom:0}
-.last2 .day0{bottom:calc(var(--eve)*.5);height:calc(var(--eve)*.32)}.last2 .night0{bottom:0;height:calc(var(--eve)*.5)}
-
-/* ---- the foot: the evening with the power house, then the logo as wide as the page ---- */
-.end{display:flow-root}
-.end .band{height:clamp(560px,132svh,1340px)}
-.end .band::after{content:none}
-main:has(.last2)+.end .band{display:none}
-.end .name1{display:block;margin:clamp(44px,8svh,90px) var(--m) clamp(46px,8.5svh,96px)}
-.end .name1 canvas{display:block;position:static;width:100%;height:auto}
-.end .in{padding-top:0}
-.end .who1{grid-column:1/span 4;font-size:var(--low);line-height:1.5;color:var(--soft)}
-.end .ways{grid-column:5/-1}
+/* ---- the foot: the sky of this hour from edge to edge. In it stand the logo, as wide as the page, and every way of the site; the power house stands on its lawn at the very end. The last window shows all of it ---- */
+.end{--pass:clamp(150px,34svh,340px);position:relative;overflow:hidden;overflow:clip;box-sizing:border-box;display:grid;grid-template-columns:minmax(0,1fr);grid-template-rows:auto auto 1fr auto auto;justify-items:start;min-height:calc(var(--pass) + max(100svh,600px));margin:0;padding:calc(var(--pass) + clamp(84px,13.4svh,120px)) var(--m) clamp(14px,3svh,28px);color:#000}
+.end .band{position:absolute;inset:0;grid-area:auto;height:auto;overflow:hidden;overflow:clip}
+.end .band canvas{position:absolute;inset:0;width:100%;height:100%}
+.top0,.day0{position:absolute;left:0;right:0;visibility:hidden;pointer-events:none}
+.top0{top:0;height:12%}.band.dark .top0{display:none}.day0{top:12%;bottom:0}
+.end .in{display:contents}
+.end :is(.name1,.ways,.who1,.legal){position:relative;z-index:1}
+.end .name1{grid-row:1;display:block;width:min(100%,171svh)}
+.end .name1 canvas{display:block;width:100%;height:auto}
+.end .ways{grid-row:2;display:grid;grid-template-columns:repeat(3,max-content);gap:clamp(12px,2.2svh,22px) clamp(28px,3.2vw,64px);margin-top:clamp(22px,4.4svh,52px);font-size:clamp(18px,1.34vw,22px)}
+.end .ways div:nth-child(-n+2){grid-row:1/span 2}
+.end .ways div:nth-child(3){grid-area:1/3}
+.end .ways div:nth-child(4){grid-area:2/3}
+.end .ways a{display:block;width:max-content;max-width:100%;padding:4px 0;line-height:1.35;text-decoration:none}
+.end .who1{grid-row:4;font-size:var(--low);line-height:1.42}
+.end .legal{grid-row:5;display:flex;flex-wrap:wrap;gap:0 clamp(20px,2vw,34px);font-size:var(--low)}
+.end .legal :is(a,button){padding:7px 0;text-decoration:none}
+.end :is(.ways a,.who1,.legal a,.legal button){transition:color .5s}
+@media (hover:hover){.end :is(.ways,.legal) :is(a,button):hover{text-decoration:underline;text-decoration-thickness:2px;text-underline-offset:.24em}}
+@media (max-width:860px),(max-width:1100px) and (orientation:portrait){
+  .end{--hw:1.12;grid-template-rows:none;min-height:0;padding:calc(var(--pass)*.86) var(--m) calc(100vw*var(--hw)*.585 + 18px)}
+  .end :is(.name1,.ways,.who1,.legal){grid-row:auto}
+  .end .name1{width:100%}
+  .end .ways{grid-template-columns:repeat(2,minmax(0,1fr));width:100%;margin-top:34px;gap:20px var(--g);font-size:19px}
+  .end .ways div:nth-child(n){grid-area:auto}
+  .end .ways a{padding:7px 0}
+  .end .who1{margin-top:28px}
+  .end .legal{gap:0 26px}
+}
 @media (max-width:860px){
   .last2 .form{width:min(62%,560px)}
 }
 @media (max-width:719px){
   :root{--air:86px;--win:max(100svh,520px)}
-  .last2{--eve:104svh;padding-top:70px}
+  .last2{padding-top:70px;padding-bottom:40px}
   .last2 .fest{position:relative;right:auto;top:auto;width:122%;margin:0 -11% 10px;transform:none}
   .last2 .form{width:auto;margin:0 var(--m)}
-  .end .band{height:104svh}
-  .end .name1{margin:26px var(--m) 34px}
+  .end{--hw:1.34}
 }
-
-/* nothing of the evening may stick out of the page */
-.end .band{overflow:hidden;overflow:clip;aspect-ratio:auto;width:auto;min-width:0;max-width:100%}
 
 /* ---- the menu of a phone: seven lights, one for each page ---- */
 .sheet{background:#000;color:#fff;outline:none}
@@ -54,14 +66,14 @@ main:has(.last2)+.end .band{display:none}
 .sheet[open] nav>a{animation:rise .7s var(--out) both;animation-delay:calc(var(--i,0)*.055s + .1s)}
 /* ---- the lines of the programme on a white page ---- */
 .onwhite .la,.onwhite .la :is(i,.eu,.tk,b){color:#000}.onwhite .la .wh{color:#4c4862}.onwhite .la .wh i{color:#000}.onwhite .la::before{background:rgb(0 0 0/.18)}.onwhite .la{--p:#000;--q:#fff}.onwhite .la .tk i b{color:#fff}
-/* ---- the choice: a narrow strip of light at the foot of the window ---- */
-.choice{position:fixed;z-index:60;left:0;right:0;bottom:0;box-sizing:border-box;display:flex;align-items:center;justify-content:space-between;gap:16px 40px;padding:12px var(--m);background:linear-gradient(90deg,#8e7ffd,#e4e2f6 32%,#ffe9e1 64%,#ff9a75);color:#000;transform:translateY(101%);transition:transform .7s var(--out)}
-.choice.here{transform:none}
-.choice p{font-size:17px;line-height:1.34;letter-spacing:-.012em;text-wrap:pretty}
+/* ---- the question whether visits may be counted: small, at the foot of the window. Who simply goes on reading is not asked again ---- */
+.choice{position:fixed;z-index:60;left:var(--m);bottom:clamp(14px,2.6svh,26px);box-sizing:border-box;display:flex;align-items:center;gap:12px 26px;padding:9px 9px 9px 18px;background:linear-gradient(100deg,#b3a9fd,#e4e2f6 38%,#ffe9e1 70%,#ffb295);color:#000;opacity:0;transform:translateY(18px);transition:transform .6s var(--out),opacity .35s}
+.choice.here{opacity:1;transform:none}
+.choice p{font-size:16px;line-height:1.3;letter-spacing:-.012em}
 .choice p a{white-space:nowrap}
-.choice div{display:grid;grid-template-columns:1fr 1fr;gap:10px;flex:none}
-.choice .btn{height:46px;min-height:0;padding:0 20px;font-size:16px;background:#000;color:#fff;white-space:nowrap}
-@media (max-width:860px){.choice{display:block;padding:16px var(--m) 18px}.choice p{font-size:16px}.choice div{margin-top:12px}.has-stick .choice{bottom:0}.sheet nav .less{justify-content:space-between;gap:2px 12px}.sheet nav .less :is(a,button){font-size:15.5px}}
+.choice div{display:grid;grid-template-columns:1fr 1fr;gap:8px;flex:none}
+.choice .btn{height:42px;min-height:0;padding:0 18px;font-size:16px;background:#000;color:#fff;white-space:nowrap}
+@media (max-width:860px){.choice{left:0;right:0;bottom:0;justify-content:space-between;padding:10px var(--m)}.has-stick .choice{bottom:72px}.choice .btn{height:44px;padding:0 16px}.sheet nav .less{justify-content:space-between;gap:2px 12px}.sheet nav .less :is(a,button){font-size:15.5px}}
 .legal button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:pointer}
 /* ==== a page that opens with a photograph: it fills the window, its foot goes into the dark, and out of the dark comes the white of the page ==== */
 .duo.top1{--pass:clamp(250px,52svh,540px);display:block;position:relative;height:calc(var(--win) + var(--pass));padding:0;overflow:hidden;background:#fff;color:#fff}
@@ -231,8 +243,9 @@ main:has(.last2)+.end .band{display:none}
   .join1 .hw{width:auto;height:190px}
   .join1 .ln{padding-top:56px}.join1 .ln p{font-size:25px}.join1 .ln .btn{justify-self:stretch}
   .join1>.dusk{height:70svh}
-  .signs3{grid-template-columns:repeat(4,minmax(0,1fr));gap:30px 8px;margin-block:72px 70px}
-  .signs3 .sg{width:52px}.signs3 span{font-size:13.5px}
+  .signs3{grid-template-columns:minmax(0,1.14fr) minmax(0,1fr);gap:0 14px;margin-block:64px 70px}
+  .signs3 a{grid-template-columns:54px minmax(0,1fr);justify-items:start;align-content:center;align-items:center;gap:14px;padding:14px 0}
+  .signs3 .sg{width:54px}.signs3 span{font-size:min(18px,4.5vw);text-align:left}
 
   .scene.pale .hd3{padding:var(--air) var(--m) 26px;flex-wrap:wrap;row-gap:6px}
   .scene.pale .hd3 h2 b{font-size:min(50px,11.6vw)}

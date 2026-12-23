@@ -23,26 +23,26 @@
 <link rel="preload" href="fonts/VACCapitals-Bold.woff2" as="font" type="font/woff2" crossorigin>
 <script>if(!document.referrer.startsWith(location.origin)&&/^de\b/i.test(navigator.language))location.replace("de/"+location.hash)</script>
 <link rel="preload" href="img/tower-tall.webp" as="image">
-<link rel="stylesheet" href="css/site.css?v=231404">
-<link rel="stylesheet" href="css/scenes.css?v=231404">
-<link rel="stylesheet" href="css/pages.css?v=231404">
-<link rel="stylesheet" href="css/flow.css?v=231404">
-<link rel="stylesheet" href="css/home.css?v=231404">
-<script src="js/letters.js?v=231404" defer></script>
-<script src="js/light.js?v=231404" defer></script>
-<script src="js/identity.js?v=231404" defer></script>
-<script src="js/glow.js?v=231404" defer></script>
-<script src="data/drawings.js?v=231404" defer></script>
-<script src="data/festival.js?v=231404" defer></script>
-<script src="js/site.js?v=231404" defer></script>
-<script src="js/turn.js?v=231404" defer></script>
-<script src="js/more.js?v=231404" defer></script>
-<script src="js/scenes.js?v=231404" defer></script>
-<script src="js/flow.js?v=231404" defer></script>
-<script src="js/pages.js?v=231404" defer></script>
-<script src="js/home.js?v=231404" defer></script>
-<script src="js/opening.js?v=231404" defer></script>
-<script src="js/forms.js?v=231404" defer></script>
+<link rel="stylesheet" href="css/site.css?v=231450">
+<link rel="stylesheet" href="css/scenes.css?v=231450">
+<link rel="stylesheet" href="css/pages.css?v=231450">
+<link rel="stylesheet" href="css/flow.css?v=231450">
+<link rel="stylesheet" href="css/home.css?v=231450">
+<script src="js/letters.js?v=231450" defer></script>
+<script src="js/light.js?v=231450" defer></script>
+<script src="js/identity.js?v=231450" defer></script>
+<script src="js/glow.js?v=231450" defer></script>
+<script src="data/drawings.js?v=231450" defer></script>
+<script src="data/festival.js?v=231450" defer></script>
+<script src="js/site.js?v=231450" defer></script>
+<script src="js/turn.js?v=231450" defer></script>
+<script src="js/more.js?v=231450" defer></script>
+<script src="js/scenes.js?v=231450" defer></script>
+<script src="js/flow.js?v=231450" defer></script>
+<script src="js/pages.js?v=231450" defer></script>
+<script src="js/home.js?v=231450" defer></script>
+<script src="js/opening.js?v=231450" defer></script>
+<script src="js/forms.js?v=231450" defer></script>
 <script>try{if(!sessionStorage.getItem('seal')&&!location.hash&&!matchMedia('(prefers-reduced-motion:reduce)').matches){document.documentElement.classList.add('opening');setTimeout(function(){document.documentElement.classList.remove('opening')},6500)}}catch(e){}</script>
 </head>
 <body data-page="home">
@@ -167,12 +167,6 @@
   <div class="sold grid"><time></time><p><a class="at" href="tickets/"><b></b></a><span></span></p><p class="cost"></p><a class="btn" href="tickets/">Buy a ticket</a></div>
   <i class="dusk"></i>
 </section>
-<section class="scene offers" data-paper="black">
-  <a href="tickets/?pass#reserve"><b>Festival pass</b><span>One ticket for every event, all seven days.</span><i>Buy the pass</i></a>
-  <a href="students/"><b>Students and schools</b><span>Sign up once and pay half on every ticket.</span><i>Get the student pass</i></a>
-  <a href="tickets/#gift"><b>A ticket as a present</b><span>We write the name on the back by hand.</span><i>Write a name</i></a>
-  <a href="badge/"><b>Badge</b><span>For artists, crew and press, with your name.</span><i>Ask for your badge</i></a>
-</section>
 
 <!-- Take part: thirteen disciplines and one free place, in the light of five in the afternoon. After it the page is white -->
 <section class="scene pale join1" data-paper="white">
@@ -183,6 +177,15 @@
   <div class="ln"><p>We are looking for people who exhibit, play, dance, cook or coach, and who need a hall, a wall or a courtyard for it.</p><a class="btn" href="take-part/#apply">Apply</a></div>
   <div class="signs3"></div>
   <i class="dusk"></i>
+</section>
+
+<!-- Four ways to come, each with a quarter of the white page -->
+<section class="scene pale offers" data-paper="white">
+  <canvas data-piece="site.ways" aria-hidden="true"></canvas>
+  <a href="tickets/?pass#reserve"><b>Festival pass</b><span>One ticket for every event, all seven days.</span><i>Buy the pass</i></a>
+  <a href="students/"><b>Students and schools</b><span>Sign up once and pay half on every ticket.</span><i>Get the student pass</i></a>
+  <a href="tickets/#gift"><b>A ticket as a present</b><span>We write the name on the back by hand.</span><i>Write a name</i></a>
+  <a href="badge/"><b>Badge</b><span>For artists, crew and press, with your name.</span><i>Ask for your badge</i></a>
 </section>
 
 <!-- The way here: a thread leads through the Park, from house to house -->
@@ -214,7 +217,6 @@
 
 <!-- The evening comes, and then the night over the power house: news by e-mail -->
 <section class="scene pale last2" id="news" data-paper="white">
-  <canvas data-piece="site.eve" role="img" aria-label="The power house in the light of this hour"></canvas>
   <div class="fest"><canvas data-piece="site.fest" role="img" aria-label="Summer Culture Festival 2027, Wittenberge"></canvas></div>
   <form class="form" data-subject="Newsletter" data-word="thank you">
     <h2 class="say">We write to you when the programme is out.</h2>
@@ -226,7 +228,7 @@
 </section>
 </main>
 
-<footer class="end black" data-paper="black">
+<footer class="end" data-paper="white">
   <div class="band" aria-hidden="true"><canvas data-piece="site.eve"></canvas></div>
   <a class="name1" href="./" aria-label="VERITAS Arts &amp; Culture, home"><canvas data-piece="site.foot" aria-hidden="true"></canvas></a>
   <div class="in">

@@ -25,5 +25,18 @@ V.piece('site.says', { fluid: true, w: 1452, h: 860, dur: 3600, live: true, stil
 const saysScene = sec => { if (!sec) return; Y.sec = sec; const got = new Set(), L = [{ i: 1 }]; for (const q of all) { const i = WORDOF[q.e.id] ?? (V.sayOf ? V.sayOf(q.e) : 0); if (gone(q) || q.e.free || !F.prices[q.e.id] || got.has(i) || got.has(q.e.id) || (WORDOF[q.e.id] === undefined && F.events.some(e => WORDOF[e.id] === i))) continue; got.add(i); got.add(q.e.id); L.push({ i, q }); } Y.L = L; sayRow();
   const row = $('.sold', sec), c = $('canvas', sec); for (const [e, v] of [['pointerenter', true], ['pointerleave', false], ['focusin', true], ['focusout', false]]) row.addEventListener(e, () => { Y.held = v; if (!v) Y.f = Math.max(Y.f, HOLD - 1.6); }); c.addEventListener('click', () => nextWord()); };
 
-const home0 = PAGE.home; PAGE.home = () => { home0(); V.actsScene($('.scene.figs')); saysScene($('.scene.says1')); V.signsScene($('.signs3')); V.fanScene($('.fan1 canvas')); };
+/* ==== four ways to come, each with a quarter of the white page. The one under the hand gets its light from the edge of the window; on a phone it is the one in the middle of the screen. The light goes back before the next one comes ==== */
+const WAYS = { i: 0, k: 0, on: -1, last: 0 }, WLIT = [
+  [[.34, '#ffffff'], [.46, '#ffece5'], [.62, '#ffc4ae'], [.80, '#ff8a61'], [.94, '#ff6633'], [1, '#ff6633']],
+  [[.34, '#ffffff'], [.46, '#efedfc'], [.62, '#cdc7fb'], [.80, '#a599fd'], [.94, '#8e7ffd'], [1, '#8e7ffd']],
+  [[.34, '#ffffff'], [.46, '#efedfc'], [.60, '#cdc7fb'], [.74, '#ffe1d5'], [.88, '#ff9a75'], [1, '#ff6633']],
+  [[.34, '#ffffff'], [.46, '#ffece5'], [.60, '#ffcbb8'], [.74, '#e4e2f6'], [.88, '#a99dfd'], [1, '#8e7ffd']]].map(q => V.ramp([[0, '#ffffff']].concat(q)));
+V.piece('site.ways', { fluid: true, w: 1288, h: 760, dur: 3600, live: true, still: 0, draw(s, t) { const W = s.w, H = s.h, c = V.onto, sec = c && c.closest && c.closest('.offers'), n = now(), dt = Math.min(.05, n - WAYS.last); WAYS.last = n; s.ground('#ffffff'); if (!sec) return; const A = $$('a', sec);
+  if (!matchMedia('(hover:hover)').matches) { const m = innerHeight * .5; WAYS.on = A.findIndex(a => { const r = a.getBoundingClientRect(); return r.top <= m && r.bottom > m; }); }
+  const same = WAYS.on === WAYS.i, g = same ? 1 : 0; WAYS.k += (g - WAYS.k) * (calm ? 1 : 1 - Math.exp(-dt * (g ? 3.4 : 11))); if (!same && WAYS.k < .03) { WAYS.k = 0; if (WAYS.on >= 0) WAYS.i = WAYS.on; } if (c) c._fps = WAYS.k > 0 || WAYS.on >= 0 ? 60 : 12; if (WAYS.k < .004) return;
+  const a = A[WAYS.i], right = WAYS.i % 2 === 1, e = X.smooth(WAYS.k), as1 = W < 720 ? 1 : 1.24, r = (W < 720 ? 330 : Math.min(W * .36, 540)) / H, f0 = V.LAMP.beat({ x: right ? 1.02 : -.02, y: (a.offsetTop + a.offsetHeight / 2) / H, z: r * (.45 + .55 * e), dir: [right ? -1 : 1, 0], lean: .22, beat: 1, wave: 0, flow: calm ? 0 : t * .09, move: calm ? 0 : .05, g: Math.min(1, WAYS.k * 1.6), y0: 2, len: 0, top: 1e4 }), cap = W / H / as1;
+  V.glows(s, [{ box: [0, 0, W, H], see: [0, 0, W, H], l: { r: WLIT[WAYS.i], q: 220, f: () => V.moved((u, v, as) => f0(u, v, Math.min(as, cap)), f0, 0, cap) }, t: 0 }], { top: [0, H * .13, 'white'], foot: [H * .87, H, 'white'] }); } });
+const waysScene = sec => { if (!sec) return; const c = $('canvas', sec); $$('a', sec).forEach((a, i) => { const on = () => { WAYS.on = i; if (c) c._fps = 60; }, off = () => { if (WAYS.on === i) WAYS.on = -1; }; a.addEventListener('pointerenter', e => { if (e.pointerType === 'mouse') on(); }); a.addEventListener('pointerleave', off); a.addEventListener('focus', on); a.addEventListener('blur', off); }); };
+
+const home0 = PAGE.home; PAGE.home = () => { home0(); V.actsScene($('.scene.figs')); saysScene($('.scene.says1')); waysScene($('.offers')); V.signsScene($('.signs3')); V.fanScene($('.fan1 canvas')); };
 })();

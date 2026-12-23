@@ -384,13 +384,6 @@ main .open+section,main .inside+section{padding-top:clamp(36px,2.7vw,64px)}
 .who>span{color:var(--soft);font-size:var(--low)}
 .tiles time{font:400 clamp(24px,2.3vw,38px)/1 VAC,serif}
 .tiles .on b::after{content:"";display:inline-block;width:.42em;height:.42em;margin-left:.42em;border-radius:50%;background:var(--orange);vertical-align:.12em}
-.band{position:relative;grid-column:1/-1;height:clamp(76px,6.4vw,104px)}
-.band canvas{height:100%}
-.band .mark{position:absolute;inset:0 auto 0 0;width:3px;margin-left:-1.5px;background:#fff;pointer-events:none}
-.band .mark b{position:absolute;left:12px;top:50%;transform:translateY(-50%);font:400 clamp(26px,2.4vw,40px)/1 VAC,serif;color:#fff;transition:transform .4s var(--out)}
-.band .mark b.late{transform:translate(calc(-100% - 24px),-50%)}
-.band input{position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:ew-resize;margin:0;touch-action:pan-y}
-.band:has(input:focus-visible){outline:3px solid var(--purple);outline-offset:4px}
 
 /* ---- twelve lights, twelve events ---- */
 .lights{padding-top:clamp(56px,min(6vw,9svh),104px)}
@@ -688,20 +681,7 @@ dialog.finder[open]{animation:down .45s var(--out)}
 .year .lamp{grid-column:9/-1}
 
 /* ---- the end of every page: the last light, the name, every way on ---- */
-.end{margin-top:clamp(30px,3.4vw,58px)}
 .fan{display:block}
-[data-page=home] .end,[data-page=tickets] .end,[data-page=lost] .end,main:has(>.black:last-child)+.end{margin-top:0}
-.end{padding-top:clamp(40px,4.6vw,80px)}
-.end .name1{display:block;margin-bottom:clamp(30px,4vw,68px)}
-.end .name1 canvas{height:100%}
-.end .ways{padding-bottom:clamp(36px,4vw,64px);row-gap:32px;font-size:var(--txt)}
-.end .ways div{grid-column:span 3;display:grid;grid-template-columns:minmax(0,1fr);align-content:start}
-.end .ways a{padding:5px 0;text-decoration:none;width:max-content;max-width:100%}
-.end .ways p{color:var(--soft);padding:5px 0}
-.end .legal{display:flex;flex-wrap:wrap;gap:4px 32px;padding:18px var(--m) 28px;font-size:var(--low);color:var(--soft)}
-.end .legal a{padding:8px 0;text-decoration:none}
-.end .legal span{margin-right:auto;padding:8px 0}
-@media (hover:hover){.end .ways a:hover,.end .legal a:hover{text-decoration:underline;color:#fff}}
 
 /* ---- pages of words ---- */
 .words{padding-top:clamp(132px,11.5vw,200px);row-gap:clamp(36px,4vw,64px)}
@@ -735,7 +715,6 @@ dialog.finder[open]{animation:down .45s var(--out)}
   .part>.say,.part .grid>.say{grid-column:1/-1}
   .part>.txt{grid-column:1/span 10;padding-top:clamp(20px,2.2vw,38px)}
   .sites{grid-template-columns:repeat(2,minmax(0,1fr))}
-  .end .ways div{grid-column:span 6}
   .head .find{display:none}
   .ask .form{grid-column:1/span 7}.ask .aside{grid-column:8/-1}
   .four{grid-template-columns:1fr 1fr}
@@ -821,7 +800,7 @@ dialog.finder[open]{animation:down .45s var(--out)}
   .day1{padding-top:44px}
   .day1 .view{display:flex;flex-direction:column;padding:0;gap:0}.day1 .after .hint{margin-left:0;flex-basis:100%}
   .day1 .hd1{order:-1;padding:0 var(--m) 20px;align-items:baseline}
-  .day1 .band{order:1;height:72px}.day1 .tiles{order:2;margin:14px var(--m) 0;height:400px}
+  .day1 .tiles{order:2;margin:14px var(--m) 0;height:400px}
   .strips{height:min(66svh,540px)}
   .strips .in{display:none}.strips .h{top:12px;font-size:12.5px;opacity:1}
   .said1{display:grid;grid-template-columns:auto 1fr;gap:20px;align-items:center;padding:16px var(--m) 0;text-decoration:none;min-height:76px}
@@ -832,7 +811,6 @@ dialog.finder[open]{animation:down .45s var(--out)}
   .fan{width:100%;margin-inline:0}
   .four{grid-template-columns:1fr;gap:26px}
   .stick{display:grid}
-  .has-stick .end{padding-bottom:84px}
   .fs{grid-template-columns:1fr}
   .ask{padding-top:40px}
   .ask .form,.ask .lead1,.ask .aside,.ask .seen1{grid-column:1/-1;position:static}
@@ -873,12 +851,7 @@ dialog.finder[open]{animation:down .45s var(--out)}
   .kinds{grid-template-columns:1fr;row-gap:36px}
   .way{row-gap:28px}.way>div{grid-column:1/-1}
   .year{padding:20px 0 48px;row-gap:18px}.year b,.year div,.year .lamp{grid-column:1/-1}
-  .end .name1{margin-bottom:26px}
-  .end .ways{row-gap:14px;padding-bottom:22px}
-  .end .ways div:nth-child(n+3){grid-column:1/-1;border-top:1px solid var(--rule);padding-top:10px}
-  .end .ways div:nth-child(3){grid-template-columns:repeat(3,auto);justify-content:space-between}.end .ways div:nth-child(4){display:flex;flex-wrap:wrap;justify-content:space-between;column-gap:20px}.end .ways div:nth-child(4)>:first-child{flex-basis:100%}
   .foot.lost2{grid-template-columns:1fr}
-  .end .legal{gap:2px 24px}.end .legal span{width:100%}
   .words h2,.words>div{grid-column:1/-1}
   .words h2{padding-bottom:0}.words>div{border:0;padding-top:0;margin-top:calc(clamp(36px,4vw,64px)*-1 + 12px)}
   .files{grid-template-columns:1fr 1fr}.sizes3{grid-template-columns:1fr}.press1 a{grid-template-columns:1fr}.foot.two2{grid-template-columns:1fr}.two2 .say{justify-self:start}
@@ -893,10 +866,5 @@ dialog.finder[open]{animation:down .45s var(--out)}
 }
 /* the end of the page stands on one screen too */
 @media (min-width:1101px){
-  .end{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));column-gap:var(--g);padding-inline:var(--m)}
-  .end .name1{grid-column:1/span 8;margin:0}
-  .end .ways{grid-column:9/-1;font-size:clamp(17px,1.18vw,22px);padding:0 0 0 clamp(10px,2vw,40px);grid-template-columns:1fr 1fr;align-content:space-between;row-gap:20px}
-  .end .ways div,.end .ways div:last-child{grid-column:span 1}
-  .end .legal{grid-column:1/-1;padding-inline:0;margin-top:clamp(24px,2.4vw,44px);border-top:1px solid var(--rule)}
 }
 @media (prefers-reduced-motion:reduce){.up{transform:none!important}html{scroll-behavior:auto}*,*::before,*::after{animation:none!important;transition:none!important}}
