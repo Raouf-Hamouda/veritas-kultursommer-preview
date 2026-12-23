@@ -18,6 +18,8 @@
 .rent1 .im img{object-fit:cover}
 .rent1 .lt{opacity:0}
 .rent1 .nt{z-index:99999;background:#050410;opacity:0;visibility:hidden}
+.late4{opacity:0;visibility:hidden;translate:0 34px;transition:opacity .45s var(--io),translate .8s var(--out),visibility 0s .45s}.late4.in4{opacity:1;visibility:visible;translate:none;transition:opacity .6s var(--io),translate .8s var(--out),visibility 0s}
+.rent1 .foot{transition:opacity .45s var(--io),translate .8s var(--out),visibility 0s}.foot.off4{opacity:0;visibility:hidden;translate:0 -40px;transition:opacity .35s var(--io),translate .6s var(--io),visibility 0s .35s}
 .sa4{grid-column:2;display:flex;align-items:flex-start;justify-content:space-between;gap:24px clamp(20px,2.4vw,40px);min-height:64px}
 .leaf .sa4{min-height:140px}.leaf .sa4 .ld{font-size:clamp(20px,1.5vw,27px)}.leaf .sa4 .do4{flex-direction:column-reverse;align-items:flex-end;gap:14px}.sa4 .nm{display:none}
 .sa4>div:first-child{min-width:0}
@@ -64,7 +66,7 @@
   .rent1 .lf{display:contents}
   .rent1 h2{order:0;font-size:min(50px,11.6vw);padding-bottom:26px}
   .rent1 .fr{order:1;margin-inline:calc(var(--m)*-1)}
-  .sa4{order:2;display:grid;gap:18px;padding-top:20px}
+  .sa4{order:2;display:grid;grid-template-columns:minmax(0,1fr);justify-content:stretch;gap:18px;padding-top:20px}
   .sa4 .ld{font-size:20px;min-height:2.4em}.sa4 .do4{display:grid;gap:12px}.sa4 .btn{width:100%}
   .names4{order:3;padding-top:22px;margin:0}
   .names4 a{font-size:min(29px,7.2vw);line-height:44px}

@@ -1,5 +1,4 @@
 /* The inner pages. The scenes and their light come from scenes.css, here is what only they have. */
-main:has(.last1)+.end .band{display:none}
 
 /* ---- a line of the programme: a piece of the light of its hour, and when it is open the whole light ---- */
 .lines{position:relative;overflow:hidden}
@@ -360,7 +359,7 @@ dialog.buy[open]{animation:pull .55s var(--out)}
   .cal1{--cp:152px}
   .dw7{justify-self:stretch;font-size:15px;text-align:center;padding:4px 0 6px;margin-bottom:3px;line-height:1.14}.dw7 span{display:block;font-weight:500}.cg time{font-size:14px}.cg a{padding:0}.cg a span{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
   .tools .ways2{order:0}.tools .one{order:1}
-  html:has(.walled) .stick{display:none}
+  :root.walled1 .stick{display:none}
   .cp .in{grid-template-columns:minmax(0,1fr) auto;grid-template-rows:auto 1fr;gap:4px 14px;padding:13px var(--m) 14px}.cp .sa1{align-self:start}
   .cp time{grid-column:1/-1;padding:0;font-size:15px}.cp h3 a{font-size:34px}.cp p{font-size:17px}.cp .wh{font-size:15px;padding-top:1px}.cp .wb{flex-direction:column;align-items:flex-end;gap:7px;padding:0;align-self:end}.cp .btn{height:48px;padding:0 20px;font-size:19px}.cp .eu{font-size:19px}
   .ways2 button{padding:0 13px}.ways2 svg{display:none}

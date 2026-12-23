@@ -60,7 +60,7 @@ h1,h2,h3,b,strong{font-weight:600}
 .head.away:not(:focus-within)::before{opacity:0}
 .head.dark{--gr:0 0 0}
 .head.away:not(:focus-within){translate:0 -110%}
-:root.away{--at:0px}
+:root.away :is(.tools,.sift){top:0}
 .head{-webkit-tap-highlight-color:transparent}.head :is(a,button):active{opacity:.6}
 .head .logo{margin-right:auto}
 .logo svg{height:36px;width:auto;fill:currentColor;aspect-ratio:249.94/40}
