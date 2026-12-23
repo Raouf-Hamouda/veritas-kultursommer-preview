@@ -37,7 +37,7 @@ const set = on => { if (on) { if (!sheet.open) { say(); sheet.showModal(); sheet
 V.menu = { shut: q => q ? end() : set(false) };
 
 /* ==== under every word stands what is true at this moment ==== */
-const small = v => v.replace(/^./, c => c.toUpperCase()), say = () => { const put = (k, v) => { const e = $(`[data-k="${k}"] span`, nav); if (e && v) e.textContent = v; }, on = all.find(q => q.day === today && !gone(q) && q.e.h <= hour()), next = all.find(q => !gone(q) && (q.day > today || q.day === today && q.e.h > hour())), nm = q => two(q.e.name), plain = v => v.replace(/­/g, '');
+const small = v => v.replace(/^./, c => c.toUpperCase()), say = () => { const put = (k, v) => { const e = $(`[data-k="${k}"] span`, nav); if (e && v) e.textContent = v; }, on = all.find(q => q.day === today && !X.past(q) && q.e.h <= hour()), next = all.find(q => !X.past(q) && (q.day > today || q.day === today && q.e.h > hour())), nm = q => two(q.e.name), plain = v => v.replace(/­/g, '');
   if (on) put('programme', plain(`${two('On now', 'Jetzt')}: ${nm(on)}, ${pname(on.e.place)}`)); if (next) put('tickets', plain(`${two('Next', 'Als Nächstes')}: ${nm(next)}, ${next.day === today ? '' : X.wday(next.day) + ', '}${next.e.from}`)); const n = F.exhibitions.filter(x => V.openNow && V.openNow(x)).length, N = two(['', 'One', 'Two', 'Three', 'Four', 'Five', 'Six'], ['', 'Eine', 'Zwei', 'Drei', 'Vier', 'Fünf', 'Sechs'])[n]; if (N) put('exhibitions', two(`${N} ${n > 1 ? 'are' : 'is'} open now`, `${N} ${n > 1 ? 'sind' : 'ist'} jetzt geöffnet`));
   const B = V.desk ? V.desk.store.get('basket', []) : [], c = Array.isArray(B) ? B.reduce((a, x) => a + (x.n || 0), 0) : 0; if (c) put('shop', two(`${c} thing${c > 1 ? 's' : ''} in your basket`, `${c} Artikel im Warenkorb`)); };
 
@@ -52,4 +52,4 @@ addEventListener('pageshow', e => { if (e.persisted) end(); }); matchMedia('(min
 /* the light is made ready while nobody waits for it, so that the first opening is as smooth as every other one */
 const early = () => (window.requestIdleCallback || (f => setTimeout(f, 200)))(() => { if (sheet.open || getComputedStyle(btn).display === 'none') return; size(); S.k = .02; paint(0); S.k = 0; say(); }, { timeout: 2500 }); if (document.readyState === 'complete') early(); else addEventListener('load', () => setTimeout(early, 600));
 })();
-;window.VACV&&VACV('232329',document.currentScript);
+;window.VACV&&VACV('232340',document.currentScript);
