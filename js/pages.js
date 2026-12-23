@@ -207,4 +207,4 @@ PAGE.discipline = () => { const d = F.disciplines[slug] ? slug : X.IDS[0], q = F
   $('.told1 .lead').innerHTML = T(q.lead); $('.told1 .more').innerHTML = T(q.text); const on = $('.on1'); if (Q.length) { $('.hint', on).textContent = hint(); V.dayLines($('.ls', on), Q, { date: true, acts: true }); } else { $('.hd3', on).remove(); $('.ls', on).remove(); }
   const box = $('.ex'); if (ex.length) box.innerHTML = ex.map(X.show1).join(''); else box.remove(); $('.melt1 canvas').dataset.o = JSON.stringify(SAYD[d]); $('[data-apply]').href = to('part', d, '', 'apply'); $('.bag1').innerHTML = V.bagRow([d]); V.signsScene($('.signs3'), d); };
 })();
-;window.VACV&&VACV('232326',document.currentScript);
+;window.VACV&&VACV('232329',document.currentScript);
