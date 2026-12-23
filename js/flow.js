@@ -55,7 +55,7 @@ const HL = { d: 'photography', k: 0, to: 0, last: 0 }, HALLQ = { off: .43, sb: .
 const ease3 = x => 1 - Math.pow(1 - clamp(x), 3);
 /* first the sun stands at the end of the hall, then it opens like the shutter of a camera and the discipline plays there. Now and then it closes again */
 const shutter = u => { if (u < 1.7) return 0; const v = (u - 1.7) % 15; return v < 1.5 ? ease3(v / 1.5) : v < 11.6 ? 1 : v < 12.9 ? 1 - ease3((v - 11.6) / 1.3) : 0; };
-V.piece('site.hall', { fluid: true, w: 1452, h: 460, dur: 3600, live: true, still: 0, draw(s, t) { const W = s.w, H = s.h, c = V.onto, id = HL.d, n = now(), dt = Math.min(.05, n - HL.last), u = calm ? 9 : came(c, 2); HL.last = n; HL.k = calm ? HL.to : HL.k + (HL.to - HL.k) * (1 - Math.exp(-dt * 13)); if (Math.abs(HL.to - HL.k) < .0004) HL.k = HL.to;
+V.piece('site.hall', { few: .72, fluid: true, w: 1452, h: 460, dur: 3600, live: true, still: 0, draw(s, t) { const W = s.w, H = s.h, c = V.onto, id = HL.d, n = now(), dt = Math.min(.05, n - HL.last), u = calm ? 9 : came(c, 2); HL.last = n; HL.k = calm ? HL.to : HL.k + (HL.to - HL.k) * (1 - Math.exp(-dt * 13)); if (Math.abs(HL.to - HL.k) < .0004) HL.k = HL.to;
   const far = .34 * Math.pow(1 - seg(u, 0, 2.8), 3), P = { ...(W < H * 1.25 ? HALLP : HALLQ) }, walk = Math.min(1, lerp(-far, 1, HL.k)), op = Math.max(calm ? 1 : shutter(u), smooth(clamp(HL.k / .16))), T1 = t + 6;
   if (id === 'art-installations') { if (W >= H * 1.25) { P.off = .36; P.sb = .42; } V.fig[id](s, W, H, T1, { hall: { ...P, walk: walk * .86 } }); }
   else { const q = { ...V.HALL, ...P }, R = V.hallAt(W, H, T1, q), z1 = Math.max(...R.L.map(l => l[1])), half = (R.L[1][0] - W / 2 - R.hw) * R.sc(z1) / R.sc(R.Zb), g0 = Math.min(W, half * 2.02), TL = id === 'creative-workshops' ? [4, 2.25, 1, 4 / 9, .25].reduce((a, b) => Math.abs(Math.log(b * H / g0)) < Math.abs(Math.log(a * H / g0)) ? b : a) : g0 / H, fw = Math.min(g0, H * TL), fh = fw / TL;
@@ -160,4 +160,4 @@ const choice = () => { const st = V.desk.store, legal = $('.end .legal'), ask = 
 
 const start0 = V.start; V.start = () => { footLine(); start0(); litRows(); choice(); };
 })();
-;window.VACV&&VACV('240027',document.currentScript);
+;window.VACV&&VACV('240033',document.currentScript);

@@ -124,4 +124,4 @@ V.softPour = (s, A, o) => s.raw([0, 0, s.w, s.h], c => { const T = c.getTransfor
 const learn = () => { if (V.rolls && V.rolls()) { setTimeout(learn, 400); return; } const c = document.createElement('canvas'), W = 480, H = 300, W1 = min(1800, innerWidth), H1 = round(innerHeight * 1.4), l = { r: V.EVE, f: () => V.LAMP.hill({ x: .4, y: .7, w: .5, h: .8, s: .4, b: .5, lean: 0, a: 1.7, c: .9, k: .3 }) }; c.width = W; c.height = H; try { for (let i = 0; i < 4; i++) V.render(c, { w: W, h: H, o: {}, draw: s => V.glows(s, [{ box: [0, 0, W, H], l, t: i }], { top: [0, 70, 'white'], foot: [210, 300, 'black'], bow: 6 }) }, i, { seed: i }); c.width = W1; c.height = H1; V.render(c, { w: W1, h: H1, o: {}, draw: s => V.glows(s, [{ box: [0, 0, W1, H1], l, t: 1 }], {}) }, 1, { seed: 1 }); } catch (e) {} c.width = c.height = 1; };
 if (V.soft) { V.redrawAll(); setTimeout(learn, 500); }
 })();
-;window.VACV&&VACV('240027',document.currentScript);
+;window.VACV&&VACV('240033',document.currentScript);

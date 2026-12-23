@@ -21,4 +21,4 @@ turns($('.halls1')); $$('.halls1 .names a').forEach(a => a.addEventListener('cli
 $('.scene.figs').addEventListener('click', e => { const a = e.target.closest('a[href="#apply"]'); if (!a) return; if (a.dataset.i) field(+a.dataset.i); write(); });
 const i0 = D.indexOf(slug); field(i0 >= 0 ? i0 : f.field.selectedIndex);
 };
-;window.VACV&&VACV('240027',document.currentScript);
+;window.VACV&&VACV('240033',document.currentScript);

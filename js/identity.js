@@ -861,4 +861,4 @@ V.piece('ticket.dial', { w: 1200, h: 1200, dur: 12 * STEP, still: 5 * STEP + .5,
 const V = window.VAC, $ = (q, r = document) => r.querySelector(q), $$ = (q, r = document) => [...r.querySelectorAll(q)], { clamp, wrap } = V, root = document.documentElement, W = '#ffffff', esc = s => s.replace(/&/g, '&amp;');
 /* every page prepares only its own pictures, see light.js */
 })();
-;window.VACV&&VACV('240027',document.currentScript);
+;window.VACV&&VACV('240033',document.currentScript);

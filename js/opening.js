@@ -77,7 +77,7 @@ const count = (s, P, p, q, ph) => { if (p < .69) return; const R = P.R, [cx, cy]
   if (p < ARR && !Z.u0) { roll(s, n0, cx, top, h, w, calm ? 1 : seg(p, .70, .85), K); unit(u0, smooth(seg(p, .75, .85))); return; } roll(s, n0, cx, top, h, w, 1 + seg(k, 0, .30), K); unit(u0, 1 - smooth(seg(k, 0, .25))); if (k > 0) { roll(s, n1, cx, top, h, w, seg(k, .24, .72), K); unit(u1, smooth(seg(k, .35, .62))); } };
 
 /* ==== the picture ==== */
-V.piece('site.home', { fluid: true, w: 1440, h: 700, dur: 3600, live: true, still: 0, draw(s, t) { const W = s.w, H = s.h, P = planOf(W, H), c = V.onto; sunStep(); const p = zStep(), h = sun.h, tt = calm ? 0 : t, l = lightAt(P, h);
+V.piece('site.home', { few: .84, fluid: true, w: 1440, h: 700, dur: 3600, live: true, still: 0, draw(s, t) { const W = s.w, H = s.h, P = planOf(W, H), c = V.onto; sunStep(); const p = zStep(), h = sun.h, tt = calm ? 0 : t, l = lightAt(P, h);
   const e = smooth(seg(p, 0, FLY)), grow = Math.pow(P.k1 / P.t.k, e), k = P.t.k * grow, e2 = smooth(seg(p, 0, FLY * .86)), C = [lerp(P.c0[0], P.c1[0], e2), lerp(P.c0[1], P.c1[1], e2)], x = C[0] - CX * k, y = C[1] - CY * k, far = Math.pow(grow, .52), bx = C[0] - P.c0[0] * far, by = C[1] - P.c0[1] * far, ko = seg(p, ...OPEN), q = p > .4 ? LEFT() : null, ph = q ? phase(q.L.length) : null, B = q ? beatOf(P, H, tt) : null, all1 = [0, 0, W, H];
   if (q && !q.L.length) q.L = [[' ', '', 0]];
   if (ko < 1) V.glows(s, [{ box: [bx, by, W * far, H * far], see: all1, l, t: tt, next: ko > 0 ? { l: B.lit(halo(0)), t: 0, box: all1, at: P.c1, k: ko, soft: SOFT, flare: .8 } : undefined }], by + P.g * far < H ? { foot: [by + (P.g + (P.small ? 10 : 4)) * far, by + (P.small ? P.at[11].y : H - 30) * far, 'white'] } : footOf(P, H, ko));
@@ -109,4 +109,4 @@ const home0 = PAGE.home; PAGE.home = () => { home0(); const sec = $('.first'), h
   $$('.hours button', sec).forEach((b, i) => { b.addEventListener('focus', () => { if (b.matches(':focus-visible')) { clearTimeout(back); sun.hand = 12 + i; wake(); } }); b.addEventListener('blur', () => rest(0)); }); hold.addEventListener('click', e => { if (!P().at || Z.p > .02 || e.target.closest('a')) return; const y = e.clientY - hold.getBoundingClientRect().top; if (y > P().top - 48 && matchMedia('(hover:none)').matches) { clearTimeout(back); sun.hand = hourOf(P(), e.clientX, y); wake(); rest(9000); } });
   if (!LEFT().L.length) { sec.classList.add('still'); return; } V.SC.pin({ el: sec, hold, f: q => { Z.to = q; wake(); } }); };
 })();
-;window.VACV&&VACV('240027',document.currentScript);
+;window.VACV&&VACV('240033',document.currentScript);

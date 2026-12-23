@@ -127,4 +127,4 @@ V.standing = (s, q, W, H, now, calm) => { const R0 = Math.min(W, H) * .36, C = c
   if (go) { for (let b = 0; b < 12; b++) if (Qo(b) > .9995 && Qi(b) > .9995) bar(s, B[b].x0, B[b].x1, B[b].y0, B[b].y1, hang, b, now); s.flush(); }
   if (A) WAY[idA].strips(s, A); if (E) WAY[idB].strips(s, E); if (go && u > NEW && !idB) fan(s, { W, h: H, hang, Q: Qi, t: now }, C); s.flush(); return go; };
 })();
-;window.VACV&&VACV('240027',document.currentScript);
+;window.VACV&&VACV('240033',document.currentScript);

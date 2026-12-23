@@ -73,4 +73,4 @@ V.glass = (s, A, B, o = {}) => { const W = s.w, H = s.h; if (s.mode === 'svg' ||
     if (B) { const at = o.at || [W / 2, H / 2], soft = o.soft || .5, reach = Math.max(...[[0, 0], [W, 0], [0, H], [W, H]].map(([x, y]) => Math.hypot(x - at[0], y - at[1]))) / H; gl.uniform3i(u.D, 1, 0, 0); gl.uniform2f(u.M, soft, o.flare || 0); gl.uniform4f(u.X, at[0] * a, at[1] * d, clamp(o.k) * (reach + soft), H * d); } else gl.uniform3i(u.D, 0, 0, 0);
     gl.drawArrays(gl.TRIANGLES, 0, 3); gl.useProgram(C.p); cx.save(); cx.setTransform(1, 0, 0, 1, 0, 0); cx.drawImage(cv, 0, cv.height - ch, cw, ch, 0, 0, cw, ch); cx.restore(); }); s.flush(); };
 })();
-;window.VACV&&VACV('240027',document.currentScript);
+;window.VACV&&VACV('240033',document.currentScript);

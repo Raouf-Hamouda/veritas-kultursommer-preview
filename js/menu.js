@@ -67,4 +67,4 @@ a.addEventListener('focus', () => { if (a.matches(':focus-visible')) set(true); 
 addEventListener('keydown', e => { if (e.key === 'Escape' && on) { if (box.contains(document.activeElement)) a.focus(); set(false); } });
 let y0 = scrollY; addEventListener('scroll', () => { if (!on) y0 = scrollY; else if (Math.abs(scrollY - y0) > 24) set(false); }, { passive: true });
 })();
-;window.VACV&&VACV('240027',document.currentScript);
+;window.VACV&&VACV('240033',document.currentScript);

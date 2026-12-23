@@ -189,4 +189,4 @@ V.start = () => { $$('.until').forEach(e => { e.hidden = !F.examples; });   /* o
   addEventListener('scroll', show, { passive: true }); addEventListener('resize', show); addEventListener('pointermove', e => { if (grab) scrollTo({ top: grab.y + (e.clientY - grab.p) / (innerHeight - h - 8) * (root.scrollHeight - innerHeight), behavior: 'instant' }); else if (e.pointerType === 'mouse' && e.clientX > innerWidth - 20) show(); }, { passive: true });
   b.addEventListener('pointerdown', e => { e.preventDefault(); grab = { p: e.clientY, y: scrollY }; b.setPointerCapture(e.pointerId); b.classList.add('held'); }); for (const n of ['pointerup', 'pointercancel']) b.addEventListener(n, () => { grab = null; b.classList.remove('held'); show(); }); } }
 })();
-;window.VACV&&VACV('240027',document.currentScript);
+;window.VACV&&VACV('240033',document.currentScript);
