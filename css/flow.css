@@ -273,3 +273,13 @@
 
 /* the last screen on a black page */
 .last2.dark{color:#fff}.last2.dark .f :is(input,textarea,select){--field:#000}.last2.dark .err{color:var(--orange)}
+
+/* ---- out of the black into the white, through the light (Visit, Press) ---- */
+.scene.ebb1{height:clamp(230px,44svh,440px);min-height:0}
+.scene.ebb1>canvas{position:absolute;inset:0;height:100%;width:100%}
+.scene.ebb1>.dawn{height:46%}
+.ebb1+.scr1{padding-top:clamp(20px,4svh,48px)}
+/* ---- The Park: the sky goes on below its window until it is white ---- */
+[data-page=park] .open{background:none}
+[data-page=park] .open canvas.sky{height:calc(100% + clamp(200px,38svh,380px))}
+[data-page=park] .open+section{padding-top:clamp(230px,44svh,440px);position:relative;z-index:1;background:none}

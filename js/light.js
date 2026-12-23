@@ -538,4 +538,4 @@ F['art-installations'] = (s, W, H, t, o = {}) => { const q0 = o.hall ? { ...V.HA
   const P = L.map(c => ({ x: c[0], z: c[1], q: c[2] })).sort((a, b) => b.z - a.z); for (const c of P) { const z0 = c.z - hd, z1 = c.z + hd, xl = c.x - hw, xr = c.x + hw, xi = c.q < 0 ? xr : xl, a = X(xi, z0), b = X(xi, z1), y0 = Y(0, z0), y1 = Y(H, z0), v0 = Y(0, z1), v1 = Y(H, z1), face = Math.abs(sun.x - xi), on = smooth(clamp((sun.x - xi) * -c.q / (M * .05)));
     if (c.q < 0 ? b > a : b < a) { /* the light leaves a side gradually, as the sun passes behind it */ const at = y => clamp(on > 0 ? lerp(.14, Math.min(.9, glow(Math.max(face, M * .05), xi, y, c.z) + .04), on) : .14); s.lit(S.poly([[a, y0], [b, v0], [b, v1], [a, y1]]), { r: RAMP, l: [0, y0, 0, y1], via: [0, .25, .5, .75, 1].map(k => [k, at(H * k)]) }); } s.lit(S.poly([[X(xl, z0), y0], [X(xr, z0), y0], [X(xr, z0), y1], [X(xl, z0), y1]]), { r: RAMP, t: [.03, .03] }); } s.flush(); };
 })();
-;window.VACV&&VACV('232348',document.currentScript);
+;window.VACV&&VACV('232357',document.currentScript);
