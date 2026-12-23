@@ -124,12 +124,6 @@ const footLine = () => { const a = $('.end .name1'), c = a && $('canvas', a), ba
   /* the bar at the top takes the ink that goes with the sky it stands in (site.eve) */
   if (band) band.insertAdjacentHTML('beforeend', '<i class="top0" data-paper="white"></i><i class="day0" data-paper="white" data-bare></i>'); };
 
-/* ==== the menu of a phone: every page has its own light, and the lights open one after the other. The one under the finger grows ==== */
-const ROOMS1 = [6, 9, 0, 5, 2, 4, 7], ease3 = x => 1 - Math.pow(1 - clamp(x), 3);
-V.piece('site.menu', { fluid: true, w: 390, h: 664, dur: 3600, live: true, still: 0, draw(s, t) { const W = s.w, H = s.h, c = V.onto, box = c && c.closest('.sheet'); s.ground(K); if (!box) return; const A = $$('nav>a', box), top = box.getBoundingClientRect().top, u = calm ? 9 : now() - (V.menuAt || 0), r1 = [];
-  A.forEach((a, i) => { const r = a.getBoundingClientRect(), y = r.top - top, h = r.height, k = ease3(seg(u, .04 + i * .055, .62 + i * .055)), l = SC.lamp(ROOMS1[i % 7], true); r1.push(h); if (k <= 0) return; V.maskClip(s, S.rect(0, y, W * k, h - 3), () => V.shed(s, [0, y, W, h], l, t * .8 + i * 1.7)); if (a._h !== Math.round(h)) { a._h = Math.round(h); const g = document.createRange(); g.selectNodeContents(a); const q = g.getBoundingClientRect(); a.style.color = V.inkUnder({ l }, W / h, [q.left / W, .2], [q.right / W, .8]).c; } }); s.flush();
-  const key = r1.map(v => v.toFixed(1)).join(), move = key !== c._mv; c._mv = key; c._fps = u < 1.2 || move ? 60 : 24; } });
-
 /* ==== the lines of the programme on every page: the line under the hand opens in the light of its hour ==== */
 const litRows = () => $$('ul.rows').forEach(ul => { const Q = $$('li[data-e]', ul).map(e => ({ e: F.events.find(q => q.id === e.dataset.e), day: e.dataset.day })).filter(q => q.e); if (!Q.length) return; const box = document.createElement('div'), sec = ul.closest('[data-paper]'), white = !sec || sec.dataset.paper !== 'black'; box.className = 'ls' + (white ? ' onwhite' : ''); ul.replaceWith(box); V.dayLines(box, Q, { date: true, paper: white ? W0 : K }); });
 

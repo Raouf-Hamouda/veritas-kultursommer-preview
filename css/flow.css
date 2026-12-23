@@ -54,16 +54,6 @@
   .end{--hw:1.34}
 }
 
-/* ---- the menu of a phone: seven lights, one for each page ---- */
-.sheet{background:#000;color:#fff;outline:none}
-.sheet nav{min-height:0;height:calc(100% - var(--bar));padding:0 0 18px;justify-content:stretch}
-.sheet nav>a{display:flex;align-items:center;flex:1 1 0;min-height:52px;width:100%;max-width:none;padding:.12em var(--m) 0;box-sizing:border-box;font-size:min(11.4vw,6.7svh,62px);color:#000;transition:flex-grow .5s var(--out)}
-.sheet nav>a:active,.sheet nav>a:focus-visible{flex-grow:1.7;outline:none}
-@media (hover:hover){.sheet nav>a:hover{flex-grow:1.7}}
-.sheet nav .less{align-items:baseline;flex-wrap:wrap;gap:4px 22px;padding:14px var(--m) 0;color:#fff}
-.sheet nav .less :is(a,button){font:500 var(--low)/1.4 Sans;padding:8px 0;margin:0;color:#fff}
-.sheet[open] nav>a{animation:none}
-.sheet[open] nav>a{animation:rise .7s var(--out) both;animation-delay:calc(var(--i,0)*.055s + .1s)}
 /* ---- the lines of the programme on a white page ---- */
 .onwhite .la,.onwhite .la :is(i,.eu,.tk,b){color:#000}.onwhite .la .wh{color:#4c4862}.onwhite .la .wh i{color:#000}.onwhite .la::before{background:rgb(0 0 0/.18)}.onwhite .la{--p:#000;--q:#fff}.onwhite .la .tk i b{color:#fff}
 /* ---- the question whether visits may be counted: small, at the foot of the window. Who simply goes on reading is not asked again ---- */
@@ -73,7 +63,7 @@
 .choice p a{white-space:nowrap}
 .choice div{display:grid;grid-template-columns:1fr 1fr;gap:8px;flex:none}
 .choice .btn{height:42px;min-height:0;padding:0 18px;font-size:16px;background:#000;color:#fff;white-space:nowrap}
-@media (max-width:860px){.choice{left:0;right:0;bottom:0;justify-content:space-between;padding:10px var(--m)}.has-stick .choice{bottom:72px}.choice .btn{height:44px;padding:0 16px}.sheet nav .less{justify-content:space-between;gap:2px 12px}.sheet nav .less :is(a,button){font-size:15.5px}}
+@media (max-width:860px){.choice{left:0;right:0;bottom:0;justify-content:space-between;padding:10px var(--m)}.has-stick .choice{bottom:72px}.choice .btn{height:44px;padding:0 16px}}
 .legal button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:pointer}
 /* ==== a page that opens with a photograph: it fills the window, its foot goes into the dark, and out of the dark comes the white of the page ==== */
 .duo.top1{--pass:clamp(250px,52svh,540px);display:block;position:relative;height:calc(var(--win) + var(--pass));padding:0;overflow:hidden;background:#fff;color:#fff}

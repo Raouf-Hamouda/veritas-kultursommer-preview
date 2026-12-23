@@ -119,6 +119,7 @@ main:has(.last1)+.end .band{display:none}
 .sift2 button[aria-pressed=true]{color:var(--ink,#fff)}.sift2 button[aria-pressed=true]::after{scale:1 1}
 @media (hover:hover){.sift2 button:hover{color:var(--ink,#fff)}}
 .tools .one{display:none}
+@media (min-width:720px) and (max-width:980px){.tools{display:grid;grid-template-columns:auto minmax(0,1fr);gap:8px 22px}.tools .week7{margin-inline:-5px;grid-column:1/-1;order:2;justify-self:start}.tools .one{justify-self:end;order:1}}
 @media (min-width:720px) and (max-width:1420px){.tools .sift2{display:none}.tools .one{display:block;width:260px}.tools .one select{width:100%;height:46px;font-size:17px;font-weight:600;background:var(--paper,#000);color:var(--ink,#fff);border:2px solid var(--ink,#fff);padding:0 44px 0 14px;appearance:none;-webkit-appearance:none}}
 .day2>.hd3{padding-top:clamp(12px,1.1vw,20px);padding-bottom:clamp(11px,1vw,18px)}
 .day2>.hd3 h2 span{font-size:var(--low);color:var(--soft)}

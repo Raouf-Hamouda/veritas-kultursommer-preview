@@ -38,5 +38,5 @@ V.piece('site.ways', { fluid: true, w: 1288, h: 760, dur: 3600, live: true, stil
   V.glows(s, [{ box: [0, 0, W, H], see: [0, 0, W, H], l: { r: WLIT[WAYS.i], q: 220, f: () => V.moved((u, v, as) => f0(u, v, Math.min(as, cap)), f0, 0, cap) }, t: 0 }], { top: [0, H * .13, 'white'], foot: [H * .87, H, 'white'] }); } });
 const waysScene = sec => { if (!sec) return; const c = $('canvas', sec); $$('a', sec).forEach((a, i) => { const on = () => { WAYS.on = i; if (c) c._fps = 60; }, off = () => { if (WAYS.on === i) WAYS.on = -1; }; a.addEventListener('pointerenter', e => { if (e.pointerType === 'mouse') on(); }); a.addEventListener('pointerleave', off); a.addEventListener('focus', on); a.addEventListener('blur', off); }); };
 
-const home0 = PAGE.home; PAGE.home = () => { home0(); V.actsScene($('.scene.figs')); saysScene($('.scene.says1')); waysScene($('.offers')); V.signsScene($('.signs3')); V.fanScene($('.fan1 canvas')); };
+const home0 = PAGE.home; PAGE.home = () => { home0(); V.actsScene($('.scene.figs')); saysScene($('.scene.says1')); waysScene($('.offers')); V.signsScene($('.signs3')); V.fanScene($('.fan1 canvas')); $$('[data-price]').forEach(e => { const q = F.shop.find(g => g.id === e.dataset.price); if (q) e.textContent = eur(q.price); }); };
 })();

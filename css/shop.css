@@ -135,7 +135,7 @@
   .g{grid-template:auto auto minmax(0,1fr) auto/minmax(0,43fr) minmax(0,57fr);gap:0 18px;padding:22px var(--m);min-height:220px}
   .g>.pc{grid-area:1/1/5/2;align-self:center;margin:0 0 0 -8px}.g .pc canvas{width:84%;height:auto}
   .g .pc img{height:auto;max-height:200px}
-  .g h2{font-size:28px;grid-area:1/2/2/3;line-height:.86}
+  .g h2{font-size:min(28px,7.1vw);grid-area:1/2/2/3;line-height:.86}
   .g .eu{grid-area:4/2/5/3;align-self:center;justify-self:start;padding:0;font-size:19px}
   .g p{grid-area:2/2/3/3;font-size:15px;line-height:1.32;align-self:start;padding-top:9px}
   .g .num{grid-area:4/2/5/3;justify-self:end}
