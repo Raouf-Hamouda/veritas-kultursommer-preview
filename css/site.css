@@ -241,7 +241,7 @@ main .open+section,main .inside+section{padding-top:clamp(36px,2.7vw,64px)}
 
 /* the whole list and its window stay on the screen while the page is scrolled: every step is another discipline */
 @media (min-width:861px){
-  .pin{--n:14;padding:0;height:calc(var(--scr) + var(--n)*6.5svh)}
+  .pin,.many .pin{--n:14;padding:0;height:calc(var(--scr) + var(--n)*6.5svh)}
   .held{position:sticky;top:var(--bar);height:var(--scr);padding-block:clamp(12px,1.2vw,22px);align-items:stretch}
   .pin .win{grid-column:1/span 7;position:static;display:flex;flex-direction:column;min-height:0}
   .pin .pane{flex:1;min-height:0;position:relative}
@@ -361,11 +361,11 @@ main .open+section,main .inside+section{padding-top:clamp(36px,2.7vw,64px)}
 .lock .ends{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:18px 24px;font-size:clamp(24px,2.4vw,42px);line-height:1.1;letter-spacing:-.03em;font-weight:500}
 
 /* ---- today: the band is the day. The sky, the lamps and the list follow it ---- */
-.day1{padding-top:clamp(30px,2.8vw,48px)}
+.day1{padding-top:clamp(20px,min(2.8vw,3.4svh),48px)}.day1 .after{padding-top:clamp(8px,1.8svh,26px)}.day1 .after .hint{margin-left:auto;align-self:end;font-size:15px;padding-bottom:3px}.ex1 .low1{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:end;gap:8px 24px}.ex1 .hint{font-size:15px;padding-bottom:3px}
 .day1 .hd1{grid-column:2;display:flex;flex-wrap:wrap;justify-content:space-between;align-items:flex-end;gap:10px 40px}
 .day1 .hd1 .big{line-height:.74;font-size:clamp(56px,7.4vw,130px)}
 .day1 .date{font-size:clamp(22px,2.2vw,38px);line-height:1;letter-spacing:-.03em;font-weight:500}
-.day1 .view{display:grid;grid-template-columns:minmax(0,min(58vw,calc((100svh - var(--bar) - 212px)*1.4987))) minmax(0,1fr);grid-template-rows:auto minmax(0,1fr) auto;gap:clamp(16px,1.6vw,28px) clamp(20px,2.8vw,48px);padding:0 var(--m)}
+.day1 .view{display:grid;grid-template-columns:minmax(0,min(58vw,calc((100svh - var(--bar) - 226px)*1.4987))) minmax(0,1fr);grid-template-rows:auto minmax(0,1fr) auto;gap:clamp(16px,1.6vw,28px) clamp(20px,2.8vw,48px);padding:0 var(--m)}
 .house{aspect-ratio:1800/1201;grid-row:1/span 2}
 .tiles{--n:5;grid-column:2;position:relative;overflow:hidden;contain:size}
 .tiles li{height:calc(100%/var(--n));transform:translateY(calc(var(--y,0)*-100%));transition:transform .7s var(--io),opacity .4s}
@@ -539,7 +539,7 @@ fieldset.f>legend{margin-bottom:9px}
 .f input:not([type=radio]):not([type=checkbox]),.f textarea,.f select{width:100%;height:60px;padding:0 16px;font-size:clamp(18px,1.4vw,21px);background:linear-gradient(90deg,#ff6633,#ffb79a 22%,#ffe9e1 38%,#e4e2f6 60%,#8e7ffd) 0 100%/0 5px no-repeat var(--field,#fff);border:2px solid var(--ink);appearance:none;-webkit-appearance:none;transition:background-size .5s var(--out)}
 .black .f input,.black .f textarea,.black .f select{--field:#000}
 .f textarea{height:auto;min-height:124px;padding:14px 16px;line-height:1.4;resize:vertical}
-.f input:focus,.f textarea:focus,.f select:focus{outline:0;background-size:100% 5px}
+.f :is(input:not([type=radio]):not([type=checkbox]),textarea,select):focus{outline:0;background-size:100% 5px}.tick input:focus-visible{outline:3px solid var(--purple);outline-offset:3px}
 .f ::placeholder{color:var(--soft);opacity:1}
 .f.miss input,.f.miss textarea,.f.miss select{border-color:#d63c08}
 .sel{position:relative}
@@ -548,7 +548,7 @@ fieldset.f>legend{margin-bottom:9px}
 .sel select option{color:#000;background:#fff}
 fieldset{border:0;min-width:0}
 .opts{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:10px}
-.opts label{position:relative;display:grid;place-items:center;min-height:60px;padding:8px 12px;border:2px solid var(--ink);font-weight:600;text-align:center;line-height:1.15;cursor:pointer;transition:background-color .2s,color .2s}
+.opts label{position:relative;display:grid;place-items:center;min-height:60px;padding:8px 5px;border:2px solid var(--ink);font-weight:600;text-align:center;line-height:1.15;cursor:pointer;transition:background-color .2s,color .2s}
 .opts input{position:absolute;inset:0;opacity:0;cursor:pointer}
 .opts label:has(:checked){background:var(--ink);color:var(--paper)}
 .opts label:has(:focus-visible){outline:3px solid var(--purple);outline-offset:3px}
@@ -652,7 +652,7 @@ fieldset{border:0;min-width:0}
 .views button[aria-pressed=true]::after{scale:1 1}
 .week{background:#000;color:#fff;--soft:#b3adc6;--rule:#3b3650;margin-top:14px;padding:clamp(20px,2.8svh,36px) var(--m) clamp(26px,3.4svh,46px)}
 .week>.tabs{display:none}
-.cal{--hd:clamp(38px,5.4svh,56px);--hh:clamp(500px,calc(100svh - var(--bar) - 176px),980px);position:relative;display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:clamp(6px,.7vw,12px);padding-left:clamp(48px,4.2vw,70px)}
+.cal{--hd:clamp(38px,5.4svh,56px);--hh:clamp(480px,calc(100svh - var(--bar) - 88px - var(--hd) - 6.2svh),980px);position:relative;display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:clamp(6px,.7vw,12px);padding-left:clamp(48px,4.2vw,70px)}
 .hrs{position:absolute;left:0;right:0;top:var(--hd);bottom:0}
 .hrs li{position:absolute;left:0;right:0;font-size:15px;line-height:1;color:var(--soft);translate:0 -.5em;font-variant-numeric:tabular-nums}
 .hrs li::after{content:"";position:absolute;left:clamp(48px,4.2vw,70px);right:0;top:.5em;height:1px;background:var(--rule);opacity:.7}
@@ -724,10 +724,16 @@ dialog.finder[open]{animation:down .45s var(--out)}
 .col1 .form{align-self:stretch;margin-top:auto}
 [data-page=discipline] .play{--over:392px}.players .hd2{padding-top:clamp(34px,min(3.6vw,5svh),64px)}.players .hd2 .big{font-size:min(var(--big),13svh)}
 .bar2{display:flex;justify-content:space-between;align-items:center;gap:20px;padding:12px var(--m) 0}
-.with .bag1 img{display:block;width:auto;max-width:100%;height:auto;max-height:calc(100svh - var(--bar) - 60px);margin-inline:auto}
+@media (min-width:861px){
+  .sift:has(+.bar2){--two:clamp(368px,31vw,580px);padding-right:calc(var(--m) + var(--two))}
+  .sift+.bar2{position:sticky;top:var(--bar);z-index:6;width:calc(clamp(368px,31vw,580px) + var(--m));height:76px;margin:-76px 0 0 auto;padding:0 var(--m) 0 clamp(16px,3.4vw - 20px,70px);gap:16px;flex-direction:row-reverse}
+  .sift+.bar2 .hint{max-width:13em;font-size:clamp(13px,.88vw,15px);line-height:1.25;text-wrap:balance}
+  .bar2+.week{margin-top:0}
+}
+.with .bag1 img{display:block;width:auto;max-width:100%;height:auto;max-height:calc(100svh - var(--bar) - var(--sp) - 30px);margin-inline:auto}
 .way1{grid-column:6/-1;align-self:center;display:grid;gap:14px}
 .way1 .cap{display:flex;justify-content:space-between;align-items:baseline;gap:20px;font-weight:500}.way1 .cap a{white-space:nowrap;flex:none}
-.sheet1{width:min(100%,calc((100svh - var(--bar) - 60px)*.7072))}
+.sheet1{width:min(100%,calc((100svh - var(--bar) - var(--sp) - 30px)*.7072))}
 
 /* ---- the kinds of spaces: each has its light ---- */
 .kinds{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:clamp(40px,4.4vw,76px) var(--g);padding:clamp(48px,5vw,88px) var(--m) 0}
@@ -908,7 +914,7 @@ dialog.finder[open]{animation:down .45s var(--out)}
   .count>canvas{width:min(100%,56svh);margin-inline:auto}
   .lock{width:100%}.lock .btn{width:100%}
   .day1{padding-top:44px}
-  .day1 .view{display:flex;flex-direction:column;padding:0;gap:0}
+  .day1 .view{display:flex;flex-direction:column;padding:0;gap:0}.day1 .after .hint{margin-left:0;flex-basis:100%}
   .day1 .hd1{order:-1;padding:0 var(--m) 20px;align-items:baseline}
   .day1 .band{order:1;height:72px}.day1 .tiles{order:2;margin:14px var(--m) 0;height:400px}
   .strips{height:min(66svh,540px)}
