@@ -1,10 +1,4 @@
 /* Only for the page "Take part": the arc of the disciplines, the dates, the halls and the poster. */
-.arc{position:absolute;inset:0;overflow:clip}
-.arc a{position:absolute;left:0;top:0;width:100px;height:100px;border-radius:50%;transform-origin:50% 50%;will-change:transform;-webkit-tap-highlight-color:transparent}
-.arc a span{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
-.arc .says{position:absolute;left:0;top:0;font-size:clamp(20px,1.7vw,28px);line-height:1;font-weight:500;letter-spacing:-.022em;white-space:nowrap;pointer-events:none;will-change:transform}
-.open .title{pointer-events:none}
-
 .dates{padding:0 var(--m)}.dates+.acts{padding-top:clamp(20px,2vw,36px)!important}
 .dates li{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));column-gap:var(--g);align-items:center;border-top:1px solid var(--rule);padding:20px 0 21px;min-height:92px}
 .dates li:last-child{border-bottom:1px solid var(--rule)}
@@ -18,21 +12,31 @@
 .hall[aria-pressed=true] .lamp.day .lit{clip-path:inset(0)}
 @media (hover:hover){.hall:hover .cap i{color:inherit;border-color:currentColor}}
 
-.bill{align-self:start;position:sticky;top:calc(var(--bar) + 26px);container-type:inline-size;aspect-ratio:1000/1414;max-height:calc(100svh - var(--bar) - 52px);justify-self:end;width:min(100%,calc((100svh - var(--bar) - 52px)/1.414));overflow:hidden;color:#000}
-.bill canvas{position:absolute;inset:0;height:100%}
-.bill .band{position:absolute;left:4cqw;right:4cqw;top:calc(var(--y,600)*.1cqw);transition:top .75s var(--io),color .5s}
-.bill .facts{display:flex;flex-wrap:nowrap;justify-content:space-between;gap:3cqw;font-size:calc(var(--fz,7.4)*1cqw);line-height:1;height:5.2cqw;letter-spacing:-.03em;font-weight:500;white-space:nowrap;margin-top:3.8cqw;padding:0;align-items:flex-end}
-.bill .facts span{line-height:.72}
-.bill .who{line-height:normal}
-.bill .who span{display:block;font:400 10cqw/.7 VAC,serif;white-space:nowrap;letter-spacing:0;width:max-content}
-.bill .foot{position:absolute;left:4cqw;right:4cqw;bottom:4cqw;height:7.2cqw;display:flex;justify-content:space-between}
-.bill .foot svg{height:100%;width:auto;aspect-ratio:249.94/40}
-.bill .foot p{font-size:3cqw;line-height:1.2;font-weight:500;letter-spacing:-.012em;padding-top:.55cqw;white-space:nowrap}
+
+/* ---- the dates stand in the white under the light ---- */
+.call1 .dates{padding-top:clamp(60px,12svh,130px)}
+.call1 .dates li{border:0;padding:clamp(14px,2.4svh,26px) 0;min-height:0;align-items:baseline}
+.call1{padding-bottom:clamp(20px,5svh,60px)}
+
+/* ---- the halls ---- */
+.pair.halls1{padding-top:var(--air)}
+
+/* ---- the form, and beside it the name in the light ---- */
+.ask{position:relative;grid-template-rows:auto 1fr;row-gap:clamp(30px,5svh,56px);padding:calc(var(--air) + 20px) var(--m) clamp(60px,12svh,130px)}
+.ask>.big{grid-column:1/span 7;font-size:clamp(48px,4.6vw,84px)}
+.ask>.form{grid-column:1/span 6;grid-row:2;position:relative;z-index:1;gap:clamp(18px,2.6svh,28px)}
+.ask .fs{gap:clamp(18px,2.6svh,28px) var(--g)}
+.you1{grid-column:7/-1;grid-row:1/span 2;position:sticky;top:0;align-self:start;height:min(100svh,820px);margin:calc(var(--air)*-1) calc(var(--m)*-1) 0 calc(var(--m)*-.4);display:grid;align-items:end;justify-items:center;pointer-events:none}
+.you1 canvas{position:absolute;inset:0;height:100%;--e:linear-gradient(90deg,transparent,#000 14%,#000 90%,transparent),linear-gradient(transparent,#000 12%,#000 88%,transparent);-webkit-mask-image:var(--e);mask-image:var(--e);-webkit-mask-composite:source-in;mask-composite:intersect}
+.you1 p{position:relative;font-size:clamp(18px,1.53vw,24px);font-weight:500;letter-spacing:-.018em;text-align:center;padding:0 var(--m) clamp(30px,8svh,80px);text-wrap:balance}
 
 @media (max-width:860px){
   .dates li{grid-template-columns:1fr;row-gap:8px;padding:18px 0 20px}
   .dates time,.dates b,.dates p{grid-column:1}
   .dates time,.dates b{font-size:36px}
   .dates p{font-size:19px}
-  .ask .bill{grid-column:1/-1;position:relative;top:0;justify-self:start;width:100%;max-height:none;margin-top:0}
+  .ask>:is(.big,.form){grid-column:1/-1;grid-row:auto}
+  .you1{grid-column:1/-1;grid-row:auto;position:relative;height:330px;margin:-34px calc(var(--m)*-1) -30px;order:0}.you1 p{padding-bottom:6px;font-size:17px}
+  .ask>.form{order:1}
+  .call1 .dates{padding-top:40px}
 }

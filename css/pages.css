@@ -14,33 +14,37 @@ main:has(.last1)+.end .band{display:none}
 .lines time{position:absolute;left:var(--m);top:0;font:400 40px/.7 VAC,serif;transform-origin:0 50%;color:var(--i0);transition:color .3s}
 .lines li.on time{color:var(--i1)}
 .lines .go1{position:absolute;inset:0}
-.lines .la .wh,.lines .la .eu,.lines .la .tk{position:absolute;top:0;height:var(--c);display:flex;align-items:center;font-size:var(--low)}
+.lines .la .wh,.lines.flat .la .eu{position:absolute;top:0;height:var(--c);display:flex;align-items:center;font-size:var(--low)}
 .lines .la .wh{left:55%;color:#cfcbe0;white-space:nowrap}
 .lines .la .wh i{font-style:normal;color:#fff;margin-left:.28em}
-.lines .la .eu{right:calc(var(--m) + 92px);font-weight:600}
-.lines .la .tk{right:var(--m);font-weight:600}
-.lines .la .tk::after{content:"";position:absolute;left:0;right:0;top:calc(50% + 11px);height:2px;background:currentColor}
+/* the price and the word. The line under the word grows up into the button; the word stands twice, outside and inside the button, on the same spot */
+.lines .la{--p:#fff;--q:#000}.lines .lb{--p:var(--i4);--q:var(--i3)}.lines li.over .la{--p:#8b86a3}
+.lines .tk{position:relative;display:flex;align-items:center;height:var(--hb,60px);padding:0 calc(var(--k,1)*var(--wb,32px));font-size:18px;font-weight:600;letter-spacing:-.012em;white-space:nowrap;color:var(--p);cursor:pointer}
+.lines .tk i{position:absolute;left:0;right:0;bottom:calc((1 - var(--k,1))*17px);height:calc(2px + var(--k,1)*(var(--hb,60px) - 2px));overflow:hidden;background:var(--p);font-style:normal;transition:background-color .25s}
+.lines .tk i b{position:absolute;right:calc(var(--k,1)*var(--wb,32px));bottom:calc((var(--k,1) - 1)*17px);height:var(--hb,60px);display:flex;align-items:center;font-weight:600;color:var(--q);transition:color .25s}
+.lines:not(.flat):not(.small) .by{top:0;bottom:auto;height:60px;transform:translateY(var(--by,0))}
+.lines:not(.flat):not(.small) .eu{position:absolute;right:var(--pr,92px);top:0;height:60px;display:flex;align-items:center;font-size:var(--fs,25px);font-weight:600;letter-spacing:-.022em;white-space:nowrap;transform-origin:100% 50%;transform:scale(var(--ps,1))}
+.lines .la .by{color:inherit}
 .lines .un{position:absolute;left:var(--x);top:var(--un);width:min(56%,46em)}
 .lines .ld{font-size:clamp(20px,1.7vw,29px);line-height:1.18;letter-spacing:-.022em;font-weight:500;text-wrap:balance}
 .lines .lb .wh{font-size:var(--low);padding-top:5px}
 .lines .lb .wh i{font-style:normal;font-weight:600}
 .lines .by{position:absolute;right:var(--m);bottom:var(--pad);display:flex;align-items:center;gap:clamp(16px,1.6vw,28px);color:var(--i2)}
 .lines .by .eu{font-size:clamp(21px,1.75vw,30px);letter-spacing:-.022em}
-.lines .by .btn{background:var(--i2);color:var(--i3);height:60px;padding:0 32px}
 .lines li.over .la{color:#8b86a3}.lines li.over .la .wh{color:inherit}
-@media (hover:hover){.lines .by .btn:hover{background:var(--i3);color:var(--i2)}}
+@media (hover:hover){.lines .lb .tk:hover i{background:var(--q)}.lines .lb .tk:hover i b{color:var(--p)}}
 .lines.mid .la .wh{left:var(--x);top:calc(var(--c)/2 + 8px);height:22px}
 .lines.small .la .wh{left:var(--x);top:35px;height:20px;font-size:14px}
 .lines .ac{margin-right:.28em}.lines.mid .un{width:auto;right:calc(var(--m) + 250px)}
 @media (max-width:385px){.lines.small .la .ac{display:none}}
-.lines.small .la .eu{right:var(--m);top:35px;height:20px;font-size:15px}
+.lines.small .la .by{top:35px;bottom:auto}.lines.small .la .eu{font-size:15px;line-height:20px;font-weight:600}.lines.flat.small .la .eu{top:35px;height:20px;font-size:15px}
 .lines.small .la .tk{display:none}
 .lines.small .un{width:auto;right:var(--m)}
 .lines.small .ld{font-size:17px;line-height:1.24}
 .lines.small .lb .wh{font-size:15px;line-height:1.3;padding-top:3px}
 .lines.small .by{gap:18px}
 .lines.small .by .eu{font-size:20px}
-.lines.small .by .btn{height:46px;padding:0 22px;font-size:18px}
+.lines.small .lb .by{--k:1;--hb:46px;--wb:22px}
 
 /* ---- the programme ---- */
 .prog{padding-top:var(--bar)}

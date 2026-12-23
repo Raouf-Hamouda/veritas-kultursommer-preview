@@ -481,6 +481,7 @@ const mx = V.mixHex;
 const HALL = V.HALL = { sb: .40, off: .315, hw: .027, cy: .36, amp: .21, sun: .335, base: .885, slope: .172, wall: .70, rows: [.10, .80] };
 V.hallAt = (W, H, t, q) => { const M = Math.min(W, H), X = Math.max(W, H), f = .95 * M + .22 * (X - M), Zb = f * (1 / q.sb - 1), u = t * TAU / 20, cx = W * .5 - W * .045 * sin(u + .5), cy = H * q.cy, k = W / H > 1.4 ? lerp(1, .8, clamp((W / H - 1.4) / 1.6)) : 1, off = W * q.off * k, hw = Math.min(W * q.hw, M * .045), n = 6, L = [];
   for (let i = 0; i < n; i++) for (const e of [-1, 1]) L.push([W * .5 + e * off, Zb * lerp(q.rows[0], q.rows[1], i / (n - 1)), e]); const z = Zb * .955, sun = { x: W * .5 + W * q.amp * sin(u + .9), y: H * (.52 - .04 * cos(u * 2)), z, r: Math.min(M * q.sun, H * .34) };
+  if (q.walk) { /* somebody walks towards the end wall: everything comes nearer by the same way */ const d = Zb * q.walk; return { M, f, Zb: Zb - d, cx, cy, hw, L: L.map(([x, z, e]) => [x, z - d, e]).filter(c => c[1] > -f * .50), sun: { ...sun, z: z - d }, sc: v => f / (f + v) }; }
   return { M, f, Zb, cx, cy, hw, L, sun, sc: v => f / (f + v) }; };
 })();
 
@@ -507,7 +508,7 @@ F['art-installations'] = (s, W, H, t, o = {}) => { const q0 = o.hall ? { ...V.HA
   face([[0, 0], [B[0], B[1]], [B[0], B[3]], [0, H]], (px, py) => { const z = far(f * (cx / Math.max(.5, cx - px) - 1)), k = 1 / sc(z); return Math.min(.74, glow(Math.max(sun.x, W * .16) * .5, 0, cy + (py - cy) * k, z)); }, wall(0));
   face([[W, 0], [B[2], B[1]], [B[2], B[3]], [W, H]], (px, py) => { const z = far(f * ((W - cx) / Math.max(.5, px - cx) - 1)), k = 1 / sc(z); return Math.min(.74, glow(Math.max(W - sun.x, W * .16) * .5, W, cy + (py - cy) * k, z)); }, wall(W));
   face([[0, H], [B[0], B[3]], [B[2], B[3]], [W, H]], (px, py) => { const z = far(f * ((H - cy) / Math.max(.5, py - cy) - 1)), k = 1 / sc(z); return Math.min(.97, glow(H - sun.y, cx + (px - cx) * k, H, z)); }, flat(H));
-  s.lit(S.disc(sx, sy, sr), { r: RAMP, l: [0, sy + sr, 0, sy - sr], via: [[0, .86], [.30, .865], [.62, .95], [1, 1]] });
+  const shine = () => s.lit(S.disc(sx, sy, sr), { r: RAMP, l: [0, sy + sr, 0, sy - sr], via: [[0, .86], [.30, .865], [.62, .95], [1, 1]] }); if (o.end) { s.flush(); o.end(B, [sx, sy, sr], shine); s.flush(); } else shine();
   /* the columns, from the last to the first: the side to the aisle takes the light, the side to us is black */
   const P = L.map(c => ({ x: c[0], z: c[1], q: c[2] })).sort((a, b) => b.z - a.z); for (const c of P) { const z0 = c.z - hd, z1 = c.z + hd, xl = c.x - hw, xr = c.x + hw, xi = c.q < 0 ? xr : xl, a = X(xi, z0), b = X(xi, z1), y0 = Y(0, z0), y1 = Y(H, z0), v0 = Y(0, z1), v1 = Y(H, z1), face = Math.abs(sun.x - xi), on = smooth(clamp((sun.x - xi) * -c.q / (M * .05)));
     if (c.q < 0 ? b > a : b < a) { /* the light leaves a side gradually, as the sun passes behind it */ const at = y => clamp(on > 0 ? lerp(.14, Math.min(.9, glow(Math.max(face, M * .05), xi, y, c.z) + .04), on) : .14); s.lit(S.poly([[a, y0], [b, v0], [b, v1], [a, y1]]), { r: RAMP, l: [0, y0, 0, y1], via: [0, .25, .5, .75, 1].map(k => [k, at(H * k)]) }); } s.lit(S.poly([[X(xl, z0), y0], [X(xr, z0), y0], [X(xr, z0), y1], [X(xl, z0), y1]]), { r: RAMP, t: [.03, .03] }); } s.flush(); };

@@ -209,7 +209,7 @@ const sheet = $('.sheet'), menu = $('.open-menu'); if (sheet) { menu.addEventLis
 $$('a.tongue').forEach(a => { a.href += (slug || asked ? '?' + [slug, asked].filter(Boolean).join('&') : ''); });
 
 /* ---- begin. more.js adds its pages and then calls start ---- */
-const page = document.body.dataset.page; V.site = { SIZE, narrow, phone, VW, turns, names, $, $$, two, esc, T, to, slug, asked, opt, now, smooth: io, calm, mar, HEAD, ink, IDS, UP, again, pic, lamps, row, sign, deed, facts, put, head, title, headDay, hint, flush, fit, setTitle, date, dnum, wday, dt, pname, all, today, gone, ahead, until, hour, berlin, night, nightSky, onAt, sun, page, HERE, L, DE, root, PAGE, shows, copy, measure, cut, actOf, figure, dial, skyHead, share, calendar, tint, under, wall, isReady: () => ready };
+const page = document.body.dataset.page; V.site = { show1, SIZE, narrow, phone, VW, turns, names, $, $$, two, esc, T, to, slug, asked, opt, now, smooth: io, calm, mar, HEAD, ink, IDS, UP, again, pic, lamps, row, sign, deed, facts, put, head, title, headDay, hint, flush, fit, setTitle, date, dnum, wday, dt, pname, all, today, gone, ahead, until, hour, berlin, night, nightSky, onAt, sun, page, HERE, L, DE, root, PAGE, shows, copy, measure, cut, actOf, figure, dial, skyHead, share, calendar, tint, under, wall, isReady: () => ready };
 V.now = hour;
 V.start = () => { $$('.until').forEach(e => { e.hidden = !F.examples; });   /* once the real programme is in, the lines about waiting for it are hidden */
   if (PAGE[page]) PAGE[page](); lists(); peek(); lamps(); rises();
