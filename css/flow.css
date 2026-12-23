@@ -51,7 +51,7 @@
 
 /* what lies over the foot of the window never hides the last lines of the page */
 @media (max-width:860px){:root.asks .end{padding-bottom:96px}}
-@media (min-width:861px){:root.asks .end{padding-bottom:84px}.choice{max-width:calc((100vw - 2*var(--m))/3 - 14px)}}
+@media (min-width:861px){:root.asks .end{padding-bottom:84px}.choice{max-width:max(400px,calc((100vw - 2*var(--m))/3 - 14px))}}
 
 /* ---- the lines of the programme on a white page ---- */
 .onwhite .la,.onwhite .la :is(i,.eu,.tk,b){color:#000}.onwhite .la .wh{color:#4c4862}.onwhite .la .wh i{color:#000}.onwhite .la::before{background:rgb(0 0 0/.18)}.onwhite .la{--p:#000;--q:#fff}.onwhite .la .tk i b{color:#fff}

@@ -162,6 +162,24 @@
 .lines.flat:is(.small,.tight) .dw{display:none}
 .lines.flat.small.all .wh{max-width:calc(100% - var(--x) - 8px);display:block;overflow:hidden;text-overflow:ellipsis}
 .lines.flat.small .la .eu,.lines.flat.small .lb .by,.lines.flat.small .lc .by{right:var(--m);top:0;height:calc(var(--c) - 16px);font-size:17px}
+/* the lines of the programme: all of one height. The light of the hour runs along the one in the hand */
+.lines.flat.even li:first-child .la::before{display:none}
+.lines.flat.even .la .by,.lines.flat.even .lb .by{position:absolute;right:var(--m);top:0;bottom:auto;height:var(--c);display:grid;grid-template-columns:auto clamp(56px,4.6vw,76px);align-items:center;justify-items:end;gap:0;padding:0;font-weight:600}
+.lines.flat.even .la .by .eu,.lines.flat.even .lb .by .eu{position:static;height:auto;font-size:var(--low);line-height:1.2;letter-spacing:-.012em;white-space:nowrap}
+.lines.flat.even .tk{height:auto;padding:4px 0;font-size:var(--low);line-height:1.2}
+.lines.flat.even .tk i{height:2px;bottom:0}.lines.even .tk i b{display:none}
+.lines.flat.even .lb .tk{color:var(--i2)}.lines.flat.even .lb .tk i{background:var(--i2)}
+.lines.flat.even .wh{left:52%}
+.lines u{text-decoration:none}.lines .s1,.lines.small .w1{display:none}.lines.small .s1{display:inline}
+.lines.flat.even:is(.tight,.small) .tk{display:none}
+.lines.flat.even.tight .la .by,.lines.flat.even.tight .lb .by{grid-template-columns:auto}
+/* in a narrow window: the name, and under it the place on the left and the price on the right */
+.lines.flat.even.small .la .by,.lines.flat.even.small .lb .by,.lines.flat.even.small .la .wh,.lines.flat.even.small .lb .wh{top:calc(var(--c)/2 + 3px);height:20px;font-size:15px;line-height:20px;padding:0}
+.lines.flat.even.small .la .by,.lines.flat.even.small .lb .by{grid-template-columns:auto}
+.lines.flat.even.small .la .wh,.lines.flat.even.small .lb .wh{left:var(--x)}
+.lines.flat.even.small .la .by .eu,.lines.flat.even.small .lb .by .eu{font-size:16px;line-height:20px}
+.dated.small .wh i u{display:none}
+@media (max-width:350px){.lines.even .wh i u{display:none}.lines.flat.even.small .la .wh,.lines.flat.even.small .lb .wh{font-size:14px}}
 
 /* ---- the box office. One chooses on the left; on the right the ticket lies in the light of its hour ---- */
 #reserve{margin-top:var(--bar)}
@@ -331,7 +349,6 @@ dialog.buy[open]{animation:pull .55s var(--out)}
   .wheel1 h1 b{font-size:min(15.2vw,72px)}
   .we{width:100%;gap:5px;justify-items:stretch}.we .btn{flex:1}.we h2 a{font-size:42px}.we .ld{font-size:19px;max-width:none}.wb{justify-content:space-between;padding-top:10px}.we .btn{height:52px}
   .tools .ways2{order:0}.tools .one{order:1}
-  :root.walled1 .stick{display:none}
   .ways2 button{padding:0 13px}.ways2 svg{display:none}
   .ev3 .hd3,.scene.ev5 .hd3{flex-wrap:wrap;row-gap:6px}.ev3 .hd3 h2{flex-basis:100%;flex-wrap:wrap;row-gap:9px}.ev3 .hd3 h2 span{flex-basis:100%;font-size:17px}
   .ev3 .hd3 .link{padding:2px 0}
