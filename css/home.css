@@ -4,24 +4,35 @@
 [data-page=home] .scene .hd3{padding:var(--air) var(--m) clamp(30px,5svh,60px)}
 [data-page=home] .scene .hd3 h2 b{font-size:clamp(48px,4.6vw,84px)}
 
-/* ---- the opening: the sky goes on under the horizon and melts into the page ---- */
-.first{position:relative;display:block;height:auto;min-height:0;max-height:none;padding-bottom:clamp(120px,22svh,240px);background:linear-gradient(#8e7ffd,#c9c2fb 26%,#e4e2f6 40%,#ffe9e1 52%,#ff6633 68%,#ffb9a0 82%,#fff 96%)}
-.first>canvas.sky{position:absolute;inset:0;height:100%}
-.first .open{position:relative;height:clamp(436px,calc(100svh - 124px),1116px);background:none}
-.first .now{color:var(--ink);background:none;height:124px}
+/* ---- the opening and the flight into the clock (js/opening.js). .hold stays while the page is scrolled; how high .first is says how long the flight takes ---- */
+.first{position:relative;display:block;height:calc(100svh + 190svh);min-height:0;max-height:none;background:#fff}
+.first.still{height:100svh}
+.first .hold{position:sticky;overflow:hidden;background:linear-gradient(#8e7ffd,#8e7ffd 18%,#c9c2fb 32%,#e4e2f6 40%,#ffe9e1 50%,#ffb295 64%,#ff6633 80%,#fff 97%)}
+.first .open{position:absolute;inset:0;height:auto;background:none}
+.first .name,.first .hours{position:absolute;inset:0;height:auto;transform-origin:0 0}
+.first .name{color:#000}
+.first .name i{will-change:auto}
+.first .now{position:absolute;z-index:2;inset:auto 0 0;box-sizing:border-box;height:clamp(100px,16.4svh,140px);min-height:0;padding:0 var(--m);display:grid;grid-template-columns:calc(var(--sx,55vw) - var(--m)) minmax(0,1fr) auto;column-gap:0;align-items:first baseline;align-content:center;color:#000;background:none}
+.first .now time{grid-column:1;font-size:clamp(44px,4.6vw,80px);line-height:.9}
+.first .now p{grid-column:2;line-height:1.3;padding-right:24px}
+.first .now b{font-size:clamp(20px,1.8vw,30px);letter-spacing:-.022em}
 .first .now p span{color:inherit}
-
-/* ---- what is left ---- */
-.until1{height:calc(var(--win) + clamp(200px,40svh,420px))}
-.until1 .in{position:absolute;z-index:2;left:var(--m);right:var(--m);top:calc(var(--win) - clamp(112px,16svh,150px));color:#000;text-align:center;display:grid;justify-items:center;gap:clamp(4px,1svh,12px)}
-.until1 .in p{font-size:clamp(22px,2.35vw,40px);font-weight:500;letter-spacing:-.026em;line-height:1.15;text-wrap:balance}
-.until1 .in .link{font-size:var(--low)}
-.until1>.dusk{height:clamp(240px,46svh,480px)}
+/* price and ticket: a word with a line. Whoever points at it sees the line grow into the button */
+.go3{grid-column:3;display:flex;align-items:baseline;gap:clamp(14px,1.6vw,28px);color:inherit;text-decoration:none;font-size:clamp(20px,1.8vw,30px);font-weight:600;letter-spacing:-.022em;white-space:nowrap}
+.go3 .wd{position:relative;padding:10px 0 9px}
+.go3 .wd::before{content:"";position:absolute;inset:-6px -22px;background:#000;clip-path:inset(calc(100% - 8px) 22px 5px);transition:clip-path .5s var(--out)}
+.go3 .wd::after{content:attr(data-w);position:absolute;inset:0;padding:inherit;color:#fff;clip-path:inset(100% 0 0);transition:clip-path .5s var(--out)}
+@media (hover:hover){.go3:hover .wd::before{clip-path:inset(0)}.go3:hover .wd::after{clip-path:inset(0)}}
+.go3:focus-visible .wd::before{clip-path:inset(0)}.go3:focus-visible .wd::after{clip-path:inset(0)}
+/* under the dial */
+.left1{position:absolute;z-index:2;left:var(--m);right:var(--m);top:calc(100% - clamp(118px,19.5svh,186px));color:#000;text-align:center;display:grid;justify-items:center;gap:clamp(2px,.8svh,10px);opacity:0;visibility:hidden}
+.left1 p{font-size:clamp(22px,2.35vw,40px);font-weight:500;letter-spacing:-.026em;line-height:1.15;text-wrap:balance}
+.left1 .link{font-size:var(--low)}
 
 /* ---- the day ---- */
 [data-page=home] .days1{height:var(--win);min-height:0}
 [data-page=home] .days1 .hd3{align-items:last baseline}
-[data-page=home] .days1 .hd3 h2 span{font-size:clamp(18px,1.53vw,24px);color:#fff;letter-spacing:-.012em;white-space:nowrap}
+[data-page=home] .days1 .hd3 h2 span{font-size:clamp(18px,1.53vw,24px);color:var(--soft);letter-spacing:-.012em;white-space:nowrap}
 .ft3{flex:none;display:flex;justify-content:space-between;align-items:center;gap:20px;padding:clamp(12px,2.4svh,26px) var(--m) clamp(18px,3.6svh,40px)}
 .ft3 .link{font-size:var(--low);margin-left:auto}
 [data-page=home] .day .in{padding-top:clamp(26px,4.4svh,44px);padding-bottom:clamp(26px,4.4svh,44px)}
@@ -92,14 +103,17 @@
   [data-page=home]{--air:86px;--win:max(100svh,520px)}
   [data-page=home] .scene .hd3{padding:var(--air) var(--m) 26px}
   [data-page=home] .scene .hd3 h2 b{font-size:min(50px,11.6vw)}
-  .first{padding-bottom:30svh}
-  .first .open{height:clamp(400px,calc(100svh - 92px),900px)}
-  .first .now{height:auto;min-height:92px}
-
-  .until1{height:calc(var(--win) + 34svh)}
-  .until1 .in{top:calc(var(--win) - 150px)}
-  .until1 .in p{font-size:25px;max-width:12em}
-  .until1>.dusk{height:44svh}
+  /* the opening: the tower stands whole on the horizon, the two words under it on the light ground */
+  .first{height:calc(100svh + 170svh)}
+  .first .hold{min-height:460px;background:linear-gradient(#8e7ffd,#8e7ffd 10%,#c9c2fb 20%,#e4e2f6 26%,#ffe9e1 34%,#ffb295 44%,#ff6633 56%,#ffd3c2 74%,#fff 90%)}
+  .first .now{height:auto;padding:16px var(--m) 20px;grid-template-columns:auto minmax(0,1fr) auto;column-gap:18px}
+  .first .now time{font-size:38px}
+  .first .now p{display:contents}.first .now .at{grid-column:2;grid-row:1}.first .now .go3{grid-row:1}.first .now time{grid-row:1}
+  .first .now b{font-size:18px;line-height:1.2}
+  .first .now p span{grid-column:2/-1;grid-row:2;font-size:15px;line-height:1.25;padding-top:2px}
+  .go3{font-size:18px;gap:12px}
+  .left1{top:calc(100% - clamp(112px,20svh,170px))}
+  .left1 p{font-size:24px;max-width:12em}
 
   [data-page=home] .days1{height:auto}
   [data-page=home] .days1 .hd3{padding-bottom:14px;row-gap:16px}

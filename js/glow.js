@@ -22,6 +22,13 @@ with1('meet', 8, (t, q, as) => { const a = (q.a ?? .9) + .16 * sin(t * .35); ret
 /* a light somebody has changed a little: moved to the side, or kept from growing too wide */
 V.moved = (fn, g, dx, cap) => { if (g.gl) { fn.gl = as => g.gl(Math.min(as, cap)); fn.dx = dx; fn.cap = cap; } return fn; };
 V.sayLight = say;
+/* q: x, y the middle; z how far it reaches; dir [x, y] towards the second; lean; beat 0..1 how much of the second is over; wave, flow, move; g 0 | 1; y0, len, top: where it goes into the ground of the page */
+const sm3 = x => { x = clamp(x); return x * x * (3 - 2 * x); };
+L.beat = q => say((x, y, as) => { const X = (x - q.x) * as, Y = y - q.y, m = Math.hypot(X, Y), r = m / q.z, w = (X * q.dir[0] + Y * q.dir[1]) / Math.max(m, 1e-4), R = r / (1 + q.lean * w * sm3(r / .8)), e = clamp(1 - R); let l = e * e * (3 - 2 * e); l += q.move * sin(TAU * (R * 1.3 - q.flow)) * sm3(e / .3) * sm3(R / .4); l += q.wave * Math.exp(-(((R - q.beat * 1.2) / .12) ** 2)) * (1 - q.beat) * sm3(e / .22); return clamp(.30 * (1 - sm3((y - q.y0) * q.len)) * (1 - sm3(1 - y * q.top)) + q.g * .70 * clamp(l)); }, 13, as => [q.x * as, q.y, 1 / q.z, q.beat, q.dir[0], q.dir[1], q.lean, q.wave, q.flow, q.g, 0, q.move, q.y0, q.len, q.top, 0]);
+
+/* the hill of the day: brightest where the sun meets the horizon. A strip of light lies along the whole ground, and over the sun it rises to a hill; upwards come all the colours in their order. Under the horizon the same light once more, flat.
+   q: x, y where the sun stands; w how wide the hill is, h how high, s how high the strip is, b how far the light goes down; lean: the hill leans over; a the shape of the hill, c how soon the first colours come, k how much the light on the ground fades away from the sun */
+L.hill = q => say((x, y, as) => { const up = y < q.y, D = Math.abs(y - q.y), g = Math.exp(-Math.pow(Math.abs((x - q.x) * as + (up ? q.lean * D : 0)) / q.w, q.a)), Y = D / (up ? q.s + (q.h - q.s) * g : q.b * (.45 + .55 * g)); return clamp((1 - q.k * (1 - g)) * (1 - Math.pow(Y, q.c))); }, 14, as => [q.x * as, q.y, 1 / q.w, q.h, q.s, q.b, q.lean, q.a, q.c, q.k]);
 
 /* ==== the way of a ramp beyond its darkest colour, down to black, through the purples of the festival ==== */
 const N = V.MIX.signature.length / 3, lab = h => { const r = V.ramp([[0, h], [1, h]]); return [r[0], r[1], r[2]]; }, hexOf = (r, i) => V.sample(r, i), PU = '#8e7ffd';
@@ -57,6 +64,8 @@ float place(int j,vec2 g){ int t=T[j]; float as=A[j]; vec4 a=Q[j*4],b=Q[j*4+1],c
  if(t==10){ vec2 q=(uv-a.xy)*box.zw; float r=length(q),an=fract((atan(q.y,q.x)-a.z)/TAU),v=via(an,b,c,d,int(a.w)),w=(an>.5?an-1.:an)*TAU*r; vec2 z=int(a.w)>5?d.zw:int(a.w)>4?d.xy:c.zw; if(abs(w)<1.) v=mix(z.y,b.y,w*.5+.5); return v; }
  if(t==11) return mix(a.z,a.w,sat((y-a.x)/(a.y-a.x)));
  if(t==12){ float px=(1.03-x)*as,e=abs(y-a.x-a.y*px)/max(.02,px*a.z+.045); return sat(exp(-pow(e,2.4))*mix(1.05,.26,sat(px/1.7))); }
+ if(t==13){ vec2 q=vec2(x*as-a.x,y-a.y); float r=length(q)*a.z,w=dot(q/max(length(q),.0001),b.xy),R=r/(1.+b.z*w*sm(r/.8)),e=sat(1.-R),l=e*e*(3.-2.*e); l+=c.w*sin(TAU*(R*1.3-c.x))*sm(e/.3)*sm(R/.4); l+=b.w*exp(-pow((R-a.w*1.2)/.12,2.))*(1.-a.w)*sm(e/.22); float f=sm((y-d.x)*d.y),n=sm(1.-y*d.z); return sat(.30*(1.-f)*(1.-n)+c.y*.70*sat(l)); }
+ if(t==14){ float up=step(y,a.y),D=abs(y-a.y),g=exp(-pow(abs(x*as-a.x+up*b.z*D)*a.z,b.w)),Y=D/(up>.5?b.x+(a.w-b.x)*g:b.y*(.45+.55*g)); return sat((1.-c.y*(1.-g))*(1.-pow(Y,c.x))); }
  return 0.; }
 /* the colour of a place. Below 0 the ramp goes on into the night */
 vec3 look(float p,int s){ int row=s*2; float u=p; if(p<0.){row+=1;u=-p;} u=sat(u)*${(N - 1).toFixed(1)}; int i=int(min(u,${(N - 2).toFixed(1)})); return mix(texelFetch(R,ivec2(i,row),0).xyz,texelFetch(R,ivec2(i+1,row),0).xyz,u-float(i)); }
@@ -64,7 +73,7 @@ void main(){ vec2 g=vec2(gl_FragCoord.x,G.y-gl_FragCoord.y)+vec2(org); uint s=ui
  float by=G.z*pow((g.x/G.x-.5)*2.,2.),e0=E.y>E.x?edge(1.-(g.y+by-E.x)/(E.y-E.x)):0.,e1=E.w>E.z?edge((g.y-by-E.z)/(E.w-E.z)):0.,h0=F.x>1.?e0:0.,h1=F.y>1.?e1:0.,wh=max(h0,h1); vec3 to2=h0>h1?C0:C1; if(F.x>1.) e0=0.; if(F.y>1.) e1=0.; fine=1.-wh;
  float p=place(0,g); p=mix(p,-1.,e0); p=mix(p,-1.,e1); vec3 c=look(p+n*jit*fine,slot.x);
  if(D.x>0){ float r=length((g-X.xy)/X.w),d=(X.z-r)/M.x,k=sm(d); if(k>0.||D.y>0){ float u=place(1,g); u=mix(u,-1.,e0); u=mix(u,-1.,e1); float ring=D.y>0?exp(-pow((d-.5)*1.9,2.))*abs(M.y)*(1.-e0)*(1.-e1):0.,to=M.y>0.?1.:-1.; c=mix(look(mix(p,to,ring)+n*jit*fine,slot.x),look(mix(u,to,ring)+n*jit*fine,slot.y),k); } }
- c=mix(c,to2,wh); float k=smoothstep(.02,.34,c.x)*(1.-.62*smoothstep(.72,1.,c.x)); c.x+=m*amp*k*fine; o=vec4(rgb(c),1.); }`;
+ vec3 mid=mix(mix(c,to2,.5),vec3(.6689,.0494,-.1738),(1.-smoothstep(.30,.80,c.x))*step(.9,to2.x)); c=(1.-wh)*(1.-wh)*c+2.*wh*(1.-wh)*mid+wh*wh*to2; float k=smoothstep(.02,.34,c.x)*(1.-.62*smoothstep(.72,1.,c.x)); c.x+=m*amp*k*fine; o=vec4(rgb(c),1.); }`;
 let card = null, fails = 0; const SLOTS = 40;
 const open = () => { if (card) return card; if (V.soft || fails > 4) return null; const cv = document.createElement('canvas'); cv.width = 1024; cv.height = 512; let gl = null; try { gl = cv.getContext('webgl2', { alpha: false, antialias: false, depth: false, powerPreference: 'high-performance', failIfMajorPerformanceCaveat: true }); } catch (e) {} if (!gl) { fails = 9; return null; }
   const sh = (t, s) => { const o = gl.createShader(t); gl.shaderSource(o, s); gl.compileShader(o); if (!gl.getShaderParameter(o, gl.COMPILE_STATUS) && !gl.isContextLost()) console.log(gl.getShaderInfoLog(o)); return o; }, p = gl.createProgram(); gl.attachShader(p, sh(gl.VERTEX_SHADER, '#version 300 es\nlayout(location=0) in vec2 p;void main(){gl_Position=vec4(p*2.-1.,0,1);}')); gl.attachShader(p, sh(gl.FRAGMENT_SHADER, FRAG)); gl.linkProgram(p); if (!gl.getProgramParameter(p, gl.LINK_STATUS)) { fails = 9; return null; }

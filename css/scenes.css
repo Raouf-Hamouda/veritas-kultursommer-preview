@@ -7,7 +7,7 @@
 .week7{display:flex;gap:clamp(2px,.5vw,8px)}
 .week7 button{padding:10px clamp(7px,.8vw,14px);font-size:var(--low);font-weight:500;line-height:1;position:relative;color:var(--soft);transition:color .2s}
 .week7 button::after{content:"";position:absolute;left:clamp(7px,.8vw,14px);right:clamp(7px,.8vw,14px);bottom:0;height:2px;background:currentColor;scale:0 1;transform-origin:0 0;transition:scale .5s var(--out)}
-.week7 button[aria-pressed=true]{color:#fff}.week7 button[aria-pressed=true]::after{scale:1 1}
+.week7 button[aria-pressed=true]{color:var(--ink,#fff)}.week7 button[aria-pressed=true]::after{scale:1 1}
 .days1 .hd3 .link{margin-left:clamp(8px,1vw,18px)}
 .days1 .low3{display:none}
 .day{position:relative;flex:1;min-height:0;overflow:hidden}
@@ -29,7 +29,7 @@
 .day .go p{line-height:1.25}.day .go b{display:block;font-size:clamp(20px,1.5vw,25px);letter-spacing:-.018em}
 .day .go span{font-size:var(--low)}.day .go i{font-style:normal}
 .day li.over{--k2:.55}
-@media (hover:hover){.day .go .btn:hover{background:var(--off);color:var(--low)}.week7 button:hover{color:#fff}}
+@media (hover:hover){.day .go .btn:hover{background:var(--off);color:var(--low)}.week7 button:hover{color:var(--ink,#fff)}}
 
 @media (max-width:719px){
   .scene.days1{height:auto}.scene.days1 .hd3{flex-wrap:wrap;padding:6px var(--m) 8px;row-gap:4px}

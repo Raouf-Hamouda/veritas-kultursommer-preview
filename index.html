@@ -22,26 +22,27 @@
 <link rel="apple-touch-icon" href="img/icon-180.png">
 <link rel="preload" href="fonts/VACCapitals-Bold.woff2" as="font" type="font/woff2" crossorigin>
 <script>if(!document.referrer.startsWith(location.origin)&&/^de\b/i.test(navigator.language))location.replace("de/"+location.hash)</script>
-<link rel="preload" href="img/tower-cut.webp" as="image">
-<link rel="stylesheet" href="css/site.css?v=231253">
-<link rel="stylesheet" href="css/scenes.css?v=231253">
-<link rel="stylesheet" href="css/pages.css?v=231253">
-<link rel="stylesheet" href="css/flow.css?v=231253">
-<link rel="stylesheet" href="css/home.css?v=231253">
-<script src="js/letters.js?v=231253" defer></script>
-<script src="js/light.js?v=231253" defer></script>
-<script src="js/identity.js?v=231253" defer></script>
-<script src="js/glow.js?v=231253" defer></script>
-<script src="data/drawings.js?v=231253" defer></script>
-<script src="data/festival.js?v=231253" defer></script>
-<script src="js/site.js?v=231253" defer></script>
-<script src="js/turn.js?v=231253" defer></script>
-<script src="js/more.js?v=231253" defer></script>
-<script src="js/scenes.js?v=231253" defer></script>
-<script src="js/flow.js?v=231253" defer></script>
-<script src="js/pages.js?v=231253" defer></script>
-<script src="js/home.js?v=231253" defer></script>
-<script src="js/forms.js?v=231253" defer></script>
+<link rel="preload" href="img/tower-tall.webp" as="image">
+<link rel="stylesheet" href="css/site.css?v=231404">
+<link rel="stylesheet" href="css/scenes.css?v=231404">
+<link rel="stylesheet" href="css/pages.css?v=231404">
+<link rel="stylesheet" href="css/flow.css?v=231404">
+<link rel="stylesheet" href="css/home.css?v=231404">
+<script src="js/letters.js?v=231404" defer></script>
+<script src="js/light.js?v=231404" defer></script>
+<script src="js/identity.js?v=231404" defer></script>
+<script src="js/glow.js?v=231404" defer></script>
+<script src="data/drawings.js?v=231404" defer></script>
+<script src="data/festival.js?v=231404" defer></script>
+<script src="js/site.js?v=231404" defer></script>
+<script src="js/turn.js?v=231404" defer></script>
+<script src="js/more.js?v=231404" defer></script>
+<script src="js/scenes.js?v=231404" defer></script>
+<script src="js/flow.js?v=231404" defer></script>
+<script src="js/pages.js?v=231404" defer></script>
+<script src="js/home.js?v=231404" defer></script>
+<script src="js/opening.js?v=231404" defer></script>
+<script src="js/forms.js?v=231404" defer></script>
 <script>try{if(!sessionStorage.getItem('seal')&&!location.hash&&!matchMedia('(prefers-reduced-motion:reduce)').matches){document.documentElement.classList.add('opening');setTimeout(function(){document.documentElement.classList.remove('opening')},6500)}}catch(e){}</script>
 </head>
 <body data-page="home">
@@ -79,25 +80,22 @@
 </dialog>
 
 <main id="top">
-<!-- The day in twelve letters: every letter is an hour between noon and midnight, and the tower shows the time. The line under it says what is on -->
-<div class="first" data-paper="sky">
-<canvas class="sky" data-piece="site.home" aria-hidden="true"></canvas>
-<section class="open">
-  <h1 class="name">Kultursommer</h1>
-  <div class="hours" role="group" aria-label="What is on at another hour"><button type="button">12</button><button type="button">13</button><button type="button">14</button><button type="button">15</button><button type="button">16</button><button type="button">17</button><button type="button">18</button><button type="button">19</button><button type="button">20</button><button type="button">21</button><button type="button">22</button><button type="button">23</button></div>
-</section>
-<div class="now grid"><time></time><p><a class="at" href="event/"><b></b></a><span></span></p><a class="btn" href="tickets/">Ticket</a></div>
+<!-- The whole day is one light over the horizon, and the sun stands over the letter of the hour: twelve letters, twelve hours. The clock tower stands between the two words, where the bar stands in the logo.
+     Who scrolls flies into the clock. Its twelve panes of glass become the twelve marks of the countdown to the first summer -->
+<div class="first" data-paper="white" data-free>
+<div class="hold">
+  <canvas class="sky" data-piece="site.home" aria-hidden="true"></canvas>
+  <section class="open">
+    <h1 class="name">Kultursommer</h1>
+    <div class="hours" role="group" aria-label="What is on at another hour"><button type="button">12</button><button type="button">13</button><button type="button">14</button><button type="button">15</button><button type="button">16</button><button type="button">17</button><button type="button">18</button><button type="button">19</button><button type="button">20</button><button type="button">21</button><button type="button">22</button><button type="button">23</button></div>
+  </section>
+  <div class="now"><time></time><p><a class="at" href="event/"><b></b></a><span></span></p><a class="go3" href="tickets/"><span class="eu"></span><span class="wd">Ticket</span></a></div>
+  <div class="left1"><p>until the first Kultursommer in May 2027</p><a class="link" href="#news">News by e-mail</a></div>
+</div>
 </div>
 
-<!-- What is left until the first summer: the dial stands round the sun. With every change of the number the light changes too -->
-<section class="scene until1" data-paper="white">
-  <canvas data-piece="site.until" role="img" aria-label="The countdown to the first Kultursommer"></canvas>
-  <div class="in"><p>until the first Kultursommer in May 2027</p><a class="link" href="#news">News by e-mail</a></div>
-  <i class="dusk" data-paper="black"></i>
-</section>
-
 <!-- The day: every event stands in the light of its hour. The next one is open, with its ticket -->
-<section class="scene days1" data-paper="black">
+<section class="scene pale days1" data-paper="white">
   <div class="hd3"><h2><b>Today</b><span></span></h2><div class="week7" role="group" aria-label="Day"></div></div>
   <div class="day"><canvas data-piece="site.day" aria-hidden="true"></canvas><ol></ol></div>
   <div class="ft3"><p class="hint"></p><a class="link" href="programme/">The whole week</a></div>
@@ -216,8 +214,7 @@
 
 <!-- The evening comes, and then the night over the power house: news by e-mail -->
 <section class="scene pale last2" id="news" data-paper="white">
-  <canvas data-piece="site.eve" aria-hidden="true"></canvas>
-  <img class="pw" src="img/power-night-1000.webp" srcset="img/power-night-1000.webp 1000w,img/power-night.webp 1800w" sizes="(max-width:719px) 100vw,72vw" width="1800" height="1201" alt="The power house at night, with light in its windows" loading="lazy" decoding="async">
+  <canvas data-piece="site.eve" role="img" aria-label="The power house in the light of this hour"></canvas>
   <div class="fest"><canvas data-piece="site.fest" role="img" aria-label="Summer Culture Festival 2027, Wittenberge"></canvas></div>
   <form class="form" data-subject="Newsletter" data-word="thank you">
     <h2 class="say">We write to you when the programme is out.</h2>
@@ -230,7 +227,7 @@
 </main>
 
 <footer class="end black" data-paper="black">
-  <div class="band" aria-hidden="true"><canvas data-piece="site.eve"></canvas><img class="pw" src="img/power-night-1000.webp" srcset="img/power-night-1000.webp 1000w,img/power-night.webp 1800w" sizes="(max-width:719px) 100vw,66vw" width="1800" height="1201" alt="" loading="lazy" decoding="async"></div>
+  <div class="band" aria-hidden="true"><canvas data-piece="site.eve"></canvas></div>
   <a class="name1" href="./" aria-label="VERITAS Arts &amp; Culture, home"><canvas data-piece="site.foot" aria-hidden="true"></canvas></a>
   <div class="in">
     <p class="who1">VERITAS Park<br>Bad Wilsnacker Straße 48<br>19322 Wittenberge</p>

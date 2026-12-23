@@ -7,20 +7,19 @@
 .scene>.dawn{top:0}.scene>.dusk{bottom:0}
 
 /* ---- the evening: news by e-mail in the last white of the page, then the light goes down over the power house ---- */
-.last2{--eve:clamp(440px,98svh,940px);overflow:hidden;padding:clamp(100px,18svh,200px) 0 var(--eve)}
-.last2 .pw,.end .band img.pw{position:absolute;right:0;bottom:0;height:auto;width:min(66%,120svh);--e:linear-gradient(90deg,transparent,#000 26%),linear-gradient(transparent,#000 22%,#000 82%,transparent);-webkit-mask-image:var(--e);mask-image:var(--e);-webkit-mask-composite:source-in;mask-composite:intersect}
+.last2{--eve:clamp(560px,132svh,1340px);overflow:hidden;padding:clamp(100px,18svh,200px) 0 var(--eve)}
 .last2 .fest{position:absolute;z-index:1;right:var(--m);top:clamp(70px,13svh,150px);width:min(56%,110svh);transform:translateX(16%)}
 .last2 .fest canvas{aspect-ratio:1448/760}
 .last2 .form{position:relative;z-index:2;width:min(44%,680px);margin:0 0 0 var(--m);display:flex;flex-direction:column;gap:clamp(16px,2.7svh,28px)}
 .last2 .form h2{font-size:clamp(28px,min(3vw,5.8svh),54px)}
 
-.day0,.night0{position:absolute;left:0;right:0;visibility:hidden;pointer-events:none}
-.band .day0{top:0;height:52%}.band.dark .day0{top:18%;height:32%}.band .night0{top:52%;bottom:0}
-.last2 .day0{display:none}.last2 .night0{bottom:0;height:calc(var(--eve)*.5)}
+.top0,.day0,.night0{position:absolute;left:0;right:0;visibility:hidden;pointer-events:none}
+.band .top0{top:0;height:12%}.band.dark .top0,.last2 .top0{display:none}.band .day0{top:12%;height:50%}.band.dark .day0{top:18%;height:44%}.band .night0{top:62%;bottom:0}
+.last2 .day0{bottom:calc(var(--eve)*.5);height:calc(var(--eve)*.32)}.last2 .night0{bottom:0;height:calc(var(--eve)*.5)}
 
 /* ---- the foot: the evening with the power house, then the logo as wide as the page ---- */
 .end{display:flow-root}
-.end .band{height:clamp(440px,98svh,940px)}
+.end .band{height:clamp(560px,132svh,1340px)}
 .end .band::after{content:none}
 main:has(.last2)+.end .band{display:none}
 .end .name1{display:block;margin:clamp(44px,8svh,90px) var(--m) clamp(46px,8.5svh,96px)}
@@ -33,12 +32,10 @@ main:has(.last2)+.end .band{display:none}
 }
 @media (max-width:719px){
   :root{--air:86px;--win:max(100svh,520px)}
-  .last2{--eve:84svh;padding-top:70px}
+  .last2{--eve:104svh;padding-top:70px}
   .last2 .fest{position:relative;right:auto;top:auto;width:122%;margin:0 -11% 10px;transform:none}
   .last2 .form{width:auto;margin:0 var(--m)}
-  .last2 .pw{width:112%}
-  .end .band{height:84svh}
-  .end .band img.pw{width:112%;height:auto}
+  .end .band{height:104svh}
   .end .name1{margin:26px var(--m) 34px}
 }
 
@@ -66,17 +63,100 @@ main:has(.last2)+.end .band{display:none}
 .choice .btn{height:46px;min-height:0;padding:0 20px;font-size:16px;background:#000;color:#fff;white-space:nowrap}
 @media (max-width:860px){.choice{display:block;padding:16px var(--m) 18px}.choice p{font-size:16px}.choice div{margin-top:12px}.has-stick .choice{bottom:0}.sheet nav .less{justify-content:space-between;gap:2px 12px}.sheet nav .less :is(a,button){font-size:15.5px}}
 .legal button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:pointer}
-/* ---- a building or a hall opens with its photograph over the whole window ---- */
-:is([data-page=place],[data-page=space]) .duo{display:block;position:relative;height:var(--win);padding:0;overflow:hidden}
-:is([data-page=place],[data-page=space]) .duo .room{display:none}
-:is([data-page=place],[data-page=space]) .duo .pic{position:absolute;inset:0;align-self:stretch;width:100%;height:100%}
-:is([data-page=place],[data-page=space]) .duo .pic>*{position:absolute!important;inset:0;width:100%!important;height:100%!important;aspect-ratio:auto!important}
-:is([data-page=place],[data-page=space]) .duo .pic img{width:100%!important;height:100%!important;object-fit:cover}
-:is([data-page=place],[data-page=space]) .duo::before,:is([data-page=place],[data-page=space]) .duo::after{content:"";position:absolute;left:0;right:0;z-index:1;pointer-events:none}
-:is([data-page=place],[data-page=space]) .duo::before{top:0;height:170px;background:linear-gradient(rgb(0 0 0/.62),transparent)}
-:is([data-page=place],[data-page=space]) .duo::after{bottom:0;height:62%;background:linear-gradient(transparent,rgb(0 0 0/.66))}
-:is([data-page=place],[data-page=space]) .duo .side{position:absolute;left:var(--m);right:var(--m);bottom:clamp(26px,5svh,54px);z-index:2;display:block;padding:0}
-:is([data-page=place],[data-page=space]) :is(.about,.other,#plan){padding-top:var(--air)}
+/* ==== a page that opens with a photograph: it fills the window, its foot goes into the dark, and out of the dark comes the white of the page ==== */
+.duo.top1{--pass:clamp(250px,52svh,540px);display:block;position:relative;height:calc(var(--win) + var(--pass));padding:0;overflow:hidden;background:#fff;color:#fff}
+.duo.top1 .room{display:none}
+.duo.top1>canvas{position:absolute;inset:auto 0 0;width:100%;height:calc(var(--win)*.5 + var(--pass))}
+.duo.top1 .pic{position:absolute;z-index:1;inset:0 0 auto;width:100%;height:calc(var(--win) + 3svh);--e:linear-gradient(#000 56%,rgb(0 0 0/.80) 72%,rgb(0 0 0/.32) 88%,transparent);-webkit-mask-image:var(--e);mask-image:var(--e)}
+.duo.top1 .pic>*{position:absolute!important;inset:0;width:100%!important;height:100%!important;aspect-ratio:auto!important}
+.duo.top1 .pic img{width:100%!important;height:100%!important;object-fit:cover}
+.duo.top1::before{content:"";position:absolute;inset:0 0 auto;z-index:2;height:170px;background:linear-gradient(rgb(0 0 0/.62),transparent);pointer-events:none}
+.duo.top1 .side{position:absolute;left:var(--m);right:var(--m);bottom:calc(var(--pass) + clamp(26px,5svh,54px));z-index:3;display:block;padding:0}
+.duo.top1>.day2{position:absolute;inset:auto 0 0;height:calc(var(--pass)*.6)}
+
+/* ---- what it is: one sentence, then what there is to know ---- */
+.pale .told1{padding-top:clamp(30px,6svh,70px)}.pale .told1 .more{color:#3f3b52}
+.what1{padding-bottom:var(--air)}
+.other .hd3 h2{padding:0}
+.deal1{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:end;gap:30px var(--g);padding:clamp(44px,8.5svh,96px) var(--m) 0}
+.deal1 .facts{padding:0}
+.turn1{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));gap:0 var(--g);align-items:end;padding:var(--air) var(--m) 0}
+.turn1 .names{grid-column:1/span 3;margin:0}
+.turn1 .frame{grid-column:4/-1;justify-self:end;width:min(100%,calc((100svh - 60px)*var(--r)))}
+.pale .ls{padding-bottom:0}
+.scene.pale .rows{padding-bottom:0}
+.pale .after{padding:clamp(30px,5svh,56px) var(--m) 0}
+.pale .pics{padding:var(--air) var(--m) 0;row-gap:clamp(44px,9svh,100px)}
+
+/* ---- three things side by side. Their pictures, names, texts and links stand on the same lines ---- */
+.row3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:0 clamp(28px,4.4vw,84px);padding:0 var(--m) var(--air)}
+.row3>*{display:grid;grid-template-rows:subgrid;grid-row:span 3;align-content:start;text-decoration:none;min-width:0}
+.row3 :is(b,h3){font-size:clamp(22px,1.95vw,34px);line-height:1.12;letter-spacing:-.028em;font-weight:500;padding-top:clamp(18px,2.6svh,28px)}
+.row3 :is(p,a>span:last-child){color:var(--soft);padding-top:8px;font-size:clamp(17px,1.24vw,20px);line-height:1.4;max-width:24em}
+.row3 .link{justify-self:start;margin-top:clamp(16px,2.8svh,28px)}
+
+/* ==== photographs one after another ==== */
+.uses{height:calc(100svh + var(--n,7)*30svh + var(--first,0)*45svh)}
+.uses .hold{top:0;height:100svh;min-height:500px;max-height:none;background:#000}
+.uses .ph{position:absolute;inset:0;--e:linear-gradient(transparent,rgb(0 0 0/.42) 8%,#000 24%,#000 72%,rgb(0 0 0/.42) 90%,transparent);-webkit-mask-image:var(--e);mask-image:var(--e)}
+.uses:has(.foot) .ph{--e:linear-gradient(#000 70%,rgb(0 0 0/.42) 90%,transparent)}
+.uses .ph img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:0;visibility:hidden}
+.uses .veil{position:absolute;inset:0;background:linear-gradient(90deg,rgb(5 4 14/.95),rgb(5 4 14/.82) 24%,rgb(5 4 14/.36) 46%,transparent 64%)}
+.uses .hold::before,.uses .hold::after{content:"";position:absolute;left:0;right:0;z-index:1;pointer-events:none}
+.uses .hold::before{top:0;height:170px;background:linear-gradient(rgb(0 0 0/.62),transparent)}
+.uses .hold::after{bottom:0;height:56%;background:linear-gradient(transparent,rgb(5 4 14/.82))}
+.uses .veil{z-index:1}
+.uses .foot{position:absolute;left:0;right:0;bottom:clamp(6px,1.7svh,18px);z-index:3}
+.uses .foot .in1{display:grid;justify-items:start;gap:clamp(16px,2.8svh,28px)}
+.names3{position:absolute;left:var(--m);bottom:clamp(30px,6.6svh,66px);z-index:3;width:min(48%,760px);display:grid;gap:clamp(9px,1.9svh,20px)}
+.names3 a{display:block;text-decoration:none;color:#a7a0c6;transition:color .35s}
+.names3 b{display:block;font:400 clamp(28px,min(3.1vw,6svh),56px)/.88 VAC,serif;text-transform:uppercase;text-wrap:balance}
+.names3.big3{gap:clamp(18px,3.8svh,38px)}.names3.big3 b{font-size:clamp(38px,min(4.6vw,9svh),84px)}
+.names3 .on a{color:#fff}
+@media (hover:hover){.names3 a:hover{color:#fff}}
+.sa{position:absolute;right:var(--m);bottom:clamp(30px,6.6svh,66px);z-index:3;width:min(31%,460px);display:grid;align-items:end}
+.sa>div{grid-area:1/1;opacity:0;visibility:hidden;transition:opacity .35s,visibility .35s}
+.sa>.on{opacity:1;visibility:inherit}
+.sa .nm{display:none}
+.sa .ld{font-size:clamp(21px,1.75vw,30px);line-height:1.18;letter-spacing:-.022em;font-weight:500;text-wrap:balance}
+.sa .wh{font-size:var(--low);line-height:1.45;padding-top:clamp(10px,1.8svh,18px)}
+.go2{display:flex;align-items:center;gap:24px;padding-top:clamp(18px,3svh,30px)}
+.uses .btn{background:#fff;color:#000}
+@media (hover:hover){.uses .btn:hover{background:#000;color:#fff}}
+
+/* ---- the Park from the air, on black ---- */
+.pair.wide1{padding-block:var(--air) calc(var(--air)*.8)}
+.pair.wide1.white{padding-block:0 var(--air)}
+.pair.wide1.way4{padding-top:var(--air)}
+.pair.wide1 .sites a{padding-block:clamp(9px,1.5svh,16px)}
+.pair.wide1 .sites a>span{font-size:clamp(18px,1.36vw,22px)}
+
+/* ---- a light with one word between two grounds ---- */
+.word1{min-height:0;padding-bottom:clamp(250px,46svh,470px)}
+.word1>.dusk{height:clamp(300px,56svh,580px)}
+.ask.air1{padding-block:clamp(20px,4svh,50px) var(--air)}
+.scene.folk1{padding-bottom:clamp(30px,7svh,80px)}
+.scene.folk1 .hd3{padding:var(--air) var(--m) clamp(26px,4.4svh,48px)}.scene.folk1 .hd3 h2 b,.scene.pale .hd3 h2 b{font-size:clamp(48px,4.6vw,84px)}
+@media (max-width:719px){
+  .duo.top1{--pass:46svh}
+  .duo.top1 .side{bottom:calc(var(--pass) + 26px)}
+  .pale .told1{padding-top:20px}
+  .deal1{display:grid;gap:26px;padding-top:36px}.deal1 .btn{width:100%}
+  .turn1{display:block;padding-top:64px}.turn1 .frame{width:auto;margin:0 calc(var(--m)*-1) 20px}.turn1{display:flex;flex-direction:column-reverse}
+  .row3{grid-template-columns:1fr;gap:44px;padding-bottom:70px}.row3>*{display:block;grid-row:auto}.row3 .lamp{margin-inline:calc(var(--m)*-1)}.row3 :is(b,h3){display:block;font-size:24px;padding-top:16px}.row3 .link{margin-top:14px;display:inline-block}
+  .uses{height:calc(100svh + var(--n,7)*34svh + var(--first,0)*40svh)}
+  .uses .hold{min-height:460px}
+  .uses .veil{background:linear-gradient(transparent 34%,rgb(5 4 14/.72) 66%,rgb(5 4 14/.94))}
+  .names3{display:none}
+  .sa{left:var(--m);right:var(--m);width:auto;bottom:26px}
+  .sa .nm{display:block;font:400 min(46px,11.4vw)/.88 VAC,serif;text-transform:uppercase;padding-bottom:12px;text-wrap:balance}
+  .sa .ld{font-size:20px}.go2{padding-top:18px}.go2 .btn{width:100%}
+  .uses .foot .btn{width:100%}
+  :root.has-stick .sa{bottom:98px}:root.has-stick .uses .foot{bottom:78px}
+  .pair.wide1{padding-block:70px 56px}
+  .word1{padding-bottom:40svh}.word1>.dusk{height:56svh}
+  .scene.folk1 .hd3{padding:64px var(--m) 20px;flex-wrap:wrap;row-gap:8px}.scene.folk1 .hd3 h2,.scene.folk1 .hd3 .hint{flex-basis:100%}.scene.folk1 .hd3 h2 b{font-size:min(50px,11.6vw)}
+}
 
 /* ==== the scene of the figures, on every page that has it ==== */
 .figs .hold{top:0;height:100svh;min-height:500px}
@@ -154,7 +234,7 @@ main:has(.last2)+.end .band{display:none}
   .signs3{grid-template-columns:repeat(4,minmax(0,1fr));gap:30px 8px;margin-block:72px 70px}
   .signs3 .sg{width:52px}.signs3 span{font-size:13.5px}
 
-  .scene.pale .hd3{padding:var(--air) var(--m) 26px}
+  .scene.pale .hd3{padding:var(--air) var(--m) 26px;flex-wrap:wrap;row-gap:6px}
   .scene.pale .hd3 h2 b{font-size:min(50px,11.6vw)}
 }
 

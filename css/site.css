@@ -95,7 +95,6 @@ h1,h2,h3,b,strong{font-weight:600}
 .title span+span{animation-delay:.22s}
 .open{position:relative;z-index:1;height:clamp(480px,100svh,1200px);background:linear-gradient(#8e7ffd,#c9c2fb 34%,#e4e2f6 52%,#ffe9e1 68%,#ff6633 88%)}
 .open canvas.sky{position:absolute;inset:0;height:100%}
-.first .open{overflow:visible}
 .open .title{position:absolute;inset:auto 0 clamp(14px,1.35vw,26px) var(--m);color:var(--on,#000)}
 .inside{position:relative;display:flex;flex-direction:column;height:clamp(480px,100svh,1200px);background:#000;color:#fff;overflow:hidden}
 .inside .pic{position:relative;flex:1;min-height:0;overflow:hidden}
@@ -121,8 +120,6 @@ main .open+section,main .inside+section{padding-top:clamp(36px,2.7vw,64px)}
 .lamp.stay .lit{clip-path:inset(0 0 0 0)}
 
 /* ---- home: the day in twelve letters ---- */
-.first{display:flex;flex-direction:column;height:100svh;min-height:560px;max-height:1240px}
-.first .open{flex:1;height:auto;min-height:0}
 .name{position:absolute;inset:auto 0 0 0;color:var(--on,#000);font:400 100px/.7 VAC,serif;text-transform:uppercase;height:0}
 .name i{position:absolute;left:0;bottom:0;font-style:normal;line-height:.7;transform-origin:50% 100%;will-change:transform}
 .hours button{position:absolute;left:0;top:0;width:44px;height:44px;margin:-22px 0 0 -22px;text-align:center;font-size:var(--num,17px);font-weight:500;line-height:1;letter-spacing:-.01em;font-variant-numeric:tabular-nums}
@@ -750,7 +747,6 @@ dialog.finder[open]{animation:down .45s var(--out)}
   .head nav,.head .tongue,.head>.btn{display:none}
   .head .open-menu{display:block}
   .open,.inside{height:clamp(460px,71svh,700px)}
-  .first{min-height:540px;max-height:960px}
   .now{min-height:0;padding-block:16px 18px;column-gap:0;row-gap:12px;grid-template-columns:auto 1fr auto;column-gap:20px}
   .now time{grid-column:1;font-size:36px}
   .now p{grid-column:2}
