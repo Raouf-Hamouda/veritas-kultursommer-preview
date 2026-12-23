@@ -198,7 +198,9 @@ V.piece('site.hour', { fluid: true, w: 1600, h: 636, dur: 3600, live: true, stil
   const B = c._bx, str = V.WORDS[o.i].w; if (B[3] > 40) { const b = V.inkBox(str, B[2], B[3]) || [0, 0, B[2], B[3]], z = Math.min(B[2] / (b[2] - b[0]), B[3] / (b[3] - b[1])); s.group([z, 0, 0, z, B[0] - b[0] * z, B[1] + (B[3] - (b[3] - b[1]) * z) / 2 - b[1] * z], () => V.wordIn(s, str, [0, 0, B[2], B[3]], seg(u, .7, 2.6), { c: c._ik })); s.flush(); } c._fps = u < 2.8 ? 60 : 16; } });
 
 /* who plays: the names stand large and still. The line one points at fills with light */
-V.players2 = (ul, a) => { const L = (a.players || []).map(([name, what, more]) => ({ b: name ? two(name) : two(what), s: name ? T(what) : more ? T(more) : '' })); ul.innerHTML = L.map(q => `<li><b>${esc(q.b)}</b><span>${q.s}</span><i aria-hidden="true"><b>${esc(q.b)}</b><span>${q.s}</span></i></li>`).join(''); ul.style.setProperty('--n', L.length); };
+V.players2 = (ul, a) => { const L = (a.players || []).map(([name, what, more]) => ({ b: name ? two(name) : two(what), s: name ? T(what) : more ? T(more) : '' })); ul.innerHTML = L.map(q => `<li><b>${esc(q.b)}</b><span>${q.s}</span><i aria-hidden="true"><b>${esc(q.b)}</b><span>${q.s}</span></i></li>`).join(''); ul.style.setProperty('--n', L.length);
+  /* a bar of light always reaches beyond its name: no word stands half in the light */
+  const fit = () => $$('li', ul).forEach(li => li.style.setProperty('--nw', Math.ceil($('b', li).getBoundingClientRect().right - ul.getBoundingClientRect().left + clamp(innerWidth * .04, 24, 60)) + 'px')); document.fonts.load('400 40px VAC', 'AZ').then(() => { fit(); new ResizeObserver(fit).observe(ul); }); };
 
 PAGE.event = () => { const e = F.events.find(q => q.id === slug) || F.events[9], D = F.days.filter(d => e.on.includes(+d.slice(8))), day = D.includes(asked) ? asked : D.find(d => d >= today) || D.at(-1), q = { e, day }, by = actOf(e, day), A = by && F.artists[by], own = e.acts && A, over = gone(q), p = F.places[e.place], l = V.lightOf(e.h);
   X.head(two(e.name), `${two(own?.lead || e.lead)}. ${date(day)}, ${e.from}, ${pname(e.place)}.`); X.title(e);

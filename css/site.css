@@ -97,19 +97,19 @@ h1,h2,h3,b,strong{font-weight:600}
 .title span+span{animation-delay:.22s}
 .open{position:relative;z-index:1;height:clamp(480px,100svh,1200px);background:linear-gradient(#8e7ffd,#c9c2fb 34%,#e4e2f6 52%,#ffe9e1 68%,#ff6633 88%)}
 .open canvas.sky{position:absolute;inset:0;height:100%}
-.open .title{position:absolute;inset:auto 0 clamp(14px,1.35vw,26px) var(--m);color:var(--on,#000)}
+.open .title{position:absolute;inset:auto 0 var(--low1) var(--m);color:var(--on,#000)}
 .inside{position:relative;display:flex;flex-direction:column;height:clamp(480px,100svh,1200px);background:#000;color:#fff;overflow:hidden}
 .inside .pic{position:relative;flex:1;min-height:0;overflow:hidden}
 .inside .pic>canvas{position:absolute;inset:0;height:100%}
 .inside.bar{padding-top:var(--bar)}
-.inside .foot{padding:clamp(20px,2vw,36px) var(--m)}
+.inside .foot{padding:clamp(20px,2vw,36px) var(--m) var(--low1)}
 .foot.lost2{display:grid;grid-template-columns:1fr 1fr;gap:clamp(16px,2.6svh,30px) var(--g)}.lost2 .title{grid-column:1/-1}.lost2 .say{font-size:clamp(19px,1.8vw,30px);line-height:1.25}
 .foot.two2{display:grid;grid-template-columns:auto minmax(0,1fr);align-items:last baseline;gap:18px clamp(40px,6vw,110px)}
 .two2 .say{justify-self:end;max-width:17em;font-size:clamp(21px,2.1vw,36px);line-height:1.18;text-wrap:balance}
 .pic.seal{display:grid;place-items:center}.inside .pic.seal>canvas{position:static;height:auto;width:min(100%,calc((100svh - var(--bar) - 220px)*1.7778));aspect-ratio:16/9}
 /* the programme keeps its row of signs on the first look, every other page its first sentence */
 [data-page=programme] .open{height:clamp(500px,calc(100svh - 92px),1060px)}
-main .open+section,main .inside+section{padding-top:clamp(36px,2.7vw,64px)}
+main .open+section,main .inside+section{padding-top:var(--air)}
 [data-page=programme] .open+section,[data-page=tickets] .open+section{padding-top:0}
 [data-page=tickets] .days>:first-child .dayhead,[data-page=tickets] .days>.dayhead:first-child{padding-top:clamp(28px,2.2vw,52px)}
 
@@ -331,11 +331,11 @@ main .open+section,main .inside+section{padding-top:clamp(36px,2.7vw,64px)}
 .sq{aspect-ratio:1;background:#000}.sq canvas{height:100%}
 
 /* a part of a page: its title, and what belongs to it, on one screen */
-.scr1{padding-top:clamp(56px,min(5.4vw,8.4svh),96px);padding-bottom:clamp(20px,2vw,36px)}
+.scr1{padding-top:var(--air);padding-bottom:clamp(34px,3vw,56px)}
 .scr1>.acts{padding:0 var(--m) clamp(8px,1vw,18px)}
 .scr1 .way{padding-top:0}
 /* the title of a part on the left, its sentence on the right, on one line */
-.hd2{display:flex;justify-content:space-between;align-items:last baseline;gap:14px clamp(40px,6vw,110px);padding:0 var(--m) clamp(20px,2vw,36px)}
+.hd2{display:flex;justify-content:space-between;align-items:last baseline;gap:14px clamp(40px,6vw,110px);padding:0 var(--m) clamp(28px,4.8svh,54px)}
 .hd2 .big{flex:none;line-height:.8}
 .hd2 .say{font-size:clamp(21px,2vw,34px);line-height:1.18;max-width:24em;text-wrap:balance}
 
@@ -788,7 +788,7 @@ dialog.finder[open]{animation:down .45s var(--out)}
   .pair .sq{order:1}.signs14{margin:0;gap:5px}
   .col1 .low1 .btn,.scr1>.acts .btn{width:100%}
   .hd2{display:block}.hd2 .say{padding-top:14px;font-size:21px}
-  .scr1{padding-top:64px}
+  .scr1{padding-top:var(--air)}
   .life{height:52vw}.life canvas{width:116%;left:-8%}
   .film{padding:var(--m) var(--m) 0}.film.tall video{width:min(100vw - 2*var(--m),calc((100svh - var(--bar) - 154px)*.5625))}.film button{position:static;justify-self:start;height:56px;padding:0;background:none}
   .kinds.three{grid-template-columns:1fr}.four.costs{grid-template-columns:1fr}.with .call1{grid-column:1/-1}.bar2{padding:8px 0 0}.bar2 .hint{padding-right:var(--m);text-align:right;font-size:14px;line-height:1.25}
