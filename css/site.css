@@ -279,7 +279,7 @@ main .open+section,main .inside+section{padding-top:clamp(36px,2.7vw,64px)}
 .pair{--r:1.5;--pad:clamp(26px,2.8vw,48px);display:grid;grid-template-columns:minmax(0,1fr) minmax(0,min(66vw,calc((var(--scr) - 2*var(--pad))*var(--r))));gap:clamp(24px,3.4vw,60px);padding:var(--pad) var(--m);align-items:stretch}
 .col1{display:flex;flex-direction:column;align-items:flex-start;min-width:0;gap:clamp(14px,1.5vw,26px)}
 .col1 .big{line-height:.74;padding-top:.015em;white-space:nowrap}
-.col1 .say{font-size:clamp(21px,1.9vw,32px);line-height:1.2;max-width:22em;text-wrap:pretty}
+.col1 .say{align-self:stretch;font-size:clamp(21px,1.9vw,32px);line-height:1.2;max-width:22em;text-wrap:pretty}
 .col1 .low1{margin-top:auto;display:flex;flex-wrap:wrap;gap:4px 28px;align-items:center}
 .col1 .low1 p{flex-basis:100%;max-width:34em;padding-bottom:14px}
 .names{align-self:stretch;margin-top:auto}

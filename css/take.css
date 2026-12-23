@@ -1,5 +1,5 @@
 /* Only for the page "Take part": the arc of the disciplines, the dates, the halls and the poster. */
-.arc{position:absolute;inset:0}
+.arc{position:absolute;inset:0;overflow:clip}
 .arc a{position:absolute;left:0;top:0;width:100px;height:100px;border-radius:50%;transform-origin:50% 50%;will-change:transform;-webkit-tap-highlight-color:transparent}
 .arc a span{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
 .arc .says{position:absolute;left:0;top:0;font-size:clamp(20px,1.7vw,28px);line-height:1;font-weight:500;letter-spacing:-.022em;white-space:nowrap;pointer-events:none;will-change:transform}
