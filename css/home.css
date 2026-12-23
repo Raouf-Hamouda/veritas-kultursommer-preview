@@ -113,15 +113,19 @@
   [data-page=home]{--air:86px;--win:max(100svh,520px)}
   [data-page=home] .scene .hd3{padding:var(--air) var(--m) 26px}
   [data-page=home] .scene .hd3 h2 b{font-size:min(50px,11.6vw)}
-  /* the opening: the tower stands whole on the horizon, the two words under it on the light ground */
+  /* the opening: the tower stands whole on the horizon and as large as the window allows, the name of the summer in one line under it */
   .first{height:calc(100svh + 170svh)}
   .first .hold{min-height:460px;background:linear-gradient(#8e7ffd,#8e7ffd 10%,#c9c2fb 20%,#e4e2f6 26%,#ffe9e1 34%,#ffb295 44%,#ff6633 56%,#ffd3c2 74%,#fff 90%)}
-  .first .now{height:auto;padding:16px var(--m) 20px;grid-template-columns:auto minmax(0,1fr) auto;column-gap:18px}
-  .first .now time{font-size:38px}
-  .first .now p{display:contents}.first .now .at{grid-column:2;grid-row:1}.first .now .go3{grid-row:1}.first .now time{grid-row:1}
-  .first .now b{font-size:18px;line-height:1.2}
-  .first .now p span{grid-column:2/-1;grid-row:2;font-size:15px;line-height:1.25;padding-top:2px}
-  .go3{font-size:18px;gap:12px}
+  /* what is on now: the name large, the place under it, and one full button with the price */
+  .first .now{height:112px;padding:0 var(--m) 6px;grid-template-columns:minmax(0,1fr) auto;column-gap:16px;align-items:center;align-content:center}
+  .first .now time{display:none}
+  .first .now p{grid-column:1;grid-row:1;display:grid;gap:7px;padding:0;line-height:1}
+  .first .now b{display:block;font:400 min(34px,8.6vw)/.84 VAC,serif;text-transform:uppercase;letter-spacing:0;hyphens:manual}
+  .first .now.long b{font-size:min(26px,6.3vw);line-height:.9}
+  .first .now p span{font-size:min(17px,4.3vw);line-height:1.2}
+  .first .now .go3{grid-column:2;grid-row:1;flex-direction:row-reverse;align-items:center;gap:min(10px,2.4vw);height:56px;padding:0 min(20px,4.4vw);background:#000;color:#fff;font-size:min(19px,5vw)}
+  .first .now .go3 .wd{padding:0}.first .now .go3 .wd::before,.first .now .go3 .wd::after{content:none}
+  .first .now .go3:active{opacity:.7}
   .left1{top:calc(100% - clamp(112px,20svh,170px))}
   .left1 p{font-size:24px;max-width:12em}
 

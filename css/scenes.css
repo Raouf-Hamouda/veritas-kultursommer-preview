@@ -36,7 +36,7 @@
   .scene.days1{height:auto}.scene.days1 .hd3{flex-wrap:wrap;padding:6px var(--m) 8px;row-gap:4px}
   .days1 h2 span,.days1 .hd3 .hint{display:none}.scene.days1 .hd3 .link{margin:0;padding:4px 0 2px}
   .days1 .low3{display:block;font-size:14px;padding:7px var(--m) 9px}
-  .days1 .day{flex:none;height:max(calc(var(--scr) - 140px),calc(250px + (var(--n,6) - 1)*36px))}
+  .days1 .day{flex:none;height:calc(280px + (var(--n,6) - 1)*54px)}
   .week7{order:3;justify-content:space-between;gap:0;margin-inline:-5px;width:calc(100% + 10px)}
   .week7 button{padding:7px 5px 8px;font-size:15px;text-align:center;line-height:1.12}.week7 button span{display:block}.week7 button::after{left:5px;right:5px}
   .day .shut{padding:0 var(--m);display:flex;align-items:center;gap:14px;text-align:left}
