@@ -19,7 +19,7 @@
 .end .band canvas{position:absolute;inset:0;width:100%;height:100%}
 .top0,.day0,.night0{position:absolute;left:0;right:0;visibility:hidden;pointer-events:none}
 .top0{top:0;height:12%}.day0{top:12%;height:50%}.night0{top:62%;bottom:0}
-.band.dark .top0{display:none}.band.dark .day0{top:18%;height:44%}
+.band.dark .top0{display:none}.band.live .top0{display:block}.band.dark .day0{top:18%;height:44%}
 .end .name1{display:block;margin:clamp(20px,4svh,50px) var(--m) clamp(46px,8.5svh,96px)}
 .end .name1 canvas{display:block;width:100%;height:auto}
 .end .in{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));gap:0 var(--g);padding:0 var(--m) clamp(26px,3vw,50px);font-size:clamp(17px,1.24vw,21px)}
@@ -135,7 +135,7 @@
 .word1{min-height:0;padding-bottom:clamp(250px,46svh,470px)}
 .word1>.dusk{height:clamp(300px,56svh,580px)}
 .ask.air1{padding-block:clamp(20px,4svh,50px) var(--air)}
-.scene.folk1{padding-bottom:clamp(30px,7svh,80px)}
+.scene.folk1{padding-bottom:clamp(30px,7svh,80px)}main>.scene.folk1:last-child{padding-bottom:0}
 .scene.folk1 .hd3{padding:var(--air) var(--m) clamp(26px,4.4svh,48px)}.scene.folk1 .hd3 h2 b,.scene.pale .hd3 h2 b{font-size:clamp(48px,4.6vw,84px)}
 @media (max-width:719px){
   .duo.top1{--pass:46svh}
