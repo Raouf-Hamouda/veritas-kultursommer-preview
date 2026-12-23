@@ -6,9 +6,9 @@
 @font-face{font-family:Sans;src:url(../fonts/InstrumentSans-600.woff2) format("woff2");font-weight:600;font-display:swap}
 
 :root{
-  --m:clamp(20px,2.8vw,48px);            /* the margin, the same on every side */
+  --m:clamp(22px,5vw,104px);             /* the margin, the same on every side */
   --g:clamp(14px,1.7vw,28px);            /* between two columns */
-  --bar:76px;
+  --bar:76px;--at:var(--bar);
   --sp:clamp(84px,min(10vw,15svh),176px); /* between two parts of a page */
   --big:clamp(56px,min(9.6vw,16.6svh),168px); /* titles, in capitals. A low window gets smaller ones, so that a thought stays on one screen */
   --scr:calc(100svh - var(--bar));       /* one screen under the bar */
@@ -52,7 +52,13 @@ h1,h2,h3,b,strong{font-weight:600}
 @media (hover:hover){.btn:hover{background:var(--orange);color:#000}.link:hover{color:#5a48d8}.black .link:hover{color:var(--purple)}}
 
 /* ---- the bar at the top, and the menu of a phone ---- */
-.head{position:fixed;inset:0 0 auto;z-index:30;height:var(--bar);padding:0 var(--m);display:flex;align-items:center;gap:clamp(16px,1.9vw,32px);color:var(--sky,#000);transition:background-color .3s,color .3s}
+/* it has no box. Over a light it only stands there; when the page is scrolled back up it comes down again, on a soft veil in the colour of the ground */
+.head{--gr:255 255 255;position:fixed;inset:0 0 auto;z-index:30;height:var(--bar);padding:0 var(--m);display:flex;align-items:center;gap:clamp(16px,1.9vw,32px);color:var(--sky,#000);transition:translate .6s var(--out),color .35s}
+.head::before{content:"";position:absolute;inset:0 0 -64px;z-index:-1;pointer-events:none;opacity:0;transition:opacity .4s;background:linear-gradient(rgb(var(--gr)/.97),rgb(var(--gr)/.94) 38%,rgb(var(--gr)/.74) 58%,rgb(var(--gr)/.36) 77%,rgb(var(--gr)/.1) 91%,rgb(var(--gr)/0))}
+.head.veil::before{opacity:1}
+.head.dark{--gr:0 0 0}
+.head.away:not(:focus-within){translate:0 -110%}
+:root.away{--at:0px}
 .head .logo{margin-right:auto}
 .logo svg{height:36px;width:auto;fill:currentColor;aspect-ratio:249.94/40}
 .head a{text-decoration:none}
@@ -64,8 +70,8 @@ h1,h2,h3,b,strong{font-weight:600}
 .head .btn{height:44px;padding:0 18px;font-size:var(--low);background:var(--sky,#000);color:var(--sky-off,#fff)}
 .head .btn[aria-current]{outline:2px solid currentColor;outline-offset:-7px}
 .head .open-menu{display:none;font-weight:600;font-size:var(--low);padding:14px 0 14px 14px}
-.head.on{background:#fff;color:#000}.head.on .btn{background:#000;color:#fff}
-.head.on.dark{background:#000;color:#fff}.head.on.dark .btn{background:#fff;color:#000}
+.head.on{color:#000}.head.on .btn{background:#000;color:#fff}
+.head.on.dark{color:#fff}.head.on.dark .btn{background:#fff;color:#000}
 @media (hover:hover){.head nav a:hover::after{scale:1 1}.head .tongue:hover{text-decoration:underline}.head .btn:hover,.head.on .btn:hover,.head.on.dark .btn:hover{background:var(--orange);color:#000}}
 .sheet{border:0;width:100%;height:100%;max-width:none;max-height:none;background:linear-gradient(#333048,#8e7ffd 26%,#e4e2f6 52%,#ffe9e1 66%,#ff6633 90%);color:#000;overflow:hidden auto}
 .sheet::backdrop{background:none}
@@ -168,7 +174,7 @@ main .open+section,main .inside+section{padding-top:clamp(36px,2.7vw,64px)}
 .wall .win1.hov{outline:2.5px solid #fff;outline-offset:0;z-index:2}
 .wall .tag{position:absolute;left:0;top:0;z-index:3;background:#fff;color:#000;padding:9px 12px 10px;font-size:var(--low);line-height:1.2;font-weight:500;white-space:nowrap;pointer-events:none;opacity:0;transition:opacity .15s}
 .wall .tag.on{opacity:1}
-.sift{position:sticky;top:var(--bar);z-index:5;background:var(--paper);display:flex;align-items:center;justify-content:space-between;padding:14px var(--m) 10px;margin-top:8px}
+.sift{position:sticky;top:var(--at);transition:top .6s var(--out);z-index:5;background:var(--paper);display:flex;align-items:center;justify-content:space-between;padding:14px var(--m) 10px;margin-top:8px}
 .sift button{position:relative;display:grid;place-items:center;height:52px;min-width:44px;transition:opacity .25s}
 .sift .every{font-weight:600;font-size:22px;padding-right:18px}
 .sift .sign{width:34px;height:34px}

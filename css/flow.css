@@ -1,0 +1,43 @@
+/* What every page can use (js/flow.js): passages from one ground into the next, the evening, the foot. */
+@view-transition{navigation:auto}
+::view-transition-old(root),::view-transition-new(root){animation-duration:.34s}
+:root{--air:clamp(92px,15svh,176px);--win:max(100svh,600px)}
+.scene.pale{background:#fff;color:#000;--ink:#000;--paper:#fff;--soft:#55516a;--rule:#cdc9da}
+.scene>.dawn,.scene>.dusk{position:absolute;left:0;right:0;pointer-events:none;visibility:hidden}
+.scene>.dawn{top:0}.scene>.dusk{bottom:0}
+
+/* ---- the evening: news by e-mail in the last white of the page, then the light goes down over the power house ---- */
+.last2{--eve:clamp(440px,98svh,940px);overflow:hidden;padding:clamp(100px,18svh,200px) 0 var(--eve)}
+.last2 .pw,.end .band img.pw{position:absolute;right:0;bottom:0;height:auto;width:min(66%,120svh);--e:linear-gradient(90deg,transparent,#000 26%),linear-gradient(transparent,#000 22%,#000 82%,transparent);-webkit-mask-image:var(--e);mask-image:var(--e);-webkit-mask-composite:source-in;mask-composite:intersect}
+.last2 .fest{position:absolute;z-index:1;right:var(--m);top:clamp(70px,13svh,150px);width:min(56%,110svh);transform:translateX(16%)}
+.last2 .fest canvas{aspect-ratio:1448/760}
+.last2 .form{position:relative;z-index:2;width:min(44%,680px);margin:0 0 0 var(--m);display:flex;flex-direction:column;gap:clamp(16px,2.7svh,28px)}
+.last2 .form h2{font-size:clamp(28px,min(3vw,5.8svh),54px)}
+
+.day0,.night0{position:absolute;left:0;right:0;visibility:hidden;pointer-events:none}
+.band .day0{top:0;height:52%}.band.dark .day0{top:18%;height:32%}.band .night0{top:52%;bottom:0}
+.last2 .day0{display:none}.last2 .night0{bottom:0;height:calc(var(--eve)*.5)}
+
+/* ---- the foot: the evening with the power house, then the logo as wide as the page ---- */
+.end{display:flow-root}
+.end .band{height:clamp(440px,98svh,940px)}
+.end .band::after{content:none}
+main:has(.last2)+.end .band{display:none}
+.end .name1{display:block;margin:clamp(44px,8svh,90px) var(--m) clamp(46px,8.5svh,96px)}
+.end .name1 canvas{display:block;position:static;width:100%;height:auto}
+.end .in{padding-top:0}
+.end .who1{grid-column:1/span 4;font-size:var(--low);line-height:1.5;color:var(--soft)}
+.end .ways{grid-column:5/-1}
+@media (max-width:860px){
+  .last2 .form{width:min(62%,560px)}
+}
+@media (max-width:719px){
+  :root{--air:86px;--win:max(100svh,520px)}
+  .last2{--eve:84svh;padding-top:70px}
+  .last2 .fest{position:relative;right:auto;top:auto;width:122%;margin:0 -11% 10px;transform:none}
+  .last2 .form{width:auto;margin:0 var(--m)}
+  .last2 .pw{width:112%}
+  .end .band{height:84svh}
+  .end .band img.pw{width:112%;height:auto}
+  .end .name1{margin:26px var(--m) 34px}
+}

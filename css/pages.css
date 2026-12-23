@@ -47,7 +47,7 @@ main:has(.last1)+.end .band{display:none}
 .scene .hd3 h1{font-weight:400;margin-right:auto}
 .scene .hd3 h1 b{font:400 clamp(40px,4.1vw,70px)/.8 VAC,serif;text-transform:uppercase}
 .prog>.hd3{padding-bottom:clamp(4px,.6vw,10px)}
-.tools{position:sticky;top:var(--bar);z-index:6;display:flex;justify-content:space-between;align-items:center;gap:20px;padding:2px var(--m) 8px;background:#000}
+.tools{position:sticky;top:var(--at);transition:top .6s var(--out);z-index:6;display:flex;justify-content:space-between;align-items:center;gap:20px;padding:2px var(--m) 8px;background:#000}
 .tools .week7{margin-left:calc(clamp(7px,.8vw,14px)*-1)}
 .sift2{display:flex;align-items:center;margin-right:-9px}
 .sift2 button{position:relative;display:grid;place-items:center;width:clamp(38px,3vw,50px);height:46px;color:#b6b2ca;transition:color .2s}
