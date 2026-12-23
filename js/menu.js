@@ -52,3 +52,4 @@ addEventListener('pageshow', e => { if (e.persisted) end(); }); matchMedia('(min
 /* the light is made ready while nobody waits for it, so that the first opening is as smooth as every other one */
 const early = () => (window.requestIdleCallback || (f => setTimeout(f, 200)))(() => { if (sheet.open || getComputedStyle(btn).display === 'none') return; size(); S.k = .02; paint(0); S.k = 0; say(); }, { timeout: 2500 }); if (document.readyState === 'complete') early(); else addEventListener('load', () => setTimeout(early, 600));
 })();
+;window.VACV&&VACV('232326',document.currentScript);

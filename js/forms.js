@@ -97,3 +97,4 @@ for (const k of ['spaces', 'space']) { const g = PAGE[k]; PAGE[k] = () => { g();
 V.desk = { store, field, check, wallets, eur, mountIn };
 forms(); V.start(); stick();
 })();
+;window.VACV&&VACV('232326',document.currentScript);
