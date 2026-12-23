@@ -3,7 +3,7 @@
 
 /* ---- the day: every event in the light of its hour ---- */
 .days1{height:var(--scr);min-height:470px;display:flex;flex-direction:column}
-.days1 h2 span{font-size:var(--low);color:var(--soft)}
+.scene .hd3 h2 span{font-size:var(--low);color:var(--soft)}
 .week7{display:flex;gap:clamp(2px,.5vw,8px)}
 .week7 button{padding:10px clamp(7px,.8vw,14px);font-size:var(--low);font-weight:500;line-height:1;position:relative;color:var(--soft);transition:color .2s}
 .week7 button::after{content:"";position:absolute;left:clamp(7px,.8vw,14px);right:clamp(7px,.8vw,14px);bottom:0;height:2px;background:currentColor;scale:0 1;transform-origin:0 0;transition:scale .5s var(--out)}
