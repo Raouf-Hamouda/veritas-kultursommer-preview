@@ -383,6 +383,8 @@ dialog.buy[open]{animation:pull .55s var(--out)}
   .box .stack{width:min(82%,330px)}
   .box[data-step="1"] .show{order:2;display:block;padding:20px var(--m) 0;color:var(--soft)}
   .box[data-step="1"] .show>.pr{text-align:left}
+  /* the list leaves the right side of the window to the light */
+  .box[data-step="1"] .ls{--in:12px;width:75%}.box[data-step="1"] .ls .lines.flat.small :is(.la .eu,.lb .by),.box[data-step="1"] .ls.lines.flat.small :is(.la .eu,.lb .by){right:12px}
   .box.paid .show{gap:18px;padding:34px var(--m) 58px}
   .paid .stack{width:min(62vw,40svh)}
   .pay{margin-inline:calc(var(--m)*-1);padding:12px var(--m) calc(14px + env(safe-area-inset-bottom));border-top:1px solid var(--rule);gap:9px}

@@ -139,7 +139,7 @@
   .say2 .tx2{margin-top:0;font-size:19px;max-width:none}.ex2{font-size:15px}
   .cart2{gap:14px}.cart2 .who b{font-size:18px}.cart2 .who>span{font-size:15px;margin-top:2px}
   .ad2{display:grid;justify-items:end}.ad2 .num.zero{width:auto}.ad2 .btn,.ad2 .num.zero .btn{width:auto;height:52px;min-height:0;padding:0 clamp(14px,5vw,26px);background:#fff;color:#000;font-size:clamp(16px,4.7vw,19px);font-weight:600}
-  .ad2 .num:not(.zero){width:168px;height:52px;background:#fff;color:#000}
+  .ad2 .num:not(.zero){width:168px;height:52px;grid-template-columns:52px 1fr 52px;background:#fff;color:#000}.ad2 .num:not(.zero) button{height:52px;border:0;font-size:28px}.ad2 .num:not(.zero) output{color:#000}
   .cart>.glow9{height:calc(clamp(150px,28svh,290px) + 30px)}
   .how1{padding:44px var(--m) 6px}.how1 p{font-size:24px}
   .head .basket1{display:none}
