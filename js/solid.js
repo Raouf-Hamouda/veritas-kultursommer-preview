@@ -54,7 +54,7 @@ const sleep = ms => new Promise(r => setTimeout(r, ms));
 
 /* the card gets its programs in a quiet moment, and is not asked for them before they are ready */
 const open = () => state || (state = (async () => { cv = document.createElement('canvas'); cv.className = 'md'; cv.setAttribute('aria-hidden', 'true'); G = cv.getContext('webgl2', { alpha: true, antialias: true, premultipliedAlpha: true, powerPreference: 'default', stencil: false }); if (!G) return false; const g = G; cv.addEventListener('webglcontextlost', e => { e.preventDefault(); V.solid.lost = true; V.solid.onlost?.(); });
-  const par = g.getExtension('KHR_parallel_shader_compile'); PR = { main: link(VS, FS), flat: link(VG, FG), blur: link(VF, FB), lay: link(VF, FC) }; g.flush(); if (par) for (let i = 0; i < 80 && !Object.values(PR).every(p => g.getProgramParameter(p, par.COMPLETION_STATUS_KHR)); i++) await sleep(60);
+  PR = { main: link(VS, FS), flat: link(VG, FG), blur: link(VF, FB), lay: link(VF, FC) }; g.flush(); for (let i = 0; i < 900 && !Object.values(PR).map(p => V.isWritten(g, p)).every(Boolean); i++) await sleep(70);
   while (V.rolls?.()) await sleep(120); for (const k in PR) if (!locs(PR[k])) return false; quad = g.createVertexArray(); g.bindVertexArray(quad); const b = g.createBuffer(); g.bindBuffer(g.ARRAY_BUFFER, b); g.bufferData(g.ARRAY_BUFFER, new Float32Array([-1, -1, 3, -1, -1, 3]), g.STATIC_DRAW); g.enableVertexAttribArray(0); g.vertexAttribPointer(0, 2, g.FLOAT, false, 0, 0); g.bindVertexArray(null); return true; })().catch(() => false));
 
 /* ---- a shape ---- */
