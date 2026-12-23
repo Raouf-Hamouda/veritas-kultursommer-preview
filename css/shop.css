@@ -59,7 +59,7 @@
 .it:focus-visible{outline:3px solid #000;outline-offset:2px}
 @media (min-width:861px) and (max-width:1180px){.nm9{white-space:nowrap;min-height:0;opacity:0;transition:opacity .25s}.it:is(:hover,:focus-visible,[aria-pressed=true]) .nm9{opacity:1}.row1:hover .it[aria-pressed=true]:not(:hover) .nm9{opacity:0}}
 @media (hover:hover){.it:hover .pc9{transform:translate3d(0,-9px,0) scale(1.07)}.it:hover .nm9 b{background-size:100% 2px}}
-@media (prefers-reduced-motion:no-preference){.it .pc9 img{animation:stand .7s calc(var(--n)*38ms + 60ms) var(--out) backwards}@keyframes stand{from{transform:translate3d(0,34px,0);opacity:0}}}
+.it .pc9 img{animation:stand .7s calc(var(--n)*38ms + 60ms) var(--out) backwards}@keyframes stand{from{transform:translate3d(0,34px,0);opacity:0}}
 .fly{position:fixed;z-index:60;pointer-events:none;transform-origin:50% 50%}
 
 /* ---- the basket stands in the same light ---- */

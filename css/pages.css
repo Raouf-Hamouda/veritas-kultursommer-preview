@@ -284,7 +284,7 @@ dialog.buy[open]{animation:pull .55s var(--out)}
 .fees li{position:relative;display:flex;align-items:center;min-height:clamp(92px,16.4svh,150px);transition:opacity .4s}
 .fees .br{position:absolute;inset:0 auto 0 0;width:calc(var(--k)*100%);clip-path:inset(0 100% 0 0);transition:clip-path 1.25s var(--out) calc(var(--i)*.1s)}
 .fees .shone .br{clip-path:inset(0)}
-@media (prefers-reduced-motion:reduce){.fees .br{clip-path:none;transition:none}}
+:root.calm .fees .br{clip-path:none;transition:none}
 .fees .br canvas{height:100%}
 .fees .part5 .br canvas{-webkit-mask:linear-gradient(90deg,#000 46%,rgb(0 0 0/.72) 66%,rgb(0 0 0/.26) 84%,transparent);mask:linear-gradient(90deg,#000 46%,rgb(0 0 0/.72) 66%,rgb(0 0 0/.26) 84%,transparent)}
 .fees .in{position:relative;display:flex;align-items:center;justify-content:space-between;gap:clamp(20px,3vw,50px);width:max(calc(var(--k)*100%),50%);padding:clamp(14px,2.4svh,24px) clamp(20px,2.6vw,46px) clamp(14px,2.4svh,24px) var(--m)}

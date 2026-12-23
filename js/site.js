@@ -5,7 +5,8 @@ const V = window.VAC, DR = window.DRAWN, F = window.FESTIVAL, { S, clamp, lerp, 
 const root = document.documentElement, DE = root.lang === 'de', L = DE ? 1 : 0, HERE = new URL('..', document.currentScript.src).href; V.LANG = root.lang;
 const $ = (q, e = document) => e.querySelector(q), $$ = (q, e = document) => [...e.querySelectorAll(q)], two = (a, b) => b === undefined ? (Array.isArray(a) ? a[L] : a) : DE ? b : a;
 const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c])), T = a => esc(two(a));
-const calm = matchMedia('(prefers-reduced-motion: reduce)').matches, now = () => performance.now() / 1000, io = x => { x = clamp(x); return x * x * x * (x * (x * 6 - 15) + 10); };
+const calm = /[?&]calm=1/.test(location.search), now = () => performance.now() / 1000, io = x => { x = clamp(x); return x * x * x * (x * (x * 6 - 15) + 10); };
+if (calm) root.classList.add('calm');
 const narrow = matchMedia('(max-width:860px)'), phone = matchMedia('(max-width:719px)'), VW = () => root.clientWidth;
 const mar = W => clamp(W * .05, 22, 104), HEAD = () => narrow.matches ? 64 : 76;
 let ready = false; const again = c => { if (ready && c) V.redraw(c); };
@@ -180,4 +181,10 @@ V.now = hour;
 V.start = () => { $$('.until').forEach(e => { e.hidden = !F.examples; });   /* once the real programme is in, the lines about waiting for it are hidden */
   if (PAGE[page]) PAGE[page](); lists(); peek(); lamps(); rises();
   document.fonts.load('200px VAC', 'KULTRSOMEÄÖÜ').then(() => { $$('h1.title').forEach(setTitle); W1 = VW(); flush(); fit(); cut(); if (V.begin) V.begin(); V.mount($('main')); V.mount($('footer') || document.body); ready = true; $$('canvas.sky').forEach(c => { if (c.dataset.piece === 'site.week') V.mount($('.wall')); }); under(); root.classList.add('ready'); if (location.hash.length > 1) { const e = document.getElementById(location.hash.slice(1)); if (e) e.scrollIntoView({ behavior: 'instant' }); } }); };
+
+/* ==== the bar at the side of the window ==== Some systems draw it in grey and take the space from the page. There the page takes the whole window, as everywhere else, and a thin line shows where one is. It can be taken with the mouse */
+{ const d = document.createElement('div'); d.style.cssText = 'position:absolute;top:-99px;width:50px;height:50px;overflow:scroll'; document.body.append(d); const wide = d.offsetWidth - d.clientWidth; d.remove(); if (wide > 2) { root.classList.add('bars'); const b = document.createElement('i'); b.className = 'bar9'; b.setAttribute('aria-hidden', 'true'); document.body.append(b); let off = 0, q = 0, h = 0, grab = null;
+  const lay = () => { q = 0; const H = root.scrollHeight, v = innerHeight; b.hidden = H <= v + 2; if (b.hidden) return; h = Math.max(40, v * v / H - 8); b.style.height = h.toFixed(1) + 'px'; b.style.transform = `translateY(${(4 + (v - h - 8) * clamp(scrollY / (H - v))).toFixed(1)}px)`; }, show = () => { if (!q) q = requestAnimationFrame(lay); b.classList.add('on'); clearTimeout(off); off = setTimeout(() => { if (!grab) b.classList.remove('on'); }, 1000); };
+  addEventListener('scroll', show, { passive: true }); addEventListener('resize', show); addEventListener('pointermove', e => { if (grab) scrollTo({ top: grab.y + (e.clientY - grab.p) / (innerHeight - h - 8) * (root.scrollHeight - innerHeight), behavior: 'instant' }); else if (e.pointerType === 'mouse' && e.clientX > innerWidth - 20) show(); }, { passive: true });
+  b.addEventListener('pointerdown', e => { e.preventDefault(); grab = { p: e.clientY, y: scrollY }; b.setPointerCapture(e.pointerId); b.classList.add('held'); }); for (const n of ['pointerup', 'pointercancel']) b.addEventListener(n, () => { grab = null; b.classList.remove('held'); show(); }); } }
 })();

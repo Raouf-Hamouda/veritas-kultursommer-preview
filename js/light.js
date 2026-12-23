@@ -318,7 +318,8 @@ V.toSVG = (piece, t, o = {}) => { const p = typeof piece === 'string' ? V.pieces
 
 /* ---- the page: only what is on screen moves ---- */
 /* when somebody last did something. Without a card the light goes on very slowly while nobody is there */ let touched = performance.now(); for (const n of ['pointermove', 'pointerdown', 'keydown', 'wheel', 'touchstart', 'scroll']) addEventListener(n, () => { touched = performance.now(); }, { passive: true, capture: true });
-const live = new Set(); let calm = matchMedia('(prefers-reduced-motion: reduce)').matches, raf = 0; V.live = live; V.calm = calm; V.setCalm = v => { calm = V.calm = !!v; V.redrawAll(); };
+/* everybody sees the same festival, whatever the computer is set to. ?calm=1 shows the page without movement */
+const live = new Set(); let calm = /[?&]calm=1/.test(location.search), raf = 0; V.live = live; V.calm = calm; V.setCalm = v => { calm = V.calm = !!v; V.redrawAll(); };
 /* ---- how strong is this computer? It is measured once before the first drawing and watched while the page runs. A weaker one draws what moves with fewer points and less often; what stands still is always drawn in full */
 const Q = V.Q = { lv: 0, slow: 27, ms: 0 }, led = c => c._go > performance.now(), moves = c => led(c) || !((c._still || calm) && !c._hover) && (c._p.dur > 1 || c._p.live), GRAND = 1.2e6, fpsOf = c => { /* what follows the hand comes first: fewer points, never fewer pictures */ if (led(c)) return V.soft ? 30 : [60, 60, 60, 60, 40][Q.lv]; if (V.soft) return Math.min(performance.now() - touched > 8000 ? 4 : c._few ? 6 : c._calm || c._fps < 60 ? 12 : 30, c._fps, [30, 24, 18, 12, 8][Q.lv]); const big = c.width * c.height > GRAND; return Math.min(c._few ? 12 : c._calm ? 24 : 60, c._fps, [60, big ? 30 : 60, big ? 20 : 30, big ? 15 : 20, big ? 8 : 12][Q.lv]); };
 /* somebody moves it by hand: for the next moment it is drawn, whatever the computer is set to and however weak it is */
