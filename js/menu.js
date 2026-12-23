@@ -52,4 +52,19 @@ addEventListener('pageshow', e => { if (e.persisted) end(); }); matchMedia('(min
 /* the light is made ready while nobody waits for it, so that the first opening is as smooth as every other one */
 const early = () => (window.requestIdleCallback || (f => setTimeout(f, 200)))(() => { if (sheet.open || getComputedStyle(btn).display === 'none') return; size(); S.k = .02; paint(0); S.k = 0; say(); }, { timeout: 2500 }); if (document.readyState === 'complete') early(); else addEventListener('load', () => setTimeout(early, 600));
 })();
-;window.VACV&&VACV('232340',document.currentScript);
+
+/* On a computer the thirteen disciplines stand under "Programme": whoever comes to the word sees them, and each leads to its page with its artists and its tickets */
+(() => {
+const V = window.VAC, X = V.site, { $, $$, two } = X, head = $('.head'), a = $('.head nav a[data-k="programme"]'); if (!a) return;
+let box = null, on = false, t1 = 0; const mouse = matchMedia('(hover:hover) and (pointer:fine)');
+const make = () => { box = document.createElement('div'); box.className = 'scene drop13'; box.setAttribute('role', 'group'); box.setAttribute('aria-label', two('Disciplines', 'Sparten')); box.innerHTML = '<div class="signs3"></div>'; a.after(box); V.signsScene($('.signs3', box), X.page === 'discipline' ? X.slug || X.IDS[0] : 'all'); if (X.isReady()) V.mount(box); };
+const set = v => { clearTimeout(t1); if (v === on || (v && head.classList.contains('away'))) return; if (v) { /* the veil has the colour of the ground: dark where the words of the bar are white */ head.classList.toggle('night13', parseInt(getComputedStyle(head).color.slice(4)) > 128); if (!box) { make(); void box.offsetWidth; } } on = v; box.classList.toggle('in', v); head.classList.toggle('dropped', v); }, later = (v, ms) => { clearTimeout(t1); t1 = setTimeout(() => set(v), ms); };
+a.addEventListener('pointerenter', e => { if (e.pointerType === 'mouse' && mouse.matches) later(true, 90); }); a.addEventListener('pointerleave', () => { if (!on) clearTimeout(t1); });
+/* the other words of the menu close it, the empty space of the bar does not */
+$$('.head nav>a, .head>.logo, .head>.find, .head>.tongue, .head>.btn').forEach(q => { if (q !== a) q.addEventListener('pointerenter', () => { if (on) later(false, 130); }); });
+head.addEventListener('pointerleave', () => later(false, 200)); head.addEventListener('pointerover', e => { if (on && box.contains(e.target)) clearTimeout(t1); });
+a.addEventListener('focus', () => { if (a.matches(':focus-visible')) set(true); }); head.addEventListener('focusout', e => { if (on && !box.contains(e.relatedTarget) && e.relatedTarget !== a && !box.matches(':hover')) set(false); });
+addEventListener('keydown', e => { if (e.key === 'Escape' && on) { if (box.contains(document.activeElement)) a.focus(); set(false); } });
+let y0 = scrollY; addEventListener('scroll', () => { if (!on) y0 = scrollY; else if (Math.abs(scrollY - y0) > 24) set(false); }, { passive: true });
+})();
+;window.VACV&&VACV('232348',document.currentScript);

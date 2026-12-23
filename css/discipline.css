@@ -1,0 +1,52 @@
+/* One discipline (js/discipline.js) */
+/* ---- the light of the evening in the glass of this discipline: out of the dark of the hall, into the white of the page ---- */
+.who13{--gl:clamp(430px,96svh,940px);padding:calc(var(--gl)*.90) 0 var(--air)}
+.scene.who13>canvas{inset:0 0 auto;height:var(--gl)}
+.scene.who13>.dawn{height:calc(var(--gl)*.40)}
+.scene.who13 .hd3{padding-top:0;padding-bottom:clamp(30px,5.4svh,60px)}
+.who13.bare13{padding-bottom:0}
+/* the people, side by side: name, what they do, their days and their tickets stand on the same lines */
+.by13{display:grid;grid-template-columns:repeat(var(--n),minmax(0,1fr));gap:0 clamp(26px,3vw,60px);padding:0 var(--m)}
+.pe{display:grid;grid-template-rows:subgrid;grid-row:span 4;align-content:start}
+.pe h3{font:400 clamp(32px,2.75vw,52px)/.86 VAC,serif;text-transform:uppercase}
+.pe h3 a{text-decoration:none}
+@media (hover:hover){.pe h3 a:hover{text-decoration:underline;text-decoration-thickness:2px;text-underline-offset:.14em}}
+.pe .sh{grid-row:2;padding-top:10px;font-size:clamp(18px,1.36vw,23px);line-height:1.28;font-weight:600;letter-spacing:-.016em;text-wrap:balance}
+.pe .tx{grid-row:3;padding-top:14px;font-size:clamp(17px,1.24vw,20px);line-height:1.42;color:#3f3b52;text-wrap:pretty}
+.pe .dt{grid-row:4;display:grid;align-content:start;gap:22px;padding-top:clamp(24px,4svh,40px)}
+.dt li{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:14px 16px}
+.dt .d{grid-column:1/-1;text-decoration:none;display:grid;gap:3px}
+.dt .d b{font-size:clamp(20px,1.5vw,25px);letter-spacing:-.018em;line-height:1.2}
+.dt .d span{font-size:var(--low);color:var(--soft)}
+@media (hover:hover){.dt .d:hover b{text-decoration:underline;text-decoration-thickness:1.5px;text-underline-offset:.2em}}
+.dt .eu{font-size:clamp(22px,1.7vw,28px);font-weight:500;letter-spacing:-.02em;white-space:nowrap}
+.dt .btn{height:52px;padding:0 26px;font-size:19px}
+/* one alone has the whole width */
+.by13.one{display:block}
+.by13.one .pe{grid-template-columns:repeat(12,minmax(0,1fr));grid-template-rows:auto;column-gap:var(--g);align-items:start}
+.by13.one h3{grid-column:1/-1;font-size:clamp(56px,6.6vw,124px);padding-bottom:clamp(18px,3.4svh,36px)}
+.by13.one .tx{grid-column:1/span 6;grid-row:2;padding:0;font-size:clamp(23px,2vw,34px);line-height:1.2;letter-spacing:-.024em;font-weight:500;color:#000}
+.by13.one .dt{grid-column:8/-1;grid-row:2;padding:0;gap:0}
+.by13.one .dt li{grid-template-columns:minmax(0,1fr) auto auto;gap:24px;padding:14px 0;border-top:1px solid var(--rule)}
+.by13.one .dt li:last-child{border-bottom:1px solid var(--rule)}
+.by13.one .dt .d{grid-column:auto}
+.on13{padding-bottom:var(--air)}
+.scene.on13 .hd3{padding-top:clamp(20px,4svh,48px)}
+.bare13+.on13 .hd3{padding-top:0}
+.ex .pair.pale{padding-block:0 var(--air)}
+.melt1.join1>.dawn{height:30svh}
+
+@media (max-width:1240px) and (min-width:861px){.by13:not(.one){grid-template-columns:repeat(2,minmax(0,1fr));row-gap:clamp(44px,8svh,80px)}}
+@media (max-width:860px){
+  .who13{--gl:78svh}
+  .by13,.by13.one{display:grid;grid-template-columns:minmax(0,1fr);gap:54px}
+  .pe,.by13.one .pe{display:block}
+  .pe h3,.by13.one h3{font-size:min(12vw,54px);padding-bottom:0}
+  .pe .sh{font-size:19px}
+  .pe .tx,.by13.one .tx{font-size:18px;line-height:1.42;letter-spacing:0;font-weight:400;color:#3f3b52;padding-top:12px}
+  .pe .dt,.by13.one .dt{display:grid;padding-top:20px;gap:0}
+  .dt li,.by13.one .dt li{grid-template-columns:minmax(0,1fr) auto auto;gap:16px;padding:12px 0;border-top:1px solid var(--rule)}
+  .dt li:last-child{border-bottom:1px solid var(--rule)}
+  .dt .d{grid-column:auto}.dt .d b{font-size:19px}.dt .eu{font-size:20px}
+  .dt .btn{height:50px;padding:0 22px}
+}

@@ -78,6 +78,24 @@ h1,h2,h3,b,strong{font-weight:600}
 .head.on{color:#000}.head.on .btn{background:#000;color:#fff}
 .head.on.dark{color:#fff}.head.on.dark .btn{background:#fff;color:#000}
 @media (hover:hover){.head nav a:hover::after{scale:1 1}.head .tongue:hover{text-decoration:underline}.head .btn:hover,.head.on .btn:hover,.head.on.dark .btn:hover{background:var(--orange);color:#000}}
+/* ---- the disciplines under "Programme": they lie on the soft veil of the bar, which grows down over them (js/menu.js) ---- */
+.head::after{content:"";position:absolute;inset:0 0 -290px;z-index:-1;pointer-events:none;background:linear-gradient(#fff 72%,rgb(255 255 255/.86) 82%,rgb(255 255 255/.5) 91%,rgb(255 255 255/.16) 97%,transparent);opacity:0;transform:translateY(-36px);transition:opacity .32s,transform .6s var(--out)}
+.head.night13::after{background:linear-gradient(#000 70%,rgb(0 0 0/.88) 80%,rgb(0 0 0/.56) 90%,rgb(0 0 0/.18) 97%,transparent)}
+.head.solid:not(.night13)::after,[data-page=tickets] .head:not(.night13)::after{background:#fff;bottom:-176px}
+.head.dropped::after{opacity:1;transform:none}
+.head.dropped,.head.on.dark.dropped{color:#000}.head.dropped .btn,.head.on.dark.dropped .btn{background:#000;color:#fff}
+.head.dropped.night13,.head.on.dark.dropped.night13,.night13 .drop13.scene{color:#fff}.head.dropped.night13 .btn,.head.on.dark.dropped.night13 .btn{background:#fff;color:#000}
+.night13 .drop13 canvas{filter:invert(1)}
+.drop13.scene{position:absolute;left:0;right:0;top:100%;height:200px;background:none;color:#000;visibility:hidden;pointer-events:none;transition:visibility 0s .3s}
+.drop13.in{visibility:visible;pointer-events:auto;transition:none}
+.drop13 .signs3{margin:0 var(--m);padding-top:26px}
+.drop13 .signs3 a::after{content:none}
+.drop13 .signs3 a{opacity:0;transform:translateY(-14px);transition:opacity .2s,transform .5s var(--out)}
+.drop13.in .signs3 a{opacity:1;transform:none;transition-duration:.35s,.7s}
+.drop13 .signs3 canvas{opacity:0;transition:opacity .25s}.drop13.in .signs3 canvas{opacity:1}
+.drop13 .signs3 span{font-size:clamp(12.5px,1.03vw,15px)}
+@media (max-width:1240px){.drop13 .signs3{grid-template-columns:repeat(14,minmax(0,1fr));gap:0 6px}.drop13 .signs3 .sg{width:34px}.drop13 .signs3 span{font-size:11.5px;hyphens:auto}}
+@media (max-width:990px){.drop13.scene,.head::after{display:none}}
 /* ---- the button of the menu: a word that rolls over and twelve strokes (js/menu.js) ---- */
 .open-menu{align-items:center;gap:11px;font-weight:600;font-size:var(--low);line-height:1.3;color:inherit;-webkit-tap-highlight-color:transparent}
 .open-menu .wd{display:grid;justify-items:end;overflow:hidden;overflow:clip}

@@ -38,4 +38,4 @@ V.weekWall = host => { const days = F.days, E = [...new Map(all.map(q => [q.e.id
   let key = ''; const again = () => { const k = box.clientWidth + 'x' + innerHeight; if (k !== key && box.clientWidth) { const w = key.split('x')[0]; if (w === String(box.clientWidth) && sm()) return; key = k; fresh(); } }; new ResizeObserver(again).observe(host); addEventListener('resize', again); document.fonts.ready.then(() => setTimeout(fresh, 60)); if (X.isReady()) V.mount(host);
   return { sift(q) { if (q === d1) return; d1 = q; const [i, j] = next(); sel = [-1, -1]; aim(i, j); paint(); }, fresh }; };
 })();
-;window.VACV&&VACV('232340',document.currentScript);
+;window.VACV&&VACV('232348',document.currentScript);
