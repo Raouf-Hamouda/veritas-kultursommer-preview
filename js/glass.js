@@ -59,8 +59,10 @@ V.FORM13 = {
 let P = null; const Q32 = new Float32Array(32), W0 = '#ffffff';
 const prog = C => { if (P && P.C === C) return P; const { gl } = C, p = C.link(FRAG); if (!p) return P = { C, p: null }; const u = Object.fromEntries(['Q', 'B', 'E', 'G', 'D', 'T', 'slot', 'org', 'A', 'M', 'DX', 'seed', 'amp', 'jit', 'gs', 'X', 'C0', 'C1', 'W', 'K4', 'FL', 'NT', 'MK', 'R'].map(n => [n, gl.getUniformLocation(p, n)])); gl.useProgram(p); gl.uniform1i(u.R, 0); gl.useProgram(C.p); return P = { C, p, u }; };
 /* can the card do it? otherwise the light stands there without its glass */
-V.canGlass = () => { const C = C0.on() && C0.open(); return !!(C && prog(C).p); };
+V.readyGlass = () => { if (C0.on()) C0.ready(FRAG, () => { const C = C0.open(), q = C && prog(C); if (q && q.p) C0.taste(C, q.p); }); };
+V.canGlass = () => { if (V.soft) return !!V.softGlass; const C = C0.on() && C0.open(); return !!(C && prog(C).p); };
 V.glass = (s, A, B, o = {}) => { const W = s.w, H = s.h; if (s.mode === 'svg' || !V.canGlass() || ![A, B].every(g => !g || V.canGlow(g.l, g.t || 0))) { const g = B && o.k > .5 ? B : A; return V.glows(s, [{ box: g.box || [0, 0, W, H], see: [0, 0, W, H], l: g.l, t: g.t || 0 }], o); }
+  if (V.soft) return V.softGlass(s, A, B, o);
   s.raw([0, 0, W, H], cx => { const C = C0.open(); if (!C) return; const { p, u } = prog(C); if (!p) return; const { gl, cv } = C, T = cx.getTransform(), a = T.a, d = T.d, cw = cx.canvas.width, ch = cx.canvas.height; if (cv.width < cw || cv.height < ch) { cv.width = Math.max(cv.width, cw); cv.height = Math.max(cv.height, ch); }
     gl.viewport(0, 0, cw, ch); gl.scissor(0, 0, cw, ch); gl.useProgram(p); const by = Math.max(0, o.bow || 0); gl.uniform3f(u.G, W * a, ch, by * d); gl.uniform2i(u.org, 0, 0); gl.uniform1f(u.seed, s.seed | 0); gl.uniform1f(u.amp, s.amp); gl.uniform1f(u.jit, s.jit); gl.uniform1f(u.gs, s.gs);
     gl.uniform4f(u.E, ...(o.top ? [(o.top[0] + by) * d, (o.top[1] + by) * d] : [0, 0]), ...(o.foot ? [(o.foot[0] - by) * d, (o.foot[1] - by) * d] : [0, 0])); gl.uniform3f(u.C0, ...V.hex2lab(W0)); gl.uniform3f(u.C1, ...V.hex2lab(W0));
