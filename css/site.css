@@ -114,7 +114,7 @@ main .open+section,main .inside+section{padding-top:clamp(36px,2.7vw,64px)}
 
 /* ---- a photograph: it arrives in the light of the festival, then daylight passes over it. The pointer brings the light back ---- */
 .lamp{position:relative;overflow:hidden;background:#1b1826;display:block}
-.lamp img{width:100%;height:100%;object-fit:cover;object-position:var(--at,50% 50%)}
+.lamp img{width:100%;height:100%;object-fit:cover;object-position:var(--focal,50% 50%)}
 .lamp .lit{position:absolute;inset:0;clip-path:inset(0 0 0 0);transition:clip-path 1.5s var(--io) .5s}
 .lamp.day .lit{clip-path:inset(0 0 0 100%)}
 @media (hover:hover){.lamp.day:hover .lit,a:hover>.lamp.day .lit,button:hover>.lamp.day .lit{clip-path:inset(0 0 0 0);transition:clip-path .7s var(--io)}}
