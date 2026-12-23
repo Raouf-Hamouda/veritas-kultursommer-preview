@@ -437,87 +437,9 @@ main .open+section,main .inside+section{padding-top:clamp(36px,2.7vw,64px)}
 .four i{font-style:normal;font-weight:600;align-self:end;padding-top:6px}
 @media (hover:hover){.four>a:hover i{text-decoration:underline;text-underline-offset:.24em;text-decoration-thickness:2px}}
 
-/* ---- the box office: choosing on the left, the ticket in the light of its hour on the right ---- */
-#reserve{margin-top:var(--bar)}
-.box{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);align-items:start;min-height:var(--scr)}
-.box .steps{padding:clamp(18px,min(2vw,3svh),36px) var(--m) 0;display:flex;flex-direction:column;gap:clamp(9px,min(1.1vw,1.5svh),20px);max-width:900px;width:100%;min-height:var(--scr);container-type:inline-size}
-.box h1.big{font-size:clamp(44px,min(5vw,8.4svh),88px);line-height:.8}
-.box .st{display:flex;flex-direction:column;flex:1;gap:clamp(9px,min(1.1vw,1.5svh),20px)}
-.box .st>.on{flex:1;align-content:start}
-.box .sub{font-size:clamp(20px,1.6vw,27px)}
-.box .show{position:sticky;top:var(--bar);height:var(--scr);display:grid;grid-template-columns:minmax(0,1fr);align-content:center;justify-items:center;gap:26px;padding:40px clamp(28px,3vw,56px);color:var(--on4,#000);overflow:hidden;background:#000}
-.box .show>canvas{position:absolute;inset:0;height:100%}
-.box .show>.pr{position:relative;color:inherit;font-size:var(--low);font-weight:500;text-align:center;max-width:26em;text-wrap:balance}
-.stack{position:relative;width:min(100%,760px);aspect-ratio:2100/800;rotate:-3deg;transition:rotate .6s var(--out)}
-.stack canvas{position:relative;filter:drop-shadow(0 18px 24px rgb(10 0 40/.28))}
-.stack i{position:absolute;inset:0;background:#000;opacity:0;transition:opacity .3s,translate .6s var(--out),rotate .6s var(--out)}
-.stack[data-n="2"] i:nth-child(-n+1),.stack[data-n="3"] i:nth-child(-n+2),.stack[data-n="4"] i:nth-child(-n+3),.stack[data-n="5"] i{opacity:1}
-.stack i:nth-child(1){translate:7px 9px;rotate:.9deg;background:#333048}.stack i:nth-child(2){translate:13px 18px;rotate:1.9deg;background:#8e7ffd}.stack i:nth-child(3){translate:18px 27px;rotate:2.8deg;background:#e4e2f6}.stack i:nth-child(4){translate:22px 36px;rotate:3.8deg;background:#ff6633}
-.stack.new canvas{animation:dealt .8s var(--out)}
-@keyframes dealt{from{translate:60% -14%;rotate:9deg;opacity:0}}
-.paid .stack{width:min(100%,calc((var(--scr) - 130px)*.577));aspect-ratio:600/1040;rotate:0deg}
-.paid h1.big{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
-.paid .stack canvas{border-radius:34px;filter:drop-shadow(0 22px 34px rgb(10 0 40/.34))}
-.paid .stack.new canvas{animation:handed 1s var(--out)}
-@keyframes handed{from{translate:0 60%;opacity:0}}
-.steps section{display:grid;gap:16px}
-.steps section:not(.on){border-bottom:1px solid var(--rule);padding-bottom:clamp(10px,.9vw,16px)}
-.steps .hd{display:grid;grid-template-columns:1fr auto;align-items:baseline;column-gap:20px;row-gap:6px}
-.steps .hd p{line-height:1.35}
-.past1 br{display:none}.past1 .ln{display:block}.past1 .ln b::after{content:", "}
-.show .pr button{text-decoration:underline;text-underline-offset:.2em;font-weight:600;text-align:inherit}
-.steps .hd .ln+.ln{display:block;padding-top:8px}
-.steps h3{padding:0;outline:0}
-.steps .link{padding:4px 0 2px;font-size:var(--low)}.steps section>.link{justify-self:start}
-.tabs{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);border:solid var(--rule);border-width:1px 0}
-.tabs button{display:grid;justify-items:center;gap:3px;padding:12px 0 11px;font-size:var(--low);line-height:1;transition:background-color .2s,color .2s}
-.tabs button b{font:400 clamp(24px,2.1vw,34px)/1 VAC,serif}
-.tabs button[aria-pressed=true]{background:var(--ink);color:var(--paper)}
-@media (hover:hover){.tabs button:not([aria-pressed=true]):hover{background:color-mix(in srgb,var(--purple) 22%,var(--paper))}}
-.pick1{display:grid;column-gap:28px;align-content:start}
-.pick1 li{border-top:1px solid var(--rule)}.tabs+.pick1 li:first-child{border-top:0}
-@container (min-width:620px){.pick1{grid-template-columns:repeat(2,minmax(0,1fr))}.tabs+.pick1 li:nth-child(2){border-top:0}}
-.pick1 button{display:grid;grid-template-columns:auto 1fr auto;align-items:center;gap:14px;width:100%;padding:clamp(3px,.68svh,9px) 0;transition:padding .35s var(--out)}
-.pick1 .tile{width:clamp(40px,5.7svh,50px)}
-.eu{font-weight:600;font-variant-numeric:tabular-nums;white-space:nowrap}
-.pick1 .eu{font-size:clamp(19px,1.67vw,26px);letter-spacing:-.016em}
-@media (hover:hover){.pick1 button:hover{padding-left:12px}.pick1 button:hover b{text-decoration:underline;text-decoration-thickness:2px;text-underline-offset:.18em}}
-.rates li{display:grid;grid-template-columns:1fr auto auto;align-items:center;gap:20px;border-top:1px solid var(--rule);padding:8px 0;min-height:62px}
-.rates .who>span{display:block;line-height:1.25}
-.rates li:last-child{border-bottom:1px solid var(--rule)}
-.num{display:grid;grid-template-columns:46px 40px 46px;align-items:center;text-align:center}
-.num button{height:44px;text-align:center;font-size:26px;line-height:1;border:2px solid var(--ink);transition:background-color .15s,color .15s}
-.num button:active{background:var(--ink);color:var(--paper)}
-.num button:disabled{border-color:var(--rule);color:var(--rule);cursor:default}
-.num output{font-weight:600;font-size:22px;font-variant-numeric:tabular-nums}
-.pay{display:grid;gap:12px;position:sticky;bottom:0;z-index:2;background:var(--paper);padding:12px 0 clamp(16px,1.6vw,28px);margin-top:auto}
-.box .st>.on:has(.pay){display:flex;flex-direction:column}
-.pay .tt{display:flex;justify-content:space-between;align-items:baseline;font-size:clamp(22px,1.95vw,32px);font-weight:500;letter-spacing:-.024em}
-.pay .two1{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:10px}
-.pay .btn{width:100%}
-.wal{display:flex;align-items:center;justify-content:center;height:58px;background:#000;color:#fff;width:100%;transition:opacity .2s}
-.black .wal{background:#fff;color:#000}
-.wal svg{height:27px;width:auto;fill:currentColor}
-.wal:active{opacity:.7}
-.wal.busy svg{animation:beat 1s ease-in-out infinite alternate}
-@keyframes beat{to{opacity:.3}}
-.btn.plain{background:none;color:var(--ink);box-shadow:inset 0 0 0 2px var(--ink)}
-@media (hover:hover){.btn.plain:hover{background:var(--ink);color:var(--paper)}.wal:hover{opacity:.84}}
-.pay .soft{font-size:var(--low);line-height:1.35}
-.btn .sum{margin-left:.7em;font-variant-numeric:tabular-nums}
-.btn:disabled{opacity:.35;cursor:default}
-.bill1 li{display:flex;justify-content:space-between;gap:20px;border-top:1px solid var(--rule);padding:11px 0}
-.fin canvas{height:clamp(84px,8vw,130px)}
-.fin{align-content:center;flex:1}
+/* ---- what is missing in a form ---- */
 .err{color:#c2330a;font-weight:500;font-size:var(--low)}
 .black .err{color:var(--orange)}
-dialog.buy{border:0;margin:auto 0 0 auto;width:min(100%,1240px);height:100%;max-width:none;max-height:none;overflow:hidden auto;overscroll-behavior:contain;background:#fff;color:#000}
-dialog.buy::backdrop{background:rgb(12 6 32/.62)}
-dialog.buy[open]{animation:pull .55s var(--out)}
-@keyframes pull{from{transform:translateX(100%)}}
-.buy>.bar{position:sticky;top:0;z-index:3;display:flex;align-items:center;justify-content:space-between;height:var(--bar);padding:0 var(--m);background:#fff}
-.buy .bar .big{font-size:clamp(30px,2.9vw,48px)}
-.shut{font-weight:600;font-size:var(--low);padding:14px 0 14px 14px}
 
 /* ---- on a phone the way to the ticket stays at the bottom of the screen ---- */
 .stick{position:fixed;inset:auto 0 0;z-index:25;display:none;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:14px;padding:11px var(--m) calc(11px + env(safe-area-inset-bottom));transform:translateY(102%);visibility:hidden;transition:transform .5s var(--out),visibility 0s .5s}
@@ -833,7 +755,6 @@ dialog.finder[open]{animation:down .45s var(--out)}
   .ask .form{grid-column:1/span 7}.ask .aside{grid-column:8/-1}
   .four{grid-template-columns:1fr 1fr}
   .news .hw,.news .form{grid-column:1/-1}
-  .box{grid-template-columns:minmax(0,1.15fr) minmax(0,1fr)}
   .deck{grid-template-columns:1fr 1fr}
 }
 /* ---- phone ---- */
@@ -926,30 +847,6 @@ dialog.finder[open]{animation:down .45s var(--out)}
   .bags{grid-template-columns:repeat(3,minmax(0,1fr))}
   .fan{width:100%;margin-inline:0}
   .four{grid-template-columns:1fr;gap:26px}
-  .box{grid-template-columns:minmax(0,1fr);min-height:0}
-  .box .show{order:-1;position:relative;top:0;height:auto;padding:26px 34px 20px;gap:18px}
-  .box:not(.paid):not([data-step="1"]) .show{grid-template-columns:172px minmax(0,1fr);padding:16px var(--m);gap:20px;align-items:center}
-  .box:not(.paid):not([data-step="1"]) .show>.pr{text-align:left;justify-self:start}
-  .box:not(.paid):not([data-step="1"]) .stack i{scale:.96}
-  .past1 br{display:inline}.past1 .ln b::after{content:none}
-  .box:not([data-step="1"]) h1.big{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
-  .box .show>.pr{font-size:14px}
-  .stack{width:min(100%,330px)}
-  .paid .stack{width:min(74vw,44svh)}
-  .box .steps{padding:20px var(--m) 0;gap:14px;min-height:0;container-type:normal}
-  .box .fs{grid-template-columns:1fr;gap:16px}
-  .rates li{gap:12px;padding:7px 0}.rates .who>span{font-size:14.5px;line-height:1.2}
-  .num{grid-template-columns:46px 34px 46px}.num button{height:46px}
-  .pay,.steps .on>.acts{position:sticky;bottom:0;z-index:2;background:var(--paper);margin-inline:calc(var(--m)*-1);padding:12px var(--m) calc(14px + env(safe-area-inset-bottom));border-top:1px solid var(--rule);gap:9px}
-  .steps .fin>.acts{position:static;border:0;display:grid;justify-items:start}
-  .steps .on>.acts .btn{width:100%}
-  .pay .btn,.wal{height:56px}
-  .pay .two1 .plain{height:44px;box-shadow:none;font-size:19px;text-decoration:underline;text-decoration-thickness:2px;text-underline-offset:.24em}
-  .pick1 button{padding:9px 0}.pick1 .tile{width:46px}.rates li{min-height:60px}
-  .tabs button b{font-size:24px}.tabs button{font-size:14px;padding:10px 0 9px}
-  dialog.buy{margin:auto 0 0;height:auto;max-height:100dvh;min-height:60dvh}
-  @keyframes pull{from{transform:translateY(100%)}}
-  .buy>.bar{height:56px}
   .stick{display:grid}
   .has-stick .end{padding-bottom:84px}
   .fs{grid-template-columns:1fr}

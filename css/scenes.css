@@ -223,6 +223,7 @@
   .figs .hold{display:grid;grid-template-rows:minmax(0,1fr) 196px}.has-stick .figs .hold{height:calc(var(--scr) - 72px);min-height:400px}
   .figs .fig{position:relative;inset:auto}
   .figs ul{position:relative;inset:auto;padding:0}
+  .figs li:not(.on){pointer-events:none}
   .figs li{inset:0;padding:14px var(--m) 0;transition:none}
   .figs li>a{font-size:min(10.4vw,44px);transform:none;color:#fff;clip-path:inset(0 0 100% 0);transition:clip-path .28s var(--io)}
   .figs li:has(>a.long)>a{font-size:min(8.6vw,38px)}

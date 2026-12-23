@@ -72,7 +72,8 @@ main:has(.last1)+.end .band{display:none}
 .ev1 .open:is([data-l="7"],[data-l="8"])::before{content:"";position:absolute;inset:0;z-index:1;background:linear-gradient(transparent 58%,rgb(0 0 0/.88) 74%,#000 92%)}
 .ev1 .open:is([data-l="6"],[data-l="8"],[data-l="10"])::after{content:"";position:absolute;inset:0 0 auto;z-index:1;height:calc(var(--bar)*2);background:linear-gradient(rgb(14 9 34/.72),rgb(14 9 34/.5) 34%,transparent)}
 .ev1 .open[data-l="9"] .hw{top:calc(var(--bar) + 4px);--hh:min(clamp(100px,10.4vw,190px),calc((100svh - 124px - var(--bar) - var(--foot,200px))*.56))}
-.ev1 .title{z-index:2}
+.ev1 .title{z-index:2;pointer-events:none}
+.ev1 .now{position:relative;z-index:3}
 .ev1 .by1{grid-column:9/-1;justify-self:end;display:flex;align-items:center;gap:clamp(16px,1.8vw,30px)}
 .ev1 .now p{grid-column:3/span 6}
 .ev1 .now p i{font-style:normal;color:#fff}
@@ -102,6 +103,148 @@ main:has(.last1)+.end .band{display:none}
 @media (hover:hover){.play2 li:hover{--w:100%}}
 
 .ev4 .hd3 h2 b{font-size:clamp(40px,4.1vw,70px)}
+
+/* ---- the lines one chooses from: all of one height ---- */
+.lines time{text-transform:uppercase}
+.lines.flat .wh{left:55%}
+.lines.flat:not(.all) li{cursor:pointer}
+.lines.flat .la::before{right:var(--in,var(--m))}
+.lines.flat .lb .wh,.lines.flat .lb .by{position:absolute;top:0;bottom:auto;height:var(--c);display:flex;align-items:center;padding:0;white-space:nowrap}
+.lines.flat .lb .wh i{margin-left:.28em}
+.lines.flat .eu,.lines.flat .lb .by .eu{font-size:clamp(18px,1.36vw,22px);letter-spacing:-.016em}
+.lines.flat .la .eu,.lines.flat .lb .by{right:var(--in,var(--m));font-weight:600}
+.lines.flat .link,.black .lines.flat .link:hover{font-size:var(--low);line-height:1.12;padding:3px 0 1px;color:inherit}
+.lines.flat.small .wh{left:var(--x);top:calc(var(--c)/2 + 4px);height:20px;font-size:14px}
+.lines.flat:is(.small,.tight) .dw{display:none}
+.lines.flat.small.all .wh{max-width:calc(100% - var(--x) - 8px);display:block;overflow:hidden;text-overflow:ellipsis}
+.lines.flat.small .la .eu,.lines.flat.small .lb .by{right:var(--m);top:0;height:calc(var(--c) - 16px);font-size:17px}
+
+/* ---- the box office. One chooses on the left; on the right the ticket lies in the light of its hour ---- */
+#reserve{margin-top:var(--bar)}
+.box{--in:clamp(18px,2vw,34px);display:grid;grid-template-columns:minmax(0,54fr) minmax(0,46fr);min-height:var(--scr)}
+.box>h1{font:400 clamp(40px,4.1vw,70px)/.8 VAC,serif;text-transform:uppercase;padding:clamp(8px,1vw,18px) var(--m)}
+.box .steps{position:relative;z-index:2;display:flex;flex-direction:column;min-height:var(--scr)}
+.box .hd3{padding-right:var(--in)}
+.box .hd3:not(:has(h1)):has([hidden]){display:none}
+.box .week7{margin-right:calc(clamp(7px,.8vw,14px)*-1)}
+.box .st{flex:1;display:flex;flex-direction:column}
+.box .st>.on{flex:1;display:flex;flex-direction:column}
+.box:not([data-step="1"]) .st>.on,.box .st>.had{gap:clamp(7px,1.35svh,16px);padding:0 var(--in) 0 var(--m)}
+.box .st>.has{padding-bottom:clamp(12px,2.1svh,24px)}
+.box .st>.had{padding-bottom:clamp(14px,2.4svh,26px)}
+.box .on>.mine{margin-bottom:clamp(14px,2.4svh,26px)}
+.box .sub{font-size:clamp(21px,1.6vw,27px);line-height:1.2;font-weight:500;letter-spacing:-.024em}
+.box .how{display:flex;justify-content:space-between;align-items:last baseline;gap:20px}
+.box h2:focus-visible{outline:0}
+.box .link{font-size:var(--low);padding:4px 0 2px}
+.box .fs{grid-template-columns:minmax(0,1fr);gap:clamp(8px,1.6svh,18px)}
+.box .fs .f input{height:clamp(48px,7.4svh,60px)}
+.past1{display:grid;grid-template-columns:1fr auto;align-items:last baseline;gap:20px;font-size:clamp(18px,1.36vw,22px);line-height:1.35}
+.eu{font-weight:600;font-variant-numeric:tabular-nums;white-space:nowrap}
+.rates li{display:grid;grid-template-columns:1fr auto auto;align-items:center;gap:20px;border-top:1px solid var(--rule);padding:5px 0;min-height:clamp(52px,7.7svh,64px)}
+.rates li:last-child{border-bottom:1px solid var(--rule)}
+.rates .who b{display:block;font-size:clamp(18px,1.36vw,22px);line-height:1.2;letter-spacing:-.016em}
+.rates .who>span{display:block;font-size:15px;line-height:1.25;color:var(--soft)}
+.rates .eu{font-size:clamp(18px,1.36vw,22px)}
+.num{display:grid;grid-template-columns:44px 40px 44px;align-items:center;text-align:center}
+.num button{height:44px;text-align:center;font-size:26px;line-height:1;border:2px solid var(--ink);transition:background-color .15s,color .15s}
+.num button:active{background:var(--ink);color:var(--paper)}
+.num button:disabled{border-color:var(--rule);color:var(--rule);cursor:default}
+.num output{font-weight:600;font-size:22px;font-variant-numeric:tabular-nums}
+.tip{font-size:var(--low);line-height:1.4}
+.tip .link{margin-left:.5em;padding:0}
+.pay{display:grid;gap:12px;position:sticky;bottom:0;z-index:2;background:var(--paper);padding:10px 0 clamp(16px,2.4svh,28px);margin-top:auto}
+.pay .tt{display:flex;justify-content:space-between;align-items:baseline;font-size:clamp(22px,1.95vw,32px);line-height:1.2;font-weight:500;letter-spacing:-.024em;font-variant-numeric:tabular-nums}
+.pay .two1{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.pay .btn{width:100%;height:58px;padding:0 12px;font-size:20px}
+.pay .soft{font-size:var(--low);line-height:1.35}
+.wal{display:flex;align-items:center;justify-content:center;height:58px;background:#000;color:#fff;width:100%;transition:opacity .2s}
+.black .wal{background:#fff;color:#000}
+.wal svg{height:27px;width:auto;fill:currentColor}
+.wal:active{opacity:.7}
+.wal.busy svg{animation:beat 1s ease-in-out infinite alternate}
+@keyframes beat{to{opacity:.3}}
+.pr2{display:none}
+.btn.plain{background:none;color:var(--ink);box-shadow:inset 0 0 0 2px var(--ink)}
+.btn:disabled{opacity:.35;cursor:default}
+@media (hover:hover){.btn.plain:hover{background:var(--ink);color:var(--paper)}.wal:hover{opacity:.84}}
+
+.box .show{position:sticky;top:var(--bar);height:var(--scr);overflow:hidden;display:grid;place-items:center;color:var(--on4,#fff)}
+.box .show>canvas{position:absolute;inset:0;height:100%;opacity:0;transition:opacity .6s}
+.box .show>canvas.on{opacity:1}
+.box .pr{position:absolute;z-index:2;inset:auto auto clamp(16px,2.6svh,30px) var(--in);max-width:min(64%,29em);font-size:var(--low);font-weight:500;line-height:1.35;text-wrap:balance}
+.box.paid .pr{display:none}
+.box .pr button{text-decoration:underline;text-underline-offset:.2em;font-weight:600;text-align:inherit}
+.stack{position:relative;z-index:1;width:min(86%,calc((var(--scr) - 200px)*2),760px);aspect-ratio:2100/800;rotate:-3deg}
+.stack[data-n="0"]{display:none}
+.stack::before{content:"";position:absolute;z-index:-1;inset:3% 1% 0;border-radius:8px;background:rgb(12 4 40/.5);filter:blur(20px);translate:0 18px}
+.stack canvas,.stack i{position:absolute;inset:0;height:100%;-webkit-mask:var(--form) 0 0/100% 100% no-repeat;mask:var(--form) 0 0/100% 100% no-repeat}
+.stack i{opacity:0;transition:opacity .3s}
+.stack[data-n="2"] i:nth-child(-n+1),.stack[data-n="3"] i:nth-child(-n+2),.stack[data-n="4"] i:nth-child(-n+3),.stack[data-n="5"] i{opacity:1}
+.stack i:nth-child(4){translate:22px 34px;rotate:3.8deg;background:#ff6633;z-index:0}.stack i:nth-child(3){translate:17px 25px;rotate:2.8deg;background:#ffe9e1;z-index:1}.stack i:nth-child(2){translate:12px 17px;rotate:1.9deg;background:#e4e2f6;z-index:2}.stack i:nth-child(1){translate:6px 8px;rotate:.9deg;background:#8e7ffd;z-index:3}
+.stack canvas{z-index:4}
+.stack.new{animation:dealt .8s var(--out)}
+@keyframes dealt{from{translate:56% -12%;rotate:9deg;opacity:0}}
+
+/* paid: the ticket for the telephone comes up in the same light */
+.paid .hd3{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+.paid .stack{width:min(70%,calc((var(--scr) - 128px)*.577));aspect-ratio:600/1040;rotate:0deg}
+.paid .stack::before{inset:0;border-radius:44px;translate:0 0;background:#8e7ffd;opacity:.62;filter:blur(44px)}
+.paid .stack canvas{-webkit-mask:none;mask:none;border-radius:34px}
+.paid .stack.new{animation:handed 1s var(--out)}
+@keyframes handed{from{translate:0 60%;opacity:0}}
+.box .st>.fin{justify-content:center;align-items:start;gap:clamp(12px,2.2svh,24px)}
+.fin canvas{height:clamp(92px,9vw,150px)}
+.fin p{max-width:34em}
+.fin .say{font-size:clamp(28px,2.9vw,50px)}
+.fin .acts{display:flex;flex-wrap:wrap;align-items:center;gap:12px clamp(18px,1.8vw,30px);padding-top:4px}
+.fin .views{padding:0}
+
+/* the same box office, opened over any other page */
+dialog.buy{border:0;margin:auto 0 0 auto;width:min(100%,1360px);height:100%;max-width:none;max-height:none;overflow:hidden auto;overscroll-behavior:contain;background:#000;color:#fff}
+dialog.buy::backdrop{background:rgb(12 6 32/.72)}
+dialog.buy[open]{animation:pull .55s var(--out)}
+@keyframes pull{from{transform:translateX(100%)}}
+.buy>.bar{position:sticky;top:0;z-index:5;display:flex;align-items:center;justify-content:space-between;height:var(--bar);padding:0 var(--m);background:#000}
+.buy .bar .big:focus{outline:0}
+.buy .box .week7{margin-left:calc(clamp(7px,.8vw,14px)*-1);margin-right:0}
+.buy .bar .big{font-size:clamp(34px,3.2vw,54px);line-height:.8}
+.shut{font-weight:600;font-size:var(--low);padding:14px 0 14px 14px}
+
+/* ---- a price is a length of light ---- */
+.fees{height:var(--scr);min-height:520px;display:flex;flex-direction:column;overflow:hidden}
+.fees ul{flex:1;min-height:0;display:flex;flex-direction:column}
+.fees li{position:relative;flex:1;min-height:0;display:grid;grid-template-columns:repeat(12,minmax(0,1fr));column-gap:var(--g);align-items:center;padding:0 var(--m)}
+.fees li::before{content:"";position:absolute;left:var(--m);right:0;top:0;height:1px;background:rgb(255 255 255/.2)}
+.fees .who{grid-column:1/span 3}
+.fees .who b{display:block;font:400 clamp(28px,min(3vw,5.6svh),50px)/.8 VAC,serif;text-transform:uppercase;white-space:nowrap}
+.fees .who span{display:block;padding-top:10px;font-size:var(--low);line-height:1.3;color:var(--soft);text-wrap:balance}
+.fees .br::after{content:"";position:absolute;inset:0 0 auto;height:1px;background:rgb(0 0 0/.34)}
+.fees .br{position:absolute;right:0;top:0;bottom:0;left:calc(var(--m) + (100% - 2*var(--m) + var(--g))*5/12)}
+.fees .br canvas{height:100%;width:var(--k)}
+.fees .is{grid-column:4/span 2;justify-self:end;white-space:nowrap;padding-right:clamp(10px,1.4vw,24px);display:grid;justify-items:end;gap:2px;font-size:clamp(19px,1.5vw,25px);line-height:1.2;font-weight:500;letter-spacing:-.02em}
+.fees .is .link{font-size:var(--low);letter-spacing:-.01em;padding:4px 0 2px}
+
+/* ---- a ticket as a present ---- */
+.gift1 .two3{flex:1;min-height:0;display:grid;grid-template-columns:repeat(12,minmax(0,1fr));column-gap:var(--g);align-items:center;padding:0 var(--m) clamp(20px,3svh,40px)}
+.gift1 .give{grid-column:1/span 6;display:grid;gap:clamp(24px,4.4svh,44px)}
+.gift1 .give p{font-size:clamp(20px,min(1.75vw,3.4svh),30px);line-height:1.22;letter-spacing:-.022em;font-weight:500;max-width:24em;text-wrap:balance}
+.gift1 .tk1{position:relative;rotate:-3deg;aspect-ratio:2100/800}
+.gift1 .tk1::before{content:"";position:absolute;inset:3% 1% 0;border-radius:8px;background:rgb(24 10 70/.42);filter:blur(22px);translate:0 20px}
+.gift1 .tk1 canvas{position:absolute;inset:0;height:100%;-webkit-mask:var(--back) 0 0/100% 100% no-repeat;mask:var(--back) 0 0/100% 100% no-repeat}
+.gift1 .form{grid-column:8/-1;gap:clamp(11px,1.9svh,20px)}
+.gift1 .fs{gap:clamp(11px,1.9svh,20px) var(--g)}
+.gift1 .f input:not([type=radio]):not([type=checkbox]),.gift1 .f select{height:clamp(50px,7.6svh,60px);--field:rgb(255 255 255/.5)}
+
+/* ---- questions ---- */
+.asks1{padding-bottom:clamp(50px,6vw,100px);background:url(../img/grain.png),linear-gradient(0deg,#000 4%,rgb(0 0 0/0) 62%),radial-gradient(70% 120% at 100% 0,#4a3cb0,#2c2466 34%,#130f28 68%,#000);background-blend-mode:soft-light,normal,normal}
+.asks1 details{border-top:1px solid rgb(255 255 255/.24);margin:0 var(--m)}
+.asks1 details:last-of-type{border-bottom:1px solid rgb(255 255 255/.24)}
+.asks1 summary{list-style:none;cursor:pointer;display:grid;grid-template-columns:1fr auto;gap:20px;align-items:center;padding:clamp(16px,2.6svh,24px) 0;font-size:clamp(20px,1.84vw,30px);line-height:1.2;font-weight:500;letter-spacing:-.024em}
+.asks1 summary::-webkit-details-marker{display:none}
+.asks1 summary::after{content:"";width:20px;height:20px;background:linear-gradient(currentColor,currentColor) 50%/20px 2.5px no-repeat,linear-gradient(currentColor,currentColor) 50%/2.5px 20px no-repeat;transition:rotate .4s var(--out)}
+.asks1 details[open] summary::after{rotate:45deg}
+.asks1 details p{max-width:38em;padding:0 0 26px}
 
 @media (max-width:860px){
   .ev2{height:auto;min-height:0}
@@ -133,3 +276,58 @@ main:has(.last1)+.end .band{display:none}
   .play2 b{font-size:min(8.6vw,34px)}
   .play2 span{font-size:16px}
 }
+
+/* ---- buying on a tablet and on a phone ---- */
+@media (max-width:860px){
+  .box{grid-template-columns:minmax(0,1fr);min-height:0}
+  .box .steps{min-height:0}
+  .box .hd3{padding-right:var(--m)}
+  .box:not([data-step="1"]) .st>.on,.box .st>.had{padding-inline:var(--m)}
+  .box .show{position:relative;top:0;height:auto;order:-1;padding:18px var(--m) 20px}
+  .box .show>.pr{position:relative;inset:auto;max-width:none;font-size:14px;line-height:1.3}
+  .box:not(.paid):not([data-step="1"]) .show>.pr{display:none}
+  .pay .pr2{display:block;font-size:14px;line-height:1.3;text-wrap:balance}
+  .box .stack{width:min(82%,330px)}
+  .box[data-step="1"] .show{order:2;display:block;padding:14px var(--m) 0;color:var(--soft)}
+  .box[data-step="1"] .show>.pr{text-align:left}
+  .box[data-step="1"] .show>canvas{display:none}
+  .box.paid .show{gap:18px;padding:24px var(--m) 18px}
+  .paid .stack{width:min(62vw,40svh)}
+  .pay{margin-inline:calc(var(--m)*-1);padding:12px var(--m) calc(14px + env(safe-area-inset-bottom));border-top:1px solid var(--rule);gap:9px}
+  .box[data-step="3"] .pay{position:static}
+  .buy .box .week7{margin-left:-5px}
+  .box .st>.fin{padding-block:24px 30px}
+  .gift1{height:auto}
+  .gift1 .two3{align-items:start;padding-bottom:36px}
+  .gift1 .give,.gift1 .form{grid-column:1/-1}
+  .gift1 .give{padding:14px 0 30px}
+}
+@media (max-width:719px){
+  .box .hd3{flex-wrap:wrap;padding:6px var(--m) 8px;row-gap:4px}
+  .box .week7{order:3;margin-right:-5px;justify-content:flex-start;gap:clamp(6px,4.2vw,18px)}
+  .box,.fees,.asks1{padding-bottom:40px}.gift1>.hd3,.asks1>.hd3{padding-top:26px}
+  .box:not([data-step="1"]) .hd3{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+  .rates li{grid-template:"name eu num" auto "who who num" auto/minmax(0,1fr) auto auto;gap:1px 18px;padding:8px 0;min-height:60px;align-content:center}
+  .rates .who{display:contents}.rates .who b{grid-area:name}.rates .who>span{grid-area:who;font-size:14px;line-height:1.25;text-wrap:balance}
+  .rates .eu{grid-area:eu}.num{grid-area:num;grid-template-columns:44px 32px 44px}
+  .pay .two1{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .pay .two1:not(:has(.wal+.wal)) .wal{grid-column:1/-1}
+  .pay .two1 .plain{grid-column:1/-1;height:42px;box-shadow:none;font-size:18px;text-decoration:underline;text-decoration-thickness:2px;text-underline-offset:.24em}
+  .pay .btn,.wal{height:54px}
+  .hd.past1{align-items:flex-start}
+  .box .how{display:contents}.box .on>.rates{order:1}.box .how>p{order:2}.box .tip{order:3}.box .on>.pay{order:4}
+  .fin .views{margin-left:-6px}
+  .fin .acts{display:grid;justify-items:start;width:100%}.fin .acts .btn{width:100%}
+  dialog.buy{margin:auto 0 0;height:auto;max-height:100dvh;min-height:60dvh}
+  @keyframes pull{from{transform:translateY(100%)}}
+  .buy>.bar{height:56px}
+  .fees{height:auto;min-height:0}
+  .fees .hd3{flex-wrap:wrap;row-gap:4px}.fees .hd3 h2{flex-basis:100%}
+  .fees li{flex:none;grid-template-columns:minmax(0,1fr) auto;align-items:last baseline;gap:0 14px;padding:16px var(--m) 58px}
+  .fees .who{grid-column:1}.fees .who b{font-size:30px}.fees .who span{font-size:15px;padding-top:8px}
+  .fees .is{grid-column:2;padding:0;font-size:18px;text-align:right}
+  .fees .br{left:0;top:auto;height:44px}.fees li:not(:has(.br)){padding-bottom:18px}
+  .asks1 summary{padding:17px 0;font-size:20px}
+  .fs{grid-template-columns:1fr}
+}
+@media (max-width:719px) and (max-height:610px){.box:not(.paid) .stack{width:min(66%,250px)}.box:not([data-step="1"],.paid) .show{padding-block:14px 16px}}

@@ -809,7 +809,7 @@ const NOTCH = 20, HOLE = 4.6, HY = Array.from({ length: 38 }, (_, i) => 38 + i *
 const LEFT = c => `M${RAY} 0H${c - NOTCH}A${NOTCH} ${NOTCH} 0 0 0 ${c} ${NOTCH}${bite(c, 0)}V${TH - NOTCH}A${NOTCH} ${NOTCH} 0 0 0 ${c - NOTCH} ${TH}H${RAY}A${RAY} ${RAY} 0 0 1 0 ${TH - RAY}V${RAY}A${RAY} ${RAY} 0 0 1 ${RAY} 0Z`;
 const RIGHT = c => `M${c + NOTCH} 0H${TW - RAY}A${RAY} ${RAY} 0 0 1 ${TW} ${RAY}V${TH - RAY}A${RAY} ${RAY} 0 0 1 ${TW - RAY} ${TH}H${c + NOTCH}A${NOTCH} ${NOTCH} 0 0 0 ${c} ${TH - NOTCH}${biteUp(c, 0)}V${NOTCH}A${NOTCH} ${NOTCH} 0 0 0 ${c + NOTCH} 0Z`;
 const WHOLE = c => `M${RAY} 0H${c - NOTCH}A${NOTCH} ${NOTCH} 0 0 0 ${c + NOTCH} 0H${TW - RAY}A${RAY} ${RAY} 0 0 1 ${TW} ${RAY}V${TH - RAY}A${RAY} ${RAY} 0 0 1 ${TW - RAY} ${TH}H${c + NOTCH}A${NOTCH} ${NOTCH} 0 0 0 ${c - NOTCH} ${TH}H${RAY}A${RAY} ${RAY} 0 0 1 0 ${TH - RAY}V${RAY}A${RAY} ${RAY} 0 0 1 ${RAY} 0Z` + HY.map(y => S.disc(c, y, HOLE)).join('');
-const FORM = {}, form = which => FORM[which] || (FORM[which] = new Path2D({ f: WHOLE(CUT), fkeep: LEFT(CUT), fstub: RIGHT(CUT), b: WHOLE(TW - CUT), bkeep: RIGHT(TW - CUT), bstub: LEFT(TW - CUT) }[which]));
+V.ticketForm = WHOLE(CUT); V.ticketFormBack = WHOLE(TW - CUT); V.ticketCut = CUT / TW; const FORM = {}, form = which => FORM[which] || (FORM[which] = new Path2D({ f: WHOLE(CUT), fkeep: LEFT(CUT), fstub: RIGHT(CUT), b: WHOLE(TW - CUT), bkeep: RIGHT(TW - CUT), bstub: LEFT(TW - CUT) }[which]));
 const made = new Map(), ROOM = matchMedia('(pointer: coarse)').matches ? 14e6 : 40e6;
 let held = 0;
 const quiet = () => { const ms = Object.values(V.imgs || {}); return ms.every(m => m.complete); };
