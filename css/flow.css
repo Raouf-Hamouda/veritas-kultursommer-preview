@@ -15,7 +15,7 @@
 
 /* ---- the foot is one window: the sky of this hour with the power house in it, right under it the logo as wide as the page, and five short columns of three lines ---- */
 .end{position:relative;display:grid;min-height:140svh;transition:padding-bottom .5s var(--out);margin:0;padding:0;background:#000;color:#fff;--soft:#b9b5cc;--rule:#3b3650;overflow:hidden;overflow:clip}
-.end .band{position:absolute;inset:0;overflow:hidden;overflow:clip}
+.end .band{position:absolute;inset:0;overflow:hidden;overflow:clip;/* what a very slow computer sees until the sky is drawn */ background:linear-gradient(#fff,#d0cdff 7%,#8e7ffd 17%,#e4e2f6 32%,#ffe9e1 42%,#a99ffb 52%,#3d3580 60%,#000 68%)}.end .band.dark{background:linear-gradient(#000,#3d3580 8%,#8e7ffd 18%,#e4e2f6 32%,#ffe9e1 42%,#a99ffb 52%,#3d3580 60%,#000 68%)}
 .end .band canvas{position:absolute;inset:0;width:100%;height:100%}
 .top0,.day0,.night0{position:absolute;left:0;right:0;visibility:hidden;pointer-events:none}
 .top0{top:0;height:12%}.day0{top:12%;height:38%}.night0{top:50%;bottom:0}

@@ -34,7 +34,7 @@ void main(){ vec2 g=vec2(gl_FragCoord.x,G.y-gl_FragCoord.y); uint s=uint(seed); 
  if(D.x>0){ float r=length((g-X.xy)/X.w),d=(X.z-r)/M.x,k=sm(d); float pa=k<1.?seen(0,g,calm*MK.x):0.,pb=k>0.?seen(1,g,calm*MK.y*sm(d*.7-.35)):0.; pa=mix(pa,-1.,nb); pb=mix(pb,-1.,nb); float ring=exp(-pow((d-.5)*1.9,2.))*M.y*(1.-nb); c=mix(look(mix(pa,1.,ring)+n*jit*fine,slot.x),look(mix(pb,1.,ring)+n*jit*fine,slot.y),k); }
  else c=look(mix(seen(0,g,calm*MK.x),-1.,nb)+n*jit*fine,slot.x);
  if(FL.w>0.){ float r=length((g-FL.xy)/G.y)/FL.z; float f=FL.w*exp(-r*r); c=mix(c,vec3(1.,0.,0.),sat(f)); fine*=1.-sat(f); }
- vec3 mid=mix(mix(c,to2,.5),vec3(.6689,.0494,-.1738),(1.-smoothstep(.30,.80,c.x))*step(.9,to2.x)); c=(1.-wh)*(1.-wh)*c+2.*wh*(1.-wh)*mid+wh*wh*to2;
+ vec3 mid=mix(mix(c,to2,.5),vec3(.787,.084,-.2955),(1.-smoothstep(.30,.80,c.x))*step(.9,to2.x)); c=(1.-wh)*(1.-wh)*c+2.*wh*(1.-wh)*mid+wh*wh*to2;
  float k=smoothstep(.02,.34,c.x)*(1.-.62*smoothstep(.72,1.,c.x))*(1.-smoothstep(.985,.999,c.x)); c.x+=m*amp*k*fine; o=vec4(rgb(c),1.); }`;
 /* which of the twelve numbers of a glass are lengths, for each kind; the others are angles, parts and phases */
 const LONG = { 1: [2, 4, 6, 8, 9, 10, 11], 2: [2, 4, 5, 6, 8], 3: [4, 5, 8, 9], 4: [4, 5, 6, 8, 9, 11], 5: [4, 5, 6, 8, 9, 10, 11], 6: [4, 5, 6, 8, 9, 10, 11], 7: [4, 5, 6, 8, 9, 11], 8: [2, 4, 5, 6, 8], 9: [2, 5, 6, 8, 9, 10, 11], 10: [2, 4, 5, 6, 8], 11: [4, 5, 6, 11], 12: [4, 5, 6, 8, 9, 11], 13: [2, 4, 5, 6, 8, 9], 14: [2, 5, 6, 8, 9, 11], 15: [2, 4, 5, 6, 8], 16: [2, 4, 5, 6, 8, 9, 10] };
@@ -73,4 +73,4 @@ V.glass = (s, A, B, o = {}) => { const W = s.w, H = s.h; if (s.mode === 'svg' ||
     if (B) { const at = o.at || [W / 2, H / 2], soft = o.soft || .5, reach = Math.max(...[[0, 0], [W, 0], [0, H], [W, H]].map(([x, y]) => Math.hypot(x - at[0], y - at[1]))) / H; gl.uniform3i(u.D, 1, 0, 0); gl.uniform2f(u.M, soft, o.flare || 0); gl.uniform4f(u.X, at[0] * a, at[1] * d, clamp(o.k) * (reach + soft), H * d); } else gl.uniform3i(u.D, 0, 0, 0);
     gl.drawArrays(gl.TRIANGLES, 0, 3); gl.useProgram(C.p); cx.save(); cx.setTransform(1, 0, 0, 1, 0, 0); cx.drawImage(cv, 0, cv.height - ch, cw, ch, 0, 0, cw, ch); cx.restore(); }); s.flush(); };
 })();
-;window.VACV&&VACV('232357',document.currentScript);
+;window.VACV&&VACV('240001',document.currentScript);

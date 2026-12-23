@@ -83,7 +83,7 @@ void main(){ vec2 g=vec2(gl_FragCoord.x,G.y-gl_FragCoord.y)+vec2(org); uint s=ui
  float h0=F.x>1.?e0:0.,h1=F.y>1.?e1:0.,wh=max(h0,h1); vec3 to2=h0>h1?C0:C1; if(F.x>1.) e0=0.; if(F.y>1.) e1=0.; fine=1.-wh;
  float dm=DM.z>0.?DM.z*edge((g.y-DM.x)/(DM.y-DM.x)):0.,e2=max(e1,dm); float p=place(0,g); p=mix(p,-1.,e0); p=mix(p,-1.,e2); vec3 c=look(p+n*jit*fine,slot.x);
  if(D.x>0){ float r=length((g-X.xy)/X.w),d=(X.z-r)/M.x,k=sm(d); if(k>0.||D.y>0){ float u=place(1,g); u=mix(u,-1.,e0); u=mix(u,-1.,e2); float ring=D.y>0?exp(-pow((d-.5)*1.9,2.))*abs(M.y)*(1.-e0)*(1.-e2):0.,to=M.y>0.?1.:-1.; c=mix(look(mix(p,to,ring)+n*jit*fine,slot.x),look(mix(u,to,ring)+n*jit*fine,slot.y),k); } }
- vec3 mid=mix(mix(c,to2,.5),vec3(.6689,.0494,-.1738),(1.-smoothstep(.30,.80,c.x))*step(.9,to2.x)); c=(1.-wh)*(1.-wh)*c+2.*wh*(1.-wh)*mid+wh*wh*to2;
+ vec3 mid=mix(mix(c,to2,.5),vec3(.787,.084,-.2955),(1.-smoothstep(.30,.80,c.x))*step(.9,to2.x)); c=(1.-wh)*(1.-wh)*c+2.*wh*(1.-wh)*mid+wh*wh*to2;
  /* from light to dark the way leads through the purple, from orange to purple through the pale tints, as everywhere in the identity */
  if(ep>0.){ float wp=smoothstep(.35,.70,abs(c.x-pc.x)),wl=smoothstep(.20,.30,length(c.yz-pc.yz))*(1.-wp)*smoothstep(.45,.60,min(c.x,pc.x)); vec3 md=mix(mix(mix(c,pc,.5),vec3(.93,.013,-.005),wl),vec3(.6689,.0494,-.1738),wp); c=(1.-ep)*(1.-ep)*c+2.*ep*(1.-ep)*md+ep*ep*pc; fine=mix(fine,1.,ep); }
  float k=smoothstep(.02,.34,c.x)*(1.-.62*smoothstep(.72,1.,c.x))*(1.-smoothstep(.985,.999,c.x)); c.x+=m*amp*k*fine; o=vec4(rgb(c),1.); }`;
@@ -176,4 +176,4 @@ V.skyLight = (h, y0 = 0, y1 = 1) => ({ r: V.light(0).skyAt(h), f: () => say(() =
 /* the card begins to write while the other scripts are still being read */
 if (!/[?&]soft=1/.test(location.search)) try { if (document.body.dataset.page === 'tickets') NEED.add(POUR); begin(); } catch (e) {}
 })();
-;window.VACV&&VACV('232357',document.currentScript);
+;window.VACV&&VACV('240001',document.currentScript);

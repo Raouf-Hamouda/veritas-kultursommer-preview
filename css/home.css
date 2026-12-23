@@ -39,7 +39,7 @@
 
 /* ---- the place ---- */
 [data-page=home] .hold{top:0;height:100svh;min-height:500px}
-[data-page=home] .house1{height:270svh}
+[data-page=home] .house1{height:270svh;background:linear-gradient(#fff,#e4e2f6 60svh,#ffe9e1 90svh,#000 200svh)}
 .house1 .tx,.house1 .roofs{opacity:var(--come,1)}
 .house1 .tx{padding-top:calc(var(--bar) - 6px);box-sizing:border-box}
 .house1 .hr{font-size:clamp(84px,min(11vw,21svh),230px)}
