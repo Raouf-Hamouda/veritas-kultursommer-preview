@@ -738,6 +738,9 @@ dialog.finder[open]{animation:down .45s var(--out)}
   .news .hw,.news .form{grid-column:1/-1}
   .deck{grid-template-columns:1fr 1fr}
 }
+/* the German words are longer: before they reach the edge, the menu takes them in */
+@media (min-width:861px) and (max-width:990px){:lang(de)>body>.head :is(nav,.tongue){display:none}:lang(de)>body>.head .open-menu{display:block}:lang(de)>body>.head .logo{margin-right:auto}}
+@media (min-width:861px) and (max-width:886px){.head :is(nav,.tongue){display:none}.head .open-menu{display:block}.head .logo{margin-right:auto}}
 /* ---- phone ---- */
 @media (max-width:860px){
   :root{--bar:64px}

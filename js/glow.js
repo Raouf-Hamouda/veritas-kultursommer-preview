@@ -139,6 +139,9 @@ V.pour = (s, A, o) => { A = A.filter(g => V.canGlow(g.room, g.t || 0)); s.raw([0
   gl.uniform4fv(u.Q, Q32); gl.uniform4fv(u.B, B); gl.uniform2i(u.T, ...kind); gl.uniform2f(u.A, ...as); gl.uniform2f(u.DX, ...dx); gl.uniform2i(u.slot, ...slot); gl.uniform4fv(u.L, L); gl.uniform4fv(u.U, U); gl.uniform4f(u.Z, (o.grow ?? o.seam) * a, o.wide * a, o.mid * d, o.half * d); gl.uniform1f(u.SM, o.seam * a); gl.uniform4f(u.O, o.own * (o.over ? d : a), Math.max(1, o.soft * d), o.over ? 1 : 0, Math.max(1, o.fade * a));
   gl.drawArrays(gl.TRIANGLES, 0, 3); gl.useProgram(C.p); c.save(); c.setTransform(1, 0, 0, 1, 0, 0); c.drawImage(cv, 0, cv.height - ch, cw, ch, 0, 0, cw, ch); c.restore(); }); s.flush(); };
 
+/* what another file needs to paint with the same card: the shop puts a glass in front of the lights */
+V.gpu = { open, HEAD, readOne, put, hexa, on: () => on && !V.soft };
+
 const rid = new WeakMap(); let last = 0; const RID = r => { let i = rid.get(r); if (!i) rid.set(r, i = ++last); return i; };
 /* every light of the site comes this way when the card can do it, and the old way when it cannot */
 V.shed = (s, box, l, t, n, see, o) => { if (s.mode === 'svg' || !V.canGlow(l, t)) return shed(s, box, l, t, n, see); const [x, y, w, h] = box; V.glows(s, [{ box, l, t, see: see ? [x + see[0] * w, y, (see[1] - see[0]) * w, h] : null }], o); };
