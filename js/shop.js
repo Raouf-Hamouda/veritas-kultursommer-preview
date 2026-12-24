@@ -440,7 +440,6 @@ VAC.part(
         row = $('.row1', sec),
         says = $('.says2', sec),
         light = $('canvas', sec),
-        P = F.platform || {},
         sm = () => narrow.matches,
         plain = s => s.replace(/­/g, '');
       sec._tint = () => sec._t9 || '#ffffff';
@@ -1496,9 +1495,8 @@ VAC.part(
         mountIn(host);
         const st = $('.st', host),
           still = $('.still', host);
-        const note = P.shop
-            ? ''
-            : `<p class="soft">${two('Preview: example prices, nothing is ordered or charged.', 'Vorschau: Beispielpreise, nichts wird bestellt oder abgebucht.')}</p>`,
+        /* articles are a preview, also when tickets are sold: the ticket shop does not know them */
+        const note = `<p class="soft">${two('Preview: example prices, nothing is ordered or charged.', 'Vorschau: Beispielpreise, nichts wird bestellt oder abgebucht.')}</p>`,
           tot = () =>
             `<p class="tt"><span>${two('Together', 'Gesamt')}${B.way === 'post' ? `<small>${two('plus postage', 'plus Porto')}</small>` : ''}</span><span>${eur(basket.sum())}</span></p>`;
         /* bags hang, everything else stands on the ground. A poster is a roll until it is on the wall */

@@ -673,7 +673,7 @@ VAC.part(
       }
     });
     const houseScene = sec => {
-      if (!sec) return;
+      if (!sec || sec.hidden) return;
       const box = $('.hold', sec),
         c = $('canvas', box),
         I = $$('.roofs img', box),
