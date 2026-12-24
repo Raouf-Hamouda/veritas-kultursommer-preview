@@ -308,3 +308,11 @@
   .end .five .up9{display:grid;place-items:center;width:46px;height:46px;margin:0 -14px 0 auto;padding:0;color:#fff}.up9 svg{width:16px;height:20px}.end .five .up9::after{content:none}
 }
 @media (max-width:860px){.end .five:lang(de){font-size:clamp(14.5px,4.05vw,18px)}.end .five:lang(de)>*{grid-template-columns:clamp(88px,27vw,130px) auto}.end .five:lang(de)>nav+nav{grid-template-columns:auto;padding-left:clamp(10px,3.4vw,30px)}}
+/* the smallest phones, 320 to 374 wide: German words are longer, and everything still ends on the right margin */
+@media (max-width:374px){
+  .head{gap:6px}.head .open-menu{margin-left:-14px;gap:7px}.head .said text{font-size:14.8px}
+  body .told .more .btn,body .your1 .btn,body .leaf .sa4 .do4 .btn{padding-left:10px;padding-right:10px}
+  body .things4 a{column-gap:5px}body .things4 b{font-size:min(23px,4.5vw)}body .things4 i{white-space:nowrap;font-size:15px}
+  html:lang(de) body .scene .hd3 h2 b{font-size:min(50px,11.1vw)}
+  .end .five:lang(de)>*{grid-template-columns:78px auto}.end .five:lang(de)>nav+nav{padding-left:5px}.five:lang(de) .t9{font-size:15px}
+}

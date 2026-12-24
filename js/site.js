@@ -174,6 +174,7 @@ let q0 = 0, was1 = scrollY, run1 = 0, off1 = false, stay1 = 0; const under = () 
 addEventListener('scroll', roll, { passive: true }); let W1 = 0; addEventListener('resize', () => { roll(); if (VW() !== W1) { W1 = VW(); $$('h1.title').forEach(setTitle); fit(); cut(); wall.key = ''; $$('canvas.sky').forEach(again); } });
 
 /* the other language opens the same thing */
+/* the language somebody chooses is kept */ document.addEventListener('click', e => { const a = e.target.closest?.('a.tongue'); if (a) try { localStorage.setItem('lang', a.hreflang || a.lang || (document.documentElement.lang === 'de' ? 'en' : 'de')); } catch (q) { } }, true);
 $$('a.tongue').forEach(a => { a.href += (slug || asked ? '?' + [slug, asked].filter(Boolean).join('&') : ''); });
 
 /* ---- begin. more.js adds its pages and then calls start ---- */
@@ -204,4 +205,4 @@ if (!navigator.connection?.saveData) addEventListener('load', () => { const base
   if (HTMLScriptElement.supports?.('speculationrules')) { const r = document.createElement('script'); r.type = 'speculationrules'; r.textContent = JSON.stringify({ prefetch: [{ where: { and: [{ href_matches: base + '*' }, { not: { selector_matches: '[target],[download],[href*="#"]' } }] }, eagerness: 'moderate' }] }); document.head.append(r); return; }
   const get = e => { const a = e.target.closest?.('a[href]'); if (!a || a.origin !== location.origin || !a.pathname.startsWith(base) || a.pathname === location.pathname) return; const u = a.href.split('#')[0]; if (had.has(u) || had.size > 30) return; had.add(u); fetch(u, { priority: 'low' }).catch(() => had.delete(u)); }; for (const n of ['pointerover', 'touchstart', 'focusin']) addEventListener(n, get, { passive: true }); }, { once: true });
 })();
-;window.VACV&&VACV('241547',document.currentScript);
+;window.VACV&&VACV('241617',document.currentScript);

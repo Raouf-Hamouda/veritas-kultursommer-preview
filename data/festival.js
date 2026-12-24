@@ -21,7 +21,7 @@ platform: { shop: '', dates: {}, demo: 'https://pretix.eu/demo/democon/', demoIt
 /* k: the part of the full price. item: the number of the ticket in the shop. EXAMPLES, also the prices */
 rates: [
   { id: 'full', k: 1, item: '', name: ['Full price', 'Vollpreis'], who: ['For everybody', 'Für alle'] },
-  { id: 'reduced', k: .5, item: '', name: ['Reduced', 'Ermäßigt'], who: ['Pupils, trainees, out of work or with a disability, with proof', 'Schule, Ausbildung, arbeitslos, Behinderung, mit Nachweis'] },
+  { id: 'reduced', k: .5, item: '', name: ['Reduced', 'Ermäßigt'], who: ['Pupils, trainees, out of work or with a disability, with proof', 'Schule, Ausbildung, arbeitslos oder mit Behinderung, bitte mit Nachweis'] },
   { id: 'student', k: .5, item: '', name: ['Student', 'Studierende'], who: ['With your student card', 'Mit Studierendenausweis'] },
   { id: 'child', k: 0, item: '', name: ['Child', 'Kind'], who: ['Up to six years', 'Bis sechs Jahre'] }
 ],
@@ -51,10 +51,10 @@ disciplines: {
   'photography': {
     name: ['Photography', 'Fotografie'],
     lead: ['The first summer belongs to photography. Pictures hang in the halls, on the walls and outside, from morning until dark.', 'Der erste Sommer gehört der Fotografie. Die Bilder hängen in den Hallen, an den Wänden und draußen, vom Morgen bis zur Dunkelheit.'],
-    text: ['See them by daylight and come back in the evening. The halls change colour with the sky, and the pictures with them.', 'Sehen Sie sie bei Tageslicht und kommen Sie am Abend wieder. Die Hallen wechseln mit dem Himmel die Farbe, und die Bilder auch.'] },
+    text: ['See them by daylight and come back in the evening. The halls change colour with the sky, and the pictures with them.', 'Kommen Sie bei Tageslicht und am Abend noch einmal. Die Hallen wechseln mit dem Himmel die Farbe, und die Bilder auch.'] },
   'fine-arts': {
     name: ['Fine Arts', 'Bildende Kunst'], set: ['Fine Arts', 'Bildende/Kunst'],
-    lead: ['Paintings, drawings, prints and sculptures stand in real daylight. The windows are tall and the walls are long.', 'Malerei, Zeichnung, Druck und Skulptur stehen im echten Tageslicht. Die Fenster sind hoch, die Wände lang.'],
+    lead: ['Paintings, drawings, prints and sculptures stand in real daylight. The windows are tall and the walls are long.', 'Malerei, Zeichnung, Druck und Skulptur, alles bei echtem Tageslicht. Die Fenster sind hoch, die Wände lang.'],
     text: ['On some days the artists are there themselves. Ask them about it.', 'An manchen Tagen sind die Künstlerinnen und Künstler selbst da. Fragen Sie nach.'] },
   'art-installations': {
     name: ['Art Installations', 'Installationen'], set: ['Art/Installations', 'Installationen'],
@@ -71,7 +71,7 @@ disciplines: {
   'fashion': {
     name: ['Fashion', 'Mode'],
     lead: ['Millions of sewing machines left this factory. Now the clothes come back to it.', 'Millionen Nähmaschinen haben dieses Werk verlassen. Jetzt kommen die Kleider zurück.'],
-    text: ['You see how a jacket is made, and in the evening you see it walk.', 'Sie sehen, wie eine Jacke entsteht, und am Abend, wie sie läuft.'] },
+    text: ['You see how a jacket is made, and in the evening you see it walk.', 'Sie sehen, wie eine Jacke entsteht, und am Abend ist sie auf dem Laufsteg.'] },
   'literature': {
     name: ['Literature', 'Literatur'],
     lead: ['Authors read from their books in halls that were once full of machines. Afterwards there is time to talk.', 'Autorinnen und Autoren lesen aus ihren Büchern, in Hallen, die früher voller Maschinen standen. Danach bleibt Zeit für Gespräche.'],
@@ -108,7 +108,7 @@ events: [
     name: ['Morning yoga', 'Morgenyoga'], set: ['Morning/Yoga', 'Morgenyoga'],
     lead: ['An hour beside the river', 'Eine Stunde am Fluss'],
     text: [['The day starts on the bank of the river, on mats, with a view of the water. You stretch, breathe and slowly wake up.', 'Der Tag beginnt am Ufer, auf der Matte, mit Blick aufs Wasser. Sie dehnen sich, atmen durch und werden langsam wach.'],
-      ['The hour suits everybody, whether you practise every day or start today. Wear something warm over something light. Mats are there.', 'Die Stunde passt für alle, ob Sie täglich üben oder heute anfangen. Ziehen Sie etwas Warmes über etwas Leichtes. Matten liegen bereit.']],
+      ['The hour suits everybody, whether you practise every day or start today. Wear something warm over something light. Mats are there.', 'Die Stunde ist für alle, ob Sie täglich üben oder heute anfangen. Ziehen Sie etwas Warmes über etwas Leichtes. Matten liegen bereit.']],
     length: ['60 minutes', '60 Minuten'], lang: ['German and English', 'Deutsch und Englisch'], note: ['In the grass, beside the path', 'Auf der Wiese neben dem Weg'] },
   { id: 'guided-tour', d: 'art-installations', from: '11:30', to: '13:00', doors: '11:20', on: [18, 20, 21, 22, 23], place: 'tower', img: 'tower',
     name: ['Guided tour', 'Führung'], set: ['Guided/Tour', 'Führung'],
@@ -292,7 +292,7 @@ places: {
 spaces: {
   'art-studios': { name: ['Art studios', 'Ateliers'], set: ['Art/Studios', 'Ateliers'], a: ['an art studio', 'ein Atelier'], pic: 'sun', pics: ['red', 'window', 'wood'], fit: ['7', '4'],
     lead: ['Daylight, a wall of your own, and a door you can close', 'Tageslicht, eine eigene Wand und eine Tür, die Sie schließen können'],
-    text: ['The rooms suit everybody who paints, photographs or shapes things and needs some quiet for it. Your neighbours are working on something too.', 'Die Räume passen für alle, die malen, fotografieren oder formen und dafür etwas Ruhe brauchen. In der Nachbarschaft wird auch gerade an etwas gearbeitet.'],
+    text: ['The rooms suit everybody who paints, photographs or shapes things and needs some quiet for it. Your neighbours are working on something too.', 'Die Räume sind für alle, die malen, fotografieren oder formen und dafür etwas Ruhe brauchen. In der Nachbarschaft wird auch gerade an etwas gearbeitet.'],
     uses: ['Painting, photography, sculpture, sound and design', 'Malerei, Fotografie, Skulptur, Ton und Gestaltung'], eg: ['paint for a season', 'eine Saison lang malen'] },
   'exhibition-spaces': { name: ['Exhibition spaces', 'Ausstellungsräume'], set: ['Exhibition/Spaces', 'Ausstellungs-/Räume'], a: ['an exhibition space', 'einen Ausstellungsraum'], pic: 'white', pics: ['long', 'wide', 'steel'], fit: ['4', '7', '110'],
     lead: ['Long walls between two rows of white columns', 'Lange Wände zwischen zwei Reihen weißer Säulen'],
@@ -310,14 +310,14 @@ spaces: {
     lead: ['Room for everything hands can do', 'Platz für alles, was Hände können'],
     text: ['Set up your tables for a weekend, or stay for the season. The floors have carried heavier things than your press.', 'Stellen Sie Ihre Tische für ein Wochenende auf, oder bleiben Sie die ganze Saison. Die Böden haben schon Schwereres getragen als Ihre Druckpresse.'],
     uses: ['Courses, rehearsals, crafts and repair days', 'Kurse, Proben, Handwerk und Reparaturtage'], eg: ['teach screen printing', 'Siebdruck unterrichten'] },
-  'indoor-festivals': { name: ['Indoor festivals and events', 'Festivals und Events drinnen'], set: ['Indoor/Festivals', 'Festival-/Hallen'], a: ['a hall for a festival', 'eine Festivalhalle'], pic: 'power', pics: ['steel', 'white', 'wide'], fit: ['2', '110', '7'],
+  'indoor-festivals': { name: ['Indoor festivals and events', 'Indoor-Festivals und Events'], set: ['Indoor/Festivals', 'Festival-/Hallen'], a: ['a hall for a festival', 'eine Festivalhalle'], pic: 'power', pics: ['steel', 'white', 'wide'], fit: ['2', '110', '7'],
     lead: ['A roof over everything loud', 'Ein Dach für alles Laute'],
     text: ['The halls come without a stage, so that yours fits in. The columns set the rhythm.', 'Die Hallen kommen ohne Bühne, damit Ihre hineinpasst. Die Säulen geben den Takt vor.'],
     uses: ['Concerts, festivals, markets and fairs', 'Konzerte, Festivals, Märkte und Messen'], eg: ['put on two nights of music', 'zwei Nächte Musik veranstalten'] },
-  'open-air-festivals': { name: ['Open-air festivals and events', 'Festivals und Events draußen'], set: ['Open-Air/Festivals', 'Open Air'], a: ['an open-air ground', 'eine Fläche im Freien'], pic: 'river', pics: ['court', 'roofs', 'aerial'], fit: ['court', 'river'],
+  'open-air-festivals': { name: ['Open-air festivals and events', 'Open-Air-Festivals und Events'], set: ['Open-Air/Festivals', 'Open Air'], a: ['an open-air ground', 'eine Fläche im Freien'], pic: 'river', pics: ['court', 'roofs', 'aerial'], fit: ['court', 'river'],
     lead: ['The Park has sixteen hectares and a river', 'Der Park hat sechzehn Hektar und einen Fluss'],
     text: ['Courtyards, meadows and the bank lie between the halls, and two chimneys stand behind your stage. The sunset is included.', 'Höfe, Wiesen und das Ufer liegen zwischen den Hallen, und hinter Ihrer Bühne stehen zwei Schornsteine. Der Sonnenuntergang ist inklusive.'],
     uses: ['Festivals, open-air cinema, markets and sports', 'Festivals, Freiluftkino, Märkte und Sport'], eg: ['show films under the sky', 'Filme unter freiem Himmel zeigen'] }
 }
 };
-;window.VACV&&VACV('241547',document.currentScript);
+;window.VACV&&VACV('241617',document.currentScript);

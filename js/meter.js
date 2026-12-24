@@ -10,4 +10,4 @@ const go = async () => { document.body.append(box); say('Meter: please do not to
   scrollTo({ top: 0, behavior: 'instant' }); say(`${out.join('\n')}\n${innerWidth} x ${innerHeight} @${devicePixelRatio}, level ${V.Q.lv}${V.soft ? ', no card' : ''}, ready after ${Math.round(performance.getEntriesByType('navigation')[0]?.domContentLoadedEventEnd || 0)} ms\n${gpu}\n${navigator.userAgent.replace(/^Mozilla\/5\.0 /, '').slice(0, 110)}`); };
 const css = document.createElement('style'); css.textContent = '.meter0 canvas{visibility:hidden}'; document.head.append(css); go();
 })();
-;window.VACV&&VACV('241547',document.currentScript);
+;window.VACV&&VACV('241617',document.currentScript);

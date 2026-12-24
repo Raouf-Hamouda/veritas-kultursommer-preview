@@ -27,4 +27,4 @@ PAGE.discipline = () => { const d = id = F.disciplines[slug] ? slug : X.IDS[0], 
   /* a name is never broken: when its longest word is wider than the column, it gets a little smaller */
   const fit3 = () => $$('.pe h3').forEach(e => { e.style.fontSize = ''; const w = Math.max(...e.textContent.replace(/­/g, '').split(/\s+/).map(q => X.measure(X.UP(q)).w)), px = parseFloat(getComputedStyle(e).fontSize), max = e.clientWidth - 2; if (w * px > max) e.style.fontSize = (max / w).toFixed(1) + 'px'; }); document.fonts.ready.then(() => { fit3(); let w = innerWidth; addEventListener('resize', () => { if (innerWidth !== w) { w = innerWidth; fit3(); } }); }); };
 })();
-;window.VACV&&VACV('241547',document.currentScript);
+;window.VACV&&VACV('241617',document.currentScript);
