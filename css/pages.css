@@ -234,8 +234,6 @@
 /* the same box office, opened over any other page */
 dialog.buy{border:0;margin:auto 0 0 auto;width:min(100%,1360px);height:100%;max-width:none;max-height:none;overflow:hidden auto;overscroll-behavior:contain;background:#000;color:#fff}
 dialog.buy::backdrop{background:rgb(12 6 32/.72)}
-dialog.buy[open]{animation:pull .55s var(--out)}
-@keyframes pull{from{transform:translateX(100%)}}
 .buy>.bar{position:sticky;top:0;z-index:5;display:flex;align-items:center;justify-content:space-between;height:var(--bar);padding:0 var(--m);background:#000}
 .buy .bar .big:focus{outline:0}
 .buy .box .week7{margin-left:calc(clamp(7px,.8vw,14px)*-1);margin-right:0}
@@ -360,7 +358,6 @@ dialog.buy[open]{animation:pull .55s var(--out)}
   .fin .views{margin-left:-6px}
   .fin .acts{display:grid;justify-items:start;width:100%}.fin .acts .btn{width:100%}
   dialog.buy{margin:auto 0 0;height:auto;max-height:100dvh;min-height:60dvh}
-  @keyframes pull{from{transform:translateY(100%)}}
   .buy>.bar{height:70px}
   .fees .hd3 h2{flex-basis:100%}
   .fees ul{gap:14px}

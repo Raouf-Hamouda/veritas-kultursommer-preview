@@ -55,7 +55,7 @@ h1,h2,h3,b,strong{font-weight:600}
 
 /* ---- the bar at the top, and the menu of a phone ---- */
 /* it has no box. Over a light it only stands there; when the page is scrolled back up it comes down again, on a soft veil in the colour of the ground */
-.head{--gr:255 255 255;position:fixed;inset:0 0 auto;z-index:30;height:var(--bar);padding:0 var(--m);display:flex;align-items:center;gap:clamp(16px,1.9vw,32px);color:var(--sky,#000);transition:translate .6s var(--out),color .35s}
+.head{--gr:255 255 255;position:fixed;inset:0 0 auto;z-index:30;height:var(--bar);padding:0 var(--m);display:flex;align-items:center;gap:clamp(16px,1.9vw,32px);color:var(--sky,#000);transition:translate .6s var(--out),color .12s}
 .head::before{content:"";position:absolute;inset:0 0 -64px;z-index:-1;pointer-events:none;opacity:0;transition:opacity .4s;background:linear-gradient(rgb(var(--gr)/.97),rgb(var(--gr)/.94) 38%,rgb(var(--gr)/.74) 58%,rgb(var(--gr)/.36) 77%,rgb(var(--gr)/.1) 91%,rgb(var(--gr)/0))}
 .head.veil::before{opacity:1}
 .head.solid::before{inset:0;background:rgb(var(--gr))}
@@ -668,8 +668,11 @@ fieldset{border:0;min-width:0}
 .find{font-size:var(--low);font-weight:500;padding:12px 0}
 dialog.finder{border:0;margin:0 0 auto;width:100%;max-width:none;max-height:100dvh;background:#fff;color:#000;padding:0 var(--m) 30px;overflow:hidden auto}
 dialog.finder::backdrop{background:rgb(12 6 32/.62)}
-dialog.finder[open]{animation:down .45s var(--out)}
-@keyframes down{from{transform:translateY(-100%)}}
+/* a panel goes the way it came, a little quicker, and can be turned round on its way */
+dialog.finder,dialog.buy{transition:transform .46s cubic-bezier(.32,.72,0,1)}dialog.finder::backdrop,dialog.buy::backdrop{transition:opacity .3s}
+dialog.finder{--from:translateY(-102%)}dialog.buy{--from:translateX(102%)}@media (max-width:860px){dialog.buy{--from:translateY(102%)}}
+@starting-style{dialog.finder[open],dialog.buy[open]{transform:var(--from)}dialog.finder[open]::backdrop,dialog.buy[open]::backdrop{opacity:0}}
+dialog.finder.going,dialog.buy.going{transform:var(--from);transition-duration:.28s;pointer-events:none}dialog.finder.going::backdrop,dialog.buy.going::backdrop{opacity:0;transition-duration:.26s}
 .finder .bar{display:grid;grid-template-columns:1fr auto;gap:20px;align-items:center;padding:20px 0 14px}
 .finder input{width:100%;height:72px;border:0;border-bottom:3px solid;padding:0;font-size:clamp(28px,3.2vw,56px);font-weight:500;letter-spacing:-.03em;background:none;outline:0;appearance:none;-webkit-appearance:none}
 .finder .bar button{font-weight:600;font-size:var(--low);padding:14px 0 14px 14px}

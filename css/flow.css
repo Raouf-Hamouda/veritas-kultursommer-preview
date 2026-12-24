@@ -1,6 +1,9 @@
 /* What every page can use (js/flow.js): passages from one ground into the next, the evening, the foot. */
 @view-transition{navigation:auto}
-::view-transition-old(root),::view-transition-new(root){animation-duration:.34s}
+.head{view-transition-name:head}:root:has(dialog[open]) .head{view-transition-name:none}
+::view-transition-old(root){animation:none;mix-blend-mode:normal}
+::view-transition-new(root){animation:over1 .32s cubic-bezier(.3,0,.2,1) both;mix-blend-mode:normal}@keyframes over1{from{opacity:0}}
+::view-transition-group(head){animation-duration:.24s}::view-transition-old(head),::view-transition-new(head){animation-duration:.24s}
 :root{--air:clamp(92px,15svh,176px);--low1:clamp(38px,6.6svh,66px);--win:max(100svh,600px)}
 .scene.pale{background:#fff;color:#000;--ink:#000;--paper:#fff;--soft:#55516a;--rule:#cdc9da}
 .scene>.dawn,.scene>.dusk{position:absolute;left:0;right:0;pointer-events:none;visibility:hidden}
@@ -175,13 +178,16 @@
 .told>div{grid-area:1/1;min-width:0;display:grid;align-content:end;pointer-events:none}
 .told .nm{font:400 var(--nm,96px)/.7 VAC,serif;text-transform:uppercase;white-space:nowrap;margin-left:-.03em}
 .told .nm span{display:inline-block}
-.told .nm{visibility:hidden;transition:visibility 0s .2s}.told .on .nm{visibility:visible;transition:visibility 0s}
-.told .nm i{display:block;font-style:normal;transform:translateY(100%);clip-path:inset(-.3em -1em 100% -1em);transition:transform .19s cubic-bezier(.6,0,.9,.4),clip-path .19s cubic-bezier(.6,0,.9,.4)}
+.told .nm{visibility:hidden;transition:visibility 0s .1s}.told .on .nm{visibility:visible;transition:visibility 0s}
+.told .nm i{display:block;font-style:normal;transform:translateY(100%);clip-path:inset(-.3em -1em 100% -1em);transition:transform .1s var(--out),clip-path .1s var(--out)}
 .told .past .nm i{transform:translateY(-100%);clip-path:inset(100% -1em -.35em -1em)}
-.told .on .nm i{transform:none;clip-path:inset(-.3em -1em -.35em -1em);transition:transform .5s var(--out) .12s,clip-path .5s var(--out) .12s}
-.told .more{display:flex;align-items:last baseline;justify-content:space-between;gap:10px 40px;padding-top:clamp(18px,3.2svh,34px);opacity:0;visibility:hidden;transition:opacity .15s,visibility 0s .15s}
+.told .on .nm i{transform:none;clip-path:inset(-.3em -1em -.35em -1em);transition:transform .42s var(--out) .03s,clip-path .42s var(--out) .03s}
+.told .more{display:flex;align-items:last baseline;justify-content:space-between;gap:10px 40px;padding-top:clamp(18px,3.2svh,34px);opacity:1;visibility:hidden;transition:none}
 .told .on{pointer-events:auto;z-index:2}
-.told .on .more{opacity:1;visibility:visible;transition:opacity .28s .14s}
+.told .on .more{visibility:visible}
+/* the words change at once, the button never goes away. Who passes quickly sees every name whole */
+.told .more :is(p,.link){opacity:.2}.told .on .more :is(p,.link){opacity:1;transition:opacity .26s}
+.told.fast *{transition:none!important}
 .told .more p{font-size:clamp(18px,1.62vw,27px);line-height:1.24;letter-spacing:-.018em;max-width:32em}
 .told .more .link{font-size:var(--low);white-space:nowrap}
 .told .more .btn{display:grid;place-items:center;height:clamp(76px,11svh,104px);padding:0 clamp(56px,6vw,110px);font:400 clamp(34px,3.2vw,56px)/1 VAC,serif;text-transform:uppercase;letter-spacing:0;background:linear-gradient(100deg,#8e7ffd,#e4e2f6 34%,#ffe9e1 58%,#ff6633);background-size:220% 100%;background-position:12% 0;color:#000;border:0;transition:background-position 1.1s var(--out)}
@@ -219,7 +225,7 @@
   .figs .fig{position:relative;inset:auto;margin-top:64px}
   .figs ul{display:none}
   .told{position:relative;inset:auto;padding:22px var(--m) 52px}
-  .told>div{align-content:start}
+  .told>div{align-content:end}
   .told .nm{line-height:.86}.told .nm span{display:block;width:max-content;padding:.08em .03em .08em;margin:-.02em 0}
   .told .more{display:block;padding-top:14px}.told .more p{font-size:19px;line-height:1.28}.told .more .link{font-size:17px;margin-top:6px}.told .more .btn{margin-top:18px;height:76px;width:100%;font-size:36px}
   .figs .dots{bottom:26px}
