@@ -1,6 +1,6 @@
 /* The home page is one day of light. It opens with the light of the hour and the flight into the clock (js/opening.js), the day passes, the night comes, and the morning after it is white.
    Every light comes out of the ground of the page and goes back into it; where something changes, the next light opens from its own source over the last one (js/flow.js). */
-(() => {
+VAC.part('home', ({ addEventListener, setTimeout, setInterval, requestAnimationFrame, requestIdleCallback, IntersectionObserver, ResizeObserver, MutationObserver, matchMedia, LIFE }) => {
 const V = window.VAC, F = window.FESTIVAL, X = V.site, SC = V.SC, { S, clamp, lerp, seg, wrap, smooth } = V, M = V.MIX, LP = V.LAMP, K = '#000000', W0 = '#ffffff';
 const { $, $$, two, esc, T, to, now, calm, phone, mar, all, gone, today, pname, date, wday, PAGE } = X, io = X.smooth, CC = V.cap('c'), eur = n => V.eur(n), out3 = x => 1 - Math.pow(1 - clamp(x), 3), in3 = x => Math.pow(clamp(x), 3);
 const came = V.cameTo, seat = V.passOf, flat = V.flat1, NIGHT = V.NIGHT1, WHITE = V.WHITE1, front = V.front1, write = V.write1;
@@ -25,7 +25,7 @@ const nextWord = i => { if (Y.L.length < 2 || Y.busy) return; Y.busy = true; con
 const saysScene = sec => { if (!sec) return; Y.sec = sec; const got = new Set(), L = [{ i: 1 }]; for (const q of all) { const i = WORDOF[q.e.id] ?? (V.sayOf ? V.sayOf(q.e) : 0); if ((F.preview ? q.day < today : gone(q)) || q.e.free || !F.prices[q.e.id] || got.has(i) || got.has(q.e.id) || (WORDOF[q.e.id] === undefined && F.events.some(e => WORDOF[e.id] === i))) continue; got.add(i); got.add(q.e.id); L.push({ i, q }); } Y.L = L; sayRow();
   const row = $('.sold', sec), c0 = $('canvas', sec), nx = c0.nextSibling; Y.S = [0, 1].map(n => { const e = document.createElement('div'), c = n ? c0.cloneNode() : c0, hand = document.createElement('canvas'); e.className = 'lay9'; e.style.cssText = `z-index:${1 - n};opacity:${1 - n}`; c.dataset.o = `{"n":${n}}`; hand.className = 'hand9'; hand.setAttribute('aria-hidden', 'true'); e.append(c, hand); sec.insertBefore(e, nx); c._hold = !!n; return { e, c, hand, i: 0 }; });
   for (const [e, v] of [['pointerenter', true], ['pointerleave', false], ['focusin', true], ['focusout', false]]) row.addEventListener(e, () => { Y.held = v; if (!v) Y.f = Math.max(Y.f, HOLD - 1.6); }); for (const S of Y.S) S.e.addEventListener('click', () => nextWord());
-  let size0 = '', wrote = false; const lay = () => { const k = sec.clientWidth + 'x' + sec.clientHeight + '|' + row.offsetTop; if (k === size0) return; size0 = k; for (const S of Y.S) { seatWord(S); if (wrote || calm) V.pen9(S.hand, 0); } }; document.fonts.ready.then(() => { lay(); const o = new ResizeObserver(lay); o.observe(sec); o.observe(row); });
+  let size0 = '', wrote = false; const lay = () => { const k = sec.clientWidth + 'x' + sec.clientHeight + '|' + row.offsetTop; if (k === size0) return; size0 = k; for (const S of Y.S) { seatWord(S); if (wrote || calm) V.pen9(S.hand, 0); } }; LIFE.after(document.fonts.ready, () => { lay(); const o = new ResizeObserver(lay); o.observe(sec); o.observe(row); });
   new IntersectionObserver(es => { const r = es.at(-1); Y.seen = r.isIntersecting; if (Y.seen && !wrote && r.intersectionRatio > .3) { wrote = true; lay(); V.pen9(Y.S[Y.top].hand, V.long9(Y.S[Y.top].str || '')); } }, { threshold: [0, .32, .5] }).observe(sec);
   if (!calm) setInterval(() => { if (!Y.seen || !wrote || Y.held || Y.busy || document.hidden || V.rolls()) return; Y.f += .25; if (Y.f > HOLD) nextWord(); }, 250); };
 
@@ -43,5 +43,5 @@ V.piece('site.ways', { fluid: true, w: 1288, h: 760, dur: 3600, live: true, stil
 const waysScene = sec => { if (!sec) return; const c = $('canvas', sec); $$('a', sec).forEach((a, i) => { const on = () => { WAYS.on = i; if (c) c._fps = 60; }, off = () => { if (WAYS.on === i) WAYS.on = -1; }; a.addEventListener('pointerenter', e => { if (e.pointerType === 'mouse') on(); }); a.addEventListener('pointerleave', off); a.addEventListener('focus', on); a.addEventListener('blur', off); }); };
 
 const home0 = PAGE.home; PAGE.home = () => { home0(); V.actsScene($('.scene.figs')); saysScene($('.scene.says1')); waysScene($('.offers')); V.signsScene($('.signs3')); V.fanScene($('.fan1 canvas')); $$('[data-price]').forEach(e => { const q = F.shop.find(g => g.id === e.dataset.price); if (q) e.textContent = eur(q.price); }); };
-})();
-;window.VACV&&VACV('241733',document.currentScript);
+});
+;window.VACV&&VACV('241751',document.currentScript);

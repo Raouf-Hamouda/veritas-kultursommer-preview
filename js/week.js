@@ -1,6 +1,6 @@
 /* The week as a table: the hours run down, the seven days across, and every row has the same height.
    A day on which something takes place is a window in the table. Behind all the windows lies one light: along the row and up the day it is brightest where somebody points, and at rest over the event that comes next. */
-(() => {
+VAC.part('week', ({ addEventListener, setTimeout, setInterval, requestAnimationFrame, requestIdleCallback, IntersectionObserver, ResizeObserver, MutationObserver, matchMedia, LIFE }) => {
 const V = window.VAC, F = window.FESTIVAL, X = V.site, SC = V.SC, { clamp, lerp } = V, LP = V.LAMP, sin = Math.sin;
 const { $, $$, two, esc, T, to, now, calm, narrow, mar, all, today, gone, hour, pname, date, wday } = X, { cost } = SC;
 const ev = q => to('event', q.e.id, q.day), buy = q => to('tickets', q.e.id, q.day, 'reserve'), act = q => q.e.acts?.[q.day] ? F.artists[q.e.acts[q.day]] : null;
@@ -35,7 +35,7 @@ V.weekWall = host => { const days = F.days, E = [...new Map(all.map(q => [q.e.id
   const fresh = () => { if (host.hidden || !box.clientWidth) return; plan(); const [i, j] = sel; if (j >= 0) { S.toX = G.X(j); S.toY = G.Y(i); } X.again(cv); };
   /* the windows go on one after the other, from the morning to the night, as soon as the table is there */
   sel = next(); plan(); paint(); { const [i, j] = sel; S.toX = G.X(j); S.toY = G.Y(i); if (calm) { S.set = false; box.classList.add('seen'); } else { S.x = G.X(0); S.y = 0; S.vx = S.vy = 0; S.set = true; const go = [S.toX, S.toY]; S.toX = S.x; S.toY = S.y; const o = new IntersectionObserver(q => { if (!q.some(e => e.isIntersecting)) return; o.disconnect(); S.slow = 1; if (!hand) [S.toX, S.toY] = go; cv._fps = 60; box.classList.add('seen'); }, { rootMargin: '0px 0px -22% 0px' }); o.observe(box); } }
-  let key = ''; const again = () => { const k = box.clientWidth + 'x' + innerHeight; if (k !== key && box.clientWidth) { const w = key.split('x')[0]; if (w === String(box.clientWidth) && sm()) return; key = k; fresh(); } }; new ResizeObserver(again).observe(host); addEventListener('resize', again); document.fonts.ready.then(() => setTimeout(fresh, 60)); if (X.isReady()) V.mount(host);
+  let key = ''; const again = () => { const k = box.clientWidth + 'x' + innerHeight; if (k !== key && box.clientWidth) { const w = key.split('x')[0]; if (w === String(box.clientWidth) && sm()) return; key = k; fresh(); } }; new ResizeObserver(again).observe(host); addEventListener('resize', again); LIFE.after(document.fonts.ready, () => setTimeout(fresh, 60)); if (X.isReady()) V.mount(host);
   return { sift(q) { if (q === d1) return; d1 = q; const [i, j] = next(); sel = [-1, -1]; aim(i, j); paint(); }, fresh }; };
-})();
-;window.VACV&&VACV('241733',document.currentScript);
+});
+;window.VACV&&VACV('241751',document.currentScript);

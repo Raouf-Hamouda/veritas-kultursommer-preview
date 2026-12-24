@@ -1,6 +1,6 @@
 /* Renting a space. A hall fills the window at night. While the page is scrolled the lamps come on, the photograph draws back to its place on the white page and it is day.
    Beside it stand the seven uses: the one somebody points at opens like a door, in the light of the festival and then in daylight. On its own page the scroll leafs through them */
-(() => {
+VAC.part('rent', ({ addEventListener, setTimeout, setInterval, requestAnimationFrame, requestIdleCallback, IntersectionObserver, ResizeObserver, MutationObserver, matchMedia, LIFE }) => {
 const V = window.VAC, F = window.FESTIVAL, X = V.site, SC = V.SC, { clamp, lerp, seg } = V, { $, $$, two, T, to, calm, phone, PAGE, HERE, now } = X, io = X.smooth;
 const KEYS = Object.keys(F.spaces);
 V.rentScene = sec => { if (!sec) return; const run = $('.run', sec), hold = $('.hold', sec), fr = $('.fr', sec), ph = $('.ph', sec), A = $$('.names4 li', sec), sa = $('.sa4', sec), up = $$('.late4', sec), foot = $('.foot', sec), leaf = !!foot, n = A.length, nt = $('.nt', ph), S = { i: 0, z: 2, hand: false, k: -1, G: null, was: -1, on: false, clock: 0 };
@@ -17,7 +17,7 @@ V.rentScene = sec => { if (!sec) return; const run = $('.run', sec), hold = $('.
     nt.style.opacity = (io(1 - clamp(q / .42)) * (leaf ? .30 : .80)).toFixed(3); nt.style.visibility = q < .42 ? 'visible' : 'hidden'; const l0 = $('.lt', IM[0]); l0.style.opacity = io(1 - clamp((q - .34) / .44)).toFixed(3);
     /* the words come in one go once the hall is light enough: whoever stops here never reads half a word */ up.forEach((e, i) => { const at = .66 + i * .05, on = e.classList.contains('in4'); if (on ? q < at - .08 : q >= at) e.classList.toggle('in4', !on); });
     if (foot) { const off = foot.classList.contains('off4'); if (off ? q < .06 : q >= .10) foot.classList.toggle('off4', !off); } };
-  SC.pin({ el: run, hold, f: paint, out() { S.seen = false; } }); addEventListener('resize', () => { S.G = null; S.q = -1; }); if (document.fonts) document.fonts.ready.then(() => { S.G = null; S.q = -1; dispatchEvent(new Event('scroll')); });
+  SC.pin({ el: run, hold, f: paint, out() { S.seen = false; } }); addEventListener('resize', () => { S.G = null; S.q = -1; }); if (document.fonts) LIFE.after(document.fonts.ready, () => { S.G = null; S.q = -1; dispatchEvent(new Event('scroll')); });
   /* on the home page the uses follow one another until somebody points at one */
   if (!leaf) { A[0].classList.add('on'); new IntersectionObserver(q => { S.seen = q[0].isIntersecting; if (S.seen) load(); }, { threshold: .4 }).observe(hold); if (!calm) setInterval(() => { if (S.seen && !S.hand && S.k >= 1 && !document.hidden && ++S.clock % 2 === 0) show((S.i + 1) % n); }, 2000); }
   A.forEach((e, i) => { e.addEventListener('pointerenter', p => { if (p.pointerType !== 'mouse' || V.rolls()) return; S.hand = true; S.on = true; show(i); }); e.addEventListener('focusin', () => { if (!$('a', e).matches(':focus-visible')) return; if (S.k < 1) scrollTo({ top: scrollY + run.getBoundingClientRect().top + (run.offsetHeight - hold.offsetHeight) * (leaf ? .4 : .9), behavior: 'instant' }); S.hand = true; S.on = true; show(i); }); });
@@ -26,5 +26,5 @@ V.rentScene = sec => { if (!sec) return; const run = $('.run', sec), hold = $('.
 
 const home0 = PAGE.home; PAGE.home = () => { home0(); V.rentScene($('.rent1')); };
 const spaces0 = PAGE.spaces; if (document.body.dataset.page === 'spaces') PAGE.spaces = () => { spaces0(); V.rentScene($('.rent1')); const L = $('.how3 ol'); if (L) new IntersectionObserver((q, o) => { if (q.some(x => x.isIntersecting)) { L.classList.add('shone'); o.disconnect(); } }, { rootMargin: '0px 0px -24% 0px' }).observe(L); };
-})();
-;window.VACV&&VACV('241733',document.currentScript);
+});
+;window.VACV&&VACV('241751',document.currentScript);

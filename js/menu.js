@@ -1,6 +1,7 @@
 /* The menu of a phone. The light comes out of the button, opens over the window and goes back into the button when the menu is closed.
    The button is made of twelve short strokes: two lines when the menu is shut, a cross when it is open, and between the two they are the mark of the festival, which turns once.
    Everything can be turned round at any moment: who presses again while it opens, sees it go back from where it is. */
+VAC.part('menu', ({ addEventListener, setTimeout, setInterval, requestAnimationFrame, requestIdleCallback, IntersectionObserver, ResizeObserver, MutationObserver, matchMedia, LIFE }) => {
 (() => {
 const V = window.VAC, F = window.FESTIVAL, X = V.site, { clamp, lerp, TAU } = V, { $, $$, two, T, now, calm, narrow, all, gone, today, hour, pname, root } = X, sin = Math.sin;
 const sheet = $('.sheet'), btn = $('.head .open-menu'); if (!sheet || !btn) return;
@@ -50,7 +51,7 @@ sheet.addEventListener('pointermove', e => { if (!S.to || calm) return; S.px = c
 sheet.addEventListener('click', e => { const a = e.target.closest('a'); if (!a || e.metaKey || e.ctrlKey || e.shiftKey) return; const u = new URL(a.href); if (here(u) && !u.search && !a.classList.contains('tongue')) { e.preventDefault(); set(false); scrollTo({ top: 0, behavior: 'instant' }); } else a.classList.add('go'); });
 addEventListener('pageshow', e => { if (e.persisted) end(); }); matchMedia('(min-width:991px)').addEventListener('change', q => { if (q.matches) end(); }); addEventListener('resize', () => { if (sheet.open) { size(); way(); words(); go(); } });
 /* the light is made ready while nobody waits for it, so that the first opening is as smooth as every other one */
-const early = () => (window.requestIdleCallback || (f => setTimeout(f, 200)))(() => { if (sheet.open || getComputedStyle(btn).display === 'none') return; size(); S.k = .02; paint(0); S.k = 0; say(); }, { timeout: 2500 }); /* a window that is made narrow later gets its menu ready as well */ const narrow1 = () => { if (V.readyGlass && !V.soft) V.readyGlass(); setTimeout(early, 500); }; matchMedia('(max-width:990px)').addEventListener('change', q => { if (q.matches) narrow1(); }); if (document.readyState === 'complete') early(); else addEventListener('load', () => setTimeout(early, 600));
+const early = () => (requestIdleCallback || (f => setTimeout(f, 200)))(() => { if (sheet.open || getComputedStyle(btn).display === 'none') return; size(); S.k = .02; paint(0); S.k = 0; say(); }, { timeout: 2500 }); /* a window that is made narrow later gets its menu ready as well */ const narrow1 = () => { if (V.readyGlass && !V.soft) V.readyGlass(); setTimeout(early, 500); }; matchMedia('(max-width:990px)').addEventListener('change', q => { if (q.matches) narrow1(); }); if (document.readyState === 'complete') early(); else addEventListener('load', () => setTimeout(early, 600));
 })();
 
 /* On a computer the thirteen disciplines stand under "Programme": whoever comes to the word sees them, and each leads to its page with its artists and its tickets */
@@ -67,4 +68,5 @@ a.addEventListener('focus', () => { if (a.matches(':focus-visible')) set(true); 
 addEventListener('keydown', e => { if (e.key === 'Escape' && on) { if (box.contains(document.activeElement)) a.focus(); set(false); } });
 let y0 = scrollY; addEventListener('scroll', () => { if (!on) y0 = scrollY; else if (Math.abs(scrollY - y0) > 24) set(false); }, { passive: true });
 })();
-;window.VACV&&VACV('241733',document.currentScript);
+});
+;window.VACV&&VACV('241751',document.currentScript);

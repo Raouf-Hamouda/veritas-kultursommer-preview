@@ -1,9 +1,11 @@
 /* What every page can use (js/flow.js): passages from one ground into the next, the evening, the foot. */
 @view-transition{navigation:auto}
+/* a page that has just been put in its place stands there as it is. Nothing on it runs up from somewhere else */
+.cut9,.cut9 *,.cut9 *::before,.cut9 *::after{transition:none!important}
 .head{view-transition-name:head}:root:has(dialog[open]) .head{view-transition-name:none}
 ::view-transition-old(root){animation:none;mix-blend-mode:normal}
-::view-transition-new(root){animation:over1 .32s cubic-bezier(.3,0,.2,1) both;mix-blend-mode:normal}@keyframes over1{from{opacity:0}}
-::view-transition-group(head){animation-duration:.24s}::view-transition-old(head),::view-transition-new(head){animation-duration:.24s}
+::view-transition-new(root){animation:over1 .2s cubic-bezier(.2,0,.2,1) both;mix-blend-mode:normal}@keyframes over1{from{opacity:0}}
+::view-transition-group(head){animation-duration:.2s}::view-transition-old(head),::view-transition-new(head){animation-duration:.2s}main:focus{outline:0}
 :root{--air:clamp(92px,15svh,176px);--low1:clamp(38px,6.6svh,66px);--win:max(100svh,600px)}
 .scene.pale{background:#fff;color:#000;--ink:#000;--paper:#fff;--soft:#55516a;--rule:#cdc9da}
 .scene>.dawn,.scene>.dusk{position:absolute;left:0;right:0;pointer-events:none;visibility:hidden}

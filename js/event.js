@@ -1,7 +1,7 @@
 /* One event. The page opens in the light of its hour, with what one would say there, written by hand, and under it everything one has to know: its name, when and where it is, what it costs.
    The light opens out of the one that was seen last, as if the day went on to this hour. It follows the hand a little, goes on under the window and comes to rest in the white of the page.
    Who plays stands on strings: the lines of the list are fastened at both ends, and whoever crosses one plucks it. */
-(() => {
+VAC.part('event', ({ addEventListener, setTimeout, setInterval, requestAnimationFrame, requestIdleCallback, IntersectionObserver, ResizeObserver, MutationObserver, matchMedia, LIFE }) => {
 const V = window.VAC, F = window.FESTIVAL, X = V.site, SC = V.SC, { clamp, lerp, seg } = V, K = '#000000', W0 = '#ffffff';
 const { $, $$, two, esc, T, to, now, calm, phone, mar, HEAD, all, today, pname, date, wday, PAGE, HERE, hint, slug, asked, until, actOf } = X, io = X.smooth, { FX, FY, since, cost } = SC, TAU = Math.PI * 2;
 
@@ -41,7 +41,7 @@ const strings = box => { const c = $('canvas', box), li = $$('li', box), g = c.g
   const pluck = (i, p, a) => { const s = A[i]; if (!s || calm) return; s.p = p; for (let n = 0; n < N; n++) s.v[n] += a * TAU * s.f * Math.sin((n + 1) * Math.PI * clamp(p, .04, .96)) * Math.pow(n + 1, -.35); if (!raf) { last = performance.now(); raf = requestAnimationFrame(step); } };
   box.addEventListener('pointermove', e => { if (e.pointerType !== 'mouse') return; const r = c.getBoundingClientRect(), y = e.clientY - r.top, p = (e.clientX - r.left - m) / (W - 2 * m); if (my >= 0) A.forEach((a, i) => { if ((my - a.y) * (y - a.y) <= 0 && my !== y) pluck(i, p, clamp(3 + Math.abs(y - my) * .34, 3, 11) * (y > my ? 1 : -1)); }); my = y; }, { passive: true }); box.addEventListener('pointerleave', () => { my = -1; });
   box.addEventListener('pointerdown', e => { const q = e.target.closest('li'), r = c.getBoundingClientRect(); if (q) pluck(li.indexOf(q), (e.clientX - r.left - m) / (W - 2 * m), 9); }, { passive: true });
-  document.fonts.load('400 40px VAC', 'AZ').then(() => { size(); new ResizeObserver(size).observe(box); }); const eye = new IntersectionObserver(q => { if (!q[0].isIntersecting) return; eye.disconnect(); A.forEach((a, i) => setTimeout(() => pluck(i, .22, 8), 260 + i * 105)); }, { threshold: .45 }); eye.observe(box); return { pluck, A }; };
+  LIFE.after(document.fonts.load('400 40px VAC', 'AZ'), () => { size(); new ResizeObserver(size).observe(box); }); const eye = new IntersectionObserver(q => { if (!q[0].isIntersecting) return; eye.disconnect(); A.forEach((a, i) => setTimeout(() => pluck(i, .22, 8), 260 + i * 105)); }, { threshold: .45 }); eye.observe(box); return { pluck, A }; };
 V.strung = (box, a) => { $('ul', box).innerHTML = a.players.map(([name, what, more]) => `<li><b>${T(name || what)}</b><span>${name ? T(what) : more ? T(more) : ''}</span></li>`).join(''); return strings(box); };
 
 /* ==== the page ==== */
@@ -65,5 +65,5 @@ PAGE.event = () => { const e = F.events.find(q => q.id === slug) || F.events[9],
   const wh = $('.where2'); $('h2 b', wh).textContent = two(p.n ? p.what : p.name); $('.say', wh).innerHTML = T(p.lead); $('.pl b', wh).innerHTML = T(e.note); $('.pl', wh).href = to('place', e.place); $('.pl span', wh).textContent = cap(`${p.n ? two(p.name) + ', ' : ''}${two('doors open at ', 'Einlass ab ')}${e.doors}${two('', ' Uhr')}`); V.air($('.air', wh), Object.keys(V.POINT), V.POINT[e.place] ? e.place : 'tower');
   /* the rest of the day */
   const sec = $('.rest2'); if (all.some(x => x.day === day && x.e !== e)) V.dayScene(sec, { day, skip: e, after: e.h, title: two(`Also on ${wday(day)}`, `Auch am ${wday(day)}`) }); else sec.remove(); };
-})();
-;window.VACV&&VACV('241733',document.currentScript);
+});
+;window.VACV&&VACV('241751',document.currentScript);

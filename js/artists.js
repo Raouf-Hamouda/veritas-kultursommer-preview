@@ -1,6 +1,6 @@
 /* All artists. One light stands over the names, in the glass of a discipline. Whoever points at a name sees the light take the form of what these people do;
    on a phone the light stays at the top and changes while the names go by. */
-(() => {
+VAC.part('artists', ({ addEventListener, setTimeout, setInterval, requestAnimationFrame, requestIdleCallback, IntersectionObserver, ResizeObserver, MutationObserver, matchMedia, LIFE }) => {
 const V = window.VAC, F = window.FESTIVAL, X = V.site, { clamp } = V;
 const { $, $$, T, to, now, calm, PAGE, slug, hint } = X;
 if (F.artists[slug]) return;
@@ -25,5 +25,5 @@ const a0 = PAGE.artists; PAGE.artists = () => { a0(); const sec = $('.cast1'), u
   if (matchMedia('(hover:hover) and (pointer:fine)').matches && !calm) { sec.addEventListener('pointermove', e => { if (e.pointerType !== 'mouse' || V.rolls()) return; const r = cv.getBoundingClientRect(); if (still()) H1.at = now(); H1.tx = clamp((e.clientX - r.left) / r.width - .5, -.6, .6); H1.ty = clamp((e.clientY - r.top) / r.height - .5, -.6, .6); cv._fps = 60; }, { passive: true }); sec.addEventListener('pointerleave', () => { H1.tx = H1.ty = 0; }); }
   /* where the light stays at the top, the name just under it is the one it belongs to */
   const held = matchMedia('(max-width:860px)'); let q = 0; addEventListener('scroll', () => { if (!held.matches || q) return; q = requestAnimationFrame(() => { q = 0; if (!cv._vis) return; const y = cv.getBoundingClientRect().bottom - 6; L.forEach(e => { const o = clamp((e.getBoundingClientRect().top - y + 16) / 22), v = o > .99 ? '' : o.toFixed(2); if (e._o1 !== v) e.style.opacity = e._o1 = v; }); const li = L.find(e => { const b = e.getBoundingClientRect(); return b.top + b.height * .5 > y; }); if (li && L[0].getBoundingClientRect().top < innerHeight * .8) show(li); }); }, { passive: true }); };
-})();
-;window.VACV&&VACV('241733',document.currentScript);
+});
+;window.VACV&&VACV('241751',document.currentScript);

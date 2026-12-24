@@ -1,8 +1,8 @@
 /* VERITAS Kultursommer: what the pages do, and the light on them.
    How light is drawn stands in light.js, what the pages show in data/festival.js. */
-(() => {
+VAC.part('site', ({ addEventListener, setTimeout, setInterval, requestAnimationFrame, requestIdleCallback, IntersectionObserver, ResizeObserver, MutationObserver, matchMedia, LIFE }) => {
 const V = window.VAC, DR = window.DRAWN, F = window.FESTIVAL, { S, clamp, lerp, seg, ease, wrap } = V, fig = V.fig, K = '#000000', W0 = '#ffffff';
-const root = document.documentElement, DE = root.lang === 'de', L = DE ? 1 : 0, HERE = new URL('..', document.currentScript.src).href; V.LANG = root.lang;
+const root = document.documentElement, DE = root.lang === 'de', L = DE ? 1 : 0, HERE = V.HERE; V.LANG = root.lang;
 const $ = (q, e = document) => e.querySelector(q), $$ = (q, e = document) => [...e.querySelectorAll(q)], two = (a, b) => b === undefined ? (Array.isArray(a) ? a[L] : a) : DE ? b : a;
 const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c])), T = a => esc(two(a));
 const calm = /[?&]calm=1/.test(location.search), now = () => performance.now() / 1000, io = x => { x = clamp(x); return x * x * x * (x * (x * 6 - 15) + 10); };
@@ -153,7 +153,7 @@ const lists = () => { const box = $('.fields .list'); if (!box) return; const it
 let reading = () => {};
 
 /* ---- the figure of the line under the pointer ---- */
-const peek = () => { const e = document.createElement('div'); e.className = 'peek'; e.setAttribute('aria-hidden', 'true'); e.innerHTML = `<canvas data-piece="site.live" data-o='{"d":"music"}'></canvas>`; let c = null, was = null; document.addEventListener('pointerover', ev => { const r = ev.pointerType === 'mouse' && innerWidth > 1100 ? ev.target.closest('.row') : null; if (r === was) return; was = r; if (!r) return e.classList.remove('on'); const s = $('.sign', r).getBoundingClientRect(), b = r.getBoundingClientRect(), h = Math.min(b.height - 22, 84), w = h * 2.3; if (!c) { document.body.append(e); c = $('canvas', e); } e.classList.remove('on'); e.style.cssText = `width:${w}px;height:${h}px;left:${s.left + s.width / 2 - w / 2}px;top:${b.top + scrollY + (b.height - h) / 2}px`; if (!c.dataset.on) V.mount(e); if (c._o) c._o.d = r.dataset.d; requestAnimationFrame(() => e.classList.add('on')); }); };
+const peek = () => { const e = document.createElement('div'); e.className = 'peek'; e.setAttribute('aria-hidden', 'true'); e.innerHTML = `<canvas data-piece="site.live" data-o='{"d":"music"}'></canvas>`; let c = null, was = null; document.addEventListener('pointerover', ev => { const r = ev.pointerType === 'mouse' && innerWidth > 1100 ? ev.target.closest('.row') : null; if (r === was) return; was = r; if (!r) return e.classList.remove('on'); const s = $('.sign', r).getBoundingClientRect(), b = r.getBoundingClientRect(), h = Math.min(b.height - 22, 84), w = h * 2.3; if (!c) { document.body.append(e); c = $('canvas', e); } e.classList.remove('on'); e.style.cssText = `width:${w}px;height:${h}px;left:${s.left + s.width / 2 - w / 2}px;top:${b.top + scrollY + (b.height - h) / 2}px`; if (!c.dataset.on) V.mount(e); if (c._o) c._o.d = r.dataset.d; requestAnimationFrame(() => e.classList.add('on')); }, { signal: LIFE.signal }); };
 
 /* ---- photographs: daylight passes over them when they come into view ---- */
 const lamps = () => { const o = new IntersectionObserver(es => es.forEach(e => { if (!e.isIntersecting) return; const l = e.target, i = $('img', l), go = () => l.classList.add('day'); o.unobserve(l); if (i.complete) go(); else i.addEventListener('load', go, { once: true }); }), { threshold: .3 }); $$('.lamp:not(.stay)').forEach(l => o.observe(l)); };
@@ -182,7 +182,7 @@ V.wipe = (el, o) => { let g = null, slid = -1e9; const mine = e => g && [...e.ch
 addEventListener('scroll', roll, { passive: true }); let W1 = 0; addEventListener('resize', () => { roll(); if (VW() !== W1) { W1 = VW(); $$('h1.title').forEach(setTitle); fit(); cut(); wall.key = ''; $$('canvas.sky').forEach(again); } });
 
 /* the other language opens the same thing */
-/* the language somebody chooses is kept */ document.addEventListener('click', e => { const a = e.target.closest?.('a.tongue'); if (a) try { localStorage.setItem('lang', a.hreflang || a.lang || (document.documentElement.lang === 'de' ? 'en' : 'de')); } catch (q) { } }, true);
+/* the language somebody chooses is kept */ document.addEventListener('click', e => { const a = e.target.closest?.('a.tongue'); if (a) try { localStorage.setItem('lang', a.hreflang || a.lang || (document.documentElement.lang === 'de' ? 'en' : 'de')); } catch (q) { } }, { capture: true, signal: LIFE.signal });
 $$('a.tongue').forEach(a => { a.href += (slug || asked ? '?' + [slug, asked].filter(Boolean).join('&') : ''); });
 
 /* ---- begin. more.js adds its pages and then calls start ---- */
@@ -190,7 +190,7 @@ const page = document.body.dataset.page; V.site = { sunHour, show1, SIZE, narrow
 V.now = hour;
 V.start = () => { $$('.until').forEach(e => { e.hidden = !F.examples; });   /* once the real programme is in, the lines about waiting for it are hidden */
   if (PAGE[page]) PAGE[page](); lists(); peek(); lamps(); rises(); V.lets($$('.tools,.sift,.hd7,.held>.win,.cast1>canvas'));
-  document.fonts.load('200px VAC', 'KULTRSOMEÄÖÜ').then(() => { $$('h1.title').forEach(setTitle); W1 = VW(); flush(); fit(); cut(); if (V.begin) V.begin(); V.mount($('main')); V.mount($('footer') || document.body); ready = true; $$('canvas.sky').forEach(c => { if (c.dataset.piece === 'site.week') V.mount($('.wall')); }); under(); root.classList.add('ready'); if (location.hash.length > 1) { const e = document.getElementById(location.hash.slice(1)); if (e) e.scrollIntoView({ behavior: 'instant' }); } }); };
+  V.began = LIFE.after(document.fonts.load('200px VAC', 'KULTRSOMEÄÖÜ'), () => { $$('h1.title').forEach(setTitle); W1 = VW(); flush(); fit(); cut(); if (V.begin) V.begin(); V.mount($('main')); V.mount($('footer') || document.body); ready = true; $$('canvas.sky').forEach(c => { if (c.dataset.piece === 'site.week') V.mount($('.wall')); }); under(); root.classList.add('ready'); if (location.hash.length > 1) { const e = document.getElementById(location.hash.slice(1)); if (e) e.scrollIntoView({ behavior: 'instant' }); } }); };
 
 /* ==== the bar at the side of the window ==== Some systems draw it in grey and take the space from the page. There the page takes the whole window, as everywhere else, and a thin line shows where one is. It can be taken with the mouse */
 { const d = document.createElement('div'); d.style.cssText = 'position:absolute;top:-99px;width:50px;height:50px;overflow:scroll'; document.body.append(d); const wide = d.offsetWidth - d.clientWidth; d.remove(); if (wide > 2) { root.classList.add('bars'); const b = document.createElement('i'); b.className = 'bar9'; b.setAttribute('aria-hidden', 'true'); document.body.append(b); let off = 0, q = 0, h = 0, grab = null;
@@ -199,7 +199,7 @@ V.start = () => { $$('.until').forEach(e => { e.hidden = !F.examples; });   /* o
   b.addEventListener('pointerdown', e => { e.preventDefault(); grab = { p: e.clientY, y: scrollY }; b.setPointerCapture(e.pointerId); b.classList.add('held'); }); for (const n of ['pointerup', 'pointercancel']) b.addEventListener(n, () => { grab = null; b.classList.remove('held'); show(); }); } }
 
 /* ==== a panel goes the way it came ==== The same in every browser, also with Escape. Who opens it again on its way turns it round */
-const PD = HTMLDialogElement.prototype, shut0 = PD.close, open0 = PD.showModal, soft1 = d => !calm && d.matches('.finder,.buy');
+const PD = HTMLDialogElement.prototype, shut0 = PD.shut0 ||= PD.close, open0 = PD.open0 ||= PD.showModal, soft1 = d => !calm && d.matches('.finder,.buy');
 PD.showModal = function () { if (this._go1) { clearTimeout(this._go1); this._go1 = 0; this.classList.remove('going'); if (this.open) return; } if (soft1(this) && !this._esc1) { this._esc1 = true; this.addEventListener('cancel', e => { if (e.target === this && !e.defaultPrevented) { e.preventDefault(); this.close(); } }); } open0.call(this); };
 PD.close = function (v) { if (!this.open || !soft1(this)) return shut0.call(this, v); if (this._go1) return; this.classList.add('going'); this._go1 = setTimeout(() => { this._go1 = 0; this.classList.remove('going'); if (this.open) shut0.call(this, v); }, 270); };
 
@@ -207,10 +207,5 @@ PD.close = function (v) { if (!this.open || !soft1(this)) return shut0.call(this
 if (!calm && Element.prototype.animate) { let P = null; const OUT = 'cubic-bezier(.19,1,.22,1)', at = e => getComputedStyle(e).scale, down = () => { if (!P || P.a) return; clearTimeout(P.t); P.a = P.e.animate([{ scale: 1 }, { scale: P.k }], { duration: 120, easing: OUT, fill: 'forwards' }); }, up = tap => { const p = P; if (!p) return; clearTimeout(p.t); if (!p.a && tap) down(); P = null; if (!p.a) return; const back = () => { const from = at(p.e); p.a.cancel(); p.e.animate([{ scale: from }, { scale: 1 }], { duration: 320, easing: OUT }); }; p.a.currentTime < 90 && tap ? setTimeout(back, 90) : back(); };
   addEventListener('pointerdown', e => { if (e.button || !e.target.closest) return; up(); const q = e.target.closest('a,button,summary'); if (!q || q.disabled || q.closest('.head,.bar9') || q.matches('.thing9,.thing9 *')) return; const r = q.getBoundingClientRect(), z = Math.max(r.width, r.height); if (z < 8) return; P = { e: q, k: Math.max(.955, 1 - 6 / z), x: e.clientX, y: e.clientY, a: null, t: 0 }; if (e.pointerType === 'mouse') down(); else P.t = setTimeout(down, 60); }, { passive: true });
   addEventListener('pointermove', e => { if (P && Math.hypot(e.clientX - P.x, e.clientY - P.y) > 9) up(); }, { passive: true }); addEventListener('pointerup', () => up(true), { passive: true }); for (const n of ['pointercancel', 'blur', 'pagehide']) addEventListener(n, () => up()); }
-
-/* ==== the next page is fetched while the hand is still on its way to it ==== */
-if (!navigator.connection?.saveData) addEventListener('load', () => { const base = new URL(HERE).pathname, had = new Set();
-  if (HTMLScriptElement.supports?.('speculationrules')) { const r = document.createElement('script'); r.type = 'speculationrules'; r.textContent = JSON.stringify({ prefetch: [{ where: { and: [{ href_matches: base + '*' }, { not: { selector_matches: '[target],[download],[href*="#"]' } }] }, eagerness: 'moderate' }] }); document.head.append(r); return; }
-  const get = e => { const a = e.target.closest?.('a[href]'); if (!a || a.origin !== location.origin || !a.pathname.startsWith(base) || a.pathname === location.pathname) return; const u = a.href.split('#')[0]; if (had.has(u) || had.size > 30) return; had.add(u); fetch(u, { priority: 'low' }).catch(() => had.delete(u)); }; for (const n of ['pointerover', 'touchstart', 'focusin']) addEventListener(n, get, { passive: true }); }, { once: true });
-})();
-;window.VACV&&VACV('241733',document.currentScript);
+});
+;window.VACV&&VACV('241751',document.currentScript);

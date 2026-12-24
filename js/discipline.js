@@ -1,6 +1,6 @@
 /* One discipline. You walk through the hall until it fills the window; behind it the light of the evening stands in a glass that has the form of this discipline, and goes over into the white of the page.
    There stand the people one can meet, each with their days and their tickets. */
-(() => {
+VAC.part('discipline', ({ addEventListener, setTimeout, setInterval, requestAnimationFrame, requestIdleCallback, IntersectionObserver, ResizeObserver, MutationObserver, matchMedia, LIFE }) => {
 const V = window.VAC, F = window.FESTIVAL, X = V.site, SC = V.SC, { clamp } = V;
 const { $, $$, two, esc, T, to, now, calm, all, pname, date, PAGE, slug, hint, actOf } = X, { cost } = SC;
 let id = 'music'; const H1 = { x: 0, y: 0, tx: 0, ty: 0, vx: 0, vy: 0, at: 0 }, still = () => Math.abs(H1.tx - H1.x) + Math.abs(H1.ty - H1.y) + Math.abs(H1.vx) + Math.abs(H1.vy) < .002;
@@ -25,6 +25,6 @@ PAGE.discipline = () => { const d = id = F.disciplines[slug] ? slug : X.IDS[0], 
   const box = $('.ex'); if (ex.length) box.innerHTML = ex.map(X.show1).join('').replaceAll('pair black show1', 'pair pale show1').replaceAll('data-paper="black"', 'data-paper="white"'); else box.remove();
   $('.melt1 canvas').dataset.o = JSON.stringify({ ...V.SAYD[d], from: 'white', ink: '#000000' }); $('[data-apply]').href = to('part', d, '', 'apply'); $('.bag1').innerHTML = V.bagRow([d]); V.signsScene($('.signs3'), d);
   /* a name is never broken: when its longest word is wider than the column, it gets a little smaller */
-  const fit3 = () => $$('.pe h3').forEach(e => { e.style.fontSize = ''; const w = Math.max(...e.textContent.replace(/­/g, '').split(/\s+/).map(q => X.measure(X.UP(q)).w)), px = parseFloat(getComputedStyle(e).fontSize), max = e.clientWidth - 2; if (w * px > max) e.style.fontSize = (max / w).toFixed(1) + 'px'; }); document.fonts.ready.then(() => { fit3(); let w = innerWidth; addEventListener('resize', () => { if (innerWidth !== w) { w = innerWidth; fit3(); } }); }); };
-})();
-;window.VACV&&VACV('241733',document.currentScript);
+  const fit3 = () => $$('.pe h3').forEach(e => { e.style.fontSize = ''; const w = Math.max(...e.textContent.replace(/­/g, '').split(/\s+/).map(q => X.measure(X.UP(q)).w)), px = parseFloat(getComputedStyle(e).fontSize), max = e.clientWidth - 2; if (w * px > max) e.style.fontSize = (max / w).toFixed(1) + 'px'; }); LIFE.after(document.fonts.ready, () => { fit3(); let w = innerWidth; addEventListener('resize', () => { if (innerWidth !== w) { w = innerWidth; fit3(); } }); }); };
+});
+;window.VACV&&VACV('241751',document.currentScript);

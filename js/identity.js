@@ -416,7 +416,7 @@ V.CARDH = i => i * 24 / 36;
 const paper = (s, h) => { const cy = 800, r = 400, L = V.hourLight(h); s.lit(S.rect(0, 0, CW, CH), { r: L.sky, l: [0, CH, 0, 0] }); s.lit(S.disc(CW / 2, cy, r), { r: L.sun, l: [0, cy + r, 0, cy - r] }); };
 const words = (s, h, a = 1, b = 1) => { const L = V.hourLight(h); if (a > .01) s.text(V.hhmm(h), M - 6, M + C1 * 176, 176, { f: 'C', c: L.ink(.09), a }); if (b > .01) s.group([1, 0, 0, 1, 0, 0], () => V.line(s, M, CH - M - 66, 66, L.ink(.93)), b); };
 const N = 36, k0 = 250 / CW, h0 = CH * k0, R0 = 1400, TH = 22 * RAD, PX = 800, PY = 104 + h0 + R0, T = 24, RUN = N + 7;
-const sheets = new Map(), sheet = (s, j, w) => { const id = j + ':' + w + ':' + s.k; let c = sheets.get(id); if (c) return c; if (sheets.size > 72) sheets.clear(); const h = Math.round(w * CH / CW), q = document.createElement('canvas'); q.width = w; q.height = h; V.render(q, { w: CW, h: CH, draw: r => paper(r, V.CARDH(j)) }, 0, { seed: 5 + j, gs: s.gs, k: s.k }); c = document.createElement('canvas'); c.width = w + 4; c.height = h + 4; c.getContext('2d').drawImage(q, 2, 2); sheets.set(id, c); return c; };
+const sheets = new Map(), sheet = (s, j, w) => { const id = j + ':' + w + ':' + s.k + V.LANG; let c = sheets.get(id); if (c) return c; if (sheets.size > 72) sheets.clear(); const h = Math.round(w * CH / CW), q = document.createElement('canvas'); q.width = w; q.height = h; V.render(q, { w: CW, h: CH, draw: r => paper(r, V.CARDH(j)) }, 0, { seed: 5 + j, gs: s.gs, k: s.k }); c = document.createElement('canvas'); c.width = w + 4; c.height = h + 4; c.getContext('2d').drawImage(q, 2, 2); sheets.set(id, c); return c; };
 /* which card lies under a point of the picture. The open card takes the room of fourteen: that is counted in, so the card under the hand stays the card under the hand */
 V.fanAt = (x, y) => clamp((Math.atan2(x - PX, PY - y) + .024 + TH) / (2 * TH) * (N - 1 + 13.65) - 6.8, 0, N - 1);
 /* one card alone, large: its paper, its hour, its logo and the light on its edge */
@@ -863,4 +863,4 @@ V.piece('ticket.dial', { w: 1200, h: 1200, dur: 12 * STEP, still: 5 * STEP + .5,
 const V = window.VAC, $ = (q, r = document) => r.querySelector(q), $$ = (q, r = document) => [...r.querySelectorAll(q)], { clamp, wrap } = V, root = document.documentElement, W = '#ffffff', esc = s => s.replace(/&/g, '&amp;');
 /* every page prepares only its own pictures, see light.js */
 })();
-;window.VACV&&VACV('241733',document.currentScript);
+;window.VACV&&VACV('241751',document.currentScript);

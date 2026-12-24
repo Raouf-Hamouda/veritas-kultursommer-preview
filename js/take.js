@@ -1,4 +1,5 @@
 /* The page "Take part": a press on a figure or on a hall comes along into the form, and the name that is being written stands in the light beside it, by hand. */
+VAC.part('take', ({ addEventListener, setTimeout, setInterval, requestAnimationFrame, requestIdleCallback, IntersectionObserver, ResizeObserver, MutationObserver, matchMedia, LIFE }) => {
 VAC.site.PAGE.part = () => {
 const V = window.VAC, { S, clamp, lerp, smooth } = V, { two, $, $$, calm, now, slug, IDS, turns, phone } = V.site, K = '#000000', W0 = '#ffffff', D = [...IDS, 'free'];
 V.actsScene($('.scene.figs'));
@@ -21,4 +22,5 @@ turns($('.halls1')); $$('.halls1 .names a').forEach(a => a.addEventListener('cli
 $('.scene.figs').addEventListener('click', e => { const a = e.target.closest('a[href="#apply"]'); if (!a) return; if (a.dataset.i) field(+a.dataset.i); write(); });
 const i0 = D.indexOf(slug); field(i0 >= 0 ? i0 : f.field.selectedIndex);
 };
-;window.VACV&&VACV('241733',document.currentScript);
+});
+;window.VACV&&VACV('241751',document.currentScript);

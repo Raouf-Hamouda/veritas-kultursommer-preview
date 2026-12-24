@@ -2,7 +2,7 @@
    Between two figures stands one row of twelve bars, the twelve marks of the logo. A bar bends (fine arts, dance), turns with the others like one sheet
    (literature, film, health), closes with them like a fan (the clock, culinary arts), walks back into the room (art installations), folds (theatre)
    or is cut (photography, fashion, workshops). The wave runs from left to right. */
-(() => {
+VAC.part('turn', ({ addEventListener, setTimeout, setInterval, requestAnimationFrame, requestIdleCallback, IntersectionObserver, ResizeObserver, MutationObserver, matchMedia, LIFE }) => {
 const V = window.VAC, { S, RAD, TAU, lerp, clamp, seg, ease, smooth, wrap, tri } = V, F = V.fig, PI = Math.PI, sin = Math.sin, cos = Math.cos, hyp = Math.hypot;
 /* ---- a figure as twelve ribbons: 61 points, each with its half width ---- */
 const N = 61, G = N - 1, R = V.rib = { N };
@@ -126,5 +126,5 @@ V.standing = (s, q, W, H, now, calm) => { const R0 = Math.min(W, H) * .36, C = c
   if (u < OUT && !idA) fan(s, { W, h: H, hang, Q: Qo, t: now }, C); if (A && WAY[idA].under) WAY[idA].under(s, A); if (E && WAY[idB].under) WAY[idB].under(s, E);
   if (go) { for (let b = 0; b < 12; b++) if (Qo(b) > .9995 && Qi(b) > .9995) bar(s, B[b].x0, B[b].x1, B[b].y0, B[b].y1, hang, b, now); s.flush(); }
   if (A) WAY[idA].strips(s, A); if (E) WAY[idB].strips(s, E); if (go && u > NEW && !idB) fan(s, { W, h: H, hang, Q: Qi, t: now }, C); s.flush(); return go; };
-})();
-;window.VACV&&VACV('241733',document.currentScript);
+});
+;window.VACV&&VACV('241751',document.currentScript);

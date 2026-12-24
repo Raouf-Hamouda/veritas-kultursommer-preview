@@ -1,6 +1,6 @@
 /* The scenes of the site. Each one fills the window: the day in its lights, the house from noon to night, the disciplines, the spoken lights, the foot.
    The light is drawn, every word stands in the page. */
-(() => {
+VAC.part('scenes', ({ addEventListener, setTimeout, setInterval, requestAnimationFrame, requestIdleCallback, IntersectionObserver, ResizeObserver, MutationObserver, matchMedia, LIFE }) => {
 const V = window.VAC, F = window.FESTIVAL, X = V.site, { S, clamp, lerp, seg, wrap, smooth } = V, K = '#000000', W0 = '#ffffff';
 const { $, $$, two, esc, T, to, now, calm, narrow, phone, VW, mar, all, today, gone, hour, pname, date, wday, dnum, PAGE, page, sign, hint, root } = X, io = X.smooth;
 const seen = V.seen, eur = n => V.eur(n), cost = e => e.free ? two('Free entry', 'Eintritt frei') : eur(F.prices[e.id]);
@@ -110,5 +110,5 @@ V.scenes = () => { V.dayScene($('.scene.days1')); houseScene($('.scene.house1'))
 V.SC = { pin, door, lamp, inkAt, FX, FY, DAY, showDay, roomsScene, houseScene, since, cost, soon, away, when, place1, lampOf };
 const home0 = PAGE.home; PAGE.home = () => { home0(); V.scenes(); };
 PAGE.lab = () => V.scenes();
-})();
-;window.VACV&&VACV('241733',document.currentScript);
+});
+;window.VACV&&VACV('241751',document.currentScript);
