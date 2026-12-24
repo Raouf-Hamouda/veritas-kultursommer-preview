@@ -325,7 +325,7 @@
   .head.away:not(:focus-within){translate:0 -130%;display:none}
   :is(.first,.house1,.figs,.uses,.hall1){overflow:clip}
   :is(.first,.house1,.figs,.uses,.hall1)>.hold{box-sizing:content-box;border:0 solid var(--low9,#000);border-bottom-width:280px;margin-bottom:-280px;background-clip:padding-box;box-shadow:0 -64px 0 var(--top9,#000)}
-  .first>.hold{--low9:#fff;--top9:#8e7ffd;touch-action:pan-y}:root{transition:background-color .3s linear}
+  .first>.hold{--low9:#fff;--top9:#8e7ffd;touch-action:pan-y;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}:root{transition:background-color .3s linear}
   :is(.first,.house1)>.hold{box-shadow:none}
   :is(.first,.house1)>.hold::before{content:"";--top9:inherit;position:absolute;z-index:0;left:0;right:0;top:-64px;height:122px;background:linear-gradient(var(--top9) 64px,transparent);transition:--top9 .3s linear;will-change:transform;pointer-events:none}
   .house1>.hold::before{height:84px}
