@@ -59,7 +59,7 @@ const fit = (e = document) => $$('.big,.list a,.beside a', e).forEach(q => { q.s
 /* the free place: the twelve marks of the clock, lit one after the other */
 const dial = (s, x, y, R, t, col, on = 0) => { for (let k = 0; k < 12; k++) { const g = Math.max(0, Math.cos((k / 12 - t / 6) * Math.PI * 2)) ** 3, d = V.mark(k, x, y, R, .24, .085); if (col) s.flat(d, col(y - Math.cos(k * Math.PI / 6) * R), null, null, lerp(.4 + .6 * g, 1, on)); else s.lit(d, { l: [0, y + R, 0, y - R], a: .34 + .66 * g }); } };
 const IDS = Object.keys(F.disciplines), figure = V.figure = (s, d, w, h, t) => { if (d === 'fashion' && w > h * 1.9) { const n = Math.max(1, Math.round(w / h / 1.5)), q = w / n; for (let i = 0; i < n; i++) s.group([1, 0, 0, 1, i * q, 0], () => fig.fashion(s, q, h * 1.5, t + i * 1.9)); return; } if (fig[d]) return fig[d](s, w, h, t, {}); dial(s, w / 2, h / 2, Math.min(w, h) * .36, t); };
-const bar = $('.head'), meta = $('meta[name=theme-color]'), tint = c => { if (c && meta && meta.content !== c) meta.content = c; };
+const bar = $('.head'), meta = $('meta[name=theme-color]'), tint = c => { if (!c) return; if (meta && meta.content !== c) meta.content = c; /* newer iPhones take the colour of the page itself for the strip with the clock and for the edge below. Every part of the page paints its own ground, so nothing else changes */ if (root.style.backgroundColor !== c && narrow.matches) root.style.backgroundColor = c; };
 let top = '', topInk = '', late = 0; const soon = () => { if (!late) late = setTimeout(() => { late = 0; if (!bar.classList.contains('on')) tint(top); }, 260); }; const skyHead = V.skyHead = (h, H) => { const c = ink(h, 38 / H); if (c !== topInk) { topInk = c; root.style.setProperty('--sky', c); root.style.setProperty('--sky-off', c === K ? '#fff' : '#000'); } const t = V.skyHex(h, 0); if (t !== top) { top = t; soon(); } };
 
 /* ---- the hour the opening of the home page shows. The opening itself is in js/opening.js ---- */
@@ -189,4 +189,4 @@ V.start = () => { $$('.until').forEach(e => { e.hidden = !F.examples; });   /* o
   addEventListener('scroll', show, { passive: true }); addEventListener('resize', show); addEventListener('pointermove', e => { if (grab) scrollTo({ top: grab.y + (e.clientY - grab.p) / (innerHeight - h - 8) * (root.scrollHeight - innerHeight), behavior: 'instant' }); else if (e.pointerType === 'mouse' && e.clientX > innerWidth - 20) show(); }, { passive: true });
   b.addEventListener('pointerdown', e => { e.preventDefault(); grab = { p: e.clientY, y: scrollY }; b.setPointerCapture(e.pointerId); b.classList.add('held'); }); for (const n of ['pointerup', 'pointercancel']) b.addEventListener(n, () => { grab = null; b.classList.remove('held'); show(); }); } }
 })();
-;window.VACV&&VACV('241341',document.currentScript);
+;window.VACV&&VACV('241411',document.currentScript);

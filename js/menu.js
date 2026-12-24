@@ -21,7 +21,7 @@ const PIECE = { get w() { return S.w; }, get h() { return S.h; }, dur: 3600, dra
   V.glass(s, { l, t: calm ? 0 : t * .8, g: glass }, null, {}); if (S.soft) return;
   /* where the light has not come yet, the page is there as it was */
   if (k < 1 || S.k < 1) s.raw([0, 0, W, H], c => { const g = c.createRadialGradient(S.x, S.y, 0, S.x, S.y, Math.max(1, r)), a = clamp(1 - soft / Math.max(1, r)); for (let i = 0; i <= 8; i++) { const q = i / 8; g.addColorStop(a + (1 - a) * q, `rgba(0,0,0,${(1 - q * q * (3 - 2 * q)).toFixed(3)})`); } c.save(); c.globalCompositeOperation = 'destination-in'; c.fillStyle = g; c.fillRect(0, 0, W, H); c.restore(); }); s.flush(); } };
-const size = () => { const w = innerWidth, h = innerHeight, d = Math.min(2, devicePixelRatio || 1), i = $('.st12', off).getBoundingClientRect(); S.soft = !(V.canGlass && V.canGlass()); const q = S.soft ? Math.min(1, d) * .5 : d; if (cv.width !== Math.round(w * q) || cv.height !== Math.round(h * q)) { cv.width = Math.round(w * q); cv.height = Math.round(h * q); S.shot = 0; } S.w = w; S.h = h; if (i.width) { S.x = i.left + i.width / 2; S.y = i.top + i.height / 2; } else { S.x = w - 40; S.y = 32; } S.far = Math.hypot(Math.max(S.x, w - S.x), Math.max(S.y, h - S.y)); };
+const size = () => { const w = innerWidth, h = innerHeight, d = Math.min(2, devicePixelRatio || 1), i = $('.st12', off).getBoundingClientRect(); S.soft = !(V.canGlass && V.canGlass()); const q = d; if (cv.width !== Math.round(w * q) || cv.height !== Math.round(h * q)) { cv.width = Math.round(w * q); cv.height = Math.round(h * q); S.shot = 0; } S.w = w; S.h = h; if (i.width) { S.x = i.left + i.width / 2; S.y = i.top + i.height / 2; } else { S.x = w - 40; S.y = 32; } S.far = Math.hypot(Math.max(S.x, w - S.x), Math.max(S.y, h - S.y)); };
 /* without a graphics card the light is painted once and only its edge moves */
 const paint = t => { if (S.soft) { if (!S.shot) { const k = S.k; S.k = 1; V.render(cv, PIECE, 0, { seed: 3 }); S.k = k; S.shot = 1; } cv.style.clipPath = S.k >= 1 ? '' : `circle(${(S.k * S.far * 1.02).toFixed(1)}px at ${S.x.toFixed(1)}px ${S.y.toFixed(1)}px)`; return; } if (cv.style.clipPath) cv.style.clipPath = ''; V.render(cv, PIECE, t); };
 /* a word is there where the light is: it comes a little way out of the button's direction, and the light takes it along when it goes */
@@ -50,7 +50,7 @@ sheet.addEventListener('pointermove', e => { if (!S.to || calm) return; S.px = c
 sheet.addEventListener('click', e => { const a = e.target.closest('a'); if (!a || e.metaKey || e.ctrlKey || e.shiftKey) return; const u = new URL(a.href); if (here(u) && !u.search && !a.classList.contains('tongue')) { e.preventDefault(); set(false); scrollTo({ top: 0, behavior: 'instant' }); } else a.classList.add('go'); });
 addEventListener('pageshow', e => { if (e.persisted) end(); }); matchMedia('(min-width:991px)').addEventListener('change', q => { if (q.matches) end(); }); addEventListener('resize', () => { if (sheet.open) { size(); way(); words(); go(); } });
 /* the light is made ready while nobody waits for it, so that the first opening is as smooth as every other one */
-const early = () => (window.requestIdleCallback || (f => setTimeout(f, 200)))(() => { if (sheet.open || getComputedStyle(btn).display === 'none') return; size(); S.k = .02; paint(0); S.k = 0; say(); }, { timeout: 2500 }); if (document.readyState === 'complete') early(); else addEventListener('load', () => setTimeout(early, 600));
+const early = () => (window.requestIdleCallback || (f => setTimeout(f, 200)))(() => { if (sheet.open || getComputedStyle(btn).display === 'none') return; size(); S.k = .02; paint(0); S.k = 0; say(); }, { timeout: 2500 }); /* a window that is made narrow later gets its menu ready as well */ const narrow1 = () => { if (V.readyGlass && !V.soft) V.readyGlass(); setTimeout(early, 500); }; matchMedia('(max-width:990px)').addEventListener('change', q => { if (q.matches) narrow1(); }); if (document.readyState === 'complete') early(); else addEventListener('load', () => setTimeout(early, 600));
 })();
 
 /* On a computer the thirteen disciplines stand under "Programme": whoever comes to the word sees them, and each leads to its page with its artists and its tickets */
@@ -67,4 +67,4 @@ a.addEventListener('focus', () => { if (a.matches(':focus-visible')) set(true); 
 addEventListener('keydown', e => { if (e.key === 'Escape' && on) { if (box.contains(document.activeElement)) a.focus(); set(false); } });
 let y0 = scrollY; addEventListener('scroll', () => { if (!on) y0 = scrollY; else if (Math.abs(scrollY - y0) > 24) set(false); }, { passive: true });
 })();
-;window.VACV&&VACV('241341',document.currentScript);
+;window.VACV&&VACV('241411',document.currentScript);

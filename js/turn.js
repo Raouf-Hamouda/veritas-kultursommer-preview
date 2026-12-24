@@ -114,7 +114,7 @@ const HANG = [1, 1, 0, 0, 0, 1, 1, 0, 1, 1, 1, 0, 0, 1];
 /* ---- the window of the disciplines ----
    One figure stands. When another one is asked for, the twelve parts leave from left to right into the row, and the row opens on the new one.
    Whoever scrolls on in the meantime gets the newest one, never a queue. The fourteenth place is the clock: it is free ---- */
-const IDS = V.DISC.map(d => d.id), OUT = .74, IN = .98, LAP = .26, RATE = .62, BEAT = 1.8, NEW = OUT - LAP, ALL = OUT + IN - LAP;
+const IDS = V.DISC.map(d => d.id), OUT = .50, IN = .70, LAP = .18, RATE = .62, BEAT = 1.8, NEW = OUT - LAP, ALL = OUT + IN - LAP;
 V.stand = i => ({ at: i, to: i, next: i, t0: 0, st: -9 });
 V.standing = (s, q, W, H, now, calm) => { const R0 = Math.min(W, H) * .36, C = clock(W / 2, H / 2, R0);
   if (calm) q.at = q.next = q.to; if (!q.t0 && q.to !== q.at) { q.t0 = now; q.next = q.to; }
@@ -127,4 +127,4 @@ V.standing = (s, q, W, H, now, calm) => { const R0 = Math.min(W, H) * .36, C = c
   if (go) { for (let b = 0; b < 12; b++) if (Qo(b) > .9995 && Qi(b) > .9995) bar(s, B[b].x0, B[b].x1, B[b].y0, B[b].y1, hang, b, now); s.flush(); }
   if (A) WAY[idA].strips(s, A); if (E) WAY[idB].strips(s, E); if (go && u > NEW && !idB) fan(s, { W, h: H, hang, Q: Qi, t: now }, C); s.flush(); return go; };
 })();
-;window.VACV&&VACV('241341',document.currentScript);
+;window.VACV&&VACV('241411',document.currentScript);

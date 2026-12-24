@@ -69,3 +69,13 @@
   .names1{grid-template-columns:minmax(0,1fr);gap:26px;padding-top:6px}
   .names1 b{font-size:min(8.3vw,44px)}
 }
+/* the list of an evening: DJs, films */
+.on1>.hd3{padding:clamp(54px,10svh,110px) var(--m) clamp(18px,3svh,34px)}.on1>.hd3 h2 b{font-size:clamp(48px,4.6vw,84px)}
+.night2{padding:0 var(--m) clamp(34px,6svh,64px)}.night2:last-child{padding-bottom:var(--air)}
+.night2 h3{font-size:var(--low);font-weight:600;line-height:1.3;display:flex;flex-wrap:wrap;gap:2px 16px;padding-bottom:12px}.night2 h3 i{font-style:normal;white-space:nowrap}.night2 h3{column-gap:.4em}.night2 h3 span{font-weight:500;color:var(--soft);margin-left:.6em}
+@media (max-width:860px){.night2 h3 i:nth-last-child(n+3)~span{margin-left:0;flex-basis:100%}}
+.night2 ol{list-style:none;margin:0;padding:0;border-bottom:1px solid var(--rule)}
+.night2 li{display:grid;grid-template-columns:minmax(72px,2fr) 5fr 5fr;gap:0 var(--g);align-items:last baseline;padding:clamp(12px,1.9svh,20px) 0 clamp(9px,1.4svh,15px);border-top:1px solid var(--rule)}
+.night2 li b{font:400 clamp(34px,3.6vw,64px)/.86 VAC,serif;text-transform:uppercase}.night2 .tm{font-weight:600;font-variant-numeric:tabular-nums}.night2 .sb{color:var(--soft)}
+@media (max-width:860px){.night2 li{grid-template-columns:72px minmax(0,1fr);gap:4px 14px}.night2 .sb{grid-column:2;font-size:17px}}
+.night2,.night2 *{box-sizing:border-box}

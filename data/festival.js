@@ -200,6 +200,19 @@ exhibitions: [
     pics: [['steel', ['The steel hall, still empty', 'Die Stahlhalle, noch leer']]] }
 ],
 
+/* ---- the list of an evening, on the page of its discipline: the DJs under Music, the films under Film.
+   who: the real name or title, as soon as it is known; until then the number stands there. sub: one short line beside it. EXAMPLES ---- */
+lists: {
+  'music': { name: ['DJs', 'DJs'], one: ['DJ', 'DJ'], nights: [
+    { day: '2027-05-18', place: '2', rows: [{ from: '22:30', who: '', sub: ['After the choir', 'Nach dem Chor'] }, { from: '23:30', who: '', sub: ['Until half past midnight', 'Bis halb eins'] }] },
+    { day: '2027-05-19', place: '2', rows: [{ from: '22:30', who: '', sub: ['After the brass band', 'Nach den Bläsern'] }, { from: '23:30', who: '', sub: ['Until half past midnight', 'Bis halb eins'] }] },
+    { day: '2027-05-21', place: '2', rows: [{ from: '22:30', who: '', sub: ['After the trio', 'Nach dem Trio'] }, { from: '23:30', who: '', sub: ['Until half past midnight', 'Bis halb eins'] }] }] },
+  'film': { name: ['Films', 'Filme'], one: ['Film', 'Film'], nights: [
+    { days: ['2027-05-17', '2027-05-22', '2027-05-23'], place: '4', rows: [
+      { from: '20:00', who: '', sub: ['Short film', 'Kurzfilm'] }, { from: '20:15', who: '', sub: ['Short film', 'Kurzfilm'] }, { from: '20:30', who: '', sub: ['Short film, then time to talk', 'Kurzfilm, danach Zeit zum Reden'] },
+      { from: '21:05', who: '', sub: ['Short film', 'Kurzfilm'] }, { from: '21:20', who: '', sub: ['Short film', 'Kurzfilm'] }, { from: '21:35', who: '', sub: ['Short film', 'Kurzfilm'] }] }] }
+},
+
 /* ---- artists: until real people have agreed, a role stands in the place of a name. EXAMPLES
    players: who plays in the group. [name, instrument]. While there is no name yet, the instrument stands in its place ---- */
 artists: {
@@ -307,4 +320,4 @@ spaces: {
     uses: ['Festivals, open-air cinema, markets and sports', 'Festivals, Freiluftkino, Märkte und Sport'], eg: ['show films under the sky', 'Filme unter freiem Himmel zeigen'] }
 }
 };
-;window.VACV&&VACV('241341',document.currentScript);
+;window.VACV&&VACV('241411',document.currentScript);
