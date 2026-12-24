@@ -1320,7 +1320,29 @@ void main(){ ivec2 px=ivec2(gl_FragCoord.xy); px.y=H-1-px.y; vec4 m=texelFetch(M
     'PROGRAMME|SUMMER|2027': ['PROGRAMM', 'SOMMER', '2027'],
     'OPEN|CALL': ['OPEN', 'CALL']
   };
-  const tr = (V.tr = s => {
+  /* the drawings were made for a festival in May 2027. When data/festival.js has other days, they write those */
+  const MONTHS = {
+    en: 'January February March April May June July August September October November December'.split(' '),
+    de: 'Januar Februar März April Mai Juni Juli August September Oktober November Dezember'.split(' ')
+  };
+  const dated = s => {
+    const days = window.FESTIVAL && window.FESTIVAL.days;
+    if (typeof s !== 'string' || !days || !days[0] || days[0].startsWith('2027-05')) return s;
+    const day = days[5] || days[days.length - 1],
+      year = days[0].slice(0, 4),
+      name = (d, l) => MONTHS[l][+d.slice(5, 7) - 1],
+      week = (d, l) => new Date(d + 'T12:00:00Z').toLocaleDateString(l, { weekday: 'long', timeZone: 'UTC' });
+    return s
+      .replace(/Saturday(,?) (?=22 May)/, (_, c) => week(day, 'en') + c + ' ')
+      .replace(/Samstag(,?) (?=22\. Mai)/, (_, c) => week(day, 'de') + c + ' ')
+      .replace(/\b22 May\b/, `${+day.slice(8)} ${name(day, 'en')}`)
+      .replace(/\b22\. Mai\b/, `${+day.slice(8)}. ${name(day, 'de')}`)
+      .replace(/\bMay(?= 2027|$)/, name(days[0], 'en'))
+      .replace(/\bMai(?= 2027|$)/, name(days[0], 'de'))
+      .replace(/\b2027\b/, year);
+  };
+  const tr = (V.tr = s => dated(inLang(s)));
+  const inLang = s => {
     if (V.LANG !== 'de') return s;
     const d = DE[s];
     if (d !== undefined) return d;
@@ -1339,7 +1361,7 @@ void main(){ ivec2 px=ivec2(gl_FragCoord.xy); px.y=H-1-px.y; vec4 m=texelFetch(M
             .replace(/^(\d+) days$/, '$1 Tage')
             .replace(/^Hof, now$/, 'Hof, jetzt')
         : s;
-  });
+  };
   V.inLang = (l, fn) => {
     if (!l || l === V.LANG) return fn();
     const k = V.LANG;
