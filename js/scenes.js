@@ -23,14 +23,14 @@ const partOf = c => clamp(.27 + 1.05 / c, .44, .62), planDay = (W, H, n) => { co
   const rows = []; for (let i = 0, a = 0; i < r; i++) { const m = Math.floor(n / r) + (i < n % r ? 1 : 0); rows.push([a, m]); a += m; } const tall = H * [1, 1, .62, .48, .40][r]; return DAY.plan = { key, small, W, H, edge, pad, L, open: L * partOf(per(r)), tall, low: r > 1 ? (H - tall) / (r - 1) : tall, rows }; };
 const rowOf = (P, i) => P.rows.findIndex(([a, m]) => i < a + m), shutOf = (P, m) => m > 1 ? (P.L - P.open) / (m - 1) : P.L;
 /* the wall with the weights w (tiles) and v (rows): one box for every tile, cut on whole points of the screen */
-const wall = (P, w, v, px) => { const on = q => Math.round(q * px) / px, out = [], R1 = P.rows.length; let y = 0; P.rows.forEach(([a, m], r) => { const h = R1 > 1 ? P.low + (P.tall - P.low) * v[r] : P.tall, y0 = on(y), y1 = r === R1 - 1 ? P.H : on(y + h), sh = shutOf(P, m); let x = P.edge; for (let i = 0; i < m; i++) { const q = m > 1 ? sh + (P.open - sh) * w[a + i] : P.L, x0 = i ? on(x) : 0, x1 = i === m - 1 ? P.W : on(x + q); out.push([x0, y0, x1 - x0, y1 - y0]); x += q; } y += h; }); return out; };
+const wall = (P, w, v, px, py = px) => { const on = q => Math.round(q * px) / px, down = q => Math.round(q * py) / py, out = [], R1 = P.rows.length; let y = 0; P.rows.forEach(([a, m], r) => { const h = R1 > 1 ? P.low + (P.tall - P.low) * v[r] : P.tall, y0 = down(y), y1 = r === R1 - 1 ? P.H : down(y + h), sh = shutOf(P, m); let x = P.edge; for (let i = 0; i < m; i++) { const q = m > 1 ? sh + (P.open - sh) * w[a + i] : P.L, x0 = i ? on(x) : 0, x1 = i === m - 1 ? P.W : on(x + q); out.push([x0, y0, x1 - x0, y1 - y0]); x += q; } y += h; }); return out; };
 const restOf = (P, open, live) => { const or = rowOf(P, open), w = [], v = []; P.rows.forEach(([, m], r) => { v.push(live ? +(r === or) : 1 / P.rows.length); for (let i = 0; i < m; i++) w.push(live && r === or ? +(w.length === open) : 1 / m); }); return [w, v]; };
 /* where the light stands behind a tile: always as large as behind the open one, so that a closed tile shows the middle of it */
 const lightBox = (P, i, [x, y, w, h]) => { const l = DAY.E[i].l, [fx, fy] = DAY.f[i] || [FX[l], P.small ? FY[l] : FYB[l]], bw = Math.max(P.open + P.edge, w), bh = Math.max(P.tall, h); return [clamp(x + w / 2 - fx * bw, x + w - bw, x), clamp(y + h / 2 - fy * bh, y + h - bh, y), bw, bh]; };
 V.piece('site.day', { fluid: true, w: 1600, h: 600, dur: 3600, live: true, still: 0, draw(s, t) { const W = s.w, H = s.h, n = DAY.E.length, q = now(), dt = Math.min(.06, q - DAY.last); DAY.last = q; if (!n) return s.ground(K);
   const was = DAY.plan, P = planDay(W, H, n), live = DAY.t0 && q - DAY.t0 > .55, [gw, gv] = restOf(P, DAY.open, live), e = calm ? 1 : 1 - Math.exp(-dt * 8.2); let moving = false; if (was !== P) [DAY.w, DAY.v] = [[...gw], [...gv]];
   for (const [A, G] of [[DAY.w, gw], [DAY.v, gv]]) G.forEach((g, i) => { A[i] += (g - A[i]) * e; if (Math.abs(g - A[i]) < .0006) A[i] = g; else moving = true; });
-  const Q = wall(P, DAY.w, DAY.v, s.px || 1); if (P.key !== DAY.key) { DAY.key = P.key; dress(P); }
+  const Q = wall(P, DAY.w, DAY.v, s.px || 1, s.py); if (P.key !== DAY.key) { DAY.key = P.key; dress(P); }
   const k = Q.map((_, i) => { const r = rowOf(P, i), m = P.rows[r][1], R1 = P.rows.length; return m > 1 ? clamp((DAY.w[i] - 1 / m) / (1 - 1 / m)) : R1 > 1 ? clamp((DAY.v[r] - 1 / R1) / (1 - 1 / R1)) : 1; });
   Q.forEach((b, i) => { const [x, y, w, h] = b, B = lightBox(P, i, b); V.maskClip(s, S.rect(x, y, w, h), () => V.shed(s, B, lamp(DAY.E[i].l, P.small), t * .7 + i * 1.7, 0, [(x - B[0]) / B[2], (x + w - B[0]) / B[2]])); }); s.flush();
   /* what is over keeps its light: the day is seen whole at every hour */
@@ -106,4 +106,4 @@ V.SC = { pin, door, lamp, inkAt, FX, FY, DAY, showDay, roomsScene, houseScene, s
 const home0 = PAGE.home; PAGE.home = () => { home0(); V.scenes(); };
 PAGE.lab = () => V.scenes();
 })();
-;window.VACV&&VACV('240035',document.currentScript);
+;window.VACV&&VACV('241116',document.currentScript);
