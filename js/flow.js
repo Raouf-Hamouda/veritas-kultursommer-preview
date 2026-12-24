@@ -169,4 +169,4 @@ const choice = () => { const st = V.desk.store, legal = $('.end .legal'), ask = 
 
 const start0 = V.start; V.start = () => { footLine(); start0(); litRows(); choice(); };
 })();
-;window.VACV&&VACV('241457',document.currentScript);
+;window.VACV&&VACV('241547',document.currentScript);

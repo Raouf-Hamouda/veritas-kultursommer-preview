@@ -183,4 +183,4 @@ V.turner = X => { const T = { id: '', e: null, th: null, yaw: 0, vy: 0, to: 0, p
   document.addEventListener('visibilitychange', () => { if (!document.hidden) go(); }); V.solid.onlost = () => { if (T.e) free(); };
   return { take, leave, free, turn, change, hint, fit: () => { if (T.th) { fit(); paint(); } }, hover: (x, y) => { if (X.still()) return; T.hx = x; T.hy = y; if (T.th && !T.home) { if (T.th.live && (x || y)) show(true); go(); } }, get id() { return T.id; }, get T() { return T; } }; };
 })();
-;window.VACV&&VACV('241457',document.currentScript);
+;window.VACV&&VACV('241547',document.currentScript);

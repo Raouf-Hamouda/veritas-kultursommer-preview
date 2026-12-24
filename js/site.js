@@ -204,4 +204,4 @@ if (!navigator.connection?.saveData) addEventListener('load', () => { const base
   if (HTMLScriptElement.supports?.('speculationrules')) { const r = document.createElement('script'); r.type = 'speculationrules'; r.textContent = JSON.stringify({ prefetch: [{ where: { and: [{ href_matches: base + '*' }, { not: { selector_matches: '[target],[download],[href*="#"]' } }] }, eagerness: 'moderate' }] }); document.head.append(r); return; }
   const get = e => { const a = e.target.closest?.('a[href]'); if (!a || a.origin !== location.origin || !a.pathname.startsWith(base) || a.pathname === location.pathname) return; const u = a.href.split('#')[0]; if (had.has(u) || had.size > 30) return; had.add(u); fetch(u, { priority: 'low' }).catch(() => had.delete(u)); }; for (const n of ['pointerover', 'touchstart', 'focusin']) addEventListener(n, get, { passive: true }); }, { once: true });
 })();
-;window.VACV&&VACV('241457',document.currentScript);
+;window.VACV&&VACV('241547',document.currentScript);

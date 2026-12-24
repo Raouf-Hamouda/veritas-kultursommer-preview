@@ -946,3 +946,8 @@ dialog.finder.going,dialog.buy.going{transform:var(--from);transition-duration:.
 :root.bars{scrollbar-width:none}:root.bars::-webkit-scrollbar{display:none}:root.bars *{scrollbar-width:thin;scrollbar-color:rgba(120,116,140,.65) transparent}
 .bar9{position:fixed;z-index:95;top:0;right:0;width:16px;opacity:0;transition:opacity .3s;pointer-events:none;touch-action:none}.bar9::before{content:'';position:absolute;top:0;bottom:0;right:3px;width:7px;border-radius:5px;background:rgba(110,106,128,.78);transition:width .16s}.bar9.on{opacity:1;pointer-events:auto}.bar9.on:hover::before,.bar9.held::before{width:10px}
 @media (max-width:719px){.pass5,.pass5 .fs{grid-template-columns:minmax(0,1fr)}.pass5 .fs>*{grid-column:1/-1}}
+
+/* a bar that is not there is not there at all: newer iPhones paint the edge of the screen in one colour as long as something waits below it */
+@media (max-width:860px){.stick:not(.here){display:none}.stick{transition:transform .5s var(--out),display .5s allow-discrete}@starting-style{.stick.here{transform:translateY(calc(100% + 60px))}}}
+/* two parts of a page overlap by one point on a phone: no thin line of the colour behind them shows between them */
+@media (max-width:860px){body main>.scene+.scene,body main~.end,body .end.end{margin-top:-1px}body .end .band{top:-1px}}
