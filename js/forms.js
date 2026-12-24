@@ -158,6 +158,16 @@ VAC.part(
       V.go(w);
       return 'mail';
     });
+    /* what somebody has chosen, sent to the back office the moment they press Pay. F.order: the address that takes it, so far only the preview of the back office has one */
+    V.order = (lines, who, more = {}) => {
+      if (F.order)
+        fetch(F.order, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ lang: V.LANG, who, lines, ...more }),
+          keepalive: true
+        }).catch(() => {});
+    };
     const SAID = {
       sent: two(
         'It has arrived. We write back to you by e-mail.',
@@ -569,6 +579,10 @@ VAC.part(
           no,
           q: V.lightOf(rowOf(l).e.h)
         }));
+        V.order(
+          lines().map(l => ({ id: l.id, day: l.day, n: l.n })),
+          B.who
+        );
         await tear();
         B.step = 5;
         back.hidden = true;

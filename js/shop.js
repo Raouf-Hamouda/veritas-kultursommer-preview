@@ -1551,6 +1551,11 @@ VAC.part(
           host.dataset.step = 5;
           const post = B.way === 'post';
           st.innerHTML = `<section class="on fin">${cv('site.hand', { w: two('thank you', 'danke'), c: W0 })}<p class="say">${post ? two('Your things are on their way.', 'Ihre Bestellung ist unterwegs.') : two('Your things wait for you at the festival.', 'Ihre Bestellung liegt auf dem Festival für Sie bereit.')}</p><p>${two('So it will look when the shop is open. This one was a preview: nothing was ordered or charged.', 'So sieht es aus, wenn der Shop geöffnet ist. Das hier war eine Vorschau: Es wurde nichts bestellt oder abgebucht.')}</p><div class="acts"><a class="btn" href="${to('programme')}">${two('See the programme', 'Zum Programm')}</a><button type="button" class="link" data-shut>${two('Back to the shop', 'Zurück zum Shop')}</button></div></section>`;
+          V.order(
+            basket.all().map(x => ({ id: x.id, words: nameOf(x), n: { full: x.n } })),
+            B.who,
+            { way: B.way, address: B.where }
+          );
           basket.empty();
           mountIn(st);
           dlg.scrollTo(0, 0);
