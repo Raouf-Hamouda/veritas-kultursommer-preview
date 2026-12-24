@@ -16,7 +16,7 @@ window.FESTIVAL = {
 "opens": "2027-05",
 
 /* the address that takes the forms of the site. Empty: a form opens the mail program of the visitor, filled in */
-"send": "",
+"send": "https://veritas-park.eu/wp-content/plugins/veritas-receiver/",
 
 /* THE BOX OFFICE. shop: the address of the ticket shop (pretix), for example "https://pretix.eu/veritas/kultursommer/". While it is empty, the site shows a preview and charges nothing.
    dates: the number of each date in the shop, { "concert": { "2027-05-22": "12345" } }. demo: the public demonstration shop of the platform */
@@ -364,7 +364,7 @@ window.FESTIVAL = {
     "from": "10:00",
     "to": "11:00",
     "doors": "09:45",
-    "on": [17, 19, 21, 22, 23],
+    "on": [17, 21, 22, 23],
     "place": "river",
     "name": ["Morning yoga", "Morgenyoga"],
     "set": ["Morning/Yoga", "Morgenyoga"],
@@ -1243,4 +1243,4 @@ window.FESTIVAL = {
   "wood": [1600, 1068]
 }
 };
-;window.VACV&&VACV('241751',document.currentScript);
+;window.VACV&&VACV('242256',document.currentScript);
