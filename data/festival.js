@@ -213,6 +213,70 @@ window.FESTIVAL = {
   }
 ],
 
+/* HOW THE ARTICLES REACH PEOPLE. Without lands: one collects them there. lands: sent to these countries, ["*"] = to all others. price: what the way costs, in euros. off: true = not offered */
+"ways": [
+  {
+    "id": "park",
+    "price": 0,
+    "name": ["At the festival", "Auf dem Festival"],
+    "text": ["At the Park in Wittenberge, during the festival.", "Im Park in Wittenberge, während des Festivals."]
+  },
+  {
+    "id": "berlin",
+    "price": 0,
+    "name": ["In Berlin", "In Berlin"],
+    "text": ["We write to you when and where.", "Wir schreiben Ihnen, wann und wo."]
+  },
+  {
+    "id": "de",
+    "price": 5.9,
+    "lands": ["DE"],
+    "name": ["Germany", "Deutschland"]
+  },
+  {
+    "id": "eu",
+    "price": 12.9,
+    "lands": [
+      "AT",
+      "BE",
+      "BG",
+      "CY",
+      "CZ",
+      "DK",
+      "EE",
+      "ES",
+      "FI",
+      "FR",
+      "GR",
+      "HR",
+      "HU",
+      "IE",
+      "IT",
+      "LT",
+      "LU",
+      "LV",
+      "MT",
+      "NL",
+      "PL",
+      "PT",
+      "RO",
+      "SE",
+      "SI",
+      "SK"
+    ],
+    "name": ["European Union", "Europäische Union"]
+  },
+  {
+    "id": "world",
+    "price": 19.9,
+    "lands": ["*"],
+    "name": ["Other countries", "Andere Länder"]
+  }
+],
+
+/* PAYING IN THE SHOP. "" = a test: nothing is charged, and the order goes to the back office as a trial. "test" = the test page of Stripe, "live" = real money. The back office sets it */
+"pay": "",
+
 /* THE DAYS of the festival */
 "days": ["2027-05-17", "2027-05-18", "2027-05-19", "2027-05-20", "2027-05-21", "2027-05-22", "2027-05-23"],
 
@@ -1243,4 +1307,4 @@ window.FESTIVAL = {
   "wood": [1600, 1068]
 }
 };
-;window.VACV&&VACV('242256',document.currentScript);
+;window.VACV&&VACV('242330',document.currentScript);

@@ -32,6 +32,11 @@ VAC.part(
       nameOf = x => two(goods(x.id).name) + (x.v ? ', ' + kind(x.v) : ''),
       picOf = (id, v) => `${HERE}img/${goods(id).pic.replace('{v}', v)}`;
 
+    /* the countries outside the European Union one can send to */
+    const REST =
+      'AD AE AG AL AM AO AR AU AZ BA BB BD BF BH BI BJ BN BO BR BS BT BW BZ CA CD CG CH CI CL CM CN CO CR CV DJ DM DO DZ EC EG ER ET FJ FM GA GB GD GE GH GM GN GQ GT GW GY HK HN HT ID IL IN IQ IS JM JO JP KE KG KH KI KM KN KR KW KZ LA LB LC LI LK LR LS LY MA MC MD ME MG MH MK ML MM MN MO MR MU MV MW MX MY MZ NA NE NG NI NO NP NR NZ OM PA PE PG PH PK PS PW PY QA RS RW SA SB SC SD SG SL SM SN SO SR SS ST SV SZ TD TG TH TJ TL TM TN TO TR TT TV TW TZ UA UG US UY UZ VA VC VE VN VU WS XK YE ZA ZM ZW'.split(
+        ' '
+      );
     /* the basket stays on the computer of the visitor until the order is finished */
     const basket = {
       all: () =>
@@ -1467,7 +1472,7 @@ VAC.part(
 
       /* ==== the basket. Left what is in it and how it is paid, right the things themselves, together in one light ==== */
       let dlg = null;
-      const openCart = () => {
+      const openCart = back => {
         if (!dlg) {
           dlg = document.createElement('dialog');
           dlg.className = 'buy black';
@@ -1486,19 +1491,54 @@ VAC.part(
         $('.shut', dlg).onclick = () => dlg.close();
         dlg.showModal();
         root.style.overflow = 'hidden';
-        till($('.bx', dlg));
+        till($('.bx', dlg), back);
       };
-      const till = host => {
-        const B = { step: 2, way: 'pick', where: '', who: V.desk.store.get('who', { name: '', email: '' }) };
+      /* how the things get to somebody: collected at one of our places (PICK), or sent (POST). Every country has its price, "*" are all that are not named */
+      const WAYS = (F.ways || []).filter(w => !w.off),
+        PICK = WAYS.filter(w => !w.lands),
+        POST = WAYS.filter(w => w.lands),
+        LAND = new Intl.DisplayNames([V.LANG], { type: 'region' }),
+        zone = c => POST.find(w => w.lands.includes(c)) || POST.find(w => w.lands[0] === '*'),
+        LANDS = [
+          ...new Set([
+            ...POST.flatMap(w => w.lands).filter(c => c !== '*'),
+            ...(POST.some(w => w.lands[0] === '*') ? REST : [])
+          ])
+        ]
+          .map(c => [c, LAND.of(c)])
+          .sort((a, b) => (b[0] === 'DE') - (a[0] === 'DE') || a[1].localeCompare(b[1], V.LANG));
+      const till = (host, back) => {
+        const B = {
+          step: 2,
+          way: (PICK[0] || { id: 'post' }).id,
+          land: LANDS[0]?.[0] || '',
+          where: { street: '', zip: '', town: '' },
+          who: V.desk.store.get('who', { name: '', email: '' })
+        };
         host.className = 'bx box scene black cart';
         host.innerHTML = `<div class="steps"><div class="st"></div></div><div class="show"><div class="still"></div></div>${cv('site.cart', null, 'glow9')}`;
         mountIn(host);
         const st = $('.st', host),
           still = $('.still', host);
         /* articles are a preview, also when tickets are sold: the ticket shop does not know them */
-        const note = `<p class="soft">${two('Preview: example prices, nothing is ordered or charged.', 'Vorschau: Beispielpreise, nichts wird bestellt oder abgebucht.')}</p>`,
+        const note = `<p class="soft">${
+            {
+              live: two('With VAT. You pay on the page of Stripe.', 'Inkl. MwSt. Sie bezahlen auf der Seite von Stripe.'),
+              test: two(
+                'Test: nothing is charged. On the next page, pay with the card 4242 4242 4242 4242.',
+                'Test: Es wird nichts abgebucht. Bezahlen Sie auf der nächsten Seite mit der Karte 4242 4242 4242 4242.'
+              )
+            }[F.pay] ||
+            two(
+              'Test: example prices, nothing is charged or sent. Our office sees your order as a test.',
+              'Test: Beispielpreise, nichts wird abgebucht oder verschickt. Unser Büro sieht Ihre Bestellung als Test.'
+            )
+          }</p>`,
+          post = () => B.way === 'post',
+          how = () => (post() ? zone(B.land) : PICK.find(w => w.id === B.way)),
+          extra = () => how()?.price || 0,
           tot = () =>
-            `<p class="tt"><span>${two('Together', 'Gesamt')}${B.way === 'post' ? `<small>${two('plus postage', 'plus Porto')}</small>` : ''}</span><span>${eur(basket.sum())}</span></p>`;
+            `<p class="tt"><span>${two('Together', 'Gesamt')}${extra() ? `<small>${post() ? two(`with ${eur(extra())} postage`, `mit ${eur(extra())} Porto`) : two(`with ${eur(extra())} for collecting`, `mit ${eur(extra())} für die Abholung`)}</small>` : ''}</span><span>${eur(basket.sum() + extra())}</span></p>`;
         /* bags hang, everything else stands on the ground. A poster is a roll until it is on the wall */
         const lie = () => {
           const A = basket.all(),
@@ -1525,9 +1565,9 @@ VAC.part(
           }
           if (s === 2)
             st.innerHTML = `<section class="on"><h3 class="vh">${two('Your things', 'Ihre Auswahl')}</h3><ul class="rates cart1">${A.map(x => `<li><span class="th${x.id === 'bag' ? ' hung' : ''}">${x.id === 'poster' || x.id === 'cards' ? (x.v ? cv('site.strips', { l: [HAS[x.v][0]] }) + sign(x.v) : cv('site.strips', { l: [0, 4, 6, 9] })) : x.id === 'stamps' ? cv('site.stamp', null, 'stp') : `<img src="${picOf(x.id, x.v)}" alt="">`}</span><span class="who"><b>${T(goods(x.id).name)}</b><span><span class="ds">${[x.v ? esc(kind(x.v)) : '', x.n > 1 ? two(`${eur(goods(x.id).price)} each`, `je ${eur(goods(x.id).price)}`) : ''].filter(Boolean).join(', ')}</span><span class="ph">${[x.v ? esc(kind(x.v)) : '', eur(x.n * goods(x.id).price)].filter(Boolean).join(', ')}</span></span></span><span class="eu">${eur(x.n * goods(x.id).price)}</span>${num(x.id, x.v)}</li>`).join('')}</ul>
-        <div class="way2x" role="radiogroup" aria-label="${two('How do you get it?', 'Abholen oder zuschicken?')}">${[
-          ['pick', two('Pick it up at the festival', 'Auf dem Festival abholen')],
-          ['post', two('Send it to me', 'Bitte zuschicken')]
+        <div class="way2x" role="radiogroup" aria-label="${two('Collect it or have it sent?', 'Abholen oder zuschicken?')}">${[
+          ...PICK.map(w => [w.id, T(w.name)]),
+          ...(POST.length ? [['post', two('Send it to me', 'Bitte zuschicken')]] : [])
         ]
           .map(
             ([k, w]) =>
@@ -1535,9 +1575,9 @@ VAC.part(
           )
           .join(
             ''
-          )}</div><div class="pay">${tot()}${wallets(`<button type="button" class="btn plain" data-next>${two('Card or PayPal', 'Karte oder PayPal')}</button>`)}${note}</div></section>`;
+          )}</div><div class="way3x">${post() ? field('land', two('To which country?', 'In welches Land?'), { id: 'c', options: LANDS.map(([c, n]) => `<option value="${c}"${c === B.land ? ' selected' : ''}>${esc(n)}</option>`).join('') }) : `<p>${T(how()?.text || ['', ''])}</p>`}</div><div class="pay">${tot()}${F.pay ? `<button type="button" class="btn" data-next>${two('Continue', 'Weiter')}</button>` : wallets(`<button type="button" class="btn plain" data-next>${two('Card or PayPal', 'Karte oder PayPal')}</button>`)}${note}</div></section>`;
           if (s === 3)
-            st.innerHTML = `<section class="had"><div class="hd past1"><p>${A.length > 4 ? many(basket.count()) : A.map(x => `${x.n} × ${esc(nameOf(x))}`).join('<br>')}</p><button type="button" class="link" data-back>${two('Change', 'Ändern')}</button></div></section><section class="on"><h3 class="sub" tabindex="-1">${B.way === 'post' ? two('Where do we send it?', 'Wohin schicken wir es?') : two('Who picks it up?', 'Wer holt es ab?')}</h3><div class="fs">${field('name', 'Name', { id: 'c', auto: 'name', val: B.who.name })}${field('email', two('E-mail', 'E-Mail'), { id: 'c', type: 'email', auto: 'email', val: B.who.email })}${B.way === 'post' ? field('address', two('Address', 'Adresse'), { id: 'c', auto: 'street-address', max: 160, val: B.where }) : ''}</div><div class="pay">${tot()}<button type="button" class="btn" data-pay>${two('Pay', 'Bezahlen')}</button>${note}</div></section>`;
+            st.innerHTML = `<section class="had"><div class="hd past1"><p>${A.length > 4 ? many(basket.count()) : A.map(x => `${x.n} × ${esc(nameOf(x))}`).join('<br>')}<br>${post() ? two('Sent to: ', 'Versand nach: ') + esc(LAND.of(B.land)) : two('To collect: ', 'Abholung: ') + T(how()?.name || ['', ''])}</p><button type="button" class="link" data-back>${two('Change', 'Ändern')}</button></div></section><section class="on"><h3 class="sub" tabindex="-1">${post() ? two('Where do we send it?', 'Wohin schicken wir es?') : two('Who collects it?', 'Wer holt es ab?')}</h3><div class="fs">${field('name', 'Name', { id: 'c', auto: 'name', val: B.who.name })}${field('email', two('E-mail', 'E-Mail'), { id: 'c', type: 'email', auto: 'email', val: B.who.email })}${post() ? field('street', two('Street and number', 'Straße und Hausnummer'), { id: 'c', auto: 'street-address', max: 120, val: B.where.street }) + field('zip', two('Postcode', 'Postleitzahl'), { id: 'c', auto: 'postal-code', max: 12, half: 1, val: B.where.zip }) + field('town', two('Town', 'Ort'), { id: 'c', auto: 'address-level2', max: 60, half: 1, val: B.where.town }) : ''}</div><div class="pay">${tot()}<button type="button" class="btn" data-pay>${F.pay ? two('On to payment', 'Weiter zur Zahlung') : two('Pay', 'Bezahlen')}</button><p class="err" role="alert" hidden></p>${note}</div></section>`;
           mountIn(st);
           lie();
           if (f) {
@@ -1546,25 +1586,52 @@ VAC.part(
             dlg.scrollTo(0, 0);
           }
         };
-        const done = () => {
+        const order = more =>
+          V.order(
+            basket.all().map(x => ({ id: x.id, v: x.v, words: nameOf(x), n: { full: x.n } })),
+            B.who,
+            { way: B.way, ...(post() ? { land: B.land, address: B.where } : {}), ...more }
+          );
+        /* paid: somebody comes back from the page of Stripe and has paid */
+        const done = paid => {
           B.step = 5;
           host.dataset.step = 5;
-          const post = B.way === 'post';
-          st.innerHTML = `<section class="on fin">${cv('site.hand', { w: two('thank you', 'danke'), c: W0 })}<p class="say">${post ? two('Your things are on their way.', 'Ihre Bestellung ist unterwegs.') : two('Your things wait for you at the festival.', 'Ihre Bestellung liegt auf dem Festival für Sie bereit.')}</p><p>${two('So it will look when the shop is open. This one was a preview: nothing was ordered or charged.', 'So sieht es aus, wenn der Shop geöffnet ist. Das hier war eine Vorschau: Es wurde nichts bestellt oder abgebucht.')}</p><div class="acts"><a class="btn" href="${to('programme')}">${two('See the programme', 'Zum Programm')}</a><button type="button" class="link" data-shut>${two('Back to the shop', 'Zurück zum Shop')}</button></div></section>`;
-          V.order(
-            basket.all().map(x => ({ id: x.id, words: nameOf(x), n: { full: x.n } })),
-            B.who,
-            { way: B.way, address: B.where }
-          );
+          st.innerHTML = `<section class="on fin">${cv('site.hand', { w: two('thank you', 'danke'), c: W0 })}<p class="say">${post() ? (paid ? two('We pack your things and send them to you.', 'Wir packen Ihre Bestellung und schicken sie Ihnen zu.') : two('Your things are on their way.', 'Ihre Bestellung ist unterwegs.')) : B.way === 'park' ? two('Your things wait for you at the festival.', 'Ihre Bestellung liegt auf dem Festival für Sie bereit.') : two('We get your things ready to collect.', 'Wir legen Ihre Bestellung zur Abholung bereit.')}</p>${post() || !how()?.text ? '' : `<p>${T(how().text)}</p>`}<p>${paid && F.pay === 'live' ? two('Your payment has arrived. The receipt comes by e-mail.', 'Ihre Zahlung ist angekommen. Den Beleg bekommen Sie per E-Mail.') : two('This was a test: nothing was charged, and nothing is sent.', 'Das war ein Test: Es wurde nichts abgebucht, und es wird nichts verschickt.')}</p><div class="acts"><a class="btn" href="${to('programme')}">${two('See the programme', 'Zum Programm')}</a><button type="button" class="link" data-shut>${two('Back to the shop', 'Zurück zum Shop')}</button></div></section>`;
+          if (paid) lie();
+          else order();
           basket.empty();
           mountIn(st);
           dlg.scrollTo(0, 0);
+        };
+        /* to the page of Stripe. The way is kept, so that the thank-you still knows it when one comes back */
+        const toStripe = async b => {
+          const e = $('.pay .err', st);
+          b.classList.add('busy');
+          B.busy = 1;
+          e.hidden = true;
+          const r = await order({ pay: 1, back: location.origin + location.pathname });
+          if (/^https:\/\//.test(r?.url || '')) {
+            V.desk.store.set('way', { way: B.way, land: B.land });
+            V.go(r.url);
+            return;
+          }
+          B.busy = 0;
+          b.classList.remove('busy');
+          e.textContent = two('The payment page does not answer. Please try again in a moment.', 'Die Zahlungsseite antwortet nicht. Bitte versuchen Sie es gleich noch einmal.');
+          e.hidden = false;
         };
         host.addEventListener('change', e => {
           if (e.target.name === 'way') {
             B.way = e.target.value;
             draw();
             $(`[name=way][value=${B.way}]`, st)?.focus({ preventScroll: true });
+            /* on the telephone the country would stay hidden under the bar with the price */
+            if (post()) $('.way3x', st).scrollIntoView({ block: 'nearest', behavior: calm ? 'auto' : 'smooth' });
+          }
+          if (e.target.name === 'land') {
+            B.land = e.target.value;
+            draw();
+            $('[name=land]', st)?.focus({ preventScroll: true });
           }
         });
         host.addEventListener('keydown', e => {
@@ -1603,11 +1670,15 @@ VAC.part(
           if (d.pay !== undefined) {
             if (!check($('section.on', st))) return;
             B.who = { name: $('[name=name]', st).value.trim(), email: $('[name=email]', st).value.trim() };
-            B.where = $('[name=address]', st)?.value.trim() || '';
-            done();
+            if (post())
+              B.where = Object.fromEntries(['street', 'zip', 'town'].map(k => [k, $(`[name=${k}]`, st).value.trim()]));
+            if (F.pay) toStripe(b);
+            else done();
           }
         });
-        draw();
+        if (back) Object.assign(B, V.desk.store.get('way', {}));
+        if (back === 'paid') done(true);
+        else draw();
       };
 
       /* ---- a bag from another page comes with its drawing, a link to a thing brings the thing. Otherwise the shop begins with the bag ---- */
@@ -1640,6 +1711,13 @@ VAC.part(
       const start = () => {
         plan();
         if (!at) choose(asked() || (/^poster-/.test(slug) ? 'poster' : 'bag'), true);
+        /* back from the page of Stripe: it is paid, or somebody has thought again and finds the basket as it was */
+        const from = /^\?(paid|basket)=1/.exec(location.search)?.[1];
+        if (from) {
+          history.replaceState(null, '', location.pathname + location.hash);
+          const open = () => (X.isReady() ? openCart(from) : setTimeout(open, 60));
+          open();
+        }
       };
       start();
       LIFE.after(document.fonts.ready, () => {
@@ -1704,4 +1782,4 @@ VAC.part(
     });
   }
 );
-;window.VACV&&VACV('242256',document.currentScript);
+;window.VACV&&VACV('242330',document.currentScript);

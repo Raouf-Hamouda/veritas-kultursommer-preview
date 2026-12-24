@@ -158,15 +158,22 @@ VAC.part(
       V.go(w);
       return 'mail';
     });
-    /* what somebody has chosen, sent to the back office the moment they press Pay. F.order: the address that takes it, so far only the preview of the back office has one */
-    V.order = (lines, who, more = {}) => {
-      if (F.order)
-        fetch(F.order, {
+    /* what somebody has chosen, sent to the office the moment they press Pay. It goes where the forms go; the preview of the back office has an address of its own (F.order).
+       Without more.pay it is a trial. With it the receiver answers { url }, the page of Stripe where one pays */
+    V.order = async (lines, who, more = {}) => {
+      const at = F.order || F.send;
+      if (!at) return null;
+      try {
+        const r = await fetch(at, {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify({ lang: V.LANG, who, lines, ...more }),
           keepalive: true
-        }).catch(() => {});
+        });
+        return r.ok ? await r.json() : null;
+      } catch {
+        return null;
+      }
     };
     const SAID = {
       sent: two(
@@ -359,7 +366,7 @@ VAC.part(
       const note = () =>
           P.shop
             ? ''
-            : `<p class="soft pr2">${two('Preview: example prices, nothing is charged.', 'Vorschau: Beispielpreise, nichts wird abgebucht.')}</p>`,
+            : `<p class="soft pr2">${two('Test: example prices, nothing is charged. Our office sees your order as a test.', 'Test: Beispielpreise, nichts wird abgebucht. Unser Büro sieht Ihre Bestellung als Test.')}</p>`,
         ticket = () => {
           const l = B.cur || B.lines.at(-1);
           pr.innerHTML = P.shop
@@ -579,10 +586,11 @@ VAC.part(
           no,
           q: V.lightOf(rowOf(l).e.h)
         }));
-        V.order(
-          lines().map(l => ({ id: l.id, day: l.day, n: l.n })),
-          B.who
-        );
+        if (!P.shop)
+          V.order(
+            lines().map(l => ({ id: l.id, day: l.day, n: l.n })),
+            B.who
+          );
         await tear();
         B.step = 5;
         back.hidden = true;
@@ -1273,4 +1281,4 @@ VAC.part(
     stick();
   }
 );
-;window.VACV&&VACV('242256',document.currentScript);
+;window.VACV&&VACV('242330',document.currentScript);

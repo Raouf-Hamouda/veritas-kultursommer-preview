@@ -563,6 +563,16 @@
   gap: 10px;
   padding-top: 4px;
 }
+.way2x:has(> :nth-child(3)) {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+.way3x {
+  min-height: 24px;
+}
+.way3x p:not(.err) {
+  font-size: var(--low);
+  color: var(--soft);
+}
 .way2x label {
   position: relative;
   display: flex;
@@ -597,6 +607,13 @@
 }
 .way2x input:focus-visible {
   outline: 0;
+}
+/* the postcode is short and stands beside the town */
+.cart .fs:has([name='zip']) {
+  grid-template-columns: minmax(0, 2fr) minmax(0, 3fr);
+}
+.cart .fs:has([name='zip']) > .f:not(.half1) {
+  grid-column: 1/-1;
 }
 .cart .tt small {
   font-size: var(--low);
@@ -989,6 +1006,17 @@ main > .next3:last-child {
   }
   .way2x {
     gap: 8px;
+  }
+  .way2x:has(> :nth-child(3)) {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .cart .way3x {
+    order: 2;
+    scroll-margin-bottom: 260px;
+  }
+  .cart .tt small {
+    display: block;
+    margin-left: 0;
   }
   .way2x label {
     min-height: 58px;
