@@ -792,13 +792,13 @@ dialog.finder.going,dialog.buy.going{transform:var(--from);transition-duration:.
   .deck{grid-template-columns:1fr 1fr}
 }
 /* the German words are longer: before they reach the edge, the menu takes them in */
-@media (min-width:861px) and (max-width:990px){:lang(de)>body>.head :is(nav,.tongue){display:none}:lang(de)>body>.head .open-menu{display:flex}:lang(de)>body>.head .logo{margin-right:auto}}
-@media (min-width:861px) and (max-width:979px){.head :is(nav,.tongue){display:none}.head .open-menu{display:flex}.head .logo{margin-right:auto}}
+@media (min-width:861px) and (max-width:990px){:lang(de)>body>.head nav{display:none}:lang(de)>body>.head .open-menu{display:flex}:lang(de)>body>.head .logo{margin-right:auto}}
+@media (min-width:861px) and (max-width:979px){.head nav{display:none}.head .open-menu{display:flex}.head .logo{margin-right:auto}}
 /* ---- phone ---- */
 @media (max-width:860px){
   :root{--bar:64px}
   .logo svg{height:clamp(26px,8vw,32px)}
-  .head nav,.head .tongue,.head>.btn{display:none}
+  .head nav,.head>.btn{display:none}
   .head .open-menu{display:flex}
   .open,.inside{height:clamp(460px,71svh,700px)}
   .now{min-height:0;padding-block:16px 18px;column-gap:0;row-gap:12px;grid-template-columns:auto 1fr auto;column-gap:20px}
@@ -948,6 +948,6 @@ dialog.finder.going,dialog.buy.going{transform:var(--from);transition-duration:.
 @media (max-width:719px){.pass5,.pass5 .fs{grid-template-columns:minmax(0,1fr)}.pass5 .fs>*{grid-column:1/-1}}
 
 /* a bar that is not there is not there at all: newer iPhones paint the edge of the screen in one colour as long as something waits below it */
-@media (max-width:860px){.stick:not(.here){display:none}.stick{transition:transform .5s var(--out),display .5s allow-discrete}@starting-style{.stick.here{transform:translateY(calc(100% + 60px))}}}
+@media (max-width:860px){.stick{transform:scale(.93);transform-origin:50% 100%;opacity:0}.stick.here{transform:none;opacity:1}.stick:not(.here){display:none}.stick,.stick.here{transition:transform .5s var(--out),opacity .26s,display .5s allow-discrete}@starting-style{.stick.here{transform:scale(.93);opacity:0}}}
 /* two parts of a page overlap by one point on a phone: no thin line of the colour behind them shows between them */
 @media (max-width:860px){body main>.scene+.scene,body main~.end,body .end.end{margin-top:-1px}body .end .band{top:-1px}}

@@ -313,7 +313,7 @@ dialog.buy::backdrop{background:rgb(12 6 32/.72)}
 /* ---- buying on a tablet and on a phone ---- */
 @media (max-width:860px){
   .box{grid-template-columns:minmax(0,1fr);min-height:0;--in:var(--m)}
-  #reserve{--to:clamp(150px,26svh,230px)}
+  #reserve{--to:clamp(150px,26svh,230px);margin-top:0;padding-top:var(--bar)}
   .box .steps{min-height:0}
   .box:not([data-step="1"]) .hd3{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
   .pay .btn{font-size:20px}
@@ -388,7 +388,7 @@ dialog.buy::backdrop{background:rgb(12 6 32/.72)}
 .back9{position:absolute;z-index:4;top:clamp(26px,5.2svh,54px);right:calc(46% + var(--in));display:flex;align-items:center;gap:12px;height:48px;padding:0 20px;background:#fff;color:#000;font-size:var(--low);font-weight:600;letter-spacing:-.012em;line-height:1}.back9[hidden]{display:none}.back9 svg{width:20px;height:14px}
 .box .days9{align-self:flex-start;margin:0 0 clamp(2px,.6svh,8px) calc(clamp(7px,.8vw,14px)*-1)}
 .buy .box:not([data-step="1"],.paid){padding-top:66px}.buy .back9{top:8px;left:var(--m);right:auto}
-@media (max-width:860px){.back9{top:16px;left:var(--m);right:auto;height:46px;font-size:17px}.box:not([data-step="1"],.paid) .show{padding-top:80px}.buy .box:not([data-step="1"],.paid){padding-top:0}.box .days9{order:0;width:auto;margin:0 0 2px -5px;justify-content:flex-start;gap:clamp(2px,1.4vw,12px)}.box .days9 button{min-width:0;flex:none;white-space:nowrap;padding:12px 5px;font-size:clamp(14.5px,4.1vw,17px)}.box .days9 button span{display:inline}}
+@media (max-width:860px){#reserve .back9{top:calc(var(--bar) + 12px)}.back9{top:16px;left:var(--m);right:auto;height:46px;font-size:17px}.box:not([data-step="1"],.paid) .show{padding-top:80px}.buy .box:not([data-step="1"],.paid){padding-top:0}.box .days9{order:0;width:auto;margin:0 0 2px -5px;justify-content:flex-start;gap:clamp(2px,1.4vw,12px)}.box .days9 button{min-width:0;flex:none;white-space:nowrap;padding:12px 5px;font-size:clamp(14.5px,4.1vw,17px)}.box .days9 button span{display:inline}}
 @media (min-width:861px){.box:has(.days9) .rates li{min-height:clamp(45px,6.5svh,60px);padding:2px 0}}
 /* seven days beside one another on a phone, all of them in the window */
 @media (max-width:860px){.box[data-step="1"] .week7:has(button:nth-child(5)){width:calc(100% + 10px);justify-content:space-between;gap:0}.box[data-step="1"] .week7:has(button:nth-child(5)) button{min-width:0;padding-inline:5px}

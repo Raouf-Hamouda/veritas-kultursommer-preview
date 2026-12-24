@@ -66,7 +66,7 @@
 .choice div{display:grid;grid-template-columns:1fr 1fr;gap:8px;flex:none}
 .choice .btn{height:42px;min-height:0;padding:0 18px;font-size:16px;background:#000;color:#fff;white-space:nowrap}
 /* on a phone both bars stand a little above the edge: what is fixed to the edge itself, an iPhone tries to carry on under its own bars, and there it breaks off */
-@media (max-width:860px){.choice{left:8px;right:8px;bottom:calc(8px + env(safe-area-inset-bottom));justify-content:space-between;padding:10px 10px 10px calc(var(--m) - 8px)}.cart2.here~.choice.here{transform:translateY(-76px)}/* one question at a time: the ticket waits until this one is answered */body:has(.choice.here) .stick:not(.cart2){transform:translateY(calc(100% + 60px));visibility:hidden}.choice .btn{height:44px;padding:0 16px}}
+@media (max-width:860px){.choice{left:8px;right:8px;bottom:calc(8px + env(safe-area-inset-bottom));justify-content:space-between;padding:10px 10px 10px calc(var(--m) - 8px)}.cart2.here~.choice.here{transform:translateY(-76px)}/* one question at a time: the ticket waits until this one is answered */body:has(.choice.here) .stick:not(.cart2){transform:scale(.93);opacity:0;visibility:hidden}.choice .btn{height:44px;padding:0 16px}}
 .legal button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:pointer}
 /* ==== a page that opens with a photograph: it fills the window, its foot goes into the dark, and out of the dark comes the white of the page ==== */
 .duo.top1{--pass:clamp(250px,52svh,540px);display:block;position:relative;height:calc(var(--win) + var(--pass));padding:0;overflow:hidden;background:#fff;color:#fff}
@@ -310,9 +310,33 @@
 @media (max-width:860px){.end .five:lang(de){font-size:clamp(14.5px,4.05vw,18px)}.end .five:lang(de)>*{grid-template-columns:clamp(88px,27vw,130px) auto}.end .five:lang(de)>nav+nav{grid-template-columns:auto;padding-left:clamp(10px,3.4vw,30px)}}
 /* the smallest phones, 320 to 374 wide: German words are longer, and everything still ends on the right margin */
 @media (max-width:374px){
-  .head{gap:6px}.head .open-menu,.sheet .open-menu{margin-left:-14px;gap:7px}.sheet .open-menu .wd{align-items:baseline}.sheet .open-menu:lang(de) .wd i+i{font-size:14.5px}.head .said text{font-size:14.8px}
+  .head .tongue{padding:0 8px}.sheet .open-menu{margin-left:-14px;gap:7px}.sheet .open-menu .wd{align-items:baseline}.sheet .open-menu:lang(de) .wd i+i{font-size:14.5px}.head .said text{font-size:14.8px}
   body .told .more .btn,body .your1 .btn,body .leaf .sa4 .do4 .btn{padding-left:10px;padding-right:10px}
   body .things4 a{column-gap:5px}body .things4 b{font-size:min(23px,4.5vw)}body .things4 i{white-space:nowrap;font-size:15px}
   html:lang(de) body .scene .hd3 h2 b{font-size:min(50px,11.1vw)}
   .end .five:lang(de)>*{grid-template-columns:78px auto}.end .five:lang(de)>nav+nav{padding-left:5px}.five:lang(de) .t9{font-size:15px}
 }
+/* ---- the edges of an iPhone ----
+   Its browser shows the page behind the clock and behind its own bar at the foot, unless something is pinned to that edge: then it paints a plain band there, and keeps it. So on a phone nothing touches the edge.
+   The bar stands seven points lower and only reaches the top when it has a ground of its own; when it has gone away it is really gone. A scene that stays is taller than the window, and carries its first and its last colour on behind both edges. The bars at the foot come out of their own place */
+@media (max-width:860px){
+  .head{top:7px;height:calc(var(--bar) - 14px);transition:translate .6s var(--out),color .12s,display .6s allow-discrete}
+  .head::before{top:0;transition:opacity .4s,top 0s .4s}.head.veil::before{top:-7px;transition:opacity .4s,top 0s}.head.solid::before{inset:-7px 0}
+  .head.away:not(:focus-within){translate:0 -130%;display:none}
+  :is(.first,.house1,.figs,.uses,.hall1){overflow:clip}
+  :is(.first,.house1,.figs,.uses,.hall1)>.hold{box-sizing:content-box;border:0 solid var(--low9,#000);border-bottom-width:280px;margin-bottom:-280px;background-clip:padding-box;box-shadow:0 -64px 0 var(--top9,#000)}
+  .first>.hold{--low9:#fff;--top9:#8e7ffd;touch-action:pan-y}:root{transition:background-color .3s linear}
+  :is(.first,.house1)>.hold{box-shadow:none}
+  :is(.first,.house1)>.hold::before{content:"";--top9:inherit;position:absolute;z-index:0;left:0;right:0;top:-64px;height:122px;background:linear-gradient(var(--top9) 64px,transparent);transition:--top9 .3s linear;will-change:transform;pointer-events:none}
+  .house1>.hold::before{height:84px}
+  [data-page=home] .house1>.hold{height:calc(100lvh + 64px)}
+  .run>.hold{position:relative!important}
+  .choice{transform:scale(.95);transform-origin:50% 100%}
+  .let9{position:absolute;width:0;height:0}.low9{position:relative!important;top:auto!important}
+  /* the other language, one press away */
+  .head .tongue{display:grid;place-items:center;align-self:stretch;margin:0 -2px 0 0;padding:0 11px;font-size:17px;font-weight:600;letter-spacing:-.01em}
+}
+@property --top9{syntax:"<color>";inherits:false;initial-value:#000}
+@supports (transition-behavior:allow-discrete){@media (max-width:860px){@starting-style{:root.went .head{translate:0 -130%}}}}
+/* a phone has room for one word beside the logo: there the two lines alone are the menu, and they can be pressed up to the edge */
+@media (max-width:479px){.head{gap:4px}.head .open-menu .wd{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}.head .open-menu{margin:0 calc(var(--m)*-1) 0 0;padding:14px var(--m) 14px 10px}}
