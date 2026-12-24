@@ -207,7 +207,8 @@
 .box .pr button{text-decoration:underline;text-underline-offset:.2em;font-weight:600;text-align:inherit}
 .stack{position:relative;z-index:1;width:min(86%,calc((var(--scr) - 200px)*2),760px);aspect-ratio:2100/800;rotate:-3deg}
 .stack[data-n="0"]{display:none}
-.stack::before{content:"";position:absolute;z-index:-1;inset:3% 1% 0;border-radius:8px;background:rgb(12 4 40/.5);filter:blur(20px);translate:0 18px}
+/* shadows are never blurred with a filter here: a phone would work them out anew every time the light under them moves */
+.stack::before{content:"";position:absolute;z-index:-1;inset:calc(3% - 3px) 1% 3px;border-radius:8px;background:linear-gradient(rgb(12 4 40/0.092) 0px,rgb(12 4 40/0.172) 10px,rgb(12 4 40/0.270) 20px,rgb(12 4 40/0.363) 30px,rgb(12 4 40/0.452) 44px,rgb(12 4 40/0.491) 60px,rgb(12 4 40/0.491) calc(100% - 24px),rgb(12 4 40/0.408) calc(100% - 0px));box-shadow:0 21px 40px rgb(12 4 40/.5)}
 .stack canvas,.stack i{position:absolute;inset:0;height:100%;-webkit-mask:var(--form) 0 0/100% 100% no-repeat;mask:var(--form) 0 0/100% 100% no-repeat}
 .stack i{opacity:0;transition:opacity .3s}
 .stack[data-n="2"] i:nth-child(-n+1),.stack[data-n="3"] i:nth-child(-n+2),.stack[data-n="4"] i:nth-child(-n+3),.stack[data-n="5"] i{opacity:1}
@@ -219,7 +220,7 @@
 /* paid: the ticket for the telephone comes up in the same light */
 .paid .hd3{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
 .paid .stack{width:min(70%,calc((var(--scr) - 128px)*.577));aspect-ratio:600/1040;rotate:0deg}
-.paid .stack::before{inset:0;border-radius:44px;translate:0 0;background:#8e7ffd;opacity:.62;filter:blur(44px)}
+.paid .stack::before{inset:3px;border-radius:41px;background:none;opacity:.62;box-shadow:0 0 88px 3px #8e7ffd}
 .paid .stack canvas{-webkit-mask:none;mask:none;border-radius:34px}
 .paid .stack.new{animation:handed 1s var(--out)}
 @keyframes handed{from{translate:0 60%;opacity:0}}
@@ -273,7 +274,7 @@ dialog.buy[open]{animation:pull .55s var(--out)}
 .gift1 .give{grid-column:1/span 6;display:grid;gap:clamp(24px,4.4svh,44px)}
 .gift1 .give p{font-size:clamp(20px,min(1.75vw,3.4svh),30px);line-height:1.22;letter-spacing:-.022em;font-weight:500;max-width:24em;text-wrap:balance}
 .gift1 .tk1{position:relative;rotate:-3deg;aspect-ratio:2100/800}
-.gift1 .tk1::before{content:"";position:absolute;inset:3% 1% 0;border-radius:8px;background:rgb(24 10 70/.42);filter:blur(22px);translate:0 20px}
+.gift1 .tk1::before{content:"";position:absolute;inset:calc(3% - 3px) 1% 3px;border-radius:8px;background:linear-gradient(rgb(24 10 70/0.076) 0px,rgb(24 10 70/0.143) 11px,rgb(24 10 70/0.225) 22px,rgb(24 10 70/0.304) 33px,rgb(24 10 70/0.379) 48px,rgb(24 10 70/0.412) 66px,rgb(24 10 70/0.413) calc(100% - 26px),rgb(24 10 70/0.344) calc(100% - 0px));box-shadow:0 23px 44px rgb(24 10 70/.42)}
 .gift1 .tk1 canvas{position:absolute;inset:0;height:100%;-webkit-mask:var(--back) 0 0/100% 100% no-repeat;mask:var(--back) 0 0/100% 100% no-repeat}
 .gift1 .form{grid-column:8/-1;gap:clamp(11px,1.9svh,20px)}
 .gift1 .fs{gap:clamp(11px,1.9svh,20px) var(--g)}

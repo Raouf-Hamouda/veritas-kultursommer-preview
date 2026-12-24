@@ -30,7 +30,7 @@ const lightBox = (P, i, [x, y, w, h]) => { const l = DAY.E[i].l, [fx, fy] = DAY.
 V.piece('site.day', { fluid: true, w: 1600, h: 600, dur: 3600, live: true, still: 0, draw(s, t) { const W = s.w, H = s.h, n = DAY.E.length, q = now(), dt = Math.min(.06, q - DAY.last); DAY.last = q; if (!n) return s.ground(K);
   const was = DAY.plan, P = planDay(W, H, n), live = DAY.t0 && q - DAY.t0 > .55, [gw, gv] = restOf(P, DAY.open, live), e = calm ? 1 : 1 - Math.exp(-dt * 8.2); let moving = false; if (was !== P) [DAY.w, DAY.v] = [[...gw], [...gv]];
   for (const [A, G] of [[DAY.w, gw], [DAY.v, gv]]) G.forEach((g, i) => { A[i] += (g - A[i]) * e; if (Math.abs(g - A[i]) < .0006) A[i] = g; else moving = true; });
-  const Q = wall(P, DAY.w, DAY.v, s.px || 1, s.py); if (P.key !== DAY.key) { DAY.key = P.key; dress(P); }
+  const Q = wall(P, DAY.w, DAY.v, s.px || 1, s.py); /* once more when the typeface has come: the names are measured in it */ const k1 = P.key + SANS('Az20:30'); if (k1 !== DAY.key) { DAY.key = k1; dress(P); }
   const k = Q.map((_, i) => { const r = rowOf(P, i), m = P.rows[r][1], R1 = P.rows.length; return m > 1 ? clamp((DAY.w[i] - 1 / m) / (1 - 1 / m)) : R1 > 1 ? clamp((DAY.v[r] - 1 / R1) / (1 - 1 / R1)) : 1; });
   Q.forEach((b, i) => { const [x, y, w, h] = b, B = lightBox(P, i, b); V.maskClip(s, S.rect(x, y, w, h), () => V.shed(s, B, lamp(DAY.E[i].l, P.small), t * .7 + i * 1.7, 0, [(x - B[0]) / B[2], (x + w - B[0]) / B[2]])); }); s.flush();
   /* what is over keeps its light: the day is seen whole at every hour */
@@ -106,4 +106,4 @@ V.SC = { pin, door, lamp, inkAt, FX, FY, DAY, showDay, roomsScene, houseScene, s
 const home0 = PAGE.home; PAGE.home = () => { home0(); V.scenes(); };
 PAGE.lab = () => V.scenes();
 })();
-;window.VACV&&VACV('241116',document.currentScript);
+;window.VACV&&VACV('241319',document.currentScript);

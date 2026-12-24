@@ -27,4 +27,4 @@ V.rentScene = sec => { if (!sec) return; const run = $('.run', sec), hold = $('.
 const home0 = PAGE.home; PAGE.home = () => { home0(); V.rentScene($('.rent1')); };
 const spaces0 = PAGE.spaces; if (document.body.dataset.page === 'spaces') PAGE.spaces = () => { spaces0(); V.rentScene($('.rent1')); const L = $('.how3 ol'); if (L) new IntersectionObserver((q, o) => { if (q.some(x => x.isIntersecting)) { L.classList.add('shone'); o.disconnect(); } }, { rootMargin: '0px 0px -24% 0px' }).observe(L); };
 })();
-;window.VACV&&VACV('241116',document.currentScript);
+;window.VACV&&VACV('241319',document.currentScript);

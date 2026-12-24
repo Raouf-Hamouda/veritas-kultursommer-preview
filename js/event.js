@@ -66,4 +66,4 @@ PAGE.event = () => { const e = F.events.find(q => q.id === slug) || F.events[9],
   /* the rest of the day */
   const sec = $('.rest2'); if (all.some(x => x.day === day && x.e !== e)) V.dayScene(sec, { day, skip: e, after: e.h, title: two(`Also on ${wday(day)}`, `Auch am ${wday(day)}`) }); else sec.remove(); };
 })();
-;window.VACV&&VACV('241116',document.currentScript);
+;window.VACV&&VACV('241319',document.currentScript);
