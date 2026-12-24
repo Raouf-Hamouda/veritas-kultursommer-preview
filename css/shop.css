@@ -131,7 +131,7 @@
   .row1{--ih:inherit;height:var(--rw);box-sizing:border-box;margin-top:0;align-content:start;gap:14px 0;padding:6px calc(var(--m) - 4px) 0}
   .row1{display:flex;flex-wrap:wrap;justify-content:center}.it{flex:0 0 16.66%;box-sizing:border-box;grid-template-rows:var(--ih);padding:0 3px}.nm9{position:absolute;width:1px;height:1px;min-height:0;overflow:hidden;clip-path:inset(50%)}
   .it{position:relative}.it::after{content:"";position:absolute;left:22%;right:22%;bottom:-6px;height:3px;background:#000;transform:scaleX(0);transition:transform .4s var(--out)}.it[aria-pressed=true]::after{transform:none}
-  .says2{box-sizing:border-box;width:auto;padding:20px var(--m) 0;transition:height .5s var(--out)}
+  .says2{box-sizing:border-box;width:auto;padding:17px var(--m) 0;transition:height .5s var(--out)}
   .say2{align-self:start;display:flex;flex-direction:column}
   .say2 h2{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
   .say2 .buy2{display:none}

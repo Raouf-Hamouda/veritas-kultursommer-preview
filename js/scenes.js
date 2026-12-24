@@ -111,4 +111,4 @@ V.SC = { pin, door, lamp, inkAt, FX, FY, DAY, showDay, roomsScene, houseScene, s
 const home0 = PAGE.home; PAGE.home = () => { home0(); V.scenes(); };
 PAGE.lab = () => V.scenes();
 })();
-;window.VACV&&VACV('241617',document.currentScript);
+;window.VACV&&VACV('241622',document.currentScript);
