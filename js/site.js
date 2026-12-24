@@ -917,6 +917,17 @@ VAC.part(
         $('.inside canvas').dataset.o = JSON.stringify({ d: a.d });
         $('.lead').innerHTML = T(a.text);
         put('.single .hint', esc(hint()));
+        /* their picture, when there is one: beside the words, an upright one is narrower */
+        if (a.pic) {
+          const [w, h] = SIZE[a.pic] || [3, 2],
+            box = $('.single .about');
+          box.classList.add('seen1');
+          box.classList.toggle('tall1', h > w);
+          box.insertAdjacentHTML(
+            'beforeend',
+            `<figure class="see1">${pic(a.pic, two(a.name), '(max-width:860px) 100vw,50vw')}</figure>`
+          );
+        }
         const l = all.filter(q => actOf(q.e, q.day) === slug),
           x = F.exhibitions.filter(q => q.by === slug);
         $('.ex').innerHTML = x.map(show1).join('');
@@ -1840,4 +1851,4 @@ VAC.part(
     }
   }
 );
-;window.VACV&&VACV('242330',document.currentScript);
+;window.VACV&&VACV('250007',document.currentScript);

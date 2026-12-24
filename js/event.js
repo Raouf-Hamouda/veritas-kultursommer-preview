@@ -434,12 +434,12 @@ VAC.part(
       const w = $('.what2'),
         own1 = D.filter(d => d !== day && (F.preview || d >= today)),
         shots = Object.fromEntries(Object.values(F.places).flatMap(v => v.pics)),
-        im = e.img || p.pic;
+        im = own?.pic || e.img || p.pic; /* an evening with its own artist shows their picture */
       $('.say', w).innerHTML = T(own?.lead || e.lead);
       $('.words1', w).innerHTML = (own ? [A.text, e.text[0]] : e.text).map(t => `<p>${T(t)}</p>`).join('');
       $('.ph2', w).classList.toggle('eve', im === 'power-night' && l < 11);
       $('.ph2', w).classList.toggle('late', im === 'power-night' && l === 11);
-      $('.ph2', w).innerHTML = photo(im, two(e.alt || shots[im] || p.what));
+      $('.ph2', w).innerHTML = photo(im, two(own?.pic ? A.name : e.alt || shots[im] || p.what));
       const lang = /^(Music|Dance)$/.test(e.lang[0]) ? '' : T(e.lang);
       $('.facts', w).innerHTML = [
         [two('Doors open', 'Einlass'), e.doors],
@@ -491,4 +491,4 @@ VAC.part(
     };
   }
 );
-;window.VACV&&VACV('242330',document.currentScript);
+;window.VACV&&VACV('250007',document.currentScript);
