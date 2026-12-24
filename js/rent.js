@@ -1,30 +1,251 @@
 /* Renting a space. A hall fills the window at night. While the page is scrolled the lamps come on, the photograph draws back to its place on the white page and it is day.
    Beside it stand the seven uses: the one somebody points at opens like a door, in the light of the festival and then in daylight. On its own page the scroll leafs through them */
-VAC.part('rent', ({ addEventListener, setTimeout, setInterval, requestAnimationFrame, requestIdleCallback, IntersectionObserver, ResizeObserver, MutationObserver, matchMedia, LIFE }) => {
-const V = window.VAC, F = window.FESTIVAL, X = V.site, SC = V.SC, { clamp, lerp, seg } = V, { $, $$, two, T, to, calm, phone, PAGE, HERE, now } = X, io = X.smooth;
-const KEYS = Object.keys(F.spaces);
-V.rentScene = sec => { if (!sec) return; const run = $('.run', sec), hold = $('.hold', sec), fr = $('.fr', sec), ph = $('.ph', sec), A = $$('.names4 li', sec), sa = $('.sa4', sec), up = $$('.late4', sec), foot = $('.foot', sec), leaf = !!foot, n = A.length, nt = $('.nt', ph), S = { i: 0, z: 2, hand: false, k: -1, G: null, was: -1, on: false, clock: 0 };
-  const IM = A.map((a, i) => i ? null : $('.im', ph)), at = `${HERE}img/`, size = 'sizes="(max-width:719px) 100vw,56vw" decoding="async" alt=""';
-  const load = () => A.forEach((a, i) => { if (IM[i]) return; const q = F.spaces[KEYS[i]], e = document.createElement('span'); e.className = 'im'; e.innerHTML = `<img src="${at}${q.pic}.webp" srcset="${at}${q.pic}-800.webp 800w,${at}${q.pic}.webp 1600w" ${size}><img class="lt" src="${at}${q.pic}-soft.webp" srcset="${at}${q.pic}-soft-800.webp 800w,${at}${q.pic}-soft.webp 1600w" ${size}>`; e.style.visibility = 'hidden'; ph.insertBefore(e, nt); IM[i] = e; });
-  /* the words that belong to the photograph */
-  const say = i => { const k = KEYS[i], q = F.spaces[k], put = () => { $('.ld', sa).innerHTML = T(q.lead) + '.'; const m = $('.nm', sa), w = $('.wh', sa), a = $('.see', sa), b = $('.btn', sa); if (m) m.textContent = $('a', A[i]).textContent; if (w) w.innerHTML = T(q.uses) + '.'; if (a) a.href = to('space', k); b.dataset.kind = k; if (!leaf) b.href = to('spaces', k, '', 'rent'); }; /* the new words are there at once and only grow bright. Who passes quickly reads every one of them */ const n2 = now(), fast = n2 - (S.w || -9) < .5; S.w = n2; put(); const d = sa.firstElementChild; if (!calm && !fast && d.animate) d.animate([{ opacity: .15 }, { opacity: 1 }], { duration: 280, easing: 'ease-out' }); };
-  const show = i => { if (i === S.i && S.on) return; const first = !S.on; S.on = true; load(); const old = IM[S.i], e = IM[i], a = A[i]; S.i = i; A.forEach((x, j) => x.classList.toggle('on', j === i)); if (first && i === 0) return; e.style.zIndex = ++S.z; e.style.visibility = 'visible'; const lt = $('.lt', e); if (!calm && e.animate) { e.animate([{ clipPath: 'inset(0 50% 0 50%)' }, { clipPath: 'inset(0 0% 0 0%)' }], { duration: now() - (S.w || -9) < .5 ? 560 : 950, easing: 'cubic-bezier(.19,1,.22,1)' }); if (S.k >= 1) lt.animate([{ opacity: 1 }, { opacity: 1, offset: .3 }, { opacity: 0 }], { duration: 1900, easing: 'ease' }); } if (old !== e) setTimeout(() => { if (IM[S.i] !== old) old.style.visibility = 'hidden'; }, 1000); say(i); };
-  /* where the photograph lies in the end, and how large it must be to fill the window */
-  const measure = () => { const h = hold.getBoundingClientRect(), r = fr.getBoundingClientRect(), W = h.width, H = Math.min(h.height, innerHeight), w = r.width, q = r.height, x = r.left - h.left, y = r.top - h.top; S.G = { s: Math.max(W / w, H / q) * 1.004, dx: W / 2 - (x + w / 2), dy: H / 2 - (y + q / 2) }; S.k = -1; };
-  const paint = p => { if (!S.G) measure(); const way = run.offsetHeight - hold.offsetHeight, leafs = leaf ? n * .34 * innerHeight : 0, q = calm ? 1 : clamp(p * way / Math.max(1, way - leafs)), y = p * way - (way - leafs), k = io(clamp((q - .16) / .60)), G = S.G;
-    if (leaf && y > 0) { const i = Math.min(n - 1, Math.floor(y / (.34 * innerHeight))); if (!S.hand || S.at !== i) { S.at = i; S.hand = false; show(i); } } else if (leaf && q >= 1) show(0); else if (leaf && S.i && S.on) show(0);
-    if (q === S.q && S.k >= 0) return; S.q = q; S.k = k; ph.style.transform = k >= 1 ? 'none' : `translate(${(G.dx * (1 - k)).toFixed(2)}px,${(G.dy * (1 - k)).toFixed(2)}px) scale(${Math.exp(Math.log(G.s) * (1 - k)).toFixed(5)})`; ph.style.willChange = k > 0 && k < 1 ? 'transform' : ''; ph.classList.toggle('big', k < 1);
-    nt.style.opacity = (io(1 - clamp(q / .42)) * (leaf ? .30 : .80)).toFixed(3); nt.style.visibility = q < .42 ? 'visible' : 'hidden'; const l0 = $('.lt', IM[0]); l0.style.opacity = io(1 - clamp((q - .34) / .44)).toFixed(3);
-    /* the words come in one go once the hall is light enough: whoever stops here never reads half a word */ up.forEach((e, i) => { const at = .66 + i * .05, on = e.classList.contains('in4'); if (on ? q < at - .08 : q >= at) e.classList.toggle('in4', !on); });
-    if (foot) { const off = foot.classList.contains('off4'); if (off ? q < .06 : q >= .10) foot.classList.toggle('off4', !off); } };
-  SC.pin({ el: run, hold, f: paint, out() { S.seen = false; } }); addEventListener('resize', () => { S.G = null; S.q = -1; }); if (document.fonts) LIFE.after(document.fonts.ready, () => { S.G = null; S.q = -1; dispatchEvent(new Event('scroll')); });
-  /* on the home page the uses follow one another until somebody points at one */
-  if (!leaf) { A[0].classList.add('on'); new IntersectionObserver(q => { S.seen = q[0].isIntersecting; if (S.seen) load(); }, { threshold: .4 }).observe(hold); if (!calm) setInterval(() => { if (S.seen && !S.hand && S.k >= 1 && !document.hidden && ++S.clock % 2 === 0) show((S.i + 1) % n); }, 2000); }
-  A.forEach((e, i) => { e.addEventListener('pointerenter', p => { if (p.pointerType !== 'mouse' || V.rolls()) return; S.hand = true; S.on = true; show(i); }); e.addEventListener('focusin', () => { if (!$('a', e).matches(':focus-visible')) return; if (S.k < 1) scrollTo({ top: scrollY + run.getBoundingClientRect().top + (run.offsetHeight - hold.offsetHeight) * (leaf ? .4 : .9), behavior: 'instant' }); S.hand = true; S.on = true; show(i); }); });
-  /* the button takes the use along into the form */
-  const b = $('.btn', sa); b.addEventListener('click', () => { const f = $('form.rent'); if (!f || !b.dataset.kind) return; f.elements.kind.value = b.dataset.kind; f.dispatchEvent(new Event('input')); }); };
+VAC.part(
+  'rent',
+  ({
+    addEventListener,
+    setTimeout,
+    setInterval,
+    requestAnimationFrame,
+    requestIdleCallback,
+    IntersectionObserver,
+    ResizeObserver,
+    MutationObserver,
+    matchMedia,
+    LIFE
+  }) => {
+    const V = window.VAC,
+      F = window.FESTIVAL,
+      X = V.site,
+      SC = V.SC,
+      { clamp, lerp, seg } = V,
+      { $, $$, two, T, to, calm, phone, PAGE, HERE, now } = X,
+      io = X.smooth;
+    const KEYS = Object.keys(F.spaces);
+    V.rentScene = sec => {
+      if (!sec) return;
+      const run = $('.run', sec),
+        hold = $('.hold', sec),
+        fr = $('.fr', sec),
+        ph = $('.ph', sec),
+        A = $$('.names4 li', sec),
+        sa = $('.sa4', sec),
+        up = $$('.late4', sec),
+        foot = $('.foot', sec),
+        leaf = !!foot,
+        n = A.length,
+        nt = $('.nt', ph),
+        S = { i: 0, z: 2, hand: false, k: -1, G: null, was: -1, on: false, clock: 0 };
+      const IM = A.map((a, i) => (i ? null : $('.im', ph))),
+        at = `${HERE}img/`,
+        size = 'sizes="(max-width:719px) 100vw,56vw" decoding="async" alt=""';
+      const load = () =>
+        A.forEach((a, i) => {
+          if (IM[i]) return;
+          const q = F.spaces[KEYS[i]],
+            e = document.createElement('span');
+          e.className = 'im';
+          e.innerHTML = `<img src="${at}${q.pic}.webp" srcset="${at}${q.pic}-800.webp 800w,${at}${q.pic}.webp 1600w" ${size}><img class="lt" src="${at}${q.pic}-soft.webp" srcset="${at}${q.pic}-soft-800.webp 800w,${at}${q.pic}-soft.webp 1600w" ${size}>`;
+          e.style.visibility = 'hidden';
+          ph.insertBefore(e, nt);
+          IM[i] = e;
+        });
+      /* the words that belong to the photograph */
+      const say = i => {
+        const k = KEYS[i],
+          q = F.spaces[k],
+          put = () => {
+            $('.ld', sa).innerHTML = T(q.lead) + '.';
+            const m = $('.nm', sa),
+              w = $('.wh', sa),
+              a = $('.see', sa),
+              b = $('.btn', sa);
+            if (m) m.textContent = $('a', A[i]).textContent;
+            if (w) w.innerHTML = T(q.uses) + '.';
+            if (a) a.href = to('space', k);
+            b.dataset.kind = k;
+            if (!leaf) b.href = to('spaces', k, '', 'rent');
+          };
+        /* the new words are there at once and only grow bright. Who passes quickly reads every one of them */ const n2 =
+            now(),
+          fast = n2 - (S.w || -9) < 0.5;
+        S.w = n2;
+        put();
+        const d = sa.firstElementChild;
+        if (!calm && !fast && d.animate)
+          d.animate([{ opacity: 0.15 }, { opacity: 1 }], { duration: 280, easing: 'ease-out' });
+      };
+      const show = i => {
+        if (i === S.i && S.on) return;
+        const first = !S.on;
+        S.on = true;
+        load();
+        const old = IM[S.i],
+          e = IM[i],
+          a = A[i];
+        S.i = i;
+        A.forEach((x, j) => x.classList.toggle('on', j === i));
+        if (first && i === 0) return;
+        e.style.zIndex = ++S.z;
+        e.style.visibility = 'visible';
+        const lt = $('.lt', e);
+        if (!calm && e.animate) {
+          e.animate([{ clipPath: 'inset(0 50% 0 50%)' }, { clipPath: 'inset(0 0% 0 0%)' }], {
+            duration: now() - (S.w || -9) < 0.5 ? 560 : 950,
+            easing: 'cubic-bezier(.19,1,.22,1)'
+          });
+          if (S.k >= 1)
+            lt.animate([{ opacity: 1 }, { opacity: 1, offset: 0.3 }, { opacity: 0 }], {
+              duration: 1900,
+              easing: 'ease'
+            });
+        }
+        if (old !== e)
+          setTimeout(() => {
+            if (IM[S.i] !== old) old.style.visibility = 'hidden';
+          }, 1000);
+        say(i);
+      };
+      /* where the photograph lies in the end, and how large it must be to fill the window */
+      const measure = () => {
+        const h = hold.getBoundingClientRect(),
+          r = fr.getBoundingClientRect(),
+          W = h.width,
+          H = Math.min(h.height, innerHeight),
+          w = r.width,
+          q = r.height,
+          x = r.left - h.left,
+          y = r.top - h.top;
+        S.G = { s: Math.max(W / w, H / q) * 1.004, dx: W / 2 - (x + w / 2), dy: H / 2 - (y + q / 2) };
+        S.k = -1;
+      };
+      const paint = p => {
+        if (!S.G) measure();
+        const way = run.offsetHeight - hold.offsetHeight,
+          leafs = leaf ? n * 0.34 * innerHeight : 0,
+          q = calm ? 1 : clamp((p * way) / Math.max(1, way - leafs)),
+          y = p * way - (way - leafs),
+          k = io(clamp((q - 0.16) / 0.6)),
+          G = S.G;
+        if (leaf && y > 0) {
+          const i = Math.min(n - 1, Math.floor(y / (0.34 * innerHeight)));
+          if (!S.hand || S.at !== i) {
+            S.at = i;
+            S.hand = false;
+            show(i);
+          }
+        } else if (leaf && q >= 1) show(0);
+        else if (leaf && S.i && S.on) show(0);
+        if (q === S.q && S.k >= 0) return;
+        S.q = q;
+        S.k = k;
+        ph.style.transform =
+          k >= 1
+            ? 'none'
+            : `translate(${(G.dx * (1 - k)).toFixed(2)}px,${(G.dy * (1 - k)).toFixed(2)}px) scale(${Math.exp(Math.log(G.s) * (1 - k)).toFixed(5)})`;
+        ph.style.willChange = k > 0 && k < 1 ? 'transform' : '';
+        ph.classList.toggle('big', k < 1);
+        nt.style.opacity = (io(1 - clamp(q / 0.42)) * (leaf ? 0.3 : 0.8)).toFixed(3);
+        nt.style.visibility = q < 0.42 ? 'visible' : 'hidden';
+        const l0 = $('.lt', IM[0]);
+        l0.style.opacity = io(1 - clamp((q - 0.34) / 0.44)).toFixed(3);
+        /* the words come in one go once the hall is light enough: whoever stops here never reads half a word */ up.forEach(
+          (e, i) => {
+            const at = 0.66 + i * 0.05,
+              on = e.classList.contains('in4');
+            if (on ? q < at - 0.08 : q >= at) e.classList.toggle('in4', !on);
+          }
+        );
+        if (foot) {
+          const off = foot.classList.contains('off4');
+          if (off ? q < 0.06 : q >= 0.1) foot.classList.toggle('off4', !off);
+        }
+      };
+      SC.pin({
+        el: run,
+        hold,
+        f: paint,
+        out() {
+          S.seen = false;
+        }
+      });
+      addEventListener('resize', () => {
+        S.G = null;
+        S.q = -1;
+      });
+      if (document.fonts)
+        LIFE.after(document.fonts.ready, () => {
+          S.G = null;
+          S.q = -1;
+          dispatchEvent(new Event('scroll'));
+        });
+      /* on the home page the uses follow one another until somebody points at one */
+      if (!leaf) {
+        A[0].classList.add('on');
+        new IntersectionObserver(
+          q => {
+            S.seen = q[0].isIntersecting;
+            if (S.seen) load();
+          },
+          { threshold: 0.4 }
+        ).observe(hold);
+        if (!calm)
+          setInterval(() => {
+            if (S.seen && !S.hand && S.k >= 1 && !document.hidden && ++S.clock % 2 === 0) show((S.i + 1) % n);
+          }, 2000);
+      }
+      A.forEach((e, i) => {
+        e.addEventListener('pointerenter', p => {
+          if (p.pointerType !== 'mouse' || V.rolls()) return;
+          S.hand = true;
+          S.on = true;
+          show(i);
+        });
+        e.addEventListener('focusin', () => {
+          if (!$('a', e).matches(':focus-visible')) return;
+          if (S.k < 1)
+            scrollTo({
+              top:
+                scrollY + run.getBoundingClientRect().top + (run.offsetHeight - hold.offsetHeight) * (leaf ? 0.4 : 0.9),
+              behavior: 'instant'
+            });
+          S.hand = true;
+          S.on = true;
+          show(i);
+        });
+      });
+      /* the button takes the use along into the form */
+      const b = $('.btn', sa);
+      b.addEventListener('click', () => {
+        const f = $('form.rent');
+        if (!f || !b.dataset.kind) return;
+        f.elements.kind.value = b.dataset.kind;
+        f.dispatchEvent(new Event('input'));
+      });
+    };
 
-const home0 = PAGE.home; PAGE.home = () => { home0(); V.rentScene($('.rent1')); };
-const spaces0 = PAGE.spaces; if (document.body.dataset.page === 'spaces') PAGE.spaces = () => { spaces0(); V.rentScene($('.rent1')); const L = $('.how3 ol'); if (L) new IntersectionObserver((q, o) => { if (q.some(x => x.isIntersecting)) { L.classList.add('shone'); o.disconnect(); } }, { rootMargin: '0px 0px -24% 0px' }).observe(L); };
-});
+    const home0 = PAGE.home;
+    PAGE.home = () => {
+      home0();
+      V.rentScene($('.rent1'));
+    };
+    const spaces0 = PAGE.spaces;
+    if (document.body.dataset.page === 'spaces')
+      PAGE.spaces = () => {
+        spaces0();
+        V.rentScene($('.rent1'));
+        const L = $('.how3 ol');
+        if (L)
+          new IntersectionObserver(
+            (q, o) => {
+              if (q.some(x => x.isIntersecting)) {
+                L.classList.add('shone');
+                o.disconnect();
+              }
+            },
+            { rootMargin: '0px 0px -24% 0px' }
+          ).observe(L);
+      };
+  }
+);
 ;window.VACV&&VACV('241751',document.currentScript);

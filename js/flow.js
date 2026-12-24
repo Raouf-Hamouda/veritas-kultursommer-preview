@@ -1,172 +1,1641 @@
 /* What every page can use: lights that come out of the ground of the page and go back into it, one light that opens out of another, the figures of the disciplines,
    the thirteen signs, the fan of postcards, the evening and the moving logo at the foot. */
-VAC.part('flow', ({ addEventListener, setTimeout, setInterval, requestAnimationFrame, requestIdleCallback, IntersectionObserver, ResizeObserver, MutationObserver, matchMedia, LIFE }) => {
-const V = window.VAC, F = window.FESTIVAL, X = V.site, SC = V.SC, { S, clamp, lerp, seg, wrap, smooth } = V, M = V.MIX, LP = V.LAMP, K = '#000000', W0 = '#ffffff';
-const { $, $$, two, esc, T, to, now, calm, phone, mar, all, gone, today, pname, date, wday, PAGE } = X, io = X.smooth, CC = V.cap('c'), in3 = x => Math.pow(clamp(x), 3);
+VAC.part(
+  'flow',
+  ({
+    addEventListener,
+    setTimeout,
+    setInterval,
+    requestAnimationFrame,
+    requestIdleCallback,
+    IntersectionObserver,
+    ResizeObserver,
+    MutationObserver,
+    matchMedia,
+    LIFE
+  }) => {
+    const V = window.VAC,
+      F = window.FESTIVAL,
+      X = V.site,
+      SC = V.SC,
+      { S, clamp, lerp, seg, wrap, smooth } = V,
+      M = V.MIX,
+      LP = V.LAMP,
+      K = '#000000',
+      W0 = '#ffffff';
+    const { $, $$, two, esc, T, to, now, calm, phone, mar, all, gone, today, pname, date, wday, PAGE } = X,
+      io = X.smooth,
+      CC = V.cap('c'),
+      in3 = x => Math.pow(clamp(x), 3);
 
-/* ==== what every scene of light needs ==== */
-/* seconds since somebody has come to a scene: it counts from the moment a good part of it stands in the window */
-const came = V.cameTo = (c, at = .7) => { if (!c) return 0; if (c._cm) return now() - c._cm; if (V.cold || !c._vis || !c.isConnected) return 0; const r = c.getBoundingClientRect(), h = innerHeight; if (r.top < h * at && r.bottom > h * .3) c._cm = now(); return 0; };
-/* where a light goes over into the ground of the page: as long as its .dawn at the top and its .dusk at the foot */
-const seat = V.passOf = (c, W, H, more) => { const k = W + 'x' + H; if (c && c._seat && c._seat.k === k) return c._seat; const sec = c && c.closest && c.closest('.scene'), q = { k, sec, top: 0, foot: 0 }; if (sec) { q.top = $(':scope>.dawn', sec)?.offsetHeight || 0; q.foot = $(':scope>.dusk', sec)?.offsetHeight || 0; more?.(q, sec); } if (c) c._seat = q; return q; };
-const flat = V.flat1 = c => ({ r: V.ramp([[0, c], [1, c]]), f: () => V.sayLight(() => 0, 11, () => [0, 1, 0, 1]) }), NIGHT = V.NIGHT1 = flat(K), WHITE = V.WHITE1 = flat(W0);
-/* where the light of each word comes from */
-const FROM = V.FROM1 = [[.66, .52], [.70, .42], [0, .2], [.78, 0], [.82, .4], [1, .95], [.68, .5], [.5, 1], [.5, 1.1], [0, .55], [.70, .46], [.5, 1.1]];
-/* how far the front of the next light has come, in the measures of the scene */
-const front = V.front1 = (s, at, k, soft) => { const reach = Math.max(...[[0, 0], [s.w, 0], [0, s.h], [s.w, s.h]].map(([x, y]) => Math.hypot(x - at[0], y - at[1]))) / s.h; return (k * (reach + soft) - soft * .5) * s.h; };
-/* a word written by hand, in one line, as large as its room */
-const ONE = [8000, 400], write = V.write1 = (s, str, box, p, o = {}) => { const [x, y, w, h] = box, q = o.lines === 2 ? [w, h] : ONE, b = V.inkBox(str, ...q); if (!b) return; const z = Math.min(w / (b[2] - b[0]), h / (b[3] - b[1])), iw = (b[2] - b[0]) * z, ih = (b[3] - b[1]) * z; s.group([z, 0, 0, z, (o.right ? x + w - iw : x) - b[0] * z, y + (h - ih) * (o.v ?? .5) - b[1] * z], () => V.wordIn(s, str, [0, 0, ...q], p, o.paint ? { paint: o.paint } : { c: o.c })); };
+    /* ==== what every scene of light needs ==== */
+    /* seconds since somebody has come to a scene: it counts from the moment a good part of it stands in the window */
+    const came = (V.cameTo = (c, at = 0.7) => {
+      if (!c) return 0;
+      if (c._cm) return now() - c._cm;
+      if (V.cold || !c._vis || !c.isConnected) return 0;
+      const r = c.getBoundingClientRect(),
+        h = innerHeight;
+      if (r.top < h * at && r.bottom > h * 0.3) c._cm = now();
+      return 0;
+    });
+    /* where a light goes over into the ground of the page: as long as its .dawn at the top and its .dusk at the foot */
+    const seat = (V.passOf = (c, W, H, more) => {
+      const k = W + 'x' + H;
+      if (c && c._seat && c._seat.k === k) return c._seat;
+      const sec = c && c.closest && c.closest('.scene'),
+        q = { k, sec, top: 0, foot: 0 };
+      if (sec) {
+        q.top = $(':scope>.dawn', sec)?.offsetHeight || 0;
+        q.foot = $(':scope>.dusk', sec)?.offsetHeight || 0;
+        more?.(q, sec);
+      }
+      if (c) c._seat = q;
+      return q;
+    });
+    const flat = (V.flat1 = c => ({
+        r: V.ramp([
+          [0, c],
+          [1, c]
+        ]),
+        f: () =>
+          V.sayLight(
+            () => 0,
+            11,
+            () => [0, 1, 0, 1]
+          )
+      })),
+      NIGHT = (V.NIGHT1 = flat(K)),
+      WHITE = (V.WHITE1 = flat(W0));
+    /* where the light of each word comes from */
+    const FROM = (V.FROM1 = [
+      [0.66, 0.52],
+      [0.7, 0.42],
+      [0, 0.2],
+      [0.78, 0],
+      [0.82, 0.4],
+      [1, 0.95],
+      [0.68, 0.5],
+      [0.5, 1],
+      [0.5, 1.1],
+      [0, 0.55],
+      [0.7, 0.46],
+      [0.5, 1.1]
+    ]);
+    /* how far the front of the next light has come, in the measures of the scene */
+    const front = (V.front1 = (s, at, k, soft) => {
+      const reach =
+        Math.max(
+          ...[
+            [0, 0],
+            [s.w, 0],
+            [0, s.h],
+            [s.w, s.h]
+          ].map(([x, y]) => Math.hypot(x - at[0], y - at[1]))
+        ) / s.h;
+      return (k * (reach + soft) - soft * 0.5) * s.h;
+    });
+    /* a word written by hand, in one line, as large as its room */
+    const ONE = [8000, 400],
+      write = (V.write1 = (s, str, box, p, o = {}) => {
+        const [x, y, w, h] = box,
+          q = o.lines === 2 ? [w, h] : ONE,
+          b = V.inkBox(str, ...q);
+        if (!b) return;
+        const z = Math.min(w / (b[2] - b[0]), h / (b[3] - b[1])),
+          iw = (b[2] - b[0]) * z,
+          ih = (b[3] - b[1]) * z;
+        s.group([z, 0, 0, z, (o.right ? x + w - iw : x) - b[0] * z, y + (h - ih) * (o.v ?? 0.5) - b[1] * z], () =>
+          V.wordIn(s, str, [0, 0, ...q], p, o.paint ? { paint: o.paint } : { c: o.c })
+        );
+      });
 
-/* ==== the word lies on a small sheet of its own over the light: while it is written, only this sheet is drawn, and it is written on while the page moves ==== */
-const sheetOf = V.sheet9 = (cv, str, box, o = {}) => { const [x, y, w, h] = box, q = o.lines === 2 ? [w, h] : ONE, b = V.inkBox(str, ...q); if (!b || w < 30 || h < 20) return false; const P1 = 6, z = Math.min(w / (b[2] - b[0]), h / (b[3] - b[1])), iw = (b[2] - b[0]) * z, ih = (b[3] - b[1]) * z, D = Math.min(3, devicePixelRatio || 1), W1 = Math.ceil(iw + 2 * P1), H1 = Math.ceil(ih + 2 * P1); Object.assign(cv.style, { left: (x - P1).toFixed(1) + 'px', top: (y + (h - ih) * (o.v ?? .5) - P1).toFixed(1) + 'px', width: W1 + 'px', height: H1 + 'px' }); cv.width = Math.round(W1 * D); cv.height = Math.round(H1 * D);
-  cv._w9 = { w: W1, h: H1, dur: 1, still: 0, draw: s => { s.group([z, 0, 0, z, P1 - b[0] * z, P1 - b[1] * z], () => V.wordIn(s, str, [0, 0, ...q], cv._p9, { c: o.c || W0 })); s.flush(); } }; return true; };
-const penTo = (cv, p) => { cv._p9 = p; if (!cv._w9) return; cv.getContext('2d').clearRect(0, 0, cv.width, cv.height); if (p > 0) { const was = V.onto; V.onto = null; try { V.render(cv, cv._w9, 0, { seed: 1 }); } finally { V.onto = was; } } };
-/* writes the word on its sheet; what was being written there stops */
-const penOn = V.pen9 = (cv, ms, wait = 0) => { cancelAnimationFrame(cv._r9); if (calm || !ms) return penTo(cv, 1); penTo(cv, 0); const t0 = performance.now() + wait, f = n => { const p = clamp((n - t0) / ms); if (p > 0) penTo(cv, p); if (p < 1) cv._r9 = requestAnimationFrame(f); }; cv._r9 = requestAnimationFrame(f); };
-const longOf = V.long9 = str => Math.min(1700, 420 + str.length * 115);
-/* the word in the .hw of a scene: written once, as soon as its place stands well in the window */
-const wordIn1 = (c, sec, str, ink) => { const hw = $('.hw', sec); if (!hw || hw._c9) return; const cv = hw._c9 = document.createElement('canvas'); cv.className = 'hand9'; cv.setAttribute('aria-hidden', 'true'); hw.append(cv); let done = false, wide = 0; const seat1 = () => { if (hw.clientWidth === wide) return; wide = hw.clientWidth; sheetOf(cv, str, [0, 0, hw.clientWidth, hw.clientHeight], { c: ink }); if (done) penOn(cv, 0); }; seat1(); new ResizeObserver(seat1).observe(hw); const io1 = new IntersectionObserver(es => { if (!es.some(e => e.isIntersecting)) return; io1.disconnect(); done = true; penOn(cv, longOf(str)); }, { rootMargin: '0px 0px -12% 0px', threshold: .4 }); io1.observe(hw); };
+    /* ==== the word lies on a small sheet of its own over the light: while it is written, only this sheet is drawn, and it is written on while the page moves ==== */
+    const sheetOf = (V.sheet9 = (cv, str, box, o = {}) => {
+      const [x, y, w, h] = box,
+        q = o.lines === 2 ? [w, h] : ONE,
+        b = V.inkBox(str, ...q);
+      if (!b || w < 30 || h < 20) return false;
+      const P1 = 6,
+        z = Math.min(w / (b[2] - b[0]), h / (b[3] - b[1])),
+        iw = (b[2] - b[0]) * z,
+        ih = (b[3] - b[1]) * z,
+        D = Math.min(3, devicePixelRatio || 1),
+        W1 = Math.ceil(iw + 2 * P1),
+        H1 = Math.ceil(ih + 2 * P1);
+      Object.assign(cv.style, {
+        left: (x - P1).toFixed(1) + 'px',
+        top: (y + (h - ih) * (o.v ?? 0.5) - P1).toFixed(1) + 'px',
+        width: W1 + 'px',
+        height: H1 + 'px'
+      });
+      cv.width = Math.round(W1 * D);
+      cv.height = Math.round(H1 * D);
+      cv._w9 = {
+        w: W1,
+        h: H1,
+        dur: 1,
+        still: 0,
+        draw: s => {
+          s.group([z, 0, 0, z, P1 - b[0] * z, P1 - b[1] * z], () =>
+            V.wordIn(s, str, [0, 0, ...q], cv._p9, { c: o.c || W0 })
+          );
+          s.flush();
+        }
+      };
+      return true;
+    });
+    const penTo = (cv, p) => {
+      cv._p9 = p;
+      if (!cv._w9) return;
+      cv.getContext('2d').clearRect(0, 0, cv.width, cv.height);
+      if (p > 0) {
+        const was = V.onto;
+        V.onto = null;
+        try {
+          V.render(cv, cv._w9, 0, { seed: 1 });
+        } finally {
+          V.onto = was;
+        }
+      }
+    };
+    /* writes the word on its sheet; what was being written there stops */
+    const penOn = (V.pen9 = (cv, ms, wait = 0) => {
+      cancelAnimationFrame(cv._r9);
+      if (calm || !ms) return penTo(cv, 1);
+      penTo(cv, 0);
+      const t0 = performance.now() + wait,
+        f = n => {
+          const p = clamp((n - t0) / ms);
+          if (p > 0) penTo(cv, p);
+          if (p < 1) cv._r9 = requestAnimationFrame(f);
+        };
+      cv._r9 = requestAnimationFrame(f);
+    });
+    const longOf = (V.long9 = str => Math.min(1700, 420 + str.length * 115));
+    /* the word in the .hw of a scene: written once, as soon as its place stands well in the window */
+    const wordIn1 = (c, sec, str, ink) => {
+      const hw = $('.hw', sec);
+      if (!hw || hw._c9) return;
+      const cv = (hw._c9 = document.createElement('canvas'));
+      cv.className = 'hand9';
+      cv.setAttribute('aria-hidden', 'true');
+      hw.append(cv);
+      let done = false,
+        wide = 0;
+      const seat1 = () => {
+        if (hw.clientWidth === wide) return;
+        wide = hw.clientWidth;
+        sheetOf(cv, str, [0, 0, hw.clientWidth, hw.clientHeight], { c: ink });
+        if (done) penOn(cv, 0);
+      };
+      seat1();
+      new ResizeObserver(seat1).observe(hw);
+      const io1 = new IntersectionObserver(
+        es => {
+          if (!es.some(e => e.isIntersecting)) return;
+          io1.disconnect();
+          done = true;
+          penOn(cv, longOf(str));
+        },
+        { rootMargin: '0px 0px -12% 0px', threshold: 0.4 }
+      );
+      io1.observe(hw);
+    };
 
-/* ==== a light with one word in it, white, so that it belongs to the light ==== */
-const MEET = V.MEET1 = { r: M.meet, f: t => LP.meet(t, { a: .55, f: 1.5 }) };
-/* white belongs on the coloured light; where it is pale, the word is black */
-const inkFor = (l, B, q) => { const as = B[2] / B[3], L = []; for (let i = 0; i < 9; i++) for (let j = 0; j < 4; j++) { const c = V.lightAt({ l }, (q[0] + Math.min(q[2], q[3] * 4.4) * i / 8 - B[0]) / B[2], (q[1] + q[3] * (.1 + j * .27) - B[1]) / B[3], as), v = [1, 3, 5].map(n => parseInt(c.slice(n, n + 2), 16) / 255).map(x => x <= .04045 ? x / 12.92 : Math.pow((x + .055) / 1.055, 2.4)); L.push(.2126 * v[0] + .7152 * v[1] + .0722 * v[2]); } L.sort((a, b) => a - b); return 1.05 / (L[Math.floor(L.length * .8)] + .05) > 2 ? W0 : K; };
-V.piece('site.melt', { fluid: true, w: 1452, h: 1000, dur: 3600, live: true, still: 0, draw(s, t, o) { const W = s.w, H = s.h, c = V.onto, Q = seat(c, W, H, (q, sec) => { const e = $('.hw', sec); if (e) { const a = c.getBoundingClientRect(), b = e.getBoundingClientRect(); q.box = [b.left - a.left, b.top - a.top, b.width, b.height]; } }), top = o.from || 'black', foot = o.into || 'white', box = [0, Q.top * .5, W, H - Q.top * .5 - Q.foot * .5], l = o.l === 'meet' ? MEET : SC.lampOf(o.l === undefined ? { i: o.i } : { l: o.l }, box[2] / box[3]);
-  /* the light is there before one comes: nothing has to open while the page moves */ V.glows(s, [{ box, see: [0, 0, W, H], l, t: t * .8 + 2 }], { top: Q.top ? [0, Q.top, top] : null, foot: Q.foot ? [H - Q.foot, H, foot] : null, bow: -W * .04 });
-  if (c && Q.box && o.i !== undefined && !V.cold && c.isConnected) wordIn1(c, Q.sec, V.WORDS[o.i].w, o.ink || (o.l === 'meet' ? W0 : inkFor(l, box, Q.box))); if (c) c._fps = 16; } });
+    /* ==== a light with one word in it, white, so that it belongs to the light ==== */
+    const MEET = (V.MEET1 = { r: M.meet, f: t => LP.meet(t, { a: 0.55, f: 1.5 }) });
+    /* white belongs on the coloured light; where it is pale, the word is black */
+    const inkFor = (l, B, q) => {
+      const as = B[2] / B[3],
+        L = [];
+      for (let i = 0; i < 9; i++)
+        for (let j = 0; j < 4; j++) {
+          const c = V.lightAt(
+              { l },
+              (q[0] + (Math.min(q[2], q[3] * 4.4) * i) / 8 - B[0]) / B[2],
+              (q[1] + q[3] * (0.1 + j * 0.27) - B[1]) / B[3],
+              as
+            ),
+            v = [1, 3, 5]
+              .map(n => parseInt(c.slice(n, n + 2), 16) / 255)
+              .map(x => (x <= 0.04045 ? x / 12.92 : Math.pow((x + 0.055) / 1.055, 2.4)));
+          L.push(0.2126 * v[0] + 0.7152 * v[1] + 0.0722 * v[2]);
+        }
+      L.sort((a, b) => a - b);
+      return 1.05 / (L[Math.floor(L.length * 0.8)] + 0.05) > 2 ? W0 : K;
+    };
+    V.piece('site.melt', {
+      fluid: true,
+      w: 1452,
+      h: 1000,
+      dur: 3600,
+      live: true,
+      still: 0,
+      draw(s, t, o) {
+        const W = s.w,
+          H = s.h,
+          c = V.onto,
+          Q = seat(c, W, H, (q, sec) => {
+            const e = $('.hw', sec);
+            if (e) {
+              const a = c.getBoundingClientRect(),
+                b = e.getBoundingClientRect();
+              q.box = [b.left - a.left, b.top - a.top, b.width, b.height];
+            }
+          }),
+          top = o.from || 'black',
+          foot = o.into || 'white',
+          box = [0, Q.top * 0.5, W, H - Q.top * 0.5 - Q.foot * 0.5],
+          l = o.l === 'meet' ? MEET : SC.lampOf(o.l === undefined ? { i: o.i } : { l: o.l }, box[2] / box[3]);
+        /* the light is there before one comes: nothing has to open while the page moves */ V.glows(
+          s,
+          [{ box, see: [0, 0, W, H], l, t: t * 0.8 + 2 }],
+          { top: Q.top ? [0, Q.top, top] : null, foot: Q.foot ? [H - Q.foot, H, foot] : null, bow: -W * 0.04 }
+        );
+        if (c && Q.box && o.i !== undefined && !V.cold && c.isConnected)
+          wordIn1(c, Q.sec, V.WORDS[o.i].w, o.ink || (o.l === 'meet' ? W0 : inkFor(l, box, Q.box)));
+        if (c) c._fps = 16;
+      }
+    });
 
-/* ==== the thirteen signs and the free place on one sheet. A sign plays while the hand is on it; when they are reached, they play one after the other ==== */
-const SG = { t: [], on: -1 }; const PLAY = 1.45;
-V.piece('site.signs', { fluid: true, w: 1300, h: 80, dur: 3600, live: true, still: 0, draw(s) { const W = s.w, H = s.h, c = V.onto, Q = seat(c, W, H, (q, sec) => { const a = c.getBoundingClientRect(); q.at = $$('.signs3 .sg', sec).map(e => { const b = e.getBoundingClientRect(); return [b.left - a.left, b.top - a.top, b.width]; }); }), n = now(), u = came(c, .92); let moving = false; if (!Q.at) return;
-  if (u > 0 && !SG.run && !calm) { SG.run = true; for (let i = 0; i < 14; i++) SG.t[i] = n + .35 + i * .13; }
-  Q.at.forEach(([x, y, z], i) => { let p = SG.t[i] ? (n - SG.t[i]) / PLAY : 0; if (p > 1) { SG.t[i] = SG.on === i ? n + .5 : 0; p = 0; } if (SG.t[i]) moving = true; p = clamp(p); const g = 1 + .16 * (SG.g?.[i] || 0), k = z * g, X0 = x - (k - z) / 2, Y0 = y - (k - z) / 2; if (i < 13) V.pic1(s, X.IDS[i], X0, Y0, k, K, p); else V.symbol(s, x + z / 2, y + z / 2, k * .46, K, { each: j => ({ a: 1, len: p > 0 ? .30 + .16 * Math.sin(Math.PI * clamp(p * 2.2 - j / 10)) : .30 }) }); });
-  SG.g ||= Array(14).fill(0); SG.g = SG.g.map((v, i) => { const to1 = SG.on === i ? 1 : 0, w = v + (to1 - v) * .16; if (Math.abs(w - to1) > .004) moving = true; return w; }); s.flush(); if (c) c._fps = moving ? 60 : 8; } });
-const signsScene = V.signsScene = (box, here) => { if (!box) return; const L = [...X.IDS.map(d => [d, T(F.disciplines[d].name)]), ['free', two('Your place', 'Ihr Platz')]], way = d => here && d !== 'free' ? to('discipline', d) : to('part', d, '', 'apply'); box.innerHTML = `<canvas data-piece="site.signs" aria-hidden="true"></canvas>` + L.map(([d, n]) => `<a href="${way(d)}"${d === here ? ' aria-current="page"' : ''}><i class="sg"></i><span>${n}</span></a>`).join('');
-  $$('a', box).forEach((a, i) => { const on = () => { if (SG.on === i) return; SG.on = i; if (!SG.t[i] || now() < SG.t[i]) SG.t[i] = now(); const c = $('canvas', box); if (c) c._fps = 60; }, off = () => { if (SG.on === i) SG.on = -1; }; a.addEventListener('pointerenter', on); a.addEventListener('focus', on); a.addEventListener('pointerleave', off); a.addEventListener('blur', off); }); };
+    /* ==== the thirteen signs and the free place on one sheet. A sign plays while the hand is on it; when they are reached, they play one after the other ==== */
+    const SG = { t: [], on: -1 };
+    const PLAY = 1.45;
+    V.piece('site.signs', {
+      fluid: true,
+      w: 1300,
+      h: 80,
+      dur: 3600,
+      live: true,
+      still: 0,
+      draw(s) {
+        const W = s.w,
+          H = s.h,
+          c = V.onto,
+          Q = seat(c, W, H, (q, sec) => {
+            const a = c.getBoundingClientRect();
+            q.at = $$('.signs3 .sg', sec).map(e => {
+              const b = e.getBoundingClientRect();
+              return [b.left - a.left, b.top - a.top, b.width];
+            });
+          }),
+          n = now(),
+          u = came(c, 0.92);
+        let moving = false;
+        if (!Q.at) return;
+        if (u > 0 && !SG.run && !calm) {
+          SG.run = true;
+          for (let i = 0; i < 14; i++) SG.t[i] = n + 0.35 + i * 0.13;
+        }
+        Q.at.forEach(([x, y, z], i) => {
+          let p = SG.t[i] ? (n - SG.t[i]) / PLAY : 0;
+          if (p > 1) {
+            SG.t[i] = SG.on === i ? n + 0.5 : 0;
+            p = 0;
+          }
+          if (SG.t[i]) moving = true;
+          p = clamp(p);
+          const g = 1 + 0.16 * (SG.g?.[i] || 0),
+            k = z * g,
+            X0 = x - (k - z) / 2,
+            Y0 = y - (k - z) / 2;
+          if (i < 13) V.pic1(s, X.IDS[i], X0, Y0, k, K, p);
+          else
+            V.symbol(s, x + z / 2, y + z / 2, k * 0.46, K, {
+              each: j => ({ a: 1, len: p > 0 ? 0.3 + 0.16 * Math.sin(Math.PI * clamp(p * 2.2 - j / 10)) : 0.3 })
+            });
+        });
+        SG.g ||= Array(14).fill(0);
+        SG.g = SG.g.map((v, i) => {
+          const to1 = SG.on === i ? 1 : 0,
+            w = v + (to1 - v) * 0.16;
+          if (Math.abs(w - to1) > 0.004) moving = true;
+          return w;
+        });
+        s.flush();
+        if (c) c._fps = moving ? 60 : 8;
+      }
+    });
+    const signsScene = (V.signsScene = (box, here) => {
+      if (!box) return;
+      const L = [...X.IDS.map(d => [d, T(F.disciplines[d].name)]), ['free', two('Your place', 'Ihr Platz')]],
+        way = d => (here && d !== 'free' ? to('discipline', d) : to('part', d, '', 'apply'));
+      box.innerHTML =
+        `<canvas data-piece="site.signs" aria-hidden="true"></canvas>` +
+        L.map(
+          ([d, n]) =>
+            `<a href="${way(d)}"${d === here ? ' aria-current="page"' : ''}><i class="sg"></i><span>${n}</span></a>`
+        ).join('');
+      $$('a', box).forEach((a, i) => {
+        const on = () => {
+            if (SG.on === i) return;
+            SG.on = i;
+            if (!SG.t[i] || now() < SG.t[i]) SG.t[i] = now();
+            const c = $('canvas', box);
+            if (c) c._fps = 60;
+          },
+          off = () => {
+            if (SG.on === i) SG.on = -1;
+          };
+        a.addEventListener('pointerenter', on);
+        a.addEventListener('focus', on);
+        a.addEventListener('pointerleave', off);
+        a.addEventListener('blur', off);
+      });
+    });
 
-/* ==== the disciplines: one figure fills the scene and opens into the next. Its name stands large under it ====
+    /* ==== the disciplines: one figure fills the scene and opens into the next. Its name stands large under it ====
    Whoever scrolls past quickly is let past: the figure waits until the page is calm. Whoever scrolls slowly turns one after the other */
-const AC = { q: V.stand && V.stand(0) };
-V.piece('site.acts', { fluid: true, w: 1100, h: 684, dur: 3600, live: true, still: 0, draw(s) { s.ground(K); const go = V.standing(s, AC.q, s.w, s.h, now(), calm); if (V.onto) V.onto._fps = go ? 60 : 30; } });
-const actsScene = V.actsScene = sec => { if (!sec) return; const box = $('.hold', sec), ul = $('ul', sec), L = $$('li', ul), n = L.length, fig = $('.fig', sec), told = $('.told', sec), dots = $('.dots', sec), name = i => { const d = F.disciplines[L[i].dataset.d]; return d ? two(d.name) : $('a', L[i]).textContent; }, split = q => q.length > 11 && q.includes(' ') ? (i => [q.slice(0, i), q.slice(i + 1)])(q.includes('& ') ? q.indexOf('& ') + 1 : q.indexOf(' ')) : [q]; let at = -1, hand = -1, far = 0, mx = -1, my = -1, last2 = -9;
-  const intro = $('.first1', told), lead = intro ? 1.4 : 0; told.insertAdjacentHTML('beforeend', L.map((l, i) => `<div><p class="nm" aria-hidden="true">${split(name(i)).map(q => `<span><i>${esc(q)}</i></span>`).join(' ')}</p></div>`).join('')); const D = [...told.children].filter(e => e !== intro);
-  L.forEach((li, i) => { const q = all.find(x => x.e.d === li.dataset.d && !X.past(x)) || all.find(x => x.e.d === li.dataset.d && !gone(x)), m = $('.more', li); if (q && !$('.btn', m)) m.insertAdjacentHTML('beforeend', `<a class="link" href="${to('event', q.e.id, q.day)}">${SC.when(q)}, ${T(q.e.name)}</a>`); D[i].append(m); }); if (dots) dots.innerHTML = '<i></i>'.repeat(n);
-  const lay = () => { const w = told.clientWidth - parseFloat(getComputedStyle(told).paddingLeft) - parseFloat(getComputedStyle(told).paddingRight), small = phone.matches, W1 = L.map((_, i) => Math.max(...(small ? split(name(i)) : [name(i)]).map(q => X.measure(X.UP(q)).w))); told.style.setProperty('--nm', Math.min(w / Math.max(...W1) * .99, small ? 58 : clamp(box.clientHeight * .165, 72, 150)).toFixed(1) + 'px'); };
-  const show = i => { AC.q.to = i; for (const G of [L, dots ? [...dots.children] : []]) G.forEach((e, j) => { e.classList.toggle('on', j === i); e.classList.toggle('past', j < i); }); const a = $('a', L[i]); fig.href = a.href; if (a.dataset.i) fig.dataset.i = a.dataset.i; }, turn = i => { if (i === at) return; at = i; const n2 = now(); told.classList.toggle('fast', n2 - last2 < .5); last2 = n2; V.byHand($('canvas', fig), 1250); clearInterval(AC.run); if (intro) { intro.classList.toggle('on', i < 0); intro.classList.toggle('past', i >= 0); } D.forEach((e, j) => { e.classList.toggle('on', j === i); e.classList.toggle('past', j < i); }); if (i >= 0) show(i); else if (!calm) { let k = L.findIndex(e => e.classList.contains('on')); AC.run = setInterval(() => { if (document.hidden) return; k = (k + 1) % n; show(k); }, 2700); } if (AC.in) V.sayLogo(i < 0 ? '' : name(i)); }, inside = v => { if (v === AC.in) return; AC.in = v; V.sayLogo(v && at >= 0 ? name(at) : ''); };
-  if (intro) show(0); turn(intro ? -1 : 0); LIFE.after(document.fonts.ready, () => { lay(); new ResizeObserver(lay).observe(box); }); let y0 = scrollY, t0 = now(), v = 0, wait = 0;
-  SC.pin({ el: sec, hold: box, out: () => inside(false), f: (p, r) => { const n1 = now(), y = scrollY, dt = Math.max(.008, n1 - t0); v = dt > .25 ? 0 : lerp(v, Math.abs(y - y0) / innerHeight / dt, .45); y0 = y; t0 = n1; far = Math.min(n - 1, Math.floor(p * (n + lead) - lead)); if (far < 0) far = -1; clearTimeout(wait); if (hand < 0 && far !== at) { /* also in a quick passage one sees them go by, at most six in a second, so that each can be read */ if (n1 - last2 > .16) turn(far); else wait = setTimeout(() => { if (hand < 0) turn(far); }, 90); } inside(r.top <= 60 && r.bottom > box.clientHeight * .55); } });
-  L.forEach((l, i) => { l.addEventListener('pointermove', e => { if (e.pointerType !== 'mouse' || (e.clientX === mx && e.clientY === my)) return; mx = e.clientX; my = e.clientY; if (hand !== i) { hand = i; turn(i); } }); l.addEventListener('focusin', e => { if (e.target.matches(':focus-visible')) { hand = i; turn(i); } }); }); ul.addEventListener('pointerleave', () => { hand = -1; }); ul.addEventListener('focusout', () => { hand = -1; }); addEventListener('wheel', () => { hand = -1; }, { passive: true }); };
+    const AC = { q: V.stand && V.stand(0) };
+    V.piece('site.acts', {
+      fluid: true,
+      w: 1100,
+      h: 684,
+      dur: 3600,
+      live: true,
+      still: 0,
+      draw(s) {
+        s.ground(K);
+        const go = V.standing(s, AC.q, s.w, s.h, now(), calm);
+        if (V.onto) V.onto._fps = go ? 60 : 30;
+      }
+    });
+    const actsScene = (V.actsScene = sec => {
+      if (!sec) return;
+      const box = $('.hold', sec),
+        ul = $('ul', sec),
+        L = $$('li', ul),
+        n = L.length,
+        fig = $('.fig', sec),
+        told = $('.told', sec),
+        dots = $('.dots', sec),
+        name = i => {
+          const d = F.disciplines[L[i].dataset.d];
+          return d ? two(d.name) : $('a', L[i]).textContent;
+        },
+        split = q =>
+          q.length > 11 && q.includes(' ')
+            ? (i => [q.slice(0, i), q.slice(i + 1)])(q.includes('& ') ? q.indexOf('& ') + 1 : q.indexOf(' '))
+            : [q];
+      let at = -1,
+        hand = -1,
+        far = 0,
+        mx = -1,
+        my = -1,
+        last2 = -9;
+      const intro = $('.first1', told),
+        lead = intro ? 1.4 : 0;
+      told.insertAdjacentHTML(
+        'beforeend',
+        L.map(
+          (l, i) =>
+            `<div><p class="nm" aria-hidden="true">${split(name(i))
+              .map(q => `<span><i>${esc(q)}</i></span>`)
+              .join(' ')}</p></div>`
+        ).join('')
+      );
+      const D = [...told.children].filter(e => e !== intro);
+      L.forEach((li, i) => {
+        const q =
+            all.find(x => x.e.d === li.dataset.d && !X.past(x)) || all.find(x => x.e.d === li.dataset.d && !gone(x)),
+          m = $('.more', li);
+        if (q && !$('.btn', m))
+          m.insertAdjacentHTML(
+            'beforeend',
+            `<a class="link" href="${to('event', q.e.id, q.day)}">${SC.when(q)}, ${T(q.e.name)}</a>`
+          );
+        D[i].append(m);
+      });
+      if (dots) dots.innerHTML = '<i></i>'.repeat(n);
+      const lay = () => {
+        const w =
+            told.clientWidth -
+            parseFloat(getComputedStyle(told).paddingLeft) -
+            parseFloat(getComputedStyle(told).paddingRight),
+          small = phone.matches,
+          W1 = L.map((_, i) => Math.max(...(small ? split(name(i)) : [name(i)]).map(q => X.measure(X.UP(q)).w)));
+        told.style.setProperty(
+          '--nm',
+          Math.min((w / Math.max(...W1)) * 0.99, small ? 58 : clamp(box.clientHeight * 0.165, 72, 150)).toFixed(1) +
+            'px'
+        );
+      };
+      const show = i => {
+          AC.q.to = i;
+          for (const G of [L, dots ? [...dots.children] : []])
+            G.forEach((e, j) => {
+              e.classList.toggle('on', j === i);
+              e.classList.toggle('past', j < i);
+            });
+          const a = $('a', L[i]);
+          fig.href = a.href;
+          if (a.dataset.i) fig.dataset.i = a.dataset.i;
+        },
+        turn = i => {
+          if (i === at) return;
+          at = i;
+          const n2 = now();
+          told.classList.toggle('fast', n2 - last2 < 0.5);
+          last2 = n2;
+          V.byHand($('canvas', fig), 1250);
+          clearInterval(AC.run);
+          if (intro) {
+            intro.classList.toggle('on', i < 0);
+            intro.classList.toggle('past', i >= 0);
+          }
+          D.forEach((e, j) => {
+            e.classList.toggle('on', j === i);
+            e.classList.toggle('past', j < i);
+          });
+          if (i >= 0) show(i);
+          else if (!calm) {
+            let k = L.findIndex(e => e.classList.contains('on'));
+            AC.run = setInterval(() => {
+              if (document.hidden) return;
+              k = (k + 1) % n;
+              show(k);
+            }, 2700);
+          }
+          if (AC.in) V.sayLogo(i < 0 ? '' : name(i));
+        },
+        inside = v => {
+          if (v === AC.in) return;
+          AC.in = v;
+          V.sayLogo(v && at >= 0 ? name(at) : '');
+        };
+      if (intro) show(0);
+      turn(intro ? -1 : 0);
+      LIFE.after(document.fonts.ready, () => {
+        lay();
+        new ResizeObserver(lay).observe(box);
+      });
+      let y0 = scrollY,
+        t0 = now(),
+        v = 0,
+        wait = 0;
+      SC.pin({
+        el: sec,
+        hold: box,
+        out: () => inside(false),
+        f: (p, r) => {
+          const n1 = now(),
+            y = scrollY,
+            dt = Math.max(0.008, n1 - t0);
+          v = dt > 0.25 ? 0 : lerp(v, Math.abs(y - y0) / innerHeight / dt, 0.45);
+          y0 = y;
+          t0 = n1;
+          far = Math.min(n - 1, Math.floor(p * (n + lead) - lead));
+          if (far < 0) far = -1;
+          clearTimeout(wait);
+          if (hand < 0 && far !== at) {
+            /* also in a quick passage one sees them go by, at most six in a second, so that each can be read */ if (
+              n1 - last2 >
+              0.16
+            )
+              turn(far);
+            else
+              wait = setTimeout(() => {
+                if (hand < 0) turn(far);
+              }, 90);
+          }
+          inside(r.top <= 60 && r.bottom > box.clientHeight * 0.55);
+        }
+      });
+      L.forEach((l, i) => {
+        l.addEventListener('pointermove', e => {
+          if (e.pointerType !== 'mouse' || (e.clientX === mx && e.clientY === my)) return;
+          mx = e.clientX;
+          my = e.clientY;
+          if (hand !== i) {
+            hand = i;
+            turn(i);
+          }
+        });
+        l.addEventListener('focusin', e => {
+          if (e.target.matches(':focus-visible')) {
+            hand = i;
+            turn(i);
+          }
+        });
+      });
+      ul.addEventListener('pointerleave', () => {
+        hand = -1;
+      });
+      ul.addEventListener('focusout', () => {
+        hand = -1;
+      });
+      addEventListener(
+        'wheel',
+        () => {
+          hand = -1;
+        },
+        { passive: true }
+      );
+    });
 
-/* the mark of the festival with its year, on the last screen */
-V.piece('site.fest', { fluid: true, w: 1448, h: 760, dur: 3600, live: true, still: 9, draw(s, t) { const c = V.onto, u = calm ? 12 : came(c, .8), P = V.pieces['mark.fest'], g = s.ground, turn = 24; if (u <= 0) return; s.ground = () => {}; try { P.draw(s, calm ? 9 : Math.min(9, u % turn), { once: true, ink: c && c.closest('.dark') ? W0 : K }); } finally { s.ground = g; } if (c) c._fps = u % turn < 4 ? 60 : 4; } });
+    /* the mark of the festival with its year, on the last screen */
+    V.piece('site.fest', {
+      fluid: true,
+      w: 1448,
+      h: 760,
+      dur: 3600,
+      live: true,
+      still: 9,
+      draw(s, t) {
+        const c = V.onto,
+          u = calm ? 12 : came(c, 0.8),
+          P = V.pieces['mark.fest'],
+          g = s.ground,
+          turn = 24;
+        if (u <= 0) return;
+        s.ground = () => {};
+        try {
+          P.draw(s, calm ? 9 : Math.min(9, u % turn), { once: true, ink: c && c.closest('.dark') ? W0 : K });
+        } finally {
+          s.ground = g;
+        }
+        if (c) c._fps = u % turn < 4 ? 60 : 4;
+      }
+    });
 
-/* ==== the hall with its two rows of pillars, from the identity. At its end a discipline plays, and whoever scrolls walks towards it until it fills the scene ==== */
-const HL = { d: 'photography', k: 0, to: 0, last: 0 }, HALLQ = { off: .43, sb: .44, hw: .024, rows: [.08, .78] }, HALLP = { off: .43, sb: .60, hw: .03, rows: [.08, .76] };
-const ease3 = x => 1 - Math.pow(1 - clamp(x), 3);
-/* first the sun stands at the end of the hall, then it opens like the shutter of a camera and the discipline plays there. Now and then it closes again */
-const shutter = u => { if (u < 1.7) return 0; const v = (u - 1.7) % 15; return v < 1.5 ? ease3(v / 1.5) : v < 11.6 ? 1 : v < 12.9 ? 1 - ease3((v - 11.6) / 1.3) : 0; };
-V.piece('site.hall', { few: .72, fluid: true, w: 1452, h: 460, dur: 3600, live: true, still: 0, draw(s, t) { const W = s.w, H = s.h, c = V.onto, id = HL.d, n = now(), dt = Math.min(.05, n - HL.last), u = calm ? 9 : came(c, 2); HL.last = n; HL.k = calm ? HL.to : HL.k + (HL.to - HL.k) * (1 - Math.exp(-dt * 13)); if (Math.abs(HL.to - HL.k) < .0004) HL.k = HL.to;
-  const far = .34 * Math.pow(1 - seg(u, 0, 2.8), 3), P = { ...(W < H * 1.25 ? HALLP : HALLQ) }, walk = Math.min(1, lerp(-far, 1, HL.k)), op = Math.max(calm ? 1 : shutter(u), smooth(clamp(HL.k / .16))), T1 = t + 6;
-  if (id === 'art-installations') { if (W >= H * 1.25) { P.off = .36; P.sb = .42; } V.fig[id](s, W, H, T1, { hall: { ...P, walk: walk * .86 } }); }
-  else { const q = { ...V.HALL, ...P }, R = V.hallAt(W, H, T1, q), z1 = Math.max(...R.L.map(l => l[1])), half = (R.L[1][0] - W / 2 - R.hw) * R.sc(z1) / R.sc(R.Zb), g0 = Math.min(W, half * 2.02), TL = id === 'creative-workshops' ? [4, 2.25, 1, 4 / 9, .25].reduce((a, b) => Math.abs(Math.log(b * H / g0)) < Math.abs(Math.log(a * H / g0)) ? b : a) : g0 / H, fw = Math.min(g0, H * TL), fh = fw / TL;
-    V.fig['art-installations'](s, W, H, T1, { hall: { ...P, walk }, end: (B, [sx, sy, sr], sun) => { if (op <= 0) return sun(); const k = (B[2] - B[0]) / W, x0 = (B[0] + B[2]) / 2 - fw * k / 2, h = Math.min(B[3] - B[1], fh * k), y0 = (B[1] + B[3] - h) / 2, w = fw * k, far1 = Math.hypot(Math.max(sx - x0, x0 + w - sx), Math.max(sy - y0, y0 + h - sy)) + 2, r = lerp(sr, far1, op), all = op >= 1, play = () => { s.rect(x0 - 1, y0 - 1, w + 2, h + 2, K); s.group([k, 0, 0, k, x0, y0], () => X.figure(s, id, fw, fh, t + 1.4)); s.flush(); };
-      s.clip(S.rect(x0, y0 - 1, w, h + 2), () => { if (all) play(); else s.clip(S.disc(sx, sy, r), play); }); if (op < .22) { s.flush(); s.group(null, sun, 1 - smooth(op / .22)); } } }); }
-  if (c) c._fps = far > .001 || HL.k !== HL.to || (op > 0 && op < 1) ? 60 : 30; } });
-V.hallScene = (sec, d) => { HL.d = d; SC.pin({ el: sec, hold: $('.hold', sec), f: p => { HL.to = io(clamp(p / .92)); } }); };
+    /* ==== the hall with its two rows of pillars, from the identity. At its end a discipline plays, and whoever scrolls walks towards it until it fills the scene ==== */
+    const HL = { d: 'photography', k: 0, to: 0, last: 0 },
+      HALLQ = { off: 0.43, sb: 0.44, hw: 0.024, rows: [0.08, 0.78] },
+      HALLP = { off: 0.43, sb: 0.6, hw: 0.03, rows: [0.08, 0.76] };
+    const ease3 = x => 1 - Math.pow(1 - clamp(x), 3);
+    /* first the sun stands at the end of the hall, then it opens like the shutter of a camera and the discipline plays there. Now and then it closes again */
+    const shutter = u => {
+      if (u < 1.7) return 0;
+      const v = (u - 1.7) % 15;
+      return v < 1.5 ? ease3(v / 1.5) : v < 11.6 ? 1 : v < 12.9 ? 1 - ease3((v - 11.6) / 1.3) : 0;
+    };
+    V.piece('site.hall', {
+      few: 0.72,
+      fluid: true,
+      w: 1452,
+      h: 460,
+      dur: 3600,
+      live: true,
+      still: 0,
+      draw(s, t) {
+        const W = s.w,
+          H = s.h,
+          c = V.onto,
+          id = HL.d,
+          n = now(),
+          dt = Math.min(0.05, n - HL.last),
+          u = calm ? 9 : came(c, 2);
+        HL.last = n;
+        HL.k = calm ? HL.to : HL.k + (HL.to - HL.k) * (1 - Math.exp(-dt * 13));
+        if (Math.abs(HL.to - HL.k) < 0.0004) HL.k = HL.to;
+        const far = 0.34 * Math.pow(1 - seg(u, 0, 2.8), 3),
+          P = { ...(W < H * 1.25 ? HALLP : HALLQ) },
+          walk = Math.min(1, lerp(-far, 1, HL.k)),
+          op = Math.max(calm ? 1 : shutter(u), smooth(clamp(HL.k / 0.16))),
+          T1 = t + 6;
+        if (id === 'art-installations') {
+          if (W >= H * 1.25) {
+            P.off = 0.36;
+            P.sb = 0.42;
+          }
+          V.fig[id](s, W, H, T1, { hall: { ...P, walk: walk * 0.86 } });
+        } else {
+          const q = { ...V.HALL, ...P },
+            R = V.hallAt(W, H, T1, q),
+            z1 = Math.max(...R.L.map(l => l[1])),
+            half = ((R.L[1][0] - W / 2 - R.hw) * R.sc(z1)) / R.sc(R.Zb),
+            g0 = Math.min(W, half * 2.02),
+            TL =
+              id === 'creative-workshops'
+                ? [4, 2.25, 1, 4 / 9, 0.25].reduce((a, b) =>
+                    Math.abs(Math.log((b * H) / g0)) < Math.abs(Math.log((a * H) / g0)) ? b : a
+                  )
+                : g0 / H,
+            fw = Math.min(g0, H * TL),
+            fh = fw / TL;
+          V.fig['art-installations'](s, W, H, T1, {
+            hall: { ...P, walk },
+            end: (B, [sx, sy, sr], sun) => {
+              if (op <= 0) return sun();
+              const k = (B[2] - B[0]) / W,
+                x0 = (B[0] + B[2]) / 2 - (fw * k) / 2,
+                h = Math.min(B[3] - B[1], fh * k),
+                y0 = (B[1] + B[3] - h) / 2,
+                w = fw * k,
+                far1 = Math.hypot(Math.max(sx - x0, x0 + w - sx), Math.max(sy - y0, y0 + h - sy)) + 2,
+                r = lerp(sr, far1, op),
+                all = op >= 1,
+                play = () => {
+                  s.rect(x0 - 1, y0 - 1, w + 2, h + 2, K);
+                  s.group([k, 0, 0, k, x0, y0], () => X.figure(s, id, fw, fh, t + 1.4));
+                  s.flush();
+                };
+              s.clip(S.rect(x0, y0 - 1, w, h + 2), () => {
+                if (all) play();
+                else s.clip(S.disc(sx, sy, r), play);
+              });
+              if (op < 0.22) {
+                s.flush();
+                s.group(null, sun, 1 - smooth(op / 0.22));
+              }
+            }
+          });
+        }
+        if (c) c._fps = far > 0.001 || HL.k !== HL.to || (op > 0 && op < 1) ? 60 : 30;
+      }
+    });
+    V.hallScene = (sec, d) => {
+      HL.d = d;
+      SC.pin({
+        el: sec,
+        hold: $('.hold', sec),
+        f: p => {
+          HL.to = io(clamp(p / 0.92));
+        }
+      });
+    };
 
-/* ==== the postcards of the identity: the card under the hand opens. On a phone the finger leafs through them, and the fan moves along so that the open card is always seen whole ==== */
-const fan = V.fanScene = c => { if (!c || c._fan) return; c._fan = true; const P = V.pieces.cards36, H = { on: true, to: 6 }, go = () => { c._o = { ...c._o, hand: H }; }; go(); setTimeout(go, 1200); const at = e => { if (!V.fanAt) return H.to || 18; const r = c.getBoundingClientRect(); return clamp(V.fanAt((e.clientX - r.left) / r.width * P.w, (e.clientY - r.top) / r.height * P.h), 0, 35); }; let back = 0, x0 = 0, p0 = 0, dx = 0;
-  c.addEventListener('pointermove', e => { if (e.pointerType === 'touch') { if (!H.down) return; H.to = clamp(p0 - (e.clientX - x0) / innerWidth * 30, 0, 35); } else H.to = at(e); H.on = true; if (H.am1 !== undefined) H.am1 = 1; clearTimeout(back); if (c._o.hand !== H) go(); }); /* the page itself leafs through them while it goes by, and two fingers on the pad do it sideways. Without a hand they lie still */
-  let y1 = -1, near1 = false, q1 = 0; const by = () => { q1 = 0; if (H.down || !near1) return; const r = c.getBoundingClientRect(), k = clamp((innerHeight * .92 - r.top) / (innerHeight * .92 + r.height * .30)); if (y1 >= 0 && Math.abs(scrollY - y1) < 2) return; y1 = scrollY; if (r.bottom > 0 && r.top < innerHeight) { H.to = lerp(2, 33, k); H.on = true; if (c._o.hand !== H) go(); } }; addEventListener('scroll', () => { if (near1 && !q1) q1 = requestAnimationFrame(by); }, { passive: true }); new IntersectionObserver(q => { near1 = q[q.length - 1].isIntersecting; by(); }, { rootMargin: '120px 0px' }).observe(c); c.addEventListener('wheel', e => { if (Math.abs(e.deltaX) <= Math.abs(e.deltaY)) return; e.preventDefault(); H.to = clamp(H.to + e.deltaX / 46, 0, 35); if (c._o.hand !== H) go(); }, { passive: false });
-  c.addEventListener('pointerdown', e => { if (e.pointerType !== 'touch') return; H.down = true; x0 = e.clientX; p0 = H.to = clamp(H.p ?? 18, 0, 35); H.on = true; clearTimeout(back); if (c._o.hand !== H) go(); }); for (const n of ['pointerup', 'pointercancel']) c.addEventListener(n, () => { if (!H.down) return; H.down = false; });
-  const link = c.closest('a'), href = link && link.getAttribute('href'); if (link) c.addEventListener('click', e => { const r = c.getBoundingClientRect(), j = H.MT ? V.cardAt(H, (e.clientX - r.left) / r.width * P.w, (e.clientY - r.top) / r.height * P.h) : -1; link.setAttribute('href', j < 0 ? href : href + '-' + j); });
-  const along = () => { requestAnimationFrame(along); if (!c._vis || H.p === undefined || !phone.matches) { if (dx && !phone.matches) { dx = 0; c.style.transform = ''; } return; } const w = c.clientWidth, box = c.parentElement.clientWidth, q = clamp(H.p, 0, 35) / 35 * 2 - 1, x = w / 2 + Math.sin(q * 22 * V.RAD) * 1400 * 1.09 / P.w * w, side = 12, to1 = clamp(box / 2 - x - c.offsetLeft, box - w - c.offsetLeft - side, side - c.offsetLeft); dx = dx ? lerp(dx, to1, .12) : to1; c.style.transform = `translateX(${dx.toFixed(1)}px)`; }; if (matchMedia('(max-width:900px)').matches) along(); };
+    /* ==== the postcards of the identity: the card under the hand opens. On a phone the finger leafs through them, and the fan moves along so that the open card is always seen whole ==== */
+    const fan = (V.fanScene = c => {
+      if (!c || c._fan) return;
+      c._fan = true;
+      const P = V.pieces.cards36,
+        H = { on: true, to: 6 },
+        go = () => {
+          c._o = { ...c._o, hand: H };
+        };
+      go();
+      setTimeout(go, 1200);
+      const at = e => {
+        if (!V.fanAt) return H.to || 18;
+        const r = c.getBoundingClientRect();
+        return clamp(V.fanAt(((e.clientX - r.left) / r.width) * P.w, ((e.clientY - r.top) / r.height) * P.h), 0, 35);
+      };
+      let back = 0,
+        x0 = 0,
+        p0 = 0,
+        dx = 0;
+      c.addEventListener('pointermove', e => {
+        if (e.pointerType === 'touch') {
+          if (!H.down) return;
+          H.to = clamp(p0 - ((e.clientX - x0) / innerWidth) * 30, 0, 35);
+        } else H.to = at(e);
+        H.on = true;
+        if (H.am1 !== undefined) H.am1 = 1;
+        clearTimeout(back);
+        if (c._o.hand !== H) go();
+      }); /* the page itself leafs through them while it goes by, and two fingers on the pad do it sideways. Without a hand they lie still */
+      let y1 = -1,
+        near1 = false,
+        q1 = 0;
+      const by = () => {
+        q1 = 0;
+        if (H.down || !near1) return;
+        const r = c.getBoundingClientRect(),
+          k = clamp((innerHeight * 0.92 - r.top) / (innerHeight * 0.92 + r.height * 0.3));
+        if (y1 >= 0 && Math.abs(scrollY - y1) < 2) return;
+        y1 = scrollY;
+        if (r.bottom > 0 && r.top < innerHeight) {
+          H.to = lerp(2, 33, k);
+          H.on = true;
+          if (c._o.hand !== H) go();
+        }
+      };
+      addEventListener(
+        'scroll',
+        () => {
+          if (near1 && !q1) q1 = requestAnimationFrame(by);
+        },
+        { passive: true }
+      );
+      new IntersectionObserver(
+        q => {
+          near1 = q[q.length - 1].isIntersecting;
+          by();
+        },
+        { rootMargin: '120px 0px' }
+      ).observe(c);
+      c.addEventListener(
+        'wheel',
+        e => {
+          if (Math.abs(e.deltaX) <= Math.abs(e.deltaY)) return;
+          e.preventDefault();
+          H.to = clamp(H.to + e.deltaX / 46, 0, 35);
+          if (c._o.hand !== H) go();
+        },
+        { passive: false }
+      );
+      c.addEventListener('pointerdown', e => {
+        if (e.pointerType !== 'touch') return;
+        H.down = true;
+        x0 = e.clientX;
+        p0 = H.to = clamp(H.p ?? 18, 0, 35);
+        H.on = true;
+        clearTimeout(back);
+        if (c._o.hand !== H) go();
+      });
+      for (const n of ['pointerup', 'pointercancel'])
+        c.addEventListener(n, () => {
+          if (!H.down) return;
+          H.down = false;
+        });
+      const link = c.closest('a'),
+        href = link && link.getAttribute('href');
+      if (link)
+        c.addEventListener('click', e => {
+          const r = c.getBoundingClientRect(),
+            j = H.MT ? V.cardAt(H, ((e.clientX - r.left) / r.width) * P.w, ((e.clientY - r.top) / r.height) * P.h) : -1;
+          link.setAttribute('href', j < 0 ? href : href + '-' + j);
+        });
+      const along = () => {
+        requestAnimationFrame(along);
+        if (!c._vis || H.p === undefined || !phone.matches) {
+          if (dx && !phone.matches) {
+            dx = 0;
+            c.style.transform = '';
+          }
+          return;
+        }
+        const w = c.clientWidth,
+          box = c.parentElement.clientWidth,
+          q = (clamp(H.p, 0, 35) / 35) * 2 - 1,
+          x = w / 2 + ((Math.sin(q * 22 * V.RAD) * 1400 * 1.09) / P.w) * w,
+          side = 12,
+          to1 = clamp(box / 2 - x - c.offsetLeft, box - w - c.offsetLeft - side, side - c.offsetLeft);
+        dx = dx ? lerp(dx, to1, 0.12) : to1;
+        c.style.transform = `translateX(${dx.toFixed(1)}px)`;
+      };
+      if (matchMedia('(max-width:900px)').matches) along();
+    });
 
-/* ==== out of the dark foot of a photograph comes the white of the page: dark purple, purple, the two pale ones ==== */
-const PASS = { r: V.ramp([[0, '#000000'], [.20, '#17142a'], [.40, '#333048'], [.60, '#8e7ffd'], [.78, '#e4e2f6'], [.90, '#ffe9e1'], [1, '#ffffff']]), q: 220, f: t => LP.horizon(t, { y: .90, r: 5.2, up: .76 }) };
-V.piece('site.soft', { fluid: true, w: 1452, h: 760, dur: 3600, live: true, still: 0, draw(s, t) { const W = s.w, H = s.h; V.glows(s, [{ box: [0, 0, W, H], see: [0, 0, W, H], l: PASS, t: calm ? 0 : t * .6 }], { foot: [H * .92, H, 'white'] }); if (V.onto) V.onto._fps = calm ? .2 : 10; } });
+    /* ==== out of the dark foot of a photograph comes the white of the page: dark purple, purple, the two pale ones ==== */
+    const PASS = {
+      r: V.ramp([
+        [0, '#000000'],
+        [0.2, '#17142a'],
+        [0.4, '#333048'],
+        [0.6, '#8e7ffd'],
+        [0.78, '#e4e2f6'],
+        [0.9, '#ffe9e1'],
+        [1, '#ffffff']
+      ]),
+      q: 220,
+      f: t => LP.horizon(t, { y: 0.9, r: 5.2, up: 0.76 })
+    };
+    V.piece('site.soft', {
+      fluid: true,
+      w: 1452,
+      h: 760,
+      dur: 3600,
+      live: true,
+      still: 0,
+      draw(s, t) {
+        const W = s.w,
+          H = s.h;
+        V.glows(s, [{ box: [0, 0, W, H], see: [0, 0, W, H], l: PASS, t: calm ? 0 : t * 0.6 }], {
+          foot: [H * 0.92, H, 'white']
+        });
+        if (V.onto) V.onto._fps = calm ? 0.2 : 10;
+      }
+    });
 
-/* ==== photographs one after another: the page leafs through them while it is scrolled, a name one points at comes at once ==== */
-V.leafScene = (sec, R) => { if (!sec || !R.length) return; const hold = $('.hold', sec), ph = $('.ph', sec), ul = $('.names3', sec), sa = $('.sa', sec), foot = $('.foot', sec), veil = $('.veil', sec), n = R.length, first = foot ? 1.5 : .15, im = (q, k) => `${X.HERE}img/${q}${k}.webp`, from = r => `srcset="${im(r.pic, '-soft-800')} 800w,${im(r.pic, '-soft')} 1600w" src="${im(r.pic, '-soft')}"`; sec.style.setProperty('--n', n); sec.style.setProperty('--first', foot ? 1 : 0);
-  ph.innerHTML = R.map((r, i) => `<img ${i ? from(r).replace('srcset', 'data-set').replace(' src=', ' data-src=') : from(r)} sizes="100vw" alt="${esc(r.alt || '')}" decoding="async">`).join(''); ul.innerHTML = R.map(r => `<li><a href="${r.href}"><b>${r.name}</b></a></li>`).join(''); sa.innerHTML = R.map(r => `<div><b class="nm">${r.name}</b><p class="ld">${r.lead}</p>${r.more || ''}</div>`).join('');
-  const A = $$('li', ul), P = [...ph.children], G = [...sa.children], st = { at: 0, to: 0, hand: -1, a: -1, last: 0, on: -1, raf: 0 }, load = () => P.forEach(e => { if (e.dataset.src) { e.srcset = e.dataset.set; e.src = e.dataset.src; delete e.dataset.src; } });
-  const paint = () => { st.raf = 0; const q = now(), dt = Math.min(.05, q - st.last), goal = st.hand >= 0 ? st.hand : st.to; st.last = q; st.at += (goal - st.at) * (calm ? 1 : 1 - Math.exp(-dt * 9)); if (Math.abs(goal - st.at) < .003) st.at = goal; const i = Math.min(n - 1, Math.floor(st.at)), f = st.at - i; P.forEach((e, k) => { const o = k === i ? 1 : k === i + 1 ? f : 0; if (e._o === o) return; e._o = o; e.style.opacity = o.toFixed(3); e.style.visibility = o > .002 ? 'visible' : 'hidden'; }); const on = Math.round(st.at); if (on !== st.on) { st.on = on; A.forEach((e, k) => e.classList.toggle('on', k === on)); G.forEach((e, k) => e.classList.toggle('on', k === on)); } if (st.at !== goal) st.raf = requestAnimationFrame(paint); };
-  const go = () => { if (!st.raf) { st.last = now() - .016; st.raf = requestAnimationFrame(paint); } }, range = () => sec.offsetHeight - hold.clientHeight;
-  SC.pin({ el: sec, hold, f: p => { load(); const u = p * (n + first) - first, i = Math.max(0, Math.min(n - 1, Math.floor(u))); st.to = Math.min(n - 1, i + io(clamp((u - i - .56) / .44))); go(); const a = foot ? io(clamp((p * (n + first) - .10) / 1.05)) : 1; if (a !== st.a) { st.a = a; veil.style.opacity = a.toFixed(3); for (const e of [ul, sa]) { e.style.opacity = clamp((a - .35) / .65).toFixed(3); e.style.visibility = a > .36 ? 'visible' : 'hidden'; e.style.transform = `translateY(${((1 - a) * 34).toFixed(1)}px)`; } if (foot) { foot.style.opacity = clamp(1 - a * 1.9).toFixed(3); foot.style.visibility = a < .52 ? 'visible' : 'hidden'; foot.style.transform = `translateY(${(-a * 60).toFixed(1)}px)`; } } } });
-  A.forEach((e, k) => { e.addEventListener('pointerenter', q => { if (q.pointerType === 'mouse' && !V.rolls()) { st.hand = k; go(); } }); e.addEventListener('focusin', () => { if ($('a', e).matches(':focus-visible')) scrollTo({ top: sec.offsetTop + range() * (k + .25 + first) / (n + first), behavior: 'instant' }); }); }); ul.addEventListener('pointerleave', () => { st.hand = -1; go(); }); if (document.readyState === 'complete') load(); else addEventListener('load', () => setTimeout(load, 300)); paint(); };
+    /* ==== photographs one after another: the page leafs through them while it is scrolled, a name one points at comes at once ==== */
+    V.leafScene = (sec, R) => {
+      if (!sec || !R.length) return;
+      const hold = $('.hold', sec),
+        ph = $('.ph', sec),
+        ul = $('.names3', sec),
+        sa = $('.sa', sec),
+        foot = $('.foot', sec),
+        veil = $('.veil', sec),
+        n = R.length,
+        first = foot ? 1.5 : 0.15,
+        im = (q, k) => `${X.HERE}img/${q}${k}.webp`,
+        from = r => `srcset="${im(r.pic, '-soft-800')} 800w,${im(r.pic, '-soft')} 1600w" src="${im(r.pic, '-soft')}"`;
+      sec.style.setProperty('--n', n);
+      sec.style.setProperty('--first', foot ? 1 : 0);
+      ph.innerHTML = R.map(
+        (r, i) =>
+          `<img ${i ? from(r).replace('srcset', 'data-set').replace(' src=', ' data-src=') : from(r)} sizes="100vw" alt="${esc(r.alt || '')}" decoding="async">`
+      ).join('');
+      ul.innerHTML = R.map(r => `<li><a href="${r.href}"><b>${r.name}</b></a></li>`).join('');
+      sa.innerHTML = R.map(
+        r => `<div><b class="nm">${r.name}</b><p class="ld">${r.lead}</p>${r.more || ''}</div>`
+      ).join('');
+      const A = $$('li', ul),
+        P = [...ph.children],
+        G = [...sa.children],
+        st = { at: 0, to: 0, hand: -1, a: -1, last: 0, on: -1, raf: 0 },
+        load = () =>
+          P.forEach(e => {
+            if (e.dataset.src) {
+              e.srcset = e.dataset.set;
+              e.src = e.dataset.src;
+              delete e.dataset.src;
+            }
+          });
+      const paint = () => {
+        st.raf = 0;
+        const q = now(),
+          dt = Math.min(0.05, q - st.last),
+          goal = st.hand >= 0 ? st.hand : st.to;
+        st.last = q;
+        st.at += (goal - st.at) * (calm ? 1 : 1 - Math.exp(-dt * 9));
+        if (Math.abs(goal - st.at) < 0.003) st.at = goal;
+        const i = Math.min(n - 1, Math.floor(st.at)),
+          f = st.at - i;
+        P.forEach((e, k) => {
+          const o = k === i ? 1 : k === i + 1 ? f : 0;
+          if (e._o === o) return;
+          e._o = o;
+          e.style.opacity = o.toFixed(3);
+          e.style.visibility = o > 0.002 ? 'visible' : 'hidden';
+        });
+        const on = Math.round(st.at);
+        if (on !== st.on) {
+          st.on = on;
+          A.forEach((e, k) => e.classList.toggle('on', k === on));
+          G.forEach((e, k) => e.classList.toggle('on', k === on));
+        }
+        if (st.at !== goal) st.raf = requestAnimationFrame(paint);
+      };
+      const go = () => {
+          if (!st.raf) {
+            st.last = now() - 0.016;
+            st.raf = requestAnimationFrame(paint);
+          }
+        },
+        range = () => sec.offsetHeight - hold.clientHeight;
+      SC.pin({
+        el: sec,
+        hold,
+        f: p => {
+          load();
+          const u = p * (n + first) - first,
+            i = Math.max(0, Math.min(n - 1, Math.floor(u)));
+          st.to = Math.min(n - 1, i + io(clamp((u - i - 0.56) / 0.44)));
+          go();
+          const a = foot ? io(clamp((p * (n + first) - 0.1) / 1.05)) : 1;
+          if (a !== st.a) {
+            st.a = a;
+            veil.style.opacity = a.toFixed(3);
+            for (const e of [ul, sa]) {
+              e.style.opacity = clamp((a - 0.35) / 0.65).toFixed(3);
+              e.style.visibility = a > 0.36 ? 'visible' : 'hidden';
+              e.style.transform = `translateY(${((1 - a) * 34).toFixed(1)}px)`;
+            }
+            if (foot) {
+              foot.style.opacity = clamp(1 - a * 1.9).toFixed(3);
+              foot.style.visibility = a < 0.52 ? 'visible' : 'hidden';
+              foot.style.transform = `translateY(${(-a * 60).toFixed(1)}px)`;
+            }
+          }
+        }
+      });
+      A.forEach((e, k) => {
+        e.addEventListener('pointerenter', q => {
+          if (q.pointerType === 'mouse' && !V.rolls()) {
+            st.hand = k;
+            go();
+          }
+        });
+        e.addEventListener('focusin', () => {
+          if ($('a', e).matches(':focus-visible'))
+            scrollTo({ top: sec.offsetTop + (range() * (k + 0.25 + first)) / (n + first), behavior: 'instant' });
+        });
+      });
+      ul.addEventListener('pointerleave', () => {
+        st.hand = -1;
+        go();
+      });
+      if (document.readyState === 'complete') load();
+      else addEventListener('load', () => setTimeout(load, 300));
+      paint();
+    };
 
-/* ==== the light of the day, as the home page opens with it and every page ends with it. The nine colours always stand in the same order; for some hours is written down where each of them begins, and between two hours the colours travel. So nothing is ever mixed into grey ==== */
-const mx1 = (a, b, t) => V.mixHex(a, b, t), OR = '#ff6633', PO1 = '#ffe9e1', PP1 = '#e4e2f6', PU1 = '#8e7ffd', DP1 = '#333048', COL = [K, '#0b0915', DP1, PU1, mx1(PU1, PP1, .55), PP1, PO1, mx1(PO1, OR, .42), OR], DAWN = ['#0a0912', '#19172e', '#282547', '#5a53a0', '#a79fd6', '#c8add0', '#dc9fb0', '#e89590', '#f08a72'], AT = {
-  dawn: [0, .10, .20, .42, .62, .76, .88, .95, 1.01],
-  morn: [-1.4, -1, -.6, .18, .36, .46, .57, .74, .91],
-  day: [-1.6, -1.2, -.8, .22, .32, .40, .50, .66, .82],
-  late: [-.9, -.6, -.22, .20, .40, .51, .62, .78, .92],
-  eve: [0, .16, .34, .52, .61, .68, .80, .885, .95],
-  night: [0, .07, .22, .46, .60, .72, .90, 1.5, 2.1] }, MORNING = { dawn: 1 }, DARK = [K, '#0d0a1e', '#3c337c', PU1, mx1(PU1, PP1, .5), PP1, PO1, PO1, PO1];
-/* hour, colours, how wide the hill of light is, how high, how high the strip along the ground, how far down, how much it leans, how soon the first colours come, how much the ground fades away from the sun */
-const DAY = [[5.2, 'dawn', 1.10, .74, .46, .24, .30, .95, .24], [8, 'morn', 1.05, .84, .44, .25, .36, .95, .32], [12, 'day', 1.0, .87, .44, .28, .42, .95, .36], [14, 'day', 1.0, .88, .45, .28, .36, .95, .36], [16.2, 'day', 1.05, .97, .47, .28, .08, .95, .36], [18.2, 'late', 1.10, 1.0, .50, .28, -.16, .92, .30],
-  [20, 'eve', 1.05, .92, .47, .26, -.24, .92, .18], [21.6, 'eve', 1.0, .68, .39, .22, -.30, .98, .14], [23.4, 'eve', .95, .52, .35, .19, -.28, 1.05, .12], [26.6, 'eve', .9, .46, .34, .18, 0, 1.05, .12], [28.4, 'eve', .95, .54, .37, .20, .26, 1.0, .14], [29.2, 'dawn', 1.10, .74, .46, .24, .30, .95, .24]];
-/* over the power house the night is a night: a pale light far behind, purple round it, and black. No orange any more */
-const FOOT = [...DAY.filter(q => q[0] < 21.5), [21.5, 'eve', 1.0, .70, .40, .22, -.30, .98, .14], [22.5, 'night', 1.0, .64, .46, .40, 0, 1.05, .40], [27.9, 'night', 1.0, .64, .46, .40, 0, 1.05, .40], [28.9, 'dawn', 1.10, .74, .46, .24, .30, .95, .24], [29.2, 'dawn', 1.10, .74, .46, .24, .30, .95, .24]], nightOf = V.nightOf = h => { const q = h < 5.2 ? h + 24 : h; return V.smooth(clamp((q - 21.5) / 1)) * (1 - V.smooth(clamp((q - 27.9) / 1))); };
-const dayRamps = new Map(), dayRamp = (a, b, k) => { k = Math.round(k * 60) / 60; const key = a + b + k; let r = dayRamps.get(key); if (!r) { const d = lerp(MORNING[a] || 0, MORNING[b] || 0, k), z = lerp(a === 'night' ? 1 : 0, b === 'night' ? 1 : 0, k), of = (c, i) => { const q = d ? mx1(c, DAWN[i], d) : c; return z ? mx1(q, DARK[i], z) : q; }; r = V.ramp([...COL.map((c, i) => [lerp(AT[a][i], AT[b][i], k), of(c, i)]), [2.2, of(OR, 8)]]); dayRamps.set(key, r); } return r; };
-V.dayAt = (h, D = DAY) => { const q = h < 5.2 ? h + 24 : h; let i = 0; while (i < D.length - 2 && D[i + 1][0] <= q) i++; const A = D[i], B = D[i + 1], k = V.smooth(clamp((q - A[0]) / (B[0] - A[0]))), n = j => lerp(A[j], B[j], k); return { r: dayRamp(A[1], B[1], k), w: n(2), h: n(3), s: n(4), b: n(5), lean: n(6), c: n(7), k: n(8) }; };
-/* how far the sun has gone, from the left edge to the right one; in the night it goes back under the ground */
-V.dayX = h => { const q = h < 5.2 ? h + 24 : h; return q < 12 ? lerp(.02, .10, clamp((q - 5.2) / 6.8)) : q < 24.4 ? lerp(.10, .92, (q - 12) / 12.4) : lerp(.92, .02, V.smooth(clamp((q - 24.4) / 4.8))); };
+    /* ==== the light of the day, as the home page opens with it and every page ends with it. The nine colours always stand in the same order; for some hours is written down where each of them begins, and between two hours the colours travel. So nothing is ever mixed into grey ==== */
+    const mx1 = (a, b, t) => V.mixHex(a, b, t),
+      OR = '#ff6633',
+      PO1 = '#ffe9e1',
+      PP1 = '#e4e2f6',
+      PU1 = '#8e7ffd',
+      DP1 = '#333048',
+      COL = [K, '#0b0915', DP1, PU1, mx1(PU1, PP1, 0.55), PP1, PO1, mx1(PO1, OR, 0.42), OR],
+      DAWN = ['#0a0912', '#19172e', '#282547', '#5a53a0', '#a79fd6', '#c8add0', '#dc9fb0', '#e89590', '#f08a72'],
+      AT = {
+        dawn: [0, 0.1, 0.2, 0.42, 0.62, 0.76, 0.88, 0.95, 1.01],
+        morn: [-1.4, -1, -0.6, 0.18, 0.36, 0.46, 0.57, 0.74, 0.91],
+        day: [-1.6, -1.2, -0.8, 0.22, 0.32, 0.4, 0.5, 0.66, 0.82],
+        late: [-0.9, -0.6, -0.22, 0.2, 0.4, 0.51, 0.62, 0.78, 0.92],
+        eve: [0, 0.16, 0.34, 0.52, 0.61, 0.68, 0.8, 0.885, 0.95],
+        night: [0, 0.07, 0.22, 0.46, 0.6, 0.72, 0.9, 1.5, 2.1]
+      },
+      MORNING = { dawn: 1 },
+      DARK = [K, '#0d0a1e', '#3c337c', PU1, mx1(PU1, PP1, 0.5), PP1, PO1, PO1, PO1];
+    /* hour, colours, how wide the hill of light is, how high, how high the strip along the ground, how far down, how much it leans, how soon the first colours come, how much the ground fades away from the sun */
+    const DAY = [
+      [5.2, 'dawn', 1.1, 0.74, 0.46, 0.24, 0.3, 0.95, 0.24],
+      [8, 'morn', 1.05, 0.84, 0.44, 0.25, 0.36, 0.95, 0.32],
+      [12, 'day', 1.0, 0.87, 0.44, 0.28, 0.42, 0.95, 0.36],
+      [14, 'day', 1.0, 0.88, 0.45, 0.28, 0.36, 0.95, 0.36],
+      [16.2, 'day', 1.05, 0.97, 0.47, 0.28, 0.08, 0.95, 0.36],
+      [18.2, 'late', 1.1, 1.0, 0.5, 0.28, -0.16, 0.92, 0.3],
+      [20, 'eve', 1.05, 0.92, 0.47, 0.26, -0.24, 0.92, 0.18],
+      [21.6, 'eve', 1.0, 0.68, 0.39, 0.22, -0.3, 0.98, 0.14],
+      [23.4, 'eve', 0.95, 0.52, 0.35, 0.19, -0.28, 1.05, 0.12],
+      [26.6, 'eve', 0.9, 0.46, 0.34, 0.18, 0, 1.05, 0.12],
+      [28.4, 'eve', 0.95, 0.54, 0.37, 0.2, 0.26, 1.0, 0.14],
+      [29.2, 'dawn', 1.1, 0.74, 0.46, 0.24, 0.3, 0.95, 0.24]
+    ];
+    /* over the power house the night is a night: a pale light far behind, purple round it, and black. No orange any more */
+    const FOOT = [
+        ...DAY.filter(q => q[0] < 21.5),
+        [21.5, 'eve', 1.0, 0.7, 0.4, 0.22, -0.3, 0.98, 0.14],
+        [22.5, 'night', 1.0, 0.64, 0.46, 0.4, 0, 1.05, 0.4],
+        [27.9, 'night', 1.0, 0.64, 0.46, 0.4, 0, 1.05, 0.4],
+        [28.9, 'dawn', 1.1, 0.74, 0.46, 0.24, 0.3, 0.95, 0.24],
+        [29.2, 'dawn', 1.1, 0.74, 0.46, 0.24, 0.3, 0.95, 0.24]
+      ],
+      nightOf = (V.nightOf = h => {
+        const q = h < 5.2 ? h + 24 : h;
+        return V.smooth(clamp((q - 21.5) / 1)) * (1 - V.smooth(clamp((q - 27.9) / 1)));
+      });
+    const dayRamps = new Map(),
+      dayRamp = (a, b, k) => {
+        k = Math.round(k * 60) / 60;
+        const key = a + b + k;
+        let r = dayRamps.get(key);
+        if (!r) {
+          const d = lerp(MORNING[a] || 0, MORNING[b] || 0, k),
+            z = lerp(a === 'night' ? 1 : 0, b === 'night' ? 1 : 0, k),
+            of = (c, i) => {
+              const q = d ? mx1(c, DAWN[i], d) : c;
+              return z ? mx1(q, DARK[i], z) : q;
+            };
+          r = V.ramp([...COL.map((c, i) => [lerp(AT[a][i], AT[b][i], k), of(c, i)]), [2.2, of(OR, 8)]]);
+          dayRamps.set(key, r);
+        }
+        return r;
+      };
+    V.dayAt = (h, D = DAY) => {
+      const q = h < 5.2 ? h + 24 : h;
+      let i = 0;
+      while (i < D.length - 2 && D[i + 1][0] <= q) i++;
+      const A = D[i],
+        B = D[i + 1],
+        k = V.smooth(clamp((q - A[0]) / (B[0] - A[0]))),
+        n = j => lerp(A[j], B[j], k);
+      return { r: dayRamp(A[1], B[1], k), w: n(2), h: n(3), s: n(4), b: n(5), lean: n(6), c: n(7), k: n(8) };
+    };
+    /* how far the sun has gone, from the left edge to the right one; in the night it goes back under the ground */
+    V.dayX = h => {
+      const q = h < 5.2 ? h + 24 : h;
+      return q < 12
+        ? lerp(0.02, 0.1, clamp((q - 5.2) / 6.8))
+        : q < 24.4
+          ? lerp(0.1, 0.92, (q - 12) / 12.4)
+          : lerp(0.92, 0.02, V.smooth(clamp((q - 24.4) / 4.8)));
+    };
 
-/* ==== the end of every page: the sky of this hour, as wide as the page and higher than the window, and the power house in its light. By day the bricks are red, towards the evening the lamps go on.
+    /* ==== the end of every page: the sky of this hour, as wide as the page and higher than the window, and the power house in its light. By day the bricks are red, towards the evening the lamps go on.
    The sky curves round the place where the sun stands now. Its foot goes through the purples into the dark ground the house stands on ==== */
-const SIDE = V.LIT12[3], glowNow = V.eveNow = () => calm ? .55 : .5 - .5 * Math.cos(now() * .52), NOWH = V.nowHour = () => X.nightSky(X.sunHour());
-const HOUSE = { on: '' }, loadHouse = nk => { const k = nk ? 'night' : 'cut'; if (HOUSE.on === k) return; HOUSE.on = k; for (const n of [k, 'win', 'glow']) V.cut('power-' + n); };
-/* the house as it stands there at night: dark purple bricks, pale light in the windows. With on = 0 nobody is in it yet */
-const powerNight = (s, x, y, w, o) => { const I = ['night', 'win', 'glow'].map(n => V.cut('power-' + n)), hh = w * 1201 / 1800; if (!I.every(i => i._dec && i.naturalWidth)) return false; if (V.cold) return true; s.flush(); const W1 = Math.max(2, Math.min(1800, Math.round((o.w1 || w) * (s.px || 1)))), H1 = Math.round(W1 * 1201 / 1800), key = ['n', W1, H1, o.key].join(); if (!V.hasTray(key) && V.upload(V.onto, I.map(V.pic))) return true;
-  const c = V.tray(s, key, W1, H1, g => { const [N, B, G] = I.map(V.pic), d = document.createElement('canvas'), e = d.getContext('2d'), put = (im, c1) => { d.width = W1; d.height = H1; e.drawImage(im, 0, 0, W1, H1); e.globalCompositeOperation = 'source-in'; e.fillStyle = c1; e.fillRect(0, 0, W1, H1); }; g.globalCompositeOperation = 'copy'; g.globalAlpha = 1; g.drawImage(N, 0, 0, W1, H1); g.globalCompositeOperation = 'source-over'; if (!o.on) { put(B, '#17132b'); g.globalAlpha = .94; g.drawImage(d, 0, 0); } else { put(G, '#b9affc'); g.globalCompositeOperation = 'lighter'; g.globalAlpha = .34; g.drawImage(d, 0, 0); } d.width = d.height = 0; g.globalCompositeOperation = 'source-over'; g.globalAlpha = 1; o.veil(g, W1, H1); g.globalCompositeOperation = 'destination-in'; g.drawImage(N, 0, 0, W1, H1); g.fillStyle = o.fade(g, W1, H1); g.fillRect(0, 0, W1, H1); g.globalCompositeOperation = 'source-over'; });
-  if (o.give) return o.give(c, W1 / 1800); const a = o.a ? o.a() : 1; s.put(c, x, y, w, hh, a < 1 ? a : undefined, c._n); return true; };
-/* a list that ends exactly where the foot begins: its last line pours its light into the sky of the foot, as far as it is open */
-const POUR = new Float32Array(65 * 4), above = band => { const q = band._ab ||= { t: -9, box: null }, n = now(); if (n - q.t < 1) return q.box; q.t = n; const last = [...$('main').children].filter(e => !e.hidden && e.dataset.paper).pop(), ls = last && $$('.lines', last).pop(), a = ls && ls.getBoundingClientRect(), b = a && band.getBoundingClientRect(); q.box = a && !ls.classList.contains('lit3') && Math.abs(b.top - a.bottom) < 3 && Math.abs(a.left - b.left) < 2 && Math.abs(a.width - b.width) < 3 ? ls : null; band.classList.toggle('live', !!q.box); return q.box; };
-/* The foot is one window: the sky ends on the line on which the house stands, and right under it lie the logo and the few lines one needs. ground: where that line is, view: how high the window is */
-const groundOf = (c, W, H, end) => { const e = c._in ||= $('.in', end), k = W + 'x' + H, view = H / 1.4, y = e.offsetTop + Math.min(14, view * .014), n = now(), g = c._gr, /* how much the foot still gives way to the question that lies over it: the house is cut once, for the place it has without it */ less = g && (g.go || g.less) || X.root.classList.contains('asks') ? parseFloat(getComputedStyle(end).paddingBottom) || 0 : 0; if (!g || g.k !== k || calm || !c._vis || V.cold) return c._gr = { k, y, view, n, less, rest: y + less, go: false }; g.less = less; if (Math.abs(y + less - g.rest) > 1.5) g.rest = y + less; g.y += (y - g.y) * (1 - Math.exp(-Math.min(.05, n - g.n) * 9)); g.n = n; if (Math.abs(y - g.y) < .3) g.y = y; g.go = g.y !== y; return g; };
-/* the thirteen lamps of the house (in the measures of its picture). When somebody comes, they go on one after another; where the hand is, somebody stands with a light, and the rest of the house goes dark */
-const LAMPS = [[832, 684, 876, 952], [1012, 320, 1108, 420], [580, 600, 644, 836], [984, 704, 1016, 908], [1184, 552, 1288, 640], [720, 644, 772, 896], [608, 264, 876, 444], [1324, 652, 1404, 928], [652, 624, 708, 880], [916, 368, 952, 832], [780, 664, 824, 944], [1188, 772, 1300, 932], [984, 480, 1016, 684]], LM = { a: LAMPS.map(() => 0), t: 0, last: 0, hand: null, bits: null };
-/* each lamp as a picture of its own with a soft edge, so that none of them ends in a line */
-const bitsOf = (c, k) => { let B = LM.bits; if (!B || B.n !== c._n) B = LM.bits = { n: c._n, L: [] }; if (B.L.length > 12) return B; /* one lamp in every picture, so that no picture comes late */ const g = 96, [x0, y0, x1, y1] = LAMPS[B.L.length]; B.L.push((() => { const X0 = Math.max(0, x0 - g), Y0 = Math.max(0, y0 - g), w = x1 - x0 + 2 * g, h = y1 - y0 + 2 * g, q = document.createElement('canvas'); q.width = Math.ceil(w * k); q.height = Math.ceil(h * k); const m = q.getContext('2d'); m.drawImage(c, -X0 * k, -Y0 * k); m.globalCompositeOperation = 'destination-in'; for (const [a, b, z] of [[q.width, 0, w], [0, q.height, h]]) { const l = m.createLinearGradient(0, 0, a, b); for (let i = 0; i <= 5; i++) { const e = i / 5, v = `rgba(0,0,0,${smooth(e).toFixed(3)})`; l.addColorStop(e * g / z, v); l.addColorStop(1 - e * g / z, v); } m.fillStyle = l; m.fillRect(0, 0, q.width, q.height); } return { q, X0, Y0, w, h }; })()); return B; };
-V.piece('site.eve', { fluid: true, w: 1452, h: 1100, dur: 3600, live: true, still: 0, draw(s, t) { const W = s.w, H = s.h, c = V.onto, band = c && c.closest && c.closest('.band'); if (!band) return s.ground(K); const low = V.lowEdge ? above(band) : null, pour = low ? V.lowEdge(low, POUR) : null, lit = !!pour && pour.k > 0, G = groundOf(c, W, H, band.parentNode), h = G.y / .975, small = W < 720, dark = band.classList.contains('dark'), hr = NOWH(), as = W / h, tt = calm ? 0 : t, n = now();
-  const HL = X.sunHour(), nk = nightOf(HL), D = V.dayAt(HL, FOOT), up = lerp(small ? .76 : .80, small ? .68 : .665, nk), wd = clamp(as / 1.92, .42, 1), x0 = lerp(V.dayX(HL), small ? .22 : .17, nk), L = { r: D.r, q: 240, f: q => LP.hill({ x: x0 + (calm ? 0 : .012 * Math.sin(q * .29)), y: up, w: D.w * wd, h: D.h * up / .86 * (1 + (calm ? 0 : .025 * Math.sin(q * .41))), s: D.s * up / .92, o: nk > 0 ? [nk, (small ? 1.02 : 2.05) * Math.max(.9, wd), (small ? .34 : .385) * up / .66, .33 * up / .66, small ? 1.18 : 1.10] : null, b: .52, lean: D.lean + (calm ? 0 : .03 * Math.sin(q * .25)), a: 1.7, c: D.c, k: D.k * .5 }) };
-  const d0 = c._d0 ||= $('.day0', band); if (d0) { const f = L.f(0), pp = V.oneInk([.1, .5, .9].map(u => V.sample(L.r, clamp(f(u, .16, as))))) === K ? 'white' : 'black'; if (d0.dataset.paper !== pp) { d0.dataset.paper = pp; X.under(); } }
-  V.glows(s, [{ box: [0, 0, W, h], see: [0, 0, W, H], l: L, t: tt }], { top: [0, h * (dark ? .30 : .26), dark ? 'black' : 'white', lit ? POUR : null], foot: [h * .865, G.y + (small ? 12 : W * .024), 'black'], bow: W * .012 });
-  if (low) { low._poured = c; const t0 = c._top0 ||= $('.top0', band), tp = lit && pour.k > .5 ? pour.lum > .62 ? 'white' : 'black' : dark ? 'black' : 'white'; if (t0 && t0.dataset.paper !== tp) { t0.dataset.paper = tp; X.under(); } }
-  if (c._vis) loadHouse(nk > .5); const zone = G.view - (H - G.y), highOf = z => Math.min(z * .965 / .675, W * (small ? 1.34 : .70) / 1.5), hh = highOf(zone), w = hh * 1.5, w1 = G.less || G.go ? highOf(zone + G.rest - G.y) * 1.5 : w, x = small ? W - w * .93 : W - w * .965, y1 = G.y - hh * .815, HR = Math.round(hr * 5) / 5;
-  const come = () => { if (calm) return 1; c._h0 ??= c._vis ? n : n - 9; return io(clamp((n - c._h0) / .7)); }, O = { w1, veil: (g, W1, H1) => { const l = g.createLinearGradient(0, H1 * .70, 0, H1 * .835); for (let i = 0; i <= 6; i++) l.addColorStop(i / 6, `rgba(0,0,0,${io(i / 6).toFixed(3)})`); g.fillStyle = l; g.fillRect(0, 0, W1, H1); }, fade: (g, W1, H1) => { /* the low wing behind the tree would hang in the sky without its other end */ const m = g.createLinearGradient(0, H1 * .585, 0, H1 * .64); m.addColorStop(0, '#000'); m.addColorStop(1, 'rgba(0,0,0,0)'); g.globalCompositeOperation = 'destination-out'; g.fillStyle = m; g.fillRect(0, 0, W1 * .1465, H1 * .65); g.globalCompositeOperation = 'destination-in'; const l = g.createLinearGradient(0, 0, W1 * .27, 0); for (let i = 0; i <= 6; i++) l.addColorStop(i / 6, `rgba(0,0,0,${io(i / 6).toFixed(3)})`); return l; } }, kind = small ? 1 : 0;
-  /* the house in the light of the hour, first with dark windows, then its lamps */
-  const night = V.lamps(HR) > .02, dt = Math.min(.05, Math.max(0, n - LM.last)); LM.last = n; const house = (q, z = s) => nk > .5 ? powerNight(z, x, y1, w, { ...O, ...q }) : V.power(z, HR, x, y1, w, { ...O, ...q }); house({ key: 'foot' + kind, on: 0, a: come }); let move = false; const lamps1 = give => house({ key: 'lit' + kind, on: 1, give });
-  /* the house with light in it is made ready before one sees it, in a moment of its own and without drawing the sky again */ if (!c._vis && !V.cold && !calm && !c._pre && !c._upq && [nk > .5 ? 'night' : 'cut', 'win', 'glow'].every(n => V.cut('power-' + n)._dec)) c._pre = requestAnimationFrame(() => { if (!c.isConnected || c._vis || c.width < 2) return; const was = V.onto; V.onto = null; try { house({ key: 'lit' + kind, on: 1, give: () => true }, { px: s.px, mode: 'cv', k: s.k, done: true, flush() {} }); } finally { V.onto = was; } });
-  if (c._vis && !V.cold) { const r = c.getBoundingClientRect(), seen1 = r.top + G.y < innerHeight * 1.12; if (!LM.t && seen1) LM.t = n; if (LM.t && r.bottom < -200) LM.t = 0; const u = LM.t ? n - LM.t : 0, P = LM.hand; LM.a = LM.a.map((a, i) => { const [x0, y0, x2, y2] = LAMPS[i], g = P ? Math.exp(-(((P[0] - x) / w * 1800 - (x0 + x2) / 2) ** 2 + (Math.max(0, Math.abs((P[1] - y1) / hh * 1201 - (y0 + y2) / 2) - (y2 - y0) * .4)) ** 2) / 26000) : night && LM.t && u > .35 + i * .13 ? 1 : 0, v = calm ? (night ? 1 : 0) : a + (g - a) * (1 - Math.exp(-dt * (g > a ? 9 : 5))); if (Math.abs(g - v) > .004) { move = true; return v; } return g; }); if (night && LM.t && u < 2.4) move = true;
-    if (LM.a.some(a => a > 0) || !(LM.bits && LM.bits.L.length > 12)) lamps1((q, k) => { const all1 = LM.a.every(a => a >= 1), B = bitsOf(q, k); if (B.L.length < 13) { move = true; return true; } const m = LM.a.reduce((a, b) => a + b, 0) / 13; s.raw([0, 0, W, H], g => { g.save(); const z = hh / 1201; if (all1) g.drawImage(q, x, y1, w, hh); else { g.globalAlpha = m * m; if (m > .02) g.drawImage(q, x, y1, w, hh); B.L.forEach((b, i) => { const a = LM.a[i]; if (a < .01) return; g.globalAlpha = a; g.drawImage(b.q, x + b.X0 * z, y1 + b.Y0 * z, b.w * z, b.h * z); }); } g.restore(); }); s.flush(); return true; }); }
-  LM.box = [x, y1, w, hh]; c._fps = calm ? .2 : move || G.go || pour && pour.moving || n - (c._h0 ?? -9) < .8 ? 60 : 14; } });
+    const SIDE = V.LIT12[3],
+      glowNow = (V.eveNow = () => (calm ? 0.55 : 0.5 - 0.5 * Math.cos(now() * 0.52))),
+      NOWH = (V.nowHour = () => X.nightSky(X.sunHour()));
+    const HOUSE = { on: '' },
+      loadHouse = nk => {
+        const k = nk ? 'night' : 'cut';
+        if (HOUSE.on === k) return;
+        HOUSE.on = k;
+        for (const n of [k, 'win', 'glow']) V.cut('power-' + n);
+      };
+    /* the house as it stands there at night: dark purple bricks, pale light in the windows. With on = 0 nobody is in it yet */
+    const powerNight = (s, x, y, w, o) => {
+      const I = ['night', 'win', 'glow'].map(n => V.cut('power-' + n)),
+        hh = (w * 1201) / 1800;
+      if (!I.every(i => i._dec && i.naturalWidth)) return false;
+      if (V.cold) return true;
+      s.flush();
+      const W1 = Math.max(2, Math.min(1800, Math.round((o.w1 || w) * (s.px || 1)))),
+        H1 = Math.round((W1 * 1201) / 1800),
+        key = ['n', W1, H1, o.key].join();
+      if (!V.hasTray(key) && V.upload(V.onto, I.map(V.pic))) return true;
+      const c = V.tray(s, key, W1, H1, g => {
+        const [N, B, G] = I.map(V.pic),
+          d = document.createElement('canvas'),
+          e = d.getContext('2d'),
+          put = (im, c1) => {
+            d.width = W1;
+            d.height = H1;
+            e.drawImage(im, 0, 0, W1, H1);
+            e.globalCompositeOperation = 'source-in';
+            e.fillStyle = c1;
+            e.fillRect(0, 0, W1, H1);
+          };
+        g.globalCompositeOperation = 'copy';
+        g.globalAlpha = 1;
+        g.drawImage(N, 0, 0, W1, H1);
+        g.globalCompositeOperation = 'source-over';
+        if (!o.on) {
+          put(B, '#17132b');
+          g.globalAlpha = 0.94;
+          g.drawImage(d, 0, 0);
+        } else {
+          put(G, '#b9affc');
+          g.globalCompositeOperation = 'lighter';
+          g.globalAlpha = 0.34;
+          g.drawImage(d, 0, 0);
+        }
+        d.width = d.height = 0;
+        g.globalCompositeOperation = 'source-over';
+        g.globalAlpha = 1;
+        o.veil(g, W1, H1);
+        g.globalCompositeOperation = 'destination-in';
+        g.drawImage(N, 0, 0, W1, H1);
+        g.fillStyle = o.fade(g, W1, H1);
+        g.fillRect(0, 0, W1, H1);
+        g.globalCompositeOperation = 'source-over';
+      });
+      if (o.give) return o.give(c, W1 / 1800);
+      const a = o.a ? o.a() : 1;
+      s.put(c, x, y, w, hh, a < 1 ? a : undefined, c._n);
+      return true;
+    };
+    /* a list that ends exactly where the foot begins: its last line pours its light into the sky of the foot, as far as it is open */
+    const POUR = new Float32Array(65 * 4),
+      above = band => {
+        const q = (band._ab ||= { t: -9, box: null }),
+          n = now();
+        if (n - q.t < 1) return q.box;
+        q.t = n;
+        const last = [...$('main').children].filter(e => !e.hidden && e.dataset.paper).pop(),
+          ls = last && $$('.lines', last).pop(),
+          a = ls && ls.getBoundingClientRect(),
+          b = a && band.getBoundingClientRect();
+        q.box =
+          a &&
+          !ls.classList.contains('lit3') &&
+          Math.abs(b.top - a.bottom) < 3 &&
+          Math.abs(a.left - b.left) < 2 &&
+          Math.abs(a.width - b.width) < 3
+            ? ls
+            : null;
+        band.classList.toggle('live', !!q.box);
+        return q.box;
+      };
+    /* The foot is one window: the sky ends on the line on which the house stands, and right under it lie the logo and the few lines one needs. ground: where that line is, view: how high the window is */
+    const groundOf = (c, W, H, end) => {
+      const e = (c._in ||= $('.in', end)),
+        k = W + 'x' + H,
+        view = H / 1.4,
+        y = e.offsetTop + Math.min(14, view * 0.014),
+        n = now(),
+        g = c._gr,
+        /* how much the foot still gives way to the question that lies over it: the house is cut once, for the place it has without it */ less =
+          (g && (g.go || g.less)) || X.root.classList.contains('asks')
+            ? parseFloat(getComputedStyle(end).paddingBottom) || 0
+            : 0;
+      if (!g || g.k !== k || calm || !c._vis || V.cold)
+        return (c._gr = { k, y, view, n, less, rest: y + less, go: false });
+      g.less = less;
+      if (Math.abs(y + less - g.rest) > 1.5) g.rest = y + less;
+      g.y += (y - g.y) * (1 - Math.exp(-Math.min(0.05, n - g.n) * 9));
+      g.n = n;
+      if (Math.abs(y - g.y) < 0.3) g.y = y;
+      g.go = g.y !== y;
+      return g;
+    };
+    /* the thirteen lamps of the house (in the measures of its picture). When somebody comes, they go on one after another; where the hand is, somebody stands with a light, and the rest of the house goes dark */
+    const LAMPS = [
+        [832, 684, 876, 952],
+        [1012, 320, 1108, 420],
+        [580, 600, 644, 836],
+        [984, 704, 1016, 908],
+        [1184, 552, 1288, 640],
+        [720, 644, 772, 896],
+        [608, 264, 876, 444],
+        [1324, 652, 1404, 928],
+        [652, 624, 708, 880],
+        [916, 368, 952, 832],
+        [780, 664, 824, 944],
+        [1188, 772, 1300, 932],
+        [984, 480, 1016, 684]
+      ],
+      LM = { a: LAMPS.map(() => 0), t: 0, last: 0, hand: null, bits: null };
+    /* each lamp as a picture of its own with a soft edge, so that none of them ends in a line */
+    const bitsOf = (c, k) => {
+      let B = LM.bits;
+      if (!B || B.n !== c._n) B = LM.bits = { n: c._n, L: [] };
+      if (B.L.length > 12) return B;
+      /* one lamp in every picture, so that no picture comes late */ const g = 96,
+        [x0, y0, x1, y1] = LAMPS[B.L.length];
+      B.L.push(
+        (() => {
+          const X0 = Math.max(0, x0 - g),
+            Y0 = Math.max(0, y0 - g),
+            w = x1 - x0 + 2 * g,
+            h = y1 - y0 + 2 * g,
+            q = document.createElement('canvas');
+          q.width = Math.ceil(w * k);
+          q.height = Math.ceil(h * k);
+          const m = q.getContext('2d');
+          m.drawImage(c, -X0 * k, -Y0 * k);
+          m.globalCompositeOperation = 'destination-in';
+          for (const [a, b, z] of [
+            [q.width, 0, w],
+            [0, q.height, h]
+          ]) {
+            const l = m.createLinearGradient(0, 0, a, b);
+            for (let i = 0; i <= 5; i++) {
+              const e = i / 5,
+                v = `rgba(0,0,0,${smooth(e).toFixed(3)})`;
+              l.addColorStop((e * g) / z, v);
+              l.addColorStop(1 - (e * g) / z, v);
+            }
+            m.fillStyle = l;
+            m.fillRect(0, 0, q.width, q.height);
+          }
+          return { q, X0, Y0, w, h };
+        })()
+      );
+      return B;
+    };
+    V.piece('site.eve', {
+      fluid: true,
+      w: 1452,
+      h: 1100,
+      dur: 3600,
+      live: true,
+      still: 0,
+      draw(s, t) {
+        const W = s.w,
+          H = s.h,
+          c = V.onto,
+          band = c && c.closest && c.closest('.band');
+        if (!band) return s.ground(K);
+        const low = V.lowEdge ? above(band) : null,
+          pour = low ? V.lowEdge(low, POUR) : null,
+          lit = !!pour && pour.k > 0,
+          G = groundOf(c, W, H, band.parentNode),
+          h = G.y / 0.975,
+          small = W < 720,
+          dark = band.classList.contains('dark'),
+          hr = NOWH(),
+          as = W / h,
+          tt = calm ? 0 : t,
+          n = now();
+        const HL = X.sunHour(),
+          nk = nightOf(HL),
+          D = V.dayAt(HL, FOOT),
+          up = lerp(small ? 0.76 : 0.8, small ? 0.68 : 0.665, nk),
+          wd = clamp(as / 1.92, 0.42, 1),
+          x0 = lerp(V.dayX(HL), small ? 0.22 : 0.17, nk),
+          L = {
+            r: D.r,
+            q: 240,
+            f: q =>
+              LP.hill({
+                x: x0 + (calm ? 0 : 0.012 * Math.sin(q * 0.29)),
+                y: up,
+                w: D.w * wd,
+                h: ((D.h * up) / 0.86) * (1 + (calm ? 0 : 0.025 * Math.sin(q * 0.41))),
+                s: (D.s * up) / 0.92,
+                o:
+                  nk > 0
+                    ? [
+                        nk,
+                        (small ? 1.02 : 2.05) * Math.max(0.9, wd),
+                        ((small ? 0.34 : 0.385) * up) / 0.66,
+                        (0.33 * up) / 0.66,
+                        small ? 1.18 : 1.1
+                      ]
+                    : null,
+                b: 0.52,
+                lean: D.lean + (calm ? 0 : 0.03 * Math.sin(q * 0.25)),
+                a: 1.7,
+                c: D.c,
+                k: D.k * 0.5
+              })
+          };
+        const d0 = (c._d0 ||= $('.day0', band));
+        if (d0) {
+          const f = L.f(0),
+            pp = V.oneInk([0.1, 0.5, 0.9].map(u => V.sample(L.r, clamp(f(u, 0.16, as))))) === K ? 'white' : 'black';
+          if (d0.dataset.paper !== pp) {
+            d0.dataset.paper = pp;
+            X.under();
+          }
+        }
+        V.glows(s, [{ box: [0, 0, W, h], see: [0, 0, W, H], l: L, t: tt }], {
+          top: [0, h * (dark ? 0.3 : 0.26), dark ? 'black' : 'white', lit ? POUR : null],
+          foot: [h * 0.865, G.y + (small ? 12 : W * 0.024), 'black'],
+          bow: W * 0.012
+        });
+        if (low) {
+          low._poured = c;
+          const t0 = (c._top0 ||= $('.top0', band)),
+            tp = lit && pour.k > 0.5 ? (pour.lum > 0.62 ? 'white' : 'black') : dark ? 'black' : 'white';
+          if (t0 && t0.dataset.paper !== tp) {
+            t0.dataset.paper = tp;
+            X.under();
+          }
+        }
+        if (c._vis) loadHouse(nk > 0.5);
+        const zone = G.view - (H - G.y),
+          highOf = z => Math.min((z * 0.965) / 0.675, (W * (small ? 1.34 : 0.7)) / 1.5),
+          hh = highOf(zone),
+          w = hh * 1.5,
+          w1 = G.less || G.go ? highOf(zone + G.rest - G.y) * 1.5 : w,
+          x = small ? W - w * 0.93 : W - w * 0.965,
+          y1 = G.y - hh * 0.815,
+          HR = Math.round(hr * 5) / 5;
+        const come = () => {
+            if (calm) return 1;
+            c._h0 ??= c._vis ? n : n - 9;
+            return io(clamp((n - c._h0) / 0.7));
+          },
+          O = {
+            w1,
+            veil: (g, W1, H1) => {
+              const l = g.createLinearGradient(0, H1 * 0.7, 0, H1 * 0.835);
+              for (let i = 0; i <= 6; i++) l.addColorStop(i / 6, `rgba(0,0,0,${io(i / 6).toFixed(3)})`);
+              g.fillStyle = l;
+              g.fillRect(0, 0, W1, H1);
+            },
+            fade: (g, W1, H1) => {
+              /* the low wing behind the tree would hang in the sky without its other end */ const m =
+                g.createLinearGradient(0, H1 * 0.585, 0, H1 * 0.64);
+              m.addColorStop(0, '#000');
+              m.addColorStop(1, 'rgba(0,0,0,0)');
+              g.globalCompositeOperation = 'destination-out';
+              g.fillStyle = m;
+              g.fillRect(0, 0, W1 * 0.1465, H1 * 0.65);
+              g.globalCompositeOperation = 'destination-in';
+              const l = g.createLinearGradient(0, 0, W1 * 0.27, 0);
+              for (let i = 0; i <= 6; i++) l.addColorStop(i / 6, `rgba(0,0,0,${io(i / 6).toFixed(3)})`);
+              return l;
+            }
+          },
+          kind = small ? 1 : 0;
+        /* the house in the light of the hour, first with dark windows, then its lamps */
+        const night = V.lamps(HR) > 0.02,
+          dt = Math.min(0.05, Math.max(0, n - LM.last));
+        LM.last = n;
+        const house = (q, z = s) =>
+          nk > 0.5 ? powerNight(z, x, y1, w, { ...O, ...q }) : V.power(z, HR, x, y1, w, { ...O, ...q });
+        house({ key: 'foot' + kind, on: 0, a: come });
+        let move = false;
+        const lamps1 = give => house({ key: 'lit' + kind, on: 1, give });
+        /* the house with light in it is made ready before one sees it, in a moment of its own and without drawing the sky again */ if (
+          !c._vis &&
+          !V.cold &&
+          !calm &&
+          !c._pre &&
+          !c._upq &&
+          [nk > 0.5 ? 'night' : 'cut', 'win', 'glow'].every(n => V.cut('power-' + n)._dec)
+        )
+          c._pre = requestAnimationFrame(() => {
+            if (!c.isConnected || c._vis || c.width < 2) return;
+            const was = V.onto;
+            V.onto = null;
+            try {
+              house(
+                { key: 'lit' + kind, on: 1, give: () => true },
+                { px: s.px, mode: 'cv', k: s.k, done: true, flush() {} }
+              );
+            } finally {
+              V.onto = was;
+            }
+          });
+        if (c._vis && !V.cold) {
+          const r = c.getBoundingClientRect(),
+            seen1 = r.top + G.y < innerHeight * 1.12;
+          if (!LM.t && seen1) LM.t = n;
+          if (LM.t && r.bottom < -200) LM.t = 0;
+          const u = LM.t ? n - LM.t : 0,
+            P = LM.hand;
+          LM.a = LM.a.map((a, i) => {
+            const [x0, y0, x2, y2] = LAMPS[i],
+              g = P
+                ? Math.exp(
+                    -(
+                      (((P[0] - x) / w) * 1800 - (x0 + x2) / 2) ** 2 +
+                      Math.max(0, Math.abs(((P[1] - y1) / hh) * 1201 - (y0 + y2) / 2) - (y2 - y0) * 0.4) ** 2
+                    ) / 26000
+                  )
+                : night && LM.t && u > 0.35 + i * 0.13
+                  ? 1
+                  : 0,
+              v = calm ? (night ? 1 : 0) : a + (g - a) * (1 - Math.exp(-dt * (g > a ? 9 : 5)));
+            if (Math.abs(g - v) > 0.004) {
+              move = true;
+              return v;
+            }
+            return g;
+          });
+          if (night && LM.t && u < 2.4) move = true;
+          if (LM.a.some(a => a > 0) || !(LM.bits && LM.bits.L.length > 12))
+            lamps1((q, k) => {
+              const all1 = LM.a.every(a => a >= 1),
+                B = bitsOf(q, k);
+              if (B.L.length < 13) {
+                move = true;
+                return true;
+              }
+              const m = LM.a.reduce((a, b) => a + b, 0) / 13;
+              s.raw([0, 0, W, H], g => {
+                g.save();
+                const z = hh / 1201;
+                if (all1) g.drawImage(q, x, y1, w, hh);
+                else {
+                  g.globalAlpha = m * m;
+                  if (m > 0.02) g.drawImage(q, x, y1, w, hh);
+                  B.L.forEach((b, i) => {
+                    const a = LM.a[i];
+                    if (a < 0.01) return;
+                    g.globalAlpha = a;
+                    g.drawImage(b.q, x + b.X0 * z, y1 + b.Y0 * z, b.w * z, b.h * z);
+                  });
+                }
+                g.restore();
+              });
+              s.flush();
+              return true;
+            });
+        }
+        LM.box = [x, y1, w, hh];
+        c._fps = calm ? 0.2 : move || G.go || (pour && pour.moving) || n - (c._h0 ?? -9) < 0.8 ? 60 : 14;
+      }
+    });
 
-/* ==== the foot of every page: the logo of the identity in one line, as wide as the page. The word after the bar changes and the marks go on by one each time; in between a light runs through the whole line ==== */
-const STEP = 1.9, REST = 6.2, LT = { i: 0, t0: 0, n: 0, was: 0, g: 0, to: 0, x: .5, tx: .5, last: 0 };
-const footSay = () => two(V.SAY, V.SAYDE), seatOf = s => { const L = V.seatFor(s, footSay(), 1); return { ...L, x: 0, w: V.lineW(L.h) }; };
-const nextSay = () => { const n = footSay().length; LT.i = (LT.i + 1) % n; LT.n++; LT.t0 = now(); }, quint = x => 1 - Math.pow(1 - clamp(x), 5);
-/* the logo takes the colours of the evening above it: the same light at the same moment, never darker than violet */
-const DYE = [[0, '#8e7ffd'], [.16, '#b5abfb'], [.30, '#e4e2f6'], [.46, '#ffe9e1'], [.72, '#ff6633'], [1, '#ff6633']], hue = v => { v = clamp(v); const i = Math.max(1, DYE.findIndex(q => q[0] >= v)); return V.mixHex(DYE[i - 1][1], DYE[i][1], (v - DYE[i - 1][0]) / (DYE[i][0] - DYE[i - 1][0])); }, dye = s => { const g = SIDE.f(calm ? 0 : now() * .6), q = glowNow(); s.raw([0, 0, s.w, s.h], x => { const l = x.createLinearGradient(0, 0, s.w, 0); for (let i = 0; i <= 20; i++) l.addColorStop(i / 20, hue(g(i / 20, .5, 2.4) * (.52 + .62 * q) * (1 - .55 * LT.g) + LT.g * Math.exp(-(((i / 20 - LT.x) / .20) ** 2)))); x.save(); x.globalCompositeOperation = 'source-atop'; x.fillStyle = l; x.fillRect(0, 0, s.w, s.h); x.restore(); }); s.flush(); };
-V.piece('site.foot', { fluid: true, w: 1244, h: 170, dur: 3600, live: true, still: 0, draw(s) { const c = V.onto, L = seatOf(s), SAY = footSay(), n = now(), u = L.u, first = LT.i === 0, len = first ? REST : STEP; LT.t0 ||= n; let f = calm ? 1 : n - LT.t0; if (!calm && f > len) { nextSay(); f = 0; }
-  const e = LT.i === 0 ? REST : STEP, k = calm ? 1 : (LT.n ? quint(seg(f, .03, .95)) : 1) * (1 - in3(seg(f, e - .30, e))), step = V.tick(LT.n - 1 + (calm ? 1 : clamp(f / STEP))), run = LT.i === 0 && !calm ? seg(f, 1.5, 4.9) : 0;
-  if (run > 0 && run < 1) V.threadLight(s, L, io(run) * .5 + run * .5, W0); else { V.symbol(s, L.x + L.h / 2, L.y + L.h / 2, L.h / 2, W0, { each: j => ({ a: 1, len: LT.i === 0 ? lerp(step(j), V.LEN(j), quint(seg(f, .1, 1.3))) : step(j) }) }); const wx = L.x + 5 * u, bx = wx + V.word(s, wx, L.y + 3 * u, 2 * u, W0) + 2 * u; s.rect(bx, L.y, u * .2, L.h, W0); V.lineWords(s, bx + u * .2, L.y, u, W0, k, SAY[LT.i]); } s.flush(); const dt = Math.min(.05, n - LT.last); LT.last = n; const e1 = 1 - Math.exp(-dt * 7), hand = Math.abs(LT.to - LT.g) + Math.abs(LT.tx - LT.x) * LT.g > .004; LT.g += (LT.to - LT.g) * e1; LT.x += (LT.tx - LT.x) * e1; dye(s);
-  if (c) c._fps = calm ? 1 : hand || f < 1.4 || f > e - .4 || (run > 0 && run < 1) ? 60 : 10; } });
-const footLine = () => { const a = $('.end .name1'), c = a && $('canvas', a), band = $('.end .band'); if (c) { const L = V.seatFor({ w: 1000, h: 100 }, footSay(), 1); c.style.aspectRatio = 1000 / (L.h * 1.04); let x = 0; const on = e => { if (!calm && now() - LT.t0 > .5) nextSay(); }; a.addEventListener('pointerenter', e => { if (e.pointerType === 'mouse') on(); }); a.addEventListener('touchstart', e => { x = e.touches[0].clientX; }, { passive: true }); a.addEventListener('touchmove', e => { if (Math.abs(e.touches[0].clientX - x) > 34) { x = e.touches[0].clientX; on(); } }, { passive: true }); }
-  /* the hand on the foot: over the house somebody goes through the rooms with a light, over the logo the light goes with it */
-  if (band && c && !calm) { const end = band.parentNode, sky = $('canvas', band), leave = () => { LM.hand = null; LT.to = 0; if (sky) sky._fps = 60; }; end.addEventListener('pointermove', e => { if (e.pointerType !== 'mouse') return; const r = end.getBoundingClientRect(), b = LM.box, px = e.clientX - r.left, py = e.clientY - r.top, in1 = b && px > b[0] + b[2] * .26 && px < b[0] + b[2] * .82 && py > b[1] + b[3] * .12 && py < b[1] + b[3] * .80; if (in1 || LM.hand) { LM.hand = in1 ? [px, py] : null; sky._fps = 60; } const q = c.getBoundingClientRect(), on = e.clientY > q.top - 20 && e.clientY < q.bottom + 20; LT.to = on ? 1 : 0; if (on) { LT.tx = clamp((e.clientX - q.left) / q.width); if (LT.g < .02) LT.x = LT.tx; } if (on || LT.g > .01) c._fps = 60; }, { passive: true }); end.addEventListener('pointerleave', leave); }
-  if (band) { const last = [...$('main').children].filter(e => !e.hidden && e.dataset.paper).pop(); if (last && last.dataset.paper === 'black' && !$(':scope>.dusk', last)) band.classList.add('dark'); }
-  /* the bar at the top takes the ink that goes with the part of the sky it stands in. Which one that is, the sky of the hour says itself (site.eve) */
-  const eve = band; if (eve) eve.insertAdjacentHTML('beforeend', '<i class="top0" data-paper="white"></i><i class="day0" data-paper="white" data-bare></i><i class="night0" data-paper="black" data-bare></i>'); };
+    /* ==== the foot of every page: the logo of the identity in one line, as wide as the page. The word after the bar changes and the marks go on by one each time; in between a light runs through the whole line ==== */
+    const STEP = 1.9,
+      REST = 6.2,
+      LT = { i: 0, t0: 0, n: 0, was: 0, g: 0, to: 0, x: 0.5, tx: 0.5, last: 0 };
+    const footSay = () => two(V.SAY, V.SAYDE),
+      seatOf = s => {
+        const L = V.seatFor(s, footSay(), 1);
+        return { ...L, x: 0, w: V.lineW(L.h) };
+      };
+    const nextSay = () => {
+        const n = footSay().length;
+        LT.i = (LT.i + 1) % n;
+        LT.n++;
+        LT.t0 = now();
+      },
+      quint = x => 1 - Math.pow(1 - clamp(x), 5);
+    /* the logo takes the colours of the evening above it: the same light at the same moment, never darker than violet */
+    const DYE = [
+        [0, '#8e7ffd'],
+        [0.16, '#b5abfb'],
+        [0.3, '#e4e2f6'],
+        [0.46, '#ffe9e1'],
+        [0.72, '#ff6633'],
+        [1, '#ff6633']
+      ],
+      hue = v => {
+        v = clamp(v);
+        const i = Math.max(
+          1,
+          DYE.findIndex(q => q[0] >= v)
+        );
+        return V.mixHex(DYE[i - 1][1], DYE[i][1], (v - DYE[i - 1][0]) / (DYE[i][0] - DYE[i - 1][0]));
+      },
+      dye = s => {
+        const g = SIDE.f(calm ? 0 : now() * 0.6),
+          q = glowNow();
+        s.raw([0, 0, s.w, s.h], x => {
+          const l = x.createLinearGradient(0, 0, s.w, 0);
+          for (let i = 0; i <= 20; i++)
+            l.addColorStop(
+              i / 20,
+              hue(
+                g(i / 20, 0.5, 2.4) * (0.52 + 0.62 * q) * (1 - 0.55 * LT.g) +
+                  LT.g * Math.exp(-(((i / 20 - LT.x) / 0.2) ** 2))
+              )
+            );
+          x.save();
+          x.globalCompositeOperation = 'source-atop';
+          x.fillStyle = l;
+          x.fillRect(0, 0, s.w, s.h);
+          x.restore();
+        });
+        s.flush();
+      };
+    V.piece('site.foot', {
+      fluid: true,
+      w: 1244,
+      h: 170,
+      dur: 3600,
+      live: true,
+      still: 0,
+      draw(s) {
+        const c = V.onto,
+          L = seatOf(s),
+          SAY = footSay(),
+          n = now(),
+          u = L.u,
+          first = LT.i === 0,
+          len = first ? REST : STEP;
+        LT.t0 ||= n;
+        let f = calm ? 1 : n - LT.t0;
+        if (!calm && f > len) {
+          nextSay();
+          f = 0;
+        }
+        const e = LT.i === 0 ? REST : STEP,
+          k = calm ? 1 : (LT.n ? quint(seg(f, 0.03, 0.95)) : 1) * (1 - in3(seg(f, e - 0.3, e))),
+          step = V.tick(LT.n - 1 + (calm ? 1 : clamp(f / STEP))),
+          run = LT.i === 0 && !calm ? seg(f, 1.5, 4.9) : 0;
+        if (run > 0 && run < 1) V.threadLight(s, L, io(run) * 0.5 + run * 0.5, W0);
+        else {
+          V.symbol(s, L.x + L.h / 2, L.y + L.h / 2, L.h / 2, W0, {
+            each: j => ({ a: 1, len: LT.i === 0 ? lerp(step(j), V.LEN(j), quint(seg(f, 0.1, 1.3))) : step(j) })
+          });
+          const wx = L.x + 5 * u,
+            bx = wx + V.word(s, wx, L.y + 3 * u, 2 * u, W0) + 2 * u;
+          s.rect(bx, L.y, u * 0.2, L.h, W0);
+          V.lineWords(s, bx + u * 0.2, L.y, u, W0, k, SAY[LT.i]);
+        }
+        s.flush();
+        const dt = Math.min(0.05, n - LT.last);
+        LT.last = n;
+        const e1 = 1 - Math.exp(-dt * 7),
+          hand = Math.abs(LT.to - LT.g) + Math.abs(LT.tx - LT.x) * LT.g > 0.004;
+        LT.g += (LT.to - LT.g) * e1;
+        LT.x += (LT.tx - LT.x) * e1;
+        dye(s);
+        if (c) c._fps = calm ? 1 : hand || f < 1.4 || f > e - 0.4 || (run > 0 && run < 1) ? 60 : 10;
+      }
+    });
+    const footLine = () => {
+      const a = $('.end .name1'),
+        c = a && $('canvas', a),
+        band = $('.end .band');
+      if (c) {
+        const L = V.seatFor({ w: 1000, h: 100 }, footSay(), 1);
+        c.style.aspectRatio = 1000 / (L.h * 1.04);
+        let x = 0;
+        const on = e => {
+          if (!calm && now() - LT.t0 > 0.5) nextSay();
+        };
+        a.addEventListener('pointerenter', e => {
+          if (e.pointerType === 'mouse') on();
+        });
+        a.addEventListener(
+          'touchstart',
+          e => {
+            x = e.touches[0].clientX;
+          },
+          { passive: true }
+        );
+        a.addEventListener(
+          'touchmove',
+          e => {
+            if (Math.abs(e.touches[0].clientX - x) > 34) {
+              x = e.touches[0].clientX;
+              on();
+            }
+          },
+          { passive: true }
+        );
+      }
+      /* the hand on the foot: over the house somebody goes through the rooms with a light, over the logo the light goes with it */
+      if (band && c && !calm) {
+        const end = band.parentNode,
+          sky = $('canvas', band),
+          leave = () => {
+            LM.hand = null;
+            LT.to = 0;
+            if (sky) sky._fps = 60;
+          };
+        end.addEventListener(
+          'pointermove',
+          e => {
+            if (e.pointerType !== 'mouse') return;
+            const r = end.getBoundingClientRect(),
+              b = LM.box,
+              px = e.clientX - r.left,
+              py = e.clientY - r.top,
+              in1 =
+                b &&
+                px > b[0] + b[2] * 0.26 &&
+                px < b[0] + b[2] * 0.82 &&
+                py > b[1] + b[3] * 0.12 &&
+                py < b[1] + b[3] * 0.8;
+            if (in1 || LM.hand) {
+              LM.hand = in1 ? [px, py] : null;
+              sky._fps = 60;
+            }
+            const q = c.getBoundingClientRect(),
+              on = e.clientY > q.top - 20 && e.clientY < q.bottom + 20;
+            LT.to = on ? 1 : 0;
+            if (on) {
+              LT.tx = clamp((e.clientX - q.left) / q.width);
+              if (LT.g < 0.02) LT.x = LT.tx;
+            }
+            if (on || LT.g > 0.01) c._fps = 60;
+          },
+          { passive: true }
+        );
+        end.addEventListener('pointerleave', leave);
+      }
+      if (band) {
+        const last = [...$('main').children].filter(e => !e.hidden && e.dataset.paper).pop();
+        if (last && last.dataset.paper === 'black' && !$(':scope>.dusk', last)) band.classList.add('dark');
+      }
+      /* the bar at the top takes the ink that goes with the part of the sky it stands in. Which one that is, the sky of the hour says itself (site.eve) */
+      const eve = band;
+      if (eve)
+        eve.insertAdjacentHTML(
+          'beforeend',
+          '<i class="top0" data-paper="white"></i><i class="day0" data-paper="white" data-bare></i><i class="night0" data-paper="black" data-bare></i>'
+        );
+    };
 
-/* ==== the lines of the programme on every page: the line under the hand opens in the light of its hour ==== */
-const litRows = () => $$('ul.rows').forEach(ul => { const Q = $$('li[data-e]', ul).map(e => ({ e: F.events.find(q => q.id === e.dataset.e), day: e.dataset.day })).filter(q => q.e); if (!Q.length) return; const box = document.createElement('div'), sec = ul.closest('[data-paper]'), white = !sec || sec.dataset.paper !== 'black'; box.className = 'ls' + (white ? ' onwhite' : ''); ul.replaceWith(box); V.dayLines(box, Q, { date: true, paper: white ? W0 : K }); });
+    /* ==== the lines of the programme on every page: the line under the hand opens in the light of its hour ==== */
+    const litRows = () =>
+      $$('ul.rows').forEach(ul => {
+        const Q = $$('li[data-e]', ul)
+          .map(e => ({ e: F.events.find(q => q.id === e.dataset.e), day: e.dataset.day }))
+          .filter(q => q.e);
+        if (!Q.length) return;
+        const box = document.createElement('div'),
+          sec = ul.closest('[data-paper]'),
+          white = !sec || sec.dataset.paper !== 'black';
+        box.className = 'ls' + (white ? ' onwhite' : '');
+        ul.replaceWith(box);
+        V.dayLines(box, Q, { date: true, paper: white ? W0 : K });
+      });
 
-/* ==== the choice: only what the site needs, or visits may be counted as well. Both answers weigh the same, and it can be changed at the foot of every page. Nothing is counted before somebody says yes, so whoever simply goes on is left in peace ==== */
-const choice = () => { const st = V.desk.store, legal = $('.end .legal'), ask = () => { if ($('.choice')) return; const d = document.createElement('aside'); d.className = 'choice'; d.setAttribute('aria-label', 'Cookies'); d.innerHTML = `<p>${two('May we count visits?', 'Dürfen wir Besuche zählen?')} <a href="${V.site.HERE}${two('privacy.html', 'de/datenschutz.html')}">${two('Privacy', 'Datenschutz')}</a></p><div><button type="button" class="btn" data-c="no">${two('No', 'Nein')}</button><button type="button" class="btn" data-c="yes">${two('Yes', 'Ja')}</button></div>`; document.body.append(d); X.root.classList.add('asks'); d.addEventListener('click', e => { const b = e.target.closest('[data-c]'); if (!b) return; st.set('count', b.dataset.c); go(); }); const y0 = scrollY, go = () => { removeEventListener('scroll', by); d.classList.remove('here'); setTimeout(() => { d.remove(); X.root.classList.remove('asks'); }, 600); }, by = () => { if (Math.abs(scrollY - y0) > innerHeight * 1.1 && !d.matches(':focus-within')) go(); }; addEventListener('scroll', by, { passive: true }); requestAnimationFrame(() => requestAnimationFrame(() => d.classList.add('here'))); };
-  if (legal) { const b = document.createElement('button'); b.type = 'button'; b.textContent = 'Cookies'; b.onclick = ask; const u = $('.up9', legal); u ? u.before(b) : legal.append(b); } let had = false; try { had = !!sessionStorage.getItem('asked'); } catch (e) { } if (!had && !st.get('count', '') && !/^(tickets|shop|badge)$/.test(X.page)) { const on = () => { if (scrollY < 260) return; removeEventListener('scroll', on); setTimeout(() => { try { sessionStorage.setItem('asked', '1'); } catch (e) { } ask(); }, 500); }; addEventListener('scroll', on, { passive: true }); } };
+    /* ==== the choice: only what the site needs, or visits may be counted as well. Both answers weigh the same, and it can be changed at the foot of every page. Nothing is counted before somebody says yes, so whoever simply goes on is left in peace ==== */
+    const choice = () => {
+      const st = V.desk.store,
+        legal = $('.end .legal'),
+        ask = () => {
+          if ($('.choice')) return;
+          const d = document.createElement('aside');
+          d.className = 'choice';
+          d.setAttribute('aria-label', 'Cookies');
+          d.innerHTML = `<p>${two('May we count visits?', 'Dürfen wir Besuche zählen?')} <a href="${V.site.HERE}${two('privacy.html', 'de/datenschutz.html')}">${two('Privacy', 'Datenschutz')}</a></p><div><button type="button" class="btn" data-c="no">${two('No', 'Nein')}</button><button type="button" class="btn" data-c="yes">${two('Yes', 'Ja')}</button></div>`;
+          document.body.append(d);
+          X.root.classList.add('asks');
+          d.addEventListener('click', e => {
+            const b = e.target.closest('[data-c]');
+            if (!b) return;
+            st.set('count', b.dataset.c);
+            go();
+          });
+          const y0 = scrollY,
+            go = () => {
+              removeEventListener('scroll', by);
+              d.classList.remove('here');
+              setTimeout(() => {
+                d.remove();
+                X.root.classList.remove('asks');
+              }, 600);
+            },
+            by = () => {
+              if (Math.abs(scrollY - y0) > innerHeight * 1.1 && !d.matches(':focus-within')) go();
+            };
+          addEventListener('scroll', by, { passive: true });
+          requestAnimationFrame(() => requestAnimationFrame(() => d.classList.add('here')));
+        };
+      if (legal) {
+        const b = document.createElement('button');
+        b.type = 'button';
+        b.textContent = 'Cookies';
+        b.onclick = ask;
+        const u = $('.up9', legal);
+        u ? u.before(b) : legal.append(b);
+      }
+      let had = false;
+      try {
+        had = !!sessionStorage.getItem('asked');
+      } catch (e) {}
+      if (!had && !st.get('count', '') && !/^(tickets|shop|badge)$/.test(X.page)) {
+        const on = () => {
+          if (scrollY < 260) return;
+          removeEventListener('scroll', on);
+          setTimeout(() => {
+            try {
+              sessionStorage.setItem('asked', '1');
+            } catch (e) {}
+            ask();
+          }, 500);
+        };
+        addEventListener('scroll', on, { passive: true });
+      }
+    };
 
-const start0 = V.start; V.start = () => { footLine(); start0(); litRows(); choice(); };
-});
+    const start0 = V.start;
+    V.start = () => {
+      footLine();
+      start0();
+      litRows();
+      choice();
+    };
+  }
+);
 ;window.VACV&&VACV('241751',document.currentScript);

@@ -1,47 +1,407 @@
 /* The home page is one day of light. It opens with the light of the hour and the flight into the clock (js/opening.js), the day passes, the night comes, and the morning after it is white.
    Every light comes out of the ground of the page and goes back into it; where something changes, the next light opens from its own source over the last one (js/flow.js). */
-VAC.part('home', ({ addEventListener, setTimeout, setInterval, requestAnimationFrame, requestIdleCallback, IntersectionObserver, ResizeObserver, MutationObserver, matchMedia, LIFE }) => {
-const V = window.VAC, F = window.FESTIVAL, X = V.site, SC = V.SC, { S, clamp, lerp, seg, wrap, smooth } = V, M = V.MIX, LP = V.LAMP, K = '#000000', W0 = '#ffffff';
-const { $, $$, two, esc, T, to, now, calm, phone, mar, all, gone, today, pname, date, wday, PAGE } = X, io = X.smooth, CC = V.cap('c'), eur = n => V.eur(n), out3 = x => 1 - Math.pow(1 - clamp(x), 3), in3 = x => Math.pow(clamp(x), 3);
-const came = V.cameTo, seat = V.passOf, flat = V.flat1, NIGHT = V.NIGHT1, WHITE = V.WHITE1, front = V.front1, write = V.write1;
+VAC.part(
+  'home',
+  ({
+    addEventListener,
+    setTimeout,
+    setInterval,
+    requestAnimationFrame,
+    requestIdleCallback,
+    IntersectionObserver,
+    ResizeObserver,
+    MutationObserver,
+    matchMedia,
+    LIFE
+  }) => {
+    const V = window.VAC,
+      F = window.FESTIVAL,
+      X = V.site,
+      SC = V.SC,
+      { S, clamp, lerp, seg, wrap, smooth } = V,
+      M = V.MIX,
+      LP = V.LAMP,
+      K = '#000000',
+      W0 = '#ffffff';
+    const { $, $$, two, esc, T, to, now, calm, phone, mar, all, gone, today, pname, date, wday, PAGE } = X,
+      io = X.smooth,
+      CC = V.cap('c'),
+      eur = n => V.eur(n),
+      out3 = x => 1 - Math.pow(1 - clamp(x), 3),
+      in3 = x => Math.pow(clamp(x), 3);
+    const came = V.cameTo,
+      seat = V.passOf,
+      flat = V.flat1,
+      NIGHT = V.NIGHT1,
+      WHITE = V.WHITE1,
+      front = V.front1,
+      write = V.write1;
 
-/* ==== tickets: what one would say at that hour, written into its light, and under it the event that belongs to it ====
+    /* ==== tickets: what one would say at that hour, written into its light, and under it the event that belongs to it ====
    The next light opens from its own source and takes the word away with it. While somebody is at the ticket, nothing changes under the hand */
-const WORDOF = { 'morning-yoga': 0, 'guided-tour': 2, workshop: 4, tasting: 3, 'fashion-show': 8, 'film-night': 9, concert: 5, 'dance-evening': 10, 'closing-night': 11 };
-/* which word is black, because it stands in the bright part */
-const FROM = V.FROM1, INKW = { 2: K, 9: K }, HOLD = 5.4, OVER = 1.2;
-/* the beam of the projector is wide enough here for its whole word */
-const BEAM = { r: V.WORDS[9].l.r, f: t => LP.projector(t, { x: -.05, y: .57, a: 0, w: .62 }) };
-const Y = { L: [], at: 0, f: 0, top: 0, S: [], held: false, busy: false, seen: false, sec: null };
-const sayRow = () => { const q = Y.L[Y.at], b = $('.sold', Y.sec), a = $('.at', b), go = $('.btn', b); if (!q || !b) return; b.classList.add('sw'); clearTimeout(Y.w); const put = () => { const e = q.q && q.q.e, day = q.q && q.q.day; $('time', b).textContent = e ? e.from : ''; b.classList.toggle('all', !e); $('b', b).textContent = e ? two(e.name) : two('Choose an event, pay with your telephone, and the ticket is there.', 'Veranstaltung wählen, mit dem Handy bezahlen, und schon ist das Ticket da.'); $('p span', b).textContent = e ? `${date(day)}, ${pname(e.place)}` : ''; $('.cost', b).textContent = e ? eur(F.prices[e.id]) : ''; a.href = e ? to('event', e.id, day) : to('tickets'); go.href = e ? to('tickets', e.id, day, 'reserve') : to('tickets'); go.textContent = e ? 'Ticket' : two('Buy a ticket', 'Ticket kaufen'); if (e) go.setAttribute('aria-label', `Ticket: ${two(e.name)}, ${date(day)}, ${e.from}`); else go.removeAttribute('aria-label'); b.classList.remove('sw'); }; if (calm || Y.first === undefined) { Y.first = 1; put(); } else Y.w = setTimeout(put, 420); };
-/* the light of one word, as large as the scene. It is there before one comes, and it drifts slowly */
-V.piece('site.says', { fluid: true, w: 1452, h: 860, dur: 3600, live: true, still: 0, draw(s, t, o) { const W = s.w, H = s.h, c = V.onto, Q = seat(c, W, H), q = Y.L[Y.S[o.n || 0]?.i ?? 0]; if (!q) return s.ground(K); const small = W < 720, box = [0, Q.top * .3, W, H - Q.top * .3 - Q.foot * .62], as = box[2] / box[3], l = q.i === 9 && !small ? BEAM : SC.lampOf(q.l === undefined ? { i: q.i } : { l: q.l }, as);
-  V.glows(s, [{ box, see: [0, 0, W, H], l, t: t * .8 + 2 }], { top: [0, Q.top, 'black'], foot: [H - Q.foot, H - Q.foot * .30, 'black'], bow: small ? 0 : W * .02 }); s.flush(); if (c) c._fps = 16; } });
-/* where the word stands: between the title and the line with the event */
-const seatWord = S => { const sec = Y.sec, q = Y.L[S.i], a = $('.hd3', sec), b = $('.sold', sec), W = sec.clientWidth, H = sec.clientHeight, small = W < 720, m = mar(W), y0 = a.offsetTop + a.offsetHeight + (small ? 12 : H * .035), y1 = b.offsetTop - (small ? 26 : H * .075), iw = W - 2 * m, str = V.WORDS[q.i].w, x0 = small ? 0 : q.i === 9 ? .30 : 0, x1 = small || q.i === 9 || str.length > 10 ? 1 : .8; S.str = str; V.sheet9(S.hand, str, [m + x0 * iw, y0, (x1 - x0) * iw, y1 - y0], { c: INKW[q.i] || W0, lines: small && str.length > 8 ? 2 : 1, v: .55 }); };
-const stay = (c, v) => { if (v === !!c._hold) return; c._hold = v; if (v) c._h0 = V.clock(); else c._t0 += V.clock() - c._h0; };
-const nextWord = i => { if (Y.L.length < 2 || Y.busy) return; Y.busy = true; const A = Y.S[Y.top], N = Y.S[1 - Y.top]; Y.at = i ?? (Y.at + 1) % Y.L.length; N.i = Y.at; seatWord(N); cancelAnimationFrame(N.hand._r9); V.redraw(N.c); sayRow();
-  requestAnimationFrame(() => requestAnimationFrame(() => { stay(A.c, true); stay(N.c, true); A.e.style.zIndex = 0; N.e.style.zIndex = 1; V.pen9(N.hand, V.long9(N.str), 520); const over = () => { N.e.style.opacity = 1; A.e.style.opacity = 0; stay(N.c, false); Y.top = 1 - Y.top; Y.f = 0; Y.busy = false; }; if (calm) return over(); const g = N.e.animate([{ opacity: 0 }, { opacity: 1 }], { duration: OVER * 1000, easing: 'cubic-bezier(.45,0,.35,1)', fill: 'forwards' }); g.finished.then(() => { over(); g.cancel(); }, over); })); };
-const saysScene = sec => { if (!sec) return; Y.sec = sec; const got = new Set(), L = [{ i: 1 }]; for (const q of all) { const i = WORDOF[q.e.id] ?? (V.sayOf ? V.sayOf(q.e) : 0); if ((F.preview ? q.day < today : gone(q)) || q.e.free || !F.prices[q.e.id] || got.has(i) || got.has(q.e.id) || (WORDOF[q.e.id] === undefined && F.events.some(e => WORDOF[e.id] === i))) continue; got.add(i); got.add(q.e.id); L.push({ i, q }); } Y.L = L; sayRow();
-  const row = $('.sold', sec), c0 = $('canvas', sec), nx = c0.nextSibling; Y.S = [0, 1].map(n => { const e = document.createElement('div'), c = n ? c0.cloneNode() : c0, hand = document.createElement('canvas'); e.className = 'lay9'; e.style.cssText = `z-index:${1 - n};opacity:${1 - n}`; c.dataset.o = `{"n":${n}}`; hand.className = 'hand9'; hand.setAttribute('aria-hidden', 'true'); e.append(c, hand); sec.insertBefore(e, nx); c._hold = !!n; return { e, c, hand, i: 0 }; });
-  for (const [e, v] of [['pointerenter', true], ['pointerleave', false], ['focusin', true], ['focusout', false]]) row.addEventListener(e, () => { Y.held = v; if (!v) Y.f = Math.max(Y.f, HOLD - 1.6); }); for (const S of Y.S) S.e.addEventListener('click', () => nextWord());
-  let size0 = '', wrote = false; const lay = () => { const k = sec.clientWidth + 'x' + sec.clientHeight + '|' + row.offsetTop; if (k === size0) return; size0 = k; for (const S of Y.S) { seatWord(S); if (wrote || calm) V.pen9(S.hand, 0); } }; LIFE.after(document.fonts.ready, () => { lay(); const o = new ResizeObserver(lay); o.observe(sec); o.observe(row); });
-  new IntersectionObserver(es => { const r = es.at(-1); Y.seen = r.isIntersecting; if (Y.seen && !wrote && r.intersectionRatio > .3) { wrote = true; lay(); V.pen9(Y.S[Y.top].hand, V.long9(Y.S[Y.top].str || '')); } }, { threshold: [0, .32, .5] }).observe(sec);
-  if (!calm) setInterval(() => { if (!Y.seen || !wrote || Y.held || Y.busy || document.hidden || V.rolls()) return; Y.f += .25; if (Y.f > HOLD) nextWord(); }, 250); };
+    /* the word of an event is its number in V.WORDS: word in data/festival.js. Without one, its discipline and its hour choose */
+    /* which word is black, because it stands in the bright part */
+    const FROM = V.FROM1,
+      INKW = { 2: K, 9: K },
+      HOLD = 5.4,
+      OVER = 1.2;
+    /* the beam of the projector is wide enough here for its whole word */
+    const BEAM = { r: V.WORDS[9].l.r, f: t => LP.projector(t, { x: -0.05, y: 0.57, a: 0, w: 0.62 }) };
+    const Y = { L: [], at: 0, f: 0, top: 0, S: [], held: false, busy: false, seen: false, sec: null };
+    const sayRow = () => {
+      const q = Y.L[Y.at],
+        b = $('.sold', Y.sec),
+        a = $('.at', b),
+        go = $('.btn', b);
+      if (!q || !b) return;
+      b.classList.add('sw');
+      clearTimeout(Y.w);
+      const put = () => {
+        const e = q.q && q.q.e,
+          day = q.q && q.q.day;
+        $('time', b).textContent = e ? e.from : '';
+        b.classList.toggle('all', !e);
+        $('b', b).textContent = e
+          ? two(e.name)
+          : two(
+              'Choose an event, pay with your telephone, and the ticket is there.',
+              'Veranstaltung wählen, mit dem Handy bezahlen, und schon ist das Ticket da.'
+            );
+        $('p span', b).textContent = e ? `${date(day)}, ${pname(e.place)}` : '';
+        $('.cost', b).textContent = e ? eur(F.prices[e.id]) : '';
+        a.href = e ? to('event', e.id, day) : to('tickets');
+        go.href = e ? to('tickets', e.id, day, 'reserve') : to('tickets');
+        go.textContent = e ? 'Ticket' : two('Buy a ticket', 'Ticket kaufen');
+        if (e) go.setAttribute('aria-label', `Ticket: ${two(e.name)}, ${date(day)}, ${e.from}`);
+        else go.removeAttribute('aria-label');
+        b.classList.remove('sw');
+      };
+      if (calm || Y.first === undefined) {
+        Y.first = 1;
+        put();
+      } else Y.w = setTimeout(put, 420);
+    };
+    /* the light of one word, as large as the scene. It is there before one comes, and it drifts slowly */
+    V.piece('site.says', {
+      fluid: true,
+      w: 1452,
+      h: 860,
+      dur: 3600,
+      live: true,
+      still: 0,
+      draw(s, t, o) {
+        const W = s.w,
+          H = s.h,
+          c = V.onto,
+          Q = seat(c, W, H),
+          q = Y.L[Y.S[o.n || 0]?.i ?? 0];
+        if (!q) return s.ground(K);
+        const small = W < 720,
+          box = [0, Q.top * 0.3, W, H - Q.top * 0.3 - Q.foot * 0.62],
+          as = box[2] / box[3],
+          l = q.i === 9 && !small ? BEAM : SC.lampOf(q.l === undefined ? { i: q.i } : { l: q.l }, as);
+        V.glows(s, [{ box, see: [0, 0, W, H], l, t: t * 0.8 + 2 }], {
+          top: [0, Q.top, 'black'],
+          foot: [H - Q.foot, H - Q.foot * 0.3, 'black'],
+          bow: small ? 0 : W * 0.02
+        });
+        s.flush();
+        if (c) c._fps = 16;
+      }
+    });
+    /* where the word stands: between the title and the line with the event */
+    const seatWord = S => {
+      const sec = Y.sec,
+        q = Y.L[S.i],
+        a = $('.hd3', sec),
+        b = $('.sold', sec),
+        W = sec.clientWidth,
+        H = sec.clientHeight,
+        small = W < 720,
+        m = mar(W),
+        y0 = a.offsetTop + a.offsetHeight + (small ? 12 : H * 0.035),
+        y1 = b.offsetTop - (small ? 26 : H * 0.075),
+        iw = W - 2 * m,
+        str = V.WORDS[q.i].w,
+        x0 = small ? 0 : q.i === 9 ? 0.3 : 0,
+        x1 = small || q.i === 9 || str.length > 10 ? 1 : 0.8;
+      S.str = str;
+      V.sheet9(S.hand, str, [m + x0 * iw, y0, (x1 - x0) * iw, y1 - y0], {
+        c: INKW[q.i] || W0,
+        lines: small && str.length > 8 ? 2 : 1,
+        v: 0.55
+      });
+    };
+    const stay = (c, v) => {
+      if (v === !!c._hold) return;
+      c._hold = v;
+      if (v) c._h0 = V.clock();
+      else c._t0 += V.clock() - c._h0;
+    };
+    const nextWord = i => {
+      if (Y.L.length < 2 || Y.busy) return;
+      Y.busy = true;
+      const A = Y.S[Y.top],
+        N = Y.S[1 - Y.top];
+      Y.at = i ?? (Y.at + 1) % Y.L.length;
+      N.i = Y.at;
+      seatWord(N);
+      cancelAnimationFrame(N.hand._r9);
+      V.redraw(N.c);
+      sayRow();
+      requestAnimationFrame(() =>
+        requestAnimationFrame(() => {
+          stay(A.c, true);
+          stay(N.c, true);
+          A.e.style.zIndex = 0;
+          N.e.style.zIndex = 1;
+          V.pen9(N.hand, V.long9(N.str), 520);
+          const over = () => {
+            N.e.style.opacity = 1;
+            A.e.style.opacity = 0;
+            stay(N.c, false);
+            Y.top = 1 - Y.top;
+            Y.f = 0;
+            Y.busy = false;
+          };
+          if (calm) return over();
+          const g = N.e.animate([{ opacity: 0 }, { opacity: 1 }], {
+            duration: OVER * 1000,
+            easing: 'cubic-bezier(.45,0,.35,1)',
+            fill: 'forwards'
+          });
+          g.finished.then(() => {
+            over();
+            g.cancel();
+          }, over);
+        })
+      );
+    };
+    const saysScene = sec => {
+      if (!sec) return;
+      Y.sec = sec;
+      const got = new Set(),
+        L = [{ i: 1 }];
+      for (const q of all) {
+        const i = q.e.word ?? (V.sayOf ? V.sayOf(q.e) : 0);
+        if (
+          (F.preview ? q.day < today : gone(q)) ||
+          q.e.free ||
+          !F.prices[q.e.id] ||
+          got.has(i) ||
+          got.has(q.e.id) ||
+          (q.e.word === undefined && F.events.some(e => e.word === i))
+        )
+          continue;
+        got.add(i);
+        got.add(q.e.id);
+        L.push({ i, q });
+      }
+      Y.L = L;
+      sayRow();
+      const row = $('.sold', sec),
+        c0 = $('canvas', sec),
+        nx = c0.nextSibling;
+      Y.S = [0, 1].map(n => {
+        const e = document.createElement('div'),
+          c = n ? c0.cloneNode() : c0,
+          hand = document.createElement('canvas');
+        e.className = 'lay9';
+        e.style.cssText = `z-index:${1 - n};opacity:${1 - n}`;
+        c.dataset.o = `{"n":${n}}`;
+        hand.className = 'hand9';
+        hand.setAttribute('aria-hidden', 'true');
+        e.append(c, hand);
+        sec.insertBefore(e, nx);
+        c._hold = !!n;
+        return { e, c, hand, i: 0 };
+      });
+      for (const [e, v] of [
+        ['pointerenter', true],
+        ['pointerleave', false],
+        ['focusin', true],
+        ['focusout', false]
+      ])
+        row.addEventListener(e, () => {
+          Y.held = v;
+          if (!v) Y.f = Math.max(Y.f, HOLD - 1.6);
+        });
+      for (const S of Y.S) S.e.addEventListener('click', () => nextWord());
+      let size0 = '',
+        wrote = false;
+      const lay = () => {
+        const k = sec.clientWidth + 'x' + sec.clientHeight + '|' + row.offsetTop;
+        if (k === size0) return;
+        size0 = k;
+        for (const S of Y.S) {
+          seatWord(S);
+          if (wrote || calm) V.pen9(S.hand, 0);
+        }
+      };
+      LIFE.after(document.fonts.ready, () => {
+        lay();
+        const o = new ResizeObserver(lay);
+        o.observe(sec);
+        o.observe(row);
+      });
+      new IntersectionObserver(
+        es => {
+          const r = es.at(-1);
+          Y.seen = r.isIntersecting;
+          if (Y.seen && !wrote && r.intersectionRatio > 0.3) {
+            wrote = true;
+            lay();
+            V.pen9(Y.S[Y.top].hand, V.long9(Y.S[Y.top].str || ''));
+          }
+        },
+        { threshold: [0, 0.32, 0.5] }
+      ).observe(sec);
+      if (!calm)
+        setInterval(() => {
+          if (!Y.seen || !wrote || Y.held || Y.busy || document.hidden || V.rolls()) return;
+          Y.f += 0.25;
+          if (Y.f > HOLD) nextWord();
+        }, 250);
+    };
 
-/* ==== four ways to come, each with a quarter of the white page. The one under the hand gets its light from the edge of the window; on a phone it is the one in the middle of the screen. The light goes back before the next one comes ==== */
-const WAYS = { i: 0, k: 0, on: -1, last: 0 }, WLIT = [
-  [[.34, '#ffffff'], [.46, '#ffece5'], [.62, '#ffc4ae'], [.80, '#ff8a61'], [.94, '#ff6633'], [1, '#ff6633']],
-  [[.34, '#ffffff'], [.46, '#efedfc'], [.62, '#cdc7fb'], [.80, '#a599fd'], [.94, '#8e7ffd'], [1, '#8e7ffd']],
-  [[.34, '#ffffff'], [.46, '#efedfc'], [.60, '#cdc7fb'], [.74, '#ffe1d5'], [.88, '#ff9a75'], [1, '#ff6633']],
-  [[.34, '#ffffff'], [.46, '#ffece5'], [.60, '#ffcbb8'], [.74, '#e4e2f6'], [.88, '#a99dfd'], [1, '#8e7ffd']]].map(q => V.ramp([[0, '#ffffff']].concat(q)));
-V.piece('site.ways', { fluid: true, w: 1288, h: 760, dur: 3600, live: true, still: 0, draw(s, t) { const W = s.w, H = s.h, c = V.onto, sec = c && c.closest && c.closest('.offers'), n = now(), dt = Math.min(.05, n - WAYS.last); WAYS.last = n; s.ground('#ffffff'); if (!sec) return; const A = $$('a', sec);
-  if (!matchMedia('(hover:hover)').matches) { const m = innerHeight * .5; WAYS.on = A.findIndex(a => { const r = a.getBoundingClientRect(); return r.top <= m && r.bottom > m; }); }
-  const same = WAYS.on === WAYS.i, g = same ? 1 : 0; WAYS.k += (g - WAYS.k) * (calm ? 1 : 1 - Math.exp(-dt * (g ? 3.4 : 11))); if (!same && WAYS.k < .03) { WAYS.k = 0; if (WAYS.on >= 0) WAYS.i = WAYS.on; } if (c) c._fps = WAYS.k > 0 || WAYS.on >= 0 ? 60 : 12; if (WAYS.k < .004) return;
-  const a = A[WAYS.i], right = WAYS.i % 2 === 1, e = X.smooth(WAYS.k), as1 = W < 720 ? 1 : 1.24, r = (W < 720 ? 330 : Math.min(W * .36, 540)) / H, f0 = V.LAMP.beat({ x: right ? 1.02 : -.02, y: (a.offsetTop + a.offsetHeight / 2) / H, z: r * (.45 + .55 * e), dir: [right ? -1 : 1, 0], lean: .22, beat: 1, wave: 0, flow: calm ? 0 : t * .09, move: calm ? 0 : .05, g: Math.min(1, WAYS.k * 1.6), y0: 2, len: 0, top: 1e4 }), cap = W / H / as1;
-  V.glows(s, [{ box: [0, 0, W, H], see: [0, 0, W, H], l: { r: WLIT[WAYS.i], q: 220, f: () => V.moved((u, v, as) => f0(u, v, Math.min(as, cap)), f0, 0, cap) }, t: 0 }], { top: [0, H * .13, 'white'], foot: [H * .87, H, 'white'] }); } });
-const waysScene = sec => { if (!sec) return; const c = $('canvas', sec); $$('a', sec).forEach((a, i) => { const on = () => { WAYS.on = i; if (c) c._fps = 60; }, off = () => { if (WAYS.on === i) WAYS.on = -1; }; a.addEventListener('pointerenter', e => { if (e.pointerType === 'mouse') on(); }); a.addEventListener('pointerleave', off); a.addEventListener('focus', on); a.addEventListener('blur', off); }); };
+    /* ==== four ways to come, each with a quarter of the white page. The one under the hand gets its light from the edge of the window; on a phone it is the one in the middle of the screen. The light goes back before the next one comes ==== */
+    const WAYS = { i: 0, k: 0, on: -1, last: 0 },
+      WLIT = [
+        [
+          [0.34, '#ffffff'],
+          [0.46, '#ffece5'],
+          [0.62, '#ffc4ae'],
+          [0.8, '#ff8a61'],
+          [0.94, '#ff6633'],
+          [1, '#ff6633']
+        ],
+        [
+          [0.34, '#ffffff'],
+          [0.46, '#efedfc'],
+          [0.62, '#cdc7fb'],
+          [0.8, '#a599fd'],
+          [0.94, '#8e7ffd'],
+          [1, '#8e7ffd']
+        ],
+        [
+          [0.34, '#ffffff'],
+          [0.46, '#efedfc'],
+          [0.6, '#cdc7fb'],
+          [0.74, '#ffe1d5'],
+          [0.88, '#ff9a75'],
+          [1, '#ff6633']
+        ],
+        [
+          [0.34, '#ffffff'],
+          [0.46, '#ffece5'],
+          [0.6, '#ffcbb8'],
+          [0.74, '#e4e2f6'],
+          [0.88, '#a99dfd'],
+          [1, '#8e7ffd']
+        ]
+      ].map(q => V.ramp([[0, '#ffffff']].concat(q)));
+    V.piece('site.ways', {
+      fluid: true,
+      w: 1288,
+      h: 760,
+      dur: 3600,
+      live: true,
+      still: 0,
+      draw(s, t) {
+        const W = s.w,
+          H = s.h,
+          c = V.onto,
+          sec = c && c.closest && c.closest('.offers'),
+          n = now(),
+          dt = Math.min(0.05, n - WAYS.last);
+        WAYS.last = n;
+        s.ground('#ffffff');
+        if (!sec) return;
+        const A = $$('a', sec);
+        if (!matchMedia('(hover:hover)').matches) {
+          const m = innerHeight * 0.5;
+          WAYS.on = A.findIndex(a => {
+            const r = a.getBoundingClientRect();
+            return r.top <= m && r.bottom > m;
+          });
+        }
+        const same = WAYS.on === WAYS.i,
+          g = same ? 1 : 0;
+        WAYS.k += (g - WAYS.k) * (calm ? 1 : 1 - Math.exp(-dt * (g ? 3.4 : 11)));
+        if (!same && WAYS.k < 0.03) {
+          WAYS.k = 0;
+          if (WAYS.on >= 0) WAYS.i = WAYS.on;
+        }
+        if (c) c._fps = WAYS.k > 0 || WAYS.on >= 0 ? 60 : 12;
+        if (WAYS.k < 0.004) return;
+        const a = A[WAYS.i],
+          right = WAYS.i % 2 === 1,
+          e = X.smooth(WAYS.k),
+          as1 = W < 720 ? 1 : 1.24,
+          r = (W < 720 ? 330 : Math.min(W * 0.36, 540)) / H,
+          f0 = V.LAMP.beat({
+            x: right ? 1.02 : -0.02,
+            y: (a.offsetTop + a.offsetHeight / 2) / H,
+            z: r * (0.45 + 0.55 * e),
+            dir: [right ? -1 : 1, 0],
+            lean: 0.22,
+            beat: 1,
+            wave: 0,
+            flow: calm ? 0 : t * 0.09,
+            move: calm ? 0 : 0.05,
+            g: Math.min(1, WAYS.k * 1.6),
+            y0: 2,
+            len: 0,
+            top: 1e4
+          }),
+          cap = W / H / as1;
+        V.glows(
+          s,
+          [
+            {
+              box: [0, 0, W, H],
+              see: [0, 0, W, H],
+              l: { r: WLIT[WAYS.i], q: 220, f: () => V.moved((u, v, as) => f0(u, v, Math.min(as, cap)), f0, 0, cap) },
+              t: 0
+            }
+          ],
+          { top: [0, H * 0.13, 'white'], foot: [H * 0.87, H, 'white'] }
+        );
+      }
+    });
+    const waysScene = sec => {
+      if (!sec) return;
+      const c = $('canvas', sec);
+      $$('a', sec).forEach((a, i) => {
+        const on = () => {
+            WAYS.on = i;
+            if (c) c._fps = 60;
+          },
+          off = () => {
+            if (WAYS.on === i) WAYS.on = -1;
+          };
+        a.addEventListener('pointerenter', e => {
+          if (e.pointerType === 'mouse') on();
+        });
+        a.addEventListener('pointerleave', off);
+        a.addEventListener('focus', on);
+        a.addEventListener('blur', off);
+      });
+    };
 
-const home0 = PAGE.home; PAGE.home = () => { home0(); V.actsScene($('.scene.figs')); saysScene($('.scene.says1')); waysScene($('.offers')); V.signsScene($('.signs3')); V.fanScene($('.fan1 canvas')); $$('[data-price]').forEach(e => { const q = F.shop.find(g => g.id === e.dataset.price); if (q) e.textContent = eur(q.price); }); };
-});
+    const home0 = PAGE.home;
+    PAGE.home = () => {
+      home0();
+      V.actsScene($('.scene.figs'));
+      saysScene($('.scene.says1'));
+      waysScene($('.offers'));
+      V.signsScene($('.signs3'));
+      V.fanScene($('.fan1 canvas'));
+      $$('[data-price]').forEach(e => {
+        const q = F.shop.find(g => g.id === e.dataset.price);
+        if (q) e.textContent = eur(q.price);
+      });
+    };
+  }
+);
 ;window.VACV&&VACV('241751',document.currentScript);

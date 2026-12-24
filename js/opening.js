@@ -1,119 +1,1048 @@
 /* The opening of the home page. The whole day is one light over the horizon; the sun stands over the letter of the hour. The clock tower stands between KULTUR and SOMMER, where the bar stands in the logo.
    Who scrolls flies into the clock of the tower. Its twelve panes of glass become the twelve marks of the countdown, and out of the middle of the clock opens the light of the first summer. */
-VAC.part('opening', ({ addEventListener, setTimeout, setInterval, requestAnimationFrame, requestIdleCallback, IntersectionObserver, ResizeObserver, MutationObserver, matchMedia, LIFE }) => {
-const V = window.VAC, F = window.FESTIVAL, X = V.site, { S, clamp, lerp, seg, wrap, smooth } = V, LP = V.LAMP, GL = window.DRAWN.letters, K = '#000000', W0 = '#ffffff', sin = Math.sin, cos = Math.cos, hypot = Math.hypot;
-const { $, $$, two, now, calm, mar, hour, HEAD, PAGE, all, onAt, today, pname, until, date, to, sun } = X, io = X.smooth, CC = V.cap('c'), front = V.front1, out3 = x => 1 - Math.pow(1 - clamp(x), 3), in3 = x => Math.pow(clamp(x), 3);
-const mx = (a, b, t) => V.mixHex(a, b, t), PU = '#8e7ffd';
+VAC.part(
+  'opening',
+  ({
+    addEventListener,
+    setTimeout,
+    setInterval,
+    requestAnimationFrame,
+    requestIdleCallback,
+    IntersectionObserver,
+    ResizeObserver,
+    MutationObserver,
+    matchMedia,
+    LIFE
+  }) => {
+    const V = window.VAC,
+      F = window.FESTIVAL,
+      X = V.site,
+      { S, clamp, lerp, seg, wrap, smooth } = V,
+      LP = V.LAMP,
+      GL = window.DRAWN.letters,
+      K = '#000000',
+      W0 = '#ffffff',
+      sin = Math.sin,
+      cos = Math.cos,
+      hypot = Math.hypot;
+    const { $, $$, two, now, calm, mar, hour, HEAD, PAGE, all, onAt, today, pname, until, date, to, sun } = X,
+      io = X.smooth,
+      CC = V.cap('c'),
+      front = V.front1,
+      out3 = x => 1 - Math.pow(1 - clamp(x), 3),
+      in3 = x => Math.pow(clamp(x), 3);
+    const mx = (a, b, t) => V.mixHex(a, b, t),
+      PU = '#8e7ffd';
 
-/* ==== the light of the day comes from js/flow.js (V.dayAt). Here the sun stands over the letter of its hour ==== */
-const lightAt = (P, h) => { const q = h < 5.2 ? h + 24 : h, d = V.dayAt(h), g = P.g / P.H, f = P.small ? .56 : clamp(P.W / P.H / 1.92, .72, 1.25), x = sunX(P, q) / P.W, up = P.small ? g / .72 : g / .79;
-  return { r: d.r, q: 240, f: t => LP.hill({ x: x + (calm ? 0 : .010 * sin(t * .31)), y: g, w: d.w * f, h: d.h * up * (1 + (calm ? 0 : .022 * sin(t * .43))), s: d.s * up, b: d.b, lean: d.lean + (calm ? 0 : .03 * sin(t * .27)), a: 1.7, c: d.c, k: d.k }) }; };
+    /* ==== the light of the day comes from js/flow.js (V.dayAt). Here the sun stands over the letter of its hour ==== */
+    const lightAt = (P, h) => {
+      const q = h < 5.2 ? h + 24 : h,
+        d = V.dayAt(h),
+        g = P.g / P.H,
+        f = P.small ? 0.56 : clamp(P.W / P.H / 1.92, 0.72, 1.25),
+        x = sunX(P, q) / P.W,
+        up = P.small ? g / 0.72 : g / 0.79;
+      return {
+        r: d.r,
+        q: 240,
+        f: t =>
+          LP.hill({
+            x: x + (calm ? 0 : 0.01 * sin(t * 0.31)),
+            y: g,
+            w: d.w * f,
+            h: d.h * up * (1 + (calm ? 0 : 0.022 * sin(t * 0.43))),
+            s: d.s * up,
+            b: d.b,
+            lean: d.lean + (calm ? 0 : 0.03 * sin(t * 0.27)),
+            a: 1.7,
+            c: d.c,
+            k: d.k
+          })
+      };
+    };
 
-/* ==== where everything stands ==== */
-const pen = document.createElement('canvas').getContext('2d'), wid = s => { pen.font = '400 200px VAC'; return pen.measureText(s).width / 200; }, word = t => { const x = [...t].map((c, i) => wid(t.slice(0, i + 1)) - wid(c)), l = GL[t[0]][0] / 1000; return { t, x, l, w: x.at(-1) + GL[t.at(-1)][1] / 1000 - l }; };
-/* the photograph of the tower: 700 by 2257; its wall goes from 57 to 649; the twelve panes stand round 337.5, 537.5. Each pane: its middle */
-const TW = 700, TH = 2257, WL = 57, WR = 649, CX = 337.5, CY = 537.5, OUT = 188, PANES = [[495, 88], [659, 125], [782, 243], [826, 403], [781, 571], [660, 695], [493, 743], [327, 703], [208, 583], [166, 421], [212, 257], [331, 135]].map(([x, y]) => [90 + x / 2, 330 + y / 2]);
-let PL = {}; const planOf = (W, H) => { const n = $('.first .now'), l = $('.left1'), nh = n ? n.offsetHeight : 0, lt = l ? l.offsetTop : H * .82; if (PL.W === W && PL.H === H && PL.nh === nh && PL.lt === lt) return PL; const M = mar(W), small = W < 720, hd = HEAD(), A = word('KULTUR'), B = word('SOMMER'), at = [], num = small ? clamp(W * .032, 11, 15) : clamp(W * .0105, 14, 19), P = { W, H, nh, lt, M, small, num, hd, at, n: PL.n + 1 || 1 };
-  const row = (q, x0, y, z, n0) => [...q.t].forEach((c, i) => { const x = x0 + (q.x[i] - q.l) * z; at.push({ c, x, y, z, m: x + (GL[c][0] + GL[c][1]) / 2000 * z, n: n0 + i }); });
-  if (small) { const N = word('KULTURSOMMER'), z = (W - 2 * M) / N.w, b = H - nh - 2; row(N, M, b, z, 0); P.top = b - z * .7; P.g = P.top - num - 22; const fy = P.g + 7, k = Math.min((fy - hd - 6) / TH, W * .5 / (WR - WL)); P.t = { k, x: W * .5 - (WL + WR) / 2 * k, y: fy - TH * k, foot: fy }; P.sx = 0; }
-  else { const base = H - nh - clamp(H * .012, 6, 16), fy = Math.min(H - 24, base + clamp(H * .115, 50, 120)), k = Math.min((fy - hd - clamp(H * .016, 7, 20)) / TH, W * .155 / (WR - WL)), wall = (WR - WL) * k, gap = clamp(W * .017, 13, 30), z = (W - 2 * M - wall - 2 * gap) / (A.w + B.w); row(A, M, base, z, 0); row(B, W - M - B.w * z, base, z, 6); P.top = base - z * .7; P.g = base + 2; P.t = { k, x: M + A.w * z + gap - WL * k, y: fy - TH * k, foot: fy }; P.sx = W - M - B.w * z; }
-  P.c0 = [P.t.x + CX * P.t.k, P.t.y + CY * P.t.k]; const free = lt - hd, pad = clamp(free * .045, 8, 40); P.R = Math.min((free - 2 * pad) / 2, W * (small ? .405 : .36)); P.c1 = [W / 2, hd + free / 2 + (small ? Math.max(0, free / 2 - P.R) * .3 : 0)]; P.k1 = P.R / OUT; return PL = P; };
-/* the sun stands over the letter of its hour; in the night it goes back under the ground */
-const sunX = (P, q) => { const L = P.at; if (q < 12) return lerp(P.W * .02, L[0].m, clamp((q - 5.2) / 6.8)); if (q < 23) { const i = Math.min(10, Math.floor(q - 12)); return lerp(L[i].m, L[i + 1].m, q - 12 - i); } return q < 24.4 ? L[11].m : lerp(L[11].m, P.W * .02, smooth(clamp((q - 24.4) / 4.8))); };
-const hourOf = (P, x, y, fine) => { const L = P.at; if (P.small && !fine) return 12 + L.reduce((q, a) => Math.abs(a.m - x) < Math.abs(q.m - x) ? a : q).n; if (x <= L[0].m) return 12; for (let i = 0; i < 11; i++) if (x < L[i + 1].m) return 12 + i + Math.round(clamp((x - L[i].m) / (L[i + 1].m - L[i].m)) * 12) / 12; return 23; };
-/* it begins with the first light and runs up to the hour it is */
-const sunStep = () => { const n = now(), d = Math.min(.05, n - sun.last), R = hour(); sun.last = n; if (!sun.t0) { sun.t0 = n; sun.from = R > 6.5 ? 5.3 : 19.5; sun.h = sun.from; } const goal = sun.hand ?? R; if (calm) { sun.h = goal; return; } const k = clamp((n - sun.t0 - .25) / 2.9); if (k < 1 && sun.hand === null) { sun.h = wrap(lerp(sun.from, R < sun.from ? R + 24 : R, io(k)), 24); return; } if (Math.abs(goal - sun.h) > 13) sun.h = goal > 12 ? 12 : goal; if (sun.hand === null) sun.quick = false; sun.h += (goal - sun.h) * (1 - Math.exp(-d * (sun.quick ? 16 : 7))); if (Math.abs(goal - sun.h) < .004) sun.h = goal; };
+    /* ==== where everything stands ==== */
+    const pen = document.createElement('canvas').getContext('2d'),
+      wid = s => {
+        pen.font = '400 200px VAC';
+        return pen.measureText(s).width / 200;
+      },
+      word = t => {
+        const x = [...t].map((c, i) => wid(t.slice(0, i + 1)) - wid(c)),
+          l = GL[t[0]][0] / 1000;
+        return { t, x, l, w: x.at(-1) + GL[t.at(-1)][1] / 1000 - l };
+      };
+    /* the photograph of the tower: 700 by 2257; its wall goes from 57 to 649; the twelve panes stand round 337.5, 537.5. Each pane: its middle */
+    const TW = 700,
+      TH = 2257,
+      WL = 57,
+      WR = 649,
+      CX = 337.5,
+      CY = 537.5,
+      OUT = 188,
+      PANES = [
+        [495, 88],
+        [659, 125],
+        [782, 243],
+        [826, 403],
+        [781, 571],
+        [660, 695],
+        [493, 743],
+        [327, 703],
+        [208, 583],
+        [166, 421],
+        [212, 257],
+        [331, 135]
+      ].map(([x, y]) => [90 + x / 2, 330 + y / 2]);
+    let PL = {};
+    const planOf = (W, H) => {
+      const n = $('.first .now'),
+        l = $('.left1'),
+        nh = n ? n.offsetHeight : 0,
+        lt = l ? l.offsetTop : H * 0.82;
+      if (PL.W === W && PL.H === H && PL.nh === nh && PL.lt === lt) return PL;
+      const M = mar(W),
+        small = W < 720,
+        hd = HEAD(),
+        A = word('KULTUR'),
+        B = word('SOMMER'),
+        at = [],
+        num = small ? clamp(W * 0.032, 11, 15) : clamp(W * 0.0105, 14, 19),
+        P = { W, H, nh, lt, M, small, num, hd, at, n: PL.n + 1 || 1 };
+      const row = (q, x0, y, z, n0) =>
+        [...q.t].forEach((c, i) => {
+          const x = x0 + (q.x[i] - q.l) * z;
+          at.push({ c, x, y, z, m: x + ((GL[c][0] + GL[c][1]) / 2000) * z, n: n0 + i });
+        });
+      if (small) {
+        const N = word('KULTURSOMMER'),
+          z = (W - 2 * M) / N.w,
+          b = H - nh - 2;
+        row(N, M, b, z, 0);
+        P.top = b - z * 0.7;
+        P.g = P.top - num - 22;
+        const fy = P.g + 7,
+          k = Math.min((fy - hd - 6) / TH, (W * 0.5) / (WR - WL));
+        P.t = { k, x: W * 0.5 - ((WL + WR) / 2) * k, y: fy - TH * k, foot: fy };
+        P.sx = 0;
+      } else {
+        const base = H - nh - clamp(H * 0.012, 6, 16),
+          fy = Math.min(H - 24, base + clamp(H * 0.115, 50, 120)),
+          k = Math.min((fy - hd - clamp(H * 0.016, 7, 20)) / TH, (W * 0.155) / (WR - WL)),
+          wall = (WR - WL) * k,
+          gap = clamp(W * 0.017, 13, 30),
+          z = (W - 2 * M - wall - 2 * gap) / (A.w + B.w);
+        row(A, M, base, z, 0);
+        row(B, W - M - B.w * z, base, z, 6);
+        P.top = base - z * 0.7;
+        P.g = base + 2;
+        P.t = { k, x: M + A.w * z + gap - WL * k, y: fy - TH * k, foot: fy };
+        P.sx = W - M - B.w * z;
+      }
+      P.c0 = [P.t.x + CX * P.t.k, P.t.y + CY * P.t.k];
+      const free = lt - hd,
+        pad = clamp(free * 0.045, 8, 40);
+      P.R = Math.min((free - 2 * pad) / 2, W * (small ? 0.405 : 0.36));
+      P.c1 = [W / 2, hd + free / 2 + (small ? Math.max(0, free / 2 - P.R) * 0.3 : 0)];
+      P.k1 = P.R / OUT;
+      return (PL = P);
+    };
+    /* the sun stands over the letter of its hour; in the night it goes back under the ground */
+    const sunX = (P, q) => {
+      const L = P.at;
+      if (q < 12) return lerp(P.W * 0.02, L[0].m, clamp((q - 5.2) / 6.8));
+      if (q < 23) {
+        const i = Math.min(10, Math.floor(q - 12));
+        return lerp(L[i].m, L[i + 1].m, q - 12 - i);
+      }
+      return q < 24.4 ? L[11].m : lerp(L[11].m, P.W * 0.02, smooth(clamp((q - 24.4) / 4.8)));
+    };
+    const hourOf = (P, x, y, fine) => {
+      const L = P.at;
+      if (P.small && !fine) return 12 + L.reduce((q, a) => (Math.abs(a.m - x) < Math.abs(q.m - x) ? a : q)).n;
+      if (x <= L[0].m) return 12;
+      for (let i = 0; i < 11; i++)
+        if (x < L[i + 1].m) return 12 + i + Math.round(clamp((x - L[i].m) / (L[i + 1].m - L[i].m)) * 12) / 12;
+      return 23;
+    };
+    /* it begins with the first light and runs up to the hour it is */
+    const sunStep = () => {
+      const n = now(),
+        d = Math.min(0.05, n - sun.last),
+        R = hour();
+      sun.last = n;
+      if (!sun.t0) {
+        sun.t0 = n;
+        sun.from = R > 6.5 ? 5.3 : 19.5;
+        sun.h = sun.from;
+      }
+      const goal = sun.hand ?? R;
+      if (calm) {
+        sun.h = goal;
+        return;
+      }
+      const k = clamp((n - sun.t0 - 0.25) / 2.9);
+      if (k < 1 && sun.hand === null) {
+        sun.h = wrap(lerp(sun.from, R < sun.from ? R + 24 : R, io(k)), 24);
+        return;
+      }
+      if (Math.abs(goal - sun.h) > 13) sun.h = goal > 12 ? 12 : goal;
+      if (sun.hand === null) sun.quick = false;
+      sun.h += (goal - sun.h) * (1 - Math.exp(-d * (sun.quick ? 16 : 7)));
+      if (Math.abs(goal - sun.h) < 0.004) sun.h = goal;
+    };
 
-/* ==== how far somebody has flown: 0 before the tower, 1 when the dial stands ==== */
-const Z = { to: 0, p: 0, last: 0, u0: 0, began: false }, FLY = .64, OPEN = [.47, .82], ARR = .86;
-const zStep = () => { const n = now(), d = Math.min(.05, n - Z.last); Z.last = n; const goal = Z.to; if (!Z.began) { Z.p = goal; Z.began = true; } else { Z.p += (goal - Z.p) * (1 - Math.exp(-d * 15)); if (Math.abs(goal - Z.p) < .0005) Z.p = goal; } if (Z.p >= ARR) Z.u0 ||= n; else if (Z.p < ARR - .06) Z.u0 = 0; return Z.p; };
+    /* ==== how far somebody has flown: 0 before the tower, 1 when the dial stands ==== */
+    const Z = { to: 0, p: 0, last: 0, u0: 0, began: false },
+      FLY = 0.64,
+      OPEN = [0.47, 0.82],
+      ARR = 0.86;
+    const zStep = () => {
+      const n = now(),
+        d = Math.min(0.05, n - Z.last);
+      Z.last = n;
+      const goal = Z.to;
+      if (!Z.began) {
+        Z.p = goal;
+        Z.began = true;
+      } else {
+        Z.p += (goal - Z.p) * (1 - Math.exp(-d * 15));
+        if (Math.abs(goal - Z.p) < 0.0005) Z.p = goal;
+      }
+      if (Z.p >= ARR) Z.u0 ||= n;
+      else if (Z.p < ARR - 0.06) Z.u0 = 0;
+      return Z.p;
+    };
 
-/* ==== the tower ==== */
-const rgba = (hex, a) => `rgba(${[1, 3, 5].map(i => parseInt(hex.slice(i, i + 2), 16)).join()},${a})`, ready = i => i._dec && i.naturalWidth, one = (n, big) => V.img(V.IMG + n + (big ? '' : '-400') + '.webp'), tall = (n, big) => { const a = one(n, big); return !big || ready(a) ? a : one(n, false); }, dark = h => { h = wrap(h, 24); return h > 12 ? io(seg(h, 19.3, 21)) : 1 - io(seg(h, 4.7, 6)); };
-/* the brick takes the colours of the light it stands in: the same light, read behind the tower from its top down to the horizon */
-const veilOf = (P, l, h) => { const x = P.c0[0] / P.W, a = P.t.y / P.H, b = P.g / P.H, L = [0, 1, 2, 3, 4, 5, 6].map(i => V.sample(l.r, clamp(l.f(0)(x, lerp(a, b, i / 6), P.W / P.H)))), q = wrap(h, 24), ev = io(seg(q, 17.6, 19.8)) * (1 - io(seg(q, 20.6, 21.6))), share = (P.g - P.t.y) / (TH * P.t.k); return { key: P.n + 'v' + h, veil: (g, W1, H1) => { const lin = f => { const c = g.createLinearGradient(0, 0, 0, H1 * share); L.forEach((v, i) => c.addColorStop(i / 6, f(v, i / 6))); return c; };
-  g.globalCompositeOperation = 'color'; g.globalAlpha = .46; g.fillStyle = lin(v => v); g.fillRect(0, 0, W1, H1); if (ev > 0) { g.globalCompositeOperation = 'multiply'; g.globalAlpha = ev * .78; g.fillStyle = lin((v, u) => mx(mx(v, PU, .5), W0, u * .55)); g.fillRect(0, 0, W1, H1); } g.globalAlpha = 1; g.globalCompositeOperation = 'source-over'; } }; };
-let pad; const tower = (s, P, l, h, h1, op, k, x, y, ko) => { const px = s.px || 1, night = dark(h), sky = Math.round((h < 4.9 ? 21.7 : Math.min(h, 21.7)) * 50) / 50, opt = { keep: lerp(.64, .34, night), ...veilOf(P, l, sky) }, w = TW * k, hh = TH * k, big = w * px > 420, im = tall('tower-tall', big || k > P.t.k * 1.02); if (!ready(im)) return; const li = night > 0 ? tall('tower-night', big) : null, up = (1 - io(clamp(op * 1.6 - .5))) * hh, lights = li && ready(li) ? night : 0;
-  if (k < P.t.k * 1.02) { const f = P.t.foot; if (op >= 1) ground(s, P, h, night); const go = () => { V.tinted(s, im, x, y + up, w, hh, sky, opt); if (lights) { s.put(li, x, y + up, w, hh, lights); s.flush(); } hands(s, k, x, y + up, h1, night, 1); }; if (up > 0) { if (up < hh) s.clip(S.rect(0, 0, s.w, f), go); s.flush(); } else go();
-    /* while the page rests, the large photograph for the flight is made ready */
-    if (op >= 1 && now() - sun.t0 > 3.6 && sun.h === (sun.hand ?? hour())) { const b = tall('tower-tall', true); if (ready(b)) V.tint(s, b, b.naturalWidth, Math.round(b.naturalWidth * TH / TW), sky, opt); if (night > 0) tall('tower-night', true); } return; }
-  /* near by: the photograph once in its full size, and the light of the summer takes it away from the middle of the clock */
-  const T = V.tint(s, im, im.naturalWidth, Math.round(im.naturalWidth * TH / TW), sky, opt), q = im.naturalWidth / TW, y0 = clamp(-y / k, 0, TH), y1 = clamp((s.h - y) / k, 0, TH), away = ko >= 1; if (y1 <= y0 || away) return;
-  s.raw([Math.max(0, x), Math.max(0, y), Math.min(s.w, x + w), Math.min(s.h, y + hh)], g => { const hp = Math.ceil((y1 - y0) * q); let src = T, sy = y0 * q; if (ko > 0 || lights) { pad ||= document.createElement('canvas'); if (pad.width !== T.width || pad.height < hp) { pad.width = T.width; pad.height = hp; } const c = pad.getContext('2d'); c.setTransform(1, 0, 0, 1, 0, 0); c.globalCompositeOperation = 'copy'; c.drawImage(T, 0, -sy); c.globalCompositeOperation = 'source-over'; if (lights) { c.globalAlpha = lights; c.drawImage(V.pic(li), 0, -sy, T.width, T.height); c.globalAlpha = 1; }
-      if (ko > 0) { const [a, b] = gone1(s, P, ko), X1 = CX * q, Y1 = CY * q - sy, r1 = b / k * q, r0 = Math.max(0, a / k * q); if (r1 > 0) { const l = c.createRadialGradient(X1, Y1, 0, X1, Y1, r1); for (let i = 0; i <= 8; i++) { const u = i / 8, e = 1 - u; l.addColorStop(clamp((r0 + (r1 - r0) * u) / r1), `rgba(0,0,0,${(e * e * (3 - 2 * e)).toFixed(3)})`); } c.globalCompositeOperation = 'destination-out'; c.fillStyle = l; c.fillRect(0, 0, T.width, hp); c.globalCompositeOperation = 'source-over'; } } src = pad; sy = 0; }
-    g.drawImage(src, 0, sy, T.width, hp, x, y + y0 * k, w, hp / q * k); }); s.flush();
-  hands(s, k, x, y, h1, night, 1 - smooth(seg(ko, .02, .30))); };
-const hands = (s, k, x, y, h, night, a) => { if (a <= 0) return; if (a < 1) s.group(null, () => V.clockFace(s, x + 335.8 * k, y + 530 * k, k, h, night), a); else V.clockFace(s, x + 335.8 * k, y + 530 * k, k, h, night); s.flush(); };
-/* the edge of the light that opens: from where to where it is soft */
-const SOFT = .8, reach = (s, P, ko) => { const [x, y] = P.c1, far = Math.max(...[[0, 0], [s.w, 0], [0, s.h], [s.w, s.h]].map(([a, b]) => hypot(a - x, b - y))) / s.h, r = ko * (far + SOFT); return [(r - SOFT) * s.h, r * s.h]; };
-/* the photograph goes a little before the light: where the light is strong, nothing of the wall is left */
-const gone1 = (s, P, ko) => { const [, b] = reach(s, P, ko); return [b - SOFT * .66 * s.h, b - SOFT * .04 * s.h]; };
-/* it stands on the ground: dark where it touches, and its long shadow lies on the side away from the sun */
-const ground = (s, P, h, night) => { const { k, x, foot } = P.t, a = x + WL * k, b = x + WR * k, m = (a + b) / 2, q = h < 5.2 ? h + 24 : h, side = clamp((m - sunX(P, q)) / P.W * 2.2, -1, 1), dy = P.small ? 15 : Math.min(P.H - foot, clamp(P.H * .06, 24, 60)), dx = side * dy * 3.4, day = 1 - night;
-  s.raw([Math.min(a, a + dx) - 30, foot - 8, Math.max(b, b + dx) + 30, foot + dy + 6], g => { const l = g.createLinearGradient(0, foot, 0, foot + dy); l.addColorStop(0, rgba('#3d3580', .44 * day + .20)); l.addColorStop(.35, rgba('#8e7ffd', .26 * day + .10)); l.addColorStop(1, rgba('#8e7ffd', 0)); g.fillStyle = l; for (const e of [0, 2.5, 5]) { g.globalAlpha = .42; g.beginPath(); g.moveTo(a + e * .3, foot - 1); g.lineTo(b - e * .3, foot - 1); g.lineTo(b + dx + e, foot + dy); g.lineTo(a + dx - e, foot + dy); g.fill(); } g.globalAlpha = 1; const c = g.createLinearGradient(0, foot - 3, 0, foot + 5); c.addColorStop(0, 'rgba(20,10,40,0)'); c.addColorStop(.4, 'rgba(20,10,40,.5)'); c.addColorStop(1, 'rgba(20,10,40,0)'); g.fillStyle = c; g.fillRect(a, foot - 3, b - a, 8); }, V.sig(a, b, foot, dx, dy, day)); s.flush(); };
+    /* ==== the tower ==== */
+    const rgba = (hex, a) => `rgba(${[1, 3, 5].map(i => parseInt(hex.slice(i, i + 2), 16)).join()},${a})`,
+      ready = i => i._dec && i.naturalWidth,
+      one = (n, big) => V.img(V.IMG + n + (big ? '' : '-400') + '.webp'),
+      tall = (n, big) => {
+        const a = one(n, big);
+        return !big || ready(a) ? a : one(n, false);
+      },
+      dark = h => {
+        h = wrap(h, 24);
+        return h > 12 ? io(seg(h, 19.3, 21)) : 1 - io(seg(h, 4.7, 6));
+      };
+    /* the brick takes the colours of the light it stands in: the same light, read behind the tower from its top down to the horizon */
+    const veilOf = (P, l, h) => {
+      const x = P.c0[0] / P.W,
+        a = P.t.y / P.H,
+        b = P.g / P.H,
+        L = [0, 1, 2, 3, 4, 5, 6].map(i => V.sample(l.r, clamp(l.f(0)(x, lerp(a, b, i / 6), P.W / P.H)))),
+        q = wrap(h, 24),
+        ev = io(seg(q, 17.6, 19.8)) * (1 - io(seg(q, 20.6, 21.6))),
+        share = (P.g - P.t.y) / (TH * P.t.k);
+      return {
+        key: P.n + 'v' + h,
+        veil: (g, W1, H1) => {
+          const lin = f => {
+            const c = g.createLinearGradient(0, 0, 0, H1 * share);
+            L.forEach((v, i) => c.addColorStop(i / 6, f(v, i / 6)));
+            return c;
+          };
+          g.globalCompositeOperation = 'color';
+          g.globalAlpha = 0.46;
+          g.fillStyle = lin(v => v);
+          g.fillRect(0, 0, W1, H1);
+          if (ev > 0) {
+            g.globalCompositeOperation = 'multiply';
+            g.globalAlpha = ev * 0.78;
+            g.fillStyle = lin((v, u) => mx(mx(v, PU, 0.5), W0, u * 0.55));
+            g.fillRect(0, 0, W1, H1);
+          }
+          g.globalAlpha = 1;
+          g.globalCompositeOperation = 'source-over';
+        }
+      };
+    };
+    let pad;
+    const tower = (s, P, l, h, h1, op, k, x, y, ko) => {
+      const px = s.px || 1,
+        night = dark(h),
+        sky = Math.round((h < 4.9 ? 21.7 : Math.min(h, 21.7)) * 50) / 50,
+        opt = { keep: lerp(0.64, 0.34, night), ...veilOf(P, l, sky) },
+        w = TW * k,
+        hh = TH * k,
+        big = w * px > 420,
+        im = tall('tower-tall', big || k > P.t.k * 1.02);
+      if (!ready(im)) return;
+      const li = night > 0 ? tall('tower-night', big) : null,
+        up = (1 - io(clamp(op * 1.6 - 0.5))) * hh,
+        lights = li && ready(li) ? night : 0;
+      if (k < P.t.k * 1.02) {
+        const f = P.t.foot;
+        if (op >= 1) ground(s, P, h, night);
+        const go = () => {
+          V.tinted(s, im, x, y + up, w, hh, sky, opt);
+          if (lights) {
+            s.put(li, x, y + up, w, hh, lights);
+            s.flush();
+          }
+          hands(s, k, x, y + up, h1, night, 1);
+        };
+        if (up > 0) {
+          if (up < hh) s.clip(S.rect(0, 0, s.w, f), go);
+          s.flush();
+        } else go();
+        /* while the page rests, the large photograph for the flight is made ready */
+        if (op >= 1 && now() - sun.t0 > 3.6 && sun.h === (sun.hand ?? hour())) {
+          const b = tall('tower-tall', true);
+          if (ready(b)) V.tint(s, b, b.naturalWidth, Math.round((b.naturalWidth * TH) / TW), sky, opt);
+          if (night > 0) tall('tower-night', true);
+        }
+        return;
+      }
+      /* near by: the photograph once in its full size, and the light of the summer takes it away from the middle of the clock */
+      const T = V.tint(s, im, im.naturalWidth, Math.round((im.naturalWidth * TH) / TW), sky, opt),
+        q = im.naturalWidth / TW,
+        y0 = clamp(-y / k, 0, TH),
+        y1 = clamp((s.h - y) / k, 0, TH),
+        away = ko >= 1;
+      if (y1 <= y0 || away) return;
+      s.raw([Math.max(0, x), Math.max(0, y), Math.min(s.w, x + w), Math.min(s.h, y + hh)], g => {
+        const hp = Math.ceil((y1 - y0) * q);
+        let src = T,
+          sy = y0 * q;
+        if (ko > 0 || lights) {
+          pad ||= document.createElement('canvas');
+          if (pad.width !== T.width || pad.height < hp) {
+            pad.width = T.width;
+            pad.height = hp;
+          }
+          const c = pad.getContext('2d');
+          c.setTransform(1, 0, 0, 1, 0, 0);
+          c.globalCompositeOperation = 'copy';
+          c.drawImage(T, 0, -sy);
+          c.globalCompositeOperation = 'source-over';
+          if (lights) {
+            c.globalAlpha = lights;
+            c.drawImage(V.pic(li), 0, -sy, T.width, T.height);
+            c.globalAlpha = 1;
+          }
+          if (ko > 0) {
+            const [a, b] = gone1(s, P, ko),
+              X1 = CX * q,
+              Y1 = CY * q - sy,
+              r1 = (b / k) * q,
+              r0 = Math.max(0, (a / k) * q);
+            if (r1 > 0) {
+              const l = c.createRadialGradient(X1, Y1, 0, X1, Y1, r1);
+              for (let i = 0; i <= 8; i++) {
+                const u = i / 8,
+                  e = 1 - u;
+                l.addColorStop(clamp((r0 + (r1 - r0) * u) / r1), `rgba(0,0,0,${(e * e * (3 - 2 * e)).toFixed(3)})`);
+              }
+              c.globalCompositeOperation = 'destination-out';
+              c.fillStyle = l;
+              c.fillRect(0, 0, T.width, hp);
+              c.globalCompositeOperation = 'source-over';
+            }
+          }
+          src = pad;
+          sy = 0;
+        }
+        g.drawImage(src, 0, sy, T.width, hp, x, y + y0 * k, w, (hp / q) * k);
+      });
+      s.flush();
+      hands(s, k, x, y, h1, night, 1 - smooth(seg(ko, 0.02, 0.3)));
+    };
+    const hands = (s, k, x, y, h, night, a) => {
+      if (a <= 0) return;
+      if (a < 1) s.group(null, () => V.clockFace(s, x + 335.8 * k, y + 530 * k, k, h, night), a);
+      else V.clockFace(s, x + 335.8 * k, y + 530 * k, k, h, night);
+      s.flush();
+    };
+    /* the edge of the light that opens: from where to where it is soft */
+    const SOFT = 0.8,
+      reach = (s, P, ko) => {
+        const [x, y] = P.c1,
+          far =
+            Math.max(
+              ...[
+                [0, 0],
+                [s.w, 0],
+                [0, s.h],
+                [s.w, s.h]
+              ].map(([a, b]) => hypot(a - x, b - y))
+            ) / s.h,
+          r = ko * (far + SOFT);
+        return [(r - SOFT) * s.h, r * s.h];
+      };
+    /* the photograph goes a little before the light: where the light is strong, nothing of the wall is left */
+    const gone1 = (s, P, ko) => {
+      const [, b] = reach(s, P, ko);
+      return [b - SOFT * 0.66 * s.h, b - SOFT * 0.04 * s.h];
+    };
+    /* it stands on the ground: dark where it touches, and its long shadow lies on the side away from the sun */
+    const ground = (s, P, h, night) => {
+      const { k, x, foot } = P.t,
+        a = x + WL * k,
+        b = x + WR * k,
+        m = (a + b) / 2,
+        q = h < 5.2 ? h + 24 : h,
+        side = clamp(((m - sunX(P, q)) / P.W) * 2.2, -1, 1),
+        dy = P.small ? 15 : Math.min(P.H - foot, clamp(P.H * 0.06, 24, 60)),
+        dx = side * dy * 3.4,
+        day = 1 - night;
+      s.raw(
+        [Math.min(a, a + dx) - 30, foot - 8, Math.max(b, b + dx) + 30, foot + dy + 6],
+        g => {
+          const l = g.createLinearGradient(0, foot, 0, foot + dy);
+          l.addColorStop(0, rgba('#3d3580', 0.44 * day + 0.2));
+          l.addColorStop(0.35, rgba('#8e7ffd', 0.26 * day + 0.1));
+          l.addColorStop(1, rgba('#8e7ffd', 0));
+          g.fillStyle = l;
+          for (const e of [0, 2.5, 5]) {
+            g.globalAlpha = 0.42;
+            g.beginPath();
+            g.moveTo(a + e * 0.3, foot - 1);
+            g.lineTo(b - e * 0.3, foot - 1);
+            g.lineTo(b + dx + e, foot + dy);
+            g.lineTo(a + dx - e, foot + dy);
+            g.fill();
+          }
+          g.globalAlpha = 1;
+          const c = g.createLinearGradient(0, foot - 3, 0, foot + 5);
+          c.addColorStop(0, 'rgba(20,10,40,0)');
+          c.addColorStop(0.4, 'rgba(20,10,40,.5)');
+          c.addColorStop(1, 'rgba(20,10,40,0)');
+          g.fillStyle = c;
+          g.fillRect(a, foot - 3, b - a, 8);
+        },
+        V.sig(a, b, foot, dx, dy, day)
+      );
+      s.flush();
+    };
 
-/* ==== the dial: what is left until the first summer. A full bar for each month that is left, a thin line for each one that is over; the running second draws the fine lines out as it passes ==== */
-const LEFT = () => { const [y, m, d] = (F.opens || '2027-05').split('-').map(Number), ms = Date.UTC(y, m - 1, d || 1) - 72e5 - Date.now(), q = V.left(), sp = v => String(v).replace(/\B(?=(\d{3})+$)/g, ' '); return { months: q.days ? Math.floor(q.n / 30) : q.n, L: [[q.days ? 0 : q.n, ['MONTH', 'MONAT'], ['MONTHS', 'MONATE']], [Math.floor(ms / 6048e5), ['WEEK', 'WOCHE'], ['WEEKS', 'WOCHEN']], [Math.ceil(ms / 864e5), ['DAY', 'TAG'], ['DAYS', 'TAGE']], [Math.floor(ms / 36e5), ['HOUR', 'STUNDE'], ['HOURS', 'STUNDEN']], [Math.floor(ms / 1e3), ['SECOND', 'SEKUNDE'], ['SECONDS', 'SEKUNDEN']]].filter(e => e[0] > 0).map(([v, one, many]) => [sp(v), two(...(v === 1 ? one : many)), v]) }; };
-/* the light of each number, from the edge of the window (.30) to the middle of the dial (1): it always fills the whole window */
-const HALO = [
-  [[.30, '#8e7ffd'], [.42, '#a99dfd'], [.55, '#cdc7fb'], [.66, '#ece6f8'], [.76, '#ffe1d5'], [.86, '#ffa988'], [.95, '#ff6f3e'], [1, '#ff6633']],
-  [[.30, '#ff6633'], [.42, '#ff8a61'], [.55, '#ffb9a0'], [.66, '#ffe3d9'], [.76, '#e6e1f8'], [.86, '#b9b0fc'], [.95, '#9587fd'], [1, '#8e7ffd']],
-  [[.30, '#8e7ffd'], [.41, '#a294fd'], [.52, '#d9cdf3'], [.62, '#ffc4ae'], [.73, '#ff7d4f'], [.82, '#ff9a75'], [.91, '#ffd9cb'], [1, '#fff3ee']],
-  [[.30, '#ff6633'], [.41, '#ff8f67'], [.52, '#ffd3c2'], [.62, '#d8d1fa'], [.73, '#9688fd'], [.82, '#b0a5fd'], [.91, '#e4e2f6'], [1, '#f6f4fd']],
-  [[.30, '#a99dfd'], [.44, '#8e7ffd'], [.58, '#b9b0fc'], [.70, '#ffe1d5'], [.82, '#ffb295'], [.92, '#ff7a4b'], [1, '#ff6633']]].map(q => V.ramp([[0, q[0][1]]].concat(q))), halo = i => HALO[i % HALO.length], LAST = 4.8, TURN = 1.7;
-const figure = (s, str, cx, top, h, w, c) => { if (!str.includes(' ')) return V.numC1(s, str, cx, top, h, c, { w }); const z = Math.min(h / .72, w / V.ink(str, 1, 'c').w); s.text(str, cx, top + h * .5 + z * CC * .5, z, { f: 'c', al: 'c', opt: true, c }); };
-const roll = (s, str, cx, top, h, w, p, c) => { const y = p < 1 ? (1 - out3(p)) * h * 1.2 : -in3(p - 1) * h * 1.2; if (p <= 0 || p >= 2) return; s.clip(S.rect(cx - w, top - h * .03, 2 * w, h * 1.06), () => s.group([1, 0, 0, 1, 0, y], () => figure(s, str, cx, top, h, w, c))); };
-const footOf = (P, H, k) => { const e = smooth(k), up = (1 - e) * H * .5; return { foot: [H * (P.small ? .74 : .70) + up, H + up, 'white'], bow: clamp(P.W * .085, 26, 150) * e }; };
-const beatOf = (P, H, t) => { const d = new Date(), sec = d.getSeconds() + (calm ? 0 : d.getMilliseconds() / 1000), th = sec / 60 * Math.PI * 2, beat = calm ? 1 : clamp((sec % 1) / .92), R = P.R, z = Math.max(R * 2.35, hypot(P.W * .5, Math.max(P.c1[1], H * .74 - P.c1[1])) * 1.03) * (1 + (calm ? 0 : .025 * sin(t * .9))) / H; return { sec, lit: r => ({ r, q: 240, f: () => LP.beat({ x: P.c1[0] / P.W, y: P.c1[1] / H, z, dir: [sin(th), -cos(th)], lean: calm ? 0 : .30, beat, wave: calm ? 0 : .13, flow: calm ? 0 : t * .11, move: calm ? 0 : .055, g: 1, y0: 2, len: 0, top: 1e4 }) }) }; };
-/* the phase the count is in: which number stands, which comes, how far the light between them has gone */
-const phase = n => { const b = Z.u0 ? now() - Z.u0 : 0, i = calm ? Math.min(2, n - 1) : Math.floor(b / LAST) % n, f = b - Math.floor(b / LAST) * LAST; return { i, j: (i + 1) % n, k: calm || n < 2 ? 0 : seg(f, LAST - TURN, LAST) }; };
-const marks = (s, P, p, k, x, y, q, sec, kk) => { const R = P.R, [cx, cy] = P.c1, m = smooth(seg(p, .50, .70)), fr = kk > 0 && kk < 1 ? front(s, P.c1, kk, SOFT) : -1e9, m0 = q.months || q.L.length, hair = Math.max(1.1 / R, .0062); if (p < .46) return;
-  for (let e = 0; e < 60; e++) { const big = e % 5 === 0, i = e / 5, push = 1 + (big ? .075 : .05) * Math.exp(-(((fr - R) / (R * .34)) ** 2)), far = wrap(sec - e, 60), a = far < 1 ? smooth(far) : Math.pow(Math.max(0, 1 - (far - 1) / 13), 2.2);
-    if (!big) { const g = out3(seg(p, .68 + e * .0016, .76 + e * .0016)); if (g > 0) s.flat(V.mark(i, cx, cy, R * push, (.085 + .125 * a) * g, hair * (1 + 1.1 * a)), K); continue; }
-    /* a pane of the real clock turns black and goes to its place on the dial */
-    const full = i < m0, al = seg(p, .47 + i * .004, .56 + i * .004); if (al <= 0) continue; const th = i * Math.PI / 6, L1 = .335 * R * push, w1 = full ? .062 * R * push : hair * R, xm = cx + sin(th) * (R * push - L1 / 2), ym = cy - cos(th) * (R * push - L1 / 2), [u, v] = PANES[i], x0 = x + u * k, y0 = y + v * k; let a0 = Math.atan2(u - CX, CY - v); a0 += Math.round((th - a0) / Math.PI / 2) * Math.PI * 2; const an = lerp(a0, th, m), l = lerp(47 * k, L1, m) / 2, w = lerp(13 * k, w1, m) / 2, X1 = lerp(x0, xm, m), Y1 = lerp(y0, ym, m), c = sin(an), n = -cos(an);
-    s.flat(S.poly([[X1 + c * l - n * w, Y1 + n * l + c * w], [X1 + c * l + n * w, Y1 + n * l - c * w], [X1 - c * l + n * w, Y1 - n * l - c * w], [X1 - c * l - n * w, Y1 - n * l + c * w]]), K, null, null, al); } s.flush(); };
-const count = (s, P, p, q, ph) => { if (p < .69) return; const R = P.R, [cx, cy] = P.c1, top = cy - R * .41, h = R * .54, w = R * 1.06, zz = R * .118 / CC, unit = (str, a) => { if (a > .01) s.text(str, cx, cy + R * .39, zz, { f: 'c', al: 'c', opt: true, c: K, a }); }, [n0, u0] = q.L[ph.i], [n1, u1] = q.L[ph.j], k = ph.k;
-  if (p < ARR && !Z.u0) { roll(s, n0, cx, top, h, w, calm ? 1 : seg(p, .70, .85), K); unit(u0, smooth(seg(p, .75, .85))); return; } roll(s, n0, cx, top, h, w, 1 + seg(k, 0, .30), K); unit(u0, 1 - smooth(seg(k, 0, .25))); if (k > 0) { roll(s, n1, cx, top, h, w, seg(k, .24, .72), K); unit(u1, smooth(seg(k, .35, .62))); } };
+    /* ==== the dial: what is left until the first summer. A full bar for each month that is left, a thin line for each one that is over; the running second draws the fine lines out as it passes ==== */
+    const LEFT = () => {
+      const [y, m, d] = (F.opens || '2027-05').split('-').map(Number),
+        ms = Date.UTC(y, m - 1, d || 1) - 72e5 - Date.now(),
+        q = V.left(),
+        sp = v => String(v).replace(/\B(?=(\d{3})+$)/g, ' ');
+      return {
+        months: q.days ? Math.floor(q.n / 30) : q.n,
+        L: [
+          [q.days ? 0 : q.n, ['MONTH', 'MONAT'], ['MONTHS', 'MONATE']],
+          [Math.floor(ms / 6048e5), ['WEEK', 'WOCHE'], ['WEEKS', 'WOCHEN']],
+          [Math.ceil(ms / 864e5), ['DAY', 'TAG'], ['DAYS', 'TAGE']],
+          [Math.floor(ms / 36e5), ['HOUR', 'STUNDE'], ['HOURS', 'STUNDEN']],
+          [Math.floor(ms / 1e3), ['SECOND', 'SEKUNDE'], ['SECONDS', 'SEKUNDEN']]
+        ]
+          .filter(e => e[0] > 0)
+          .map(([v, one, many]) => [sp(v), two(...(v === 1 ? one : many)), v])
+      };
+    };
+    /* the light of each number, from the edge of the window (.30) to the middle of the dial (1): it always fills the whole window */
+    const HALO = [
+        [
+          [0.3, '#8e7ffd'],
+          [0.42, '#a99dfd'],
+          [0.55, '#cdc7fb'],
+          [0.66, '#ece6f8'],
+          [0.76, '#ffe1d5'],
+          [0.86, '#ffa988'],
+          [0.95, '#ff6f3e'],
+          [1, '#ff6633']
+        ],
+        [
+          [0.3, '#ff6633'],
+          [0.42, '#ff8a61'],
+          [0.55, '#ffb9a0'],
+          [0.66, '#ffe3d9'],
+          [0.76, '#e6e1f8'],
+          [0.86, '#b9b0fc'],
+          [0.95, '#9587fd'],
+          [1, '#8e7ffd']
+        ],
+        [
+          [0.3, '#8e7ffd'],
+          [0.41, '#a294fd'],
+          [0.52, '#d9cdf3'],
+          [0.62, '#ffc4ae'],
+          [0.73, '#ff7d4f'],
+          [0.82, '#ff9a75'],
+          [0.91, '#ffd9cb'],
+          [1, '#fff3ee']
+        ],
+        [
+          [0.3, '#ff6633'],
+          [0.41, '#ff8f67'],
+          [0.52, '#ffd3c2'],
+          [0.62, '#d8d1fa'],
+          [0.73, '#9688fd'],
+          [0.82, '#b0a5fd'],
+          [0.91, '#e4e2f6'],
+          [1, '#f6f4fd']
+        ],
+        [
+          [0.3, '#a99dfd'],
+          [0.44, '#8e7ffd'],
+          [0.58, '#b9b0fc'],
+          [0.7, '#ffe1d5'],
+          [0.82, '#ffb295'],
+          [0.92, '#ff7a4b'],
+          [1, '#ff6633']
+        ]
+      ].map(q => V.ramp([[0, q[0][1]]].concat(q))),
+      halo = i => HALO[i % HALO.length],
+      LAST = 4.8,
+      TURN = 1.7;
+    const figure = (s, str, cx, top, h, w, c) => {
+      if (!str.includes(' ')) return V.numC1(s, str, cx, top, h, c, { w });
+      const z = Math.min(h / 0.72, w / V.ink(str, 1, 'c').w);
+      s.text(str, cx, top + h * 0.5 + z * CC * 0.5, z, { f: 'c', al: 'c', opt: true, c });
+    };
+    const roll = (s, str, cx, top, h, w, p, c) => {
+      const y = p < 1 ? (1 - out3(p)) * h * 1.2 : -in3(p - 1) * h * 1.2;
+      if (p <= 0 || p >= 2) return;
+      s.clip(S.rect(cx - w, top - h * 0.03, 2 * w, h * 1.06), () =>
+        s.group([1, 0, 0, 1, 0, y], () => figure(s, str, cx, top, h, w, c))
+      );
+    };
+    const footOf = (P, H, k) => {
+      const e = smooth(k),
+        up = (1 - e) * H * 0.5;
+      return { foot: [H * (P.small ? 0.74 : 0.7) + up, H + up, 'white'], bow: clamp(P.W * 0.085, 26, 150) * e };
+    };
+    const beatOf = (P, H, t) => {
+      const d = new Date(),
+        sec = d.getSeconds() + (calm ? 0 : d.getMilliseconds() / 1000),
+        th = (sec / 60) * Math.PI * 2,
+        beat = calm ? 1 : clamp((sec % 1) / 0.92),
+        R = P.R,
+        z =
+          (Math.max(R * 2.35, hypot(P.W * 0.5, Math.max(P.c1[1], H * 0.74 - P.c1[1])) * 1.03) *
+            (1 + (calm ? 0 : 0.025 * sin(t * 0.9)))) /
+          H;
+      return {
+        sec,
+        lit: r => ({
+          r,
+          q: 240,
+          f: () =>
+            LP.beat({
+              x: P.c1[0] / P.W,
+              y: P.c1[1] / H,
+              z,
+              dir: [sin(th), -cos(th)],
+              lean: calm ? 0 : 0.3,
+              beat,
+              wave: calm ? 0 : 0.13,
+              flow: calm ? 0 : t * 0.11,
+              move: calm ? 0 : 0.055,
+              g: 1,
+              y0: 2,
+              len: 0,
+              top: 1e4
+            })
+        })
+      };
+    };
+    /* the phase the count is in: which number stands, which comes, how far the light between them has gone */
+    const phase = n => {
+      const b = Z.u0 ? now() - Z.u0 : 0,
+        i = calm ? Math.min(2, n - 1) : Math.floor(b / LAST) % n,
+        f = b - Math.floor(b / LAST) * LAST;
+      return { i, j: (i + 1) % n, k: calm || n < 2 ? 0 : seg(f, LAST - TURN, LAST) };
+    };
+    const marks = (s, P, p, k, x, y, q, sec, kk) => {
+      const R = P.R,
+        [cx, cy] = P.c1,
+        m = smooth(seg(p, 0.5, 0.7)),
+        fr = kk > 0 && kk < 1 ? front(s, P.c1, kk, SOFT) : -1e9,
+        m0 = q.months || q.L.length,
+        hair = Math.max(1.1 / R, 0.0062);
+      if (p < 0.46) return;
+      for (let e = 0; e < 60; e++) {
+        const big = e % 5 === 0,
+          i = e / 5,
+          push = 1 + (big ? 0.075 : 0.05) * Math.exp(-(((fr - R) / (R * 0.34)) ** 2)),
+          far = wrap(sec - e, 60),
+          a = far < 1 ? smooth(far) : Math.pow(Math.max(0, 1 - (far - 1) / 13), 2.2);
+        if (!big) {
+          const g = out3(seg(p, 0.68 + e * 0.0016, 0.76 + e * 0.0016));
+          if (g > 0) s.flat(V.mark(i, cx, cy, R * push, (0.085 + 0.125 * a) * g, hair * (1 + 1.1 * a)), K);
+          continue;
+        }
+        /* a pane of the real clock turns black and goes to its place on the dial */
+        const full = i < m0,
+          al = seg(p, 0.47 + i * 0.004, 0.56 + i * 0.004);
+        if (al <= 0) continue;
+        const th = (i * Math.PI) / 6,
+          L1 = 0.335 * R * push,
+          w1 = full ? 0.062 * R * push : hair * R,
+          xm = cx + sin(th) * (R * push - L1 / 2),
+          ym = cy - cos(th) * (R * push - L1 / 2),
+          [u, v] = PANES[i],
+          x0 = x + u * k,
+          y0 = y + v * k;
+        let a0 = Math.atan2(u - CX, CY - v);
+        a0 += Math.round((th - a0) / Math.PI / 2) * Math.PI * 2;
+        const an = lerp(a0, th, m),
+          l = lerp(47 * k, L1, m) / 2,
+          w = lerp(13 * k, w1, m) / 2,
+          X1 = lerp(x0, xm, m),
+          Y1 = lerp(y0, ym, m),
+          c = sin(an),
+          n = -cos(an);
+        s.flat(
+          S.poly([
+            [X1 + c * l - n * w, Y1 + n * l + c * w],
+            [X1 + c * l + n * w, Y1 + n * l - c * w],
+            [X1 - c * l + n * w, Y1 - n * l - c * w],
+            [X1 - c * l - n * w, Y1 - n * l + c * w]
+          ]),
+          K,
+          null,
+          null,
+          al
+        );
+      }
+      s.flush();
+    };
+    const count = (s, P, p, q, ph) => {
+      if (p < 0.69) return;
+      const R = P.R,
+        [cx, cy] = P.c1,
+        top = cy - R * 0.41,
+        h = R * 0.54,
+        w = R * 1.06,
+        zz = (R * 0.118) / CC,
+        unit = (str, a) => {
+          if (a > 0.01) s.text(str, cx, cy + R * 0.39, zz, { f: 'c', al: 'c', opt: true, c: K, a });
+        },
+        [n0, u0] = q.L[ph.i],
+        [n1, u1] = q.L[ph.j],
+        k = ph.k;
+      if (p < ARR && !Z.u0) {
+        roll(s, n0, cx, top, h, w, calm ? 1 : seg(p, 0.7, 0.85), K);
+        unit(u0, smooth(seg(p, 0.75, 0.85)));
+        return;
+      }
+      roll(s, n0, cx, top, h, w, 1 + seg(k, 0, 0.3), K);
+      unit(u0, 1 - smooth(seg(k, 0, 0.25)));
+      if (k > 0) {
+        roll(s, n1, cx, top, h, w, seg(k, 0.24, 0.72), K);
+        unit(u1, smooth(seg(k, 0.35, 0.62)));
+      }
+    };
 
-/* ==== the picture ==== */
-V.piece('site.home', { few: .84, fluid: true, w: 1440, h: 700, dur: 3600, live: true, still: 0, draw(s, t) { const W = s.w, H = s.h, P = planOf(W, H), c = V.onto; sunStep(); const p = zStep(), h = sun.h, tt = calm ? 0 : t, l = lightAt(P, h);
-  const e = smooth(seg(p, 0, FLY)), grow = Math.pow(P.k1 / P.t.k, e), k = P.t.k * grow, e2 = smooth(seg(p, 0, FLY * .86)), C = [lerp(P.c0[0], P.c1[0], e2), lerp(P.c0[1], P.c1[1], e2)], x = C[0] - CX * k, y = C[1] - CY * k, far = Math.pow(grow, .52), bx = C[0] - P.c0[0] * far, by = C[1] - P.c0[1] * far, ko = seg(p, ...OPEN), q = p > .4 ? LEFT() : null, ph = q ? phase(q.L.length) : null, B = q ? beatOf(P, H, tt) : null, all1 = [0, 0, W, H];
-  if (q && !q.L.length) q.L = [[' ', '', 0]];
-  if (ko < 1) V.glows(s, [{ box: [bx, by, W * far, H * far], see: all1, l, t: tt, next: ko > 0 ? { l: B.lit(halo(0)), t: 0, box: all1, at: P.c1, k: ko, soft: SOFT, flare: .8 } : undefined }], by + P.g * far < H ? { foot: [by + (P.g + (P.small ? 10 : 4)) * far, by + (P.small ? P.at[11].y : H - 30) * far, 'white'] } : footOf(P, H, ko));
-  else { const kk = io(ph.k); V.glows(s, [{ box: all1, see: all1, l: B.lit(halo(ph.i)), t: 0, next: kk > 0 ? { l: B.lit(halo(ph.j)), t: 0, box: all1, at: P.c1, k: kk, soft: SOFT, flare: .8 } : undefined }], footOf(P, H, 1)); }
-  if (P.small) { const kk = ko < 1 ? 0 : io(ph.k); Z.two = !B || ko <= 0 ? null : ko < 1 ? [l, B.lit(halo(0)), ko] : [B.lit(halo(ph.i)), kk > 0 ? B.lit(halo(ph.j)) : null, kk]; } P.inkAt = v => inkOn(P, l, tt, [[.06, v], [.2, v], [.8, v], [.94, v]]); const op = V.opening ? V.opening(s, h, P) : 1; if (op > 0 && ko < 1) tower(s, P, l, h, h + 12 * e * e, op, k, x, y, ko);
-  if (q) { marks(s, P, p, k, x, y, q, B.sec, ko >= 1 ? io(ph.k) : 0); count(s, P, p, q, ph); s.flush(); }
-  show(P, h, p, l, tt, grow, C, ko, ph); if (c) c._fps = Math.abs(Z.to - Z.p) > .0004 || Math.abs((sun.hand ?? hour()) - h) > .004 || now() - sun.t0 < 3.5 || ph && Z.u0 && ph.k > 0 ? 60 : p > .4 ? 30 : 14; } });
+    /* ==== the picture ==== */
+    V.piece('site.home', {
+      few: 0.84,
+      fluid: true,
+      w: 1440,
+      h: 700,
+      dur: 3600,
+      live: true,
+      still: 0,
+      draw(s, t) {
+        const W = s.w,
+          H = s.h,
+          P = planOf(W, H),
+          c = V.onto;
+        sunStep();
+        const p = zStep(),
+          h = sun.h,
+          tt = calm ? 0 : t,
+          l = lightAt(P, h);
+        const e = smooth(seg(p, 0, FLY)),
+          grow = Math.pow(P.k1 / P.t.k, e),
+          k = P.t.k * grow,
+          e2 = smooth(seg(p, 0, FLY * 0.86)),
+          C = [lerp(P.c0[0], P.c1[0], e2), lerp(P.c0[1], P.c1[1], e2)],
+          x = C[0] - CX * k,
+          y = C[1] - CY * k,
+          far = Math.pow(grow, 0.52),
+          bx = C[0] - P.c0[0] * far,
+          by = C[1] - P.c0[1] * far,
+          ko = seg(p, ...OPEN),
+          q = p > 0.4 ? LEFT() : null,
+          ph = q ? phase(q.L.length) : null,
+          B = q ? beatOf(P, H, tt) : null,
+          all1 = [0, 0, W, H];
+        if (q && !q.L.length) q.L = [[' ', '', 0]];
+        if (ko < 1)
+          V.glows(
+            s,
+            [
+              {
+                box: [bx, by, W * far, H * far],
+                see: all1,
+                l,
+                t: tt,
+                next:
+                  ko > 0 ? { l: B.lit(halo(0)), t: 0, box: all1, at: P.c1, k: ko, soft: SOFT, flare: 0.8 } : undefined
+              }
+            ],
+            by + P.g * far < H
+              ? { foot: [by + (P.g + (P.small ? 10 : 4)) * far, by + (P.small ? P.at[11].y : H - 30) * far, 'white'] }
+              : footOf(P, H, ko)
+          );
+        else {
+          const kk = io(ph.k);
+          V.glows(
+            s,
+            [
+              {
+                box: all1,
+                see: all1,
+                l: B.lit(halo(ph.i)),
+                t: 0,
+                next:
+                  kk > 0
+                    ? { l: B.lit(halo(ph.j)), t: 0, box: all1, at: P.c1, k: kk, soft: SOFT, flare: 0.8 }
+                    : undefined
+              }
+            ],
+            footOf(P, H, 1)
+          );
+        }
+        if (P.small) {
+          const kk = ko < 1 ? 0 : io(ph.k);
+          Z.two =
+            !B || ko <= 0
+              ? null
+              : ko < 1
+                ? [l, B.lit(halo(0)), ko]
+                : [B.lit(halo(ph.i)), kk > 0 ? B.lit(halo(ph.j)) : null, kk];
+        }
+        P.inkAt = v =>
+          inkOn(P, l, tt, [
+            [0.06, v],
+            [0.2, v],
+            [0.8, v],
+            [0.94, v]
+          ]);
+        const op = V.opening ? V.opening(s, h, P) : 1;
+        if (op > 0 && ko < 1) tower(s, P, l, h, h + 12 * e * e, op, k, x, y, ko);
+        if (q) {
+          marks(s, P, p, k, x, y, q, B.sec, ko >= 1 ? io(ph.k) : 0);
+          count(s, P, p, q, ph);
+          s.flush();
+        }
+        show(P, h, p, l, tt, grow, C, ko, ph);
+        if (c)
+          c._fps =
+            Math.abs(Z.to - Z.p) > 0.0004 ||
+            Math.abs((sun.hand ?? hour()) - h) > 0.004 ||
+            now() - sun.t0 < 3.5 ||
+            (ph && Z.u0 && ph.k > 0)
+              ? 60
+              : p > 0.4
+                ? 30
+                : 14;
+      }
+    });
 
-/* ==== the letters, the hours over them, the line about now, and the bar at the top ==== */
-const colAt = (P, l, t, u, v) => V.sample(l.r, clamp(l.f(t)(u, v, P.W / P.H))), inkOn = (P, l, t, L) => V.oneInk(L.map(([u, v]) => colAt(P, l, t, u, v)));
-/* the colour at the upper edge of the window, as the card mixes it there: the light that stands, the one that comes over it, and the bright ring between them */
-const topAt = (P, l, t, grow, C) => { const f = Math.pow(grow, .52), v1 = Math.max(0, (P.c0[1] * f - C[1]) / (P.H * f)), [La, Lb, k] = Z.two || [l, null, 0], day = La === l, at = P.c1, far = Math.max(hypot(at[0], P.H - at[1]), hypot(P.W - at[0], P.H - at[1]), hypot(at[0], at[1])) / P.H, rgb = x => [1, 3, 5].map(i => parseInt(x.slice(i, i + 2), 16)), pl = (L, u, v, q) => clamp(L.f(q)(u, v, P.W / P.H));
-  const five = [.1, .3, .5, .7, .9].map(u => { const p = day ? pl(l, clamp((u * P.W - C[0] + P.c0[0] * f) / (P.W * f)), v1, t) : pl(La, u, 0, 0); if (!Lb) return rgb(V.sample(La.r, p)); const d = (k * (far + SOFT) - hypot(u * P.W - at[0], at[1]) / P.H) / SOFT, m = smooth(clamp(d)), g = .8 * Math.exp(-(((d - .5) * 1.9) ** 2)), a = rgb(V.sample(La.r, lerp(p, 1, g))), b = rgb(V.sample(Lb.r, lerp(pl(Lb, u, 0, 0), 1, g))); return a.map((x, i) => lerp(x, b[i], m)); });
-  return '#' + [0, 1, 2].map(i => Math.round(five.reduce((n, a) => n + a[i], 0) / 5).toString(16).padStart(2, '0')).join(''); };
-const apart = (a, b) => a ? [1, 3, 5].reduce((n, i) => n + Math.abs(parseInt(a.slice(i, i + 2), 16) - parseInt(b.slice(i, i + 2), 16)), 0) : 999; const D = { key: '', L: [], H: [], paper: '', now: '', tint: '' };
-HALO.top = (r, P) => { const z = Math.max(P.R * 2.35, hypot(P.W * .5, Math.max(P.c1[1], P.H * .74 - P.c1[1])) * 1.03), e = clamp(1 - P.c1[1] / z); return V.sample(r, .30 + .70 * e * e * (3 - 2 * e)); };
-const show = (P, h, p, l, t, grow, C, ko, ph) => { const sec = $('.first'), big = $('.name', sec), hrs = $('.hours', sec), line = $('.now', sec), left = $('.left1', sec); if (!big) return;
-  if (!D.L.length) { big.setAttribute('aria-label', 'Kultursommer'); big.innerHTML = P.at.map(a => `<i aria-hidden="true">${a.c}</i>`).join(''); D.L = $$('i', big); D.H = $$('button', hrs); }
-  if (D.key !== P.n) { D.key = P.n; hrs.style.setProperty('--num', P.num + 'px'); sec.style.setProperty('--sx', P.sx.toFixed(1) + 'px'); D.L.forEach((e, i) => { const a = P.at[i]; e.style.fontSize = a.z + 'px'; e.style.left = a.x + 'px'; e.style.bottom = P.H - a.y - a.z * .0035 - .9 + 'px'; e.style.transformOrigin = `${a.m - a.x}px 100%`; }); }
-  /* the words stand beside the tower: who flies to the clock leaves them behind on both sides */
-  const near = p < .5; if (D.near !== near) { D.near = near; big.style.visibility = near ? '' : 'hidden'; } if (near) { const f = `matrix(${grow.toFixed(4)},0,0,${grow.toFixed(4)},${(C[0] - P.c0[0] * grow).toFixed(2)},${(C[1] - P.c0[1] * grow).toFixed(2)})`; big.style.transform = hrs.style.transform = p > 0 ? f : ''; }
-  const a1 = 1 - smooth(P.small ? seg(p, .003, .045) : seg(p, .006, .075)), a2 = smooth(seg(p, .80, .90)); if (D.a1 !== a1) { D.a1 = a1; line.style.opacity = hrs.style.opacity = a1 < 1 ? a1.toFixed(3) : ''; line.style.transform = a1 < 1 ? `translateY(${((1 - a1) * (P.small ? 44 : 34)).toFixed(1)}px)` : ''; line.style.visibility = hrs.style.visibility = a1 < .02 ? 'hidden' : ''; } if (D.a2 !== a2) { D.a2 = a2; left.style.opacity = a2.toFixed(3); left.style.transform = `translateY(${((1 - a2) * 22).toFixed(1)}px)`; left.style.visibility = a2 < .02 ? 'hidden' : 'visible'; }
-  const at = wrap(h, 12), am = wrap(h, 24) < 12; if (p < .3) D.L.forEach((e, i) => { const a = P.at[i], nr = 1 - seg(Math.abs(at - .5 - i), .42, .62), g = 1 + .085 * io(nr), top = a.y - a.z * .7 * (P.small ? 1 + (g - 1) * 1.3 : g), from = V.rise ? V.rise(i) : 0; let f = P.small ? `scale(1,${(1 + (g - 1) * 1.3).toFixed(4)})` : `scale(${g.toFixed(4)})`; if (from || e._up) { e._up = from; e.style.visibility = from > .97 ? 'hidden' : ''; f += ` translateY(${(from * 100).toFixed(1)}%)`; e.style.clipPath = from ? `inset(-40% -20% ${(from * 100).toFixed(1)}% -20%)` : ''; } if (e._f !== f) { e._f = f; e.style.transform = f; }
-    const b = D.H[i], n = String(am ? i : 12 + i), y = top - P.num * .5 - (P.small ? 6 : 11), q = `translate(${a.m.toFixed(1)}px,${y.toFixed(1)}px)`; if (b.textContent !== n) b.textContent = n; if (b._f !== q) { b._f = q; b.style.transform = q; } const c = y > P.g ? K : inkOn(P, l, t, [[a.m / P.W, y / P.H]]); if (b._c !== c) { b._c = c; b.style.color = c; } b.classList.toggle('on', Math.floor(at) === i); });
-  /* the bar takes the ink that goes with the light behind it; when the light of the summer has reached it, it is black */
-  const v = P.hd * .5 / P.H, off = ko > 0 ? reach({ w: P.W, h: P.H }, P, ko) : null, over = off && (off[0] + off[1]) / 2 > P.c1[1], pp = over || inkOn(P, l, t, [[.05, v], [.2, v], [.5, v], [.72, v], [.95, v]]) === K ? 'white' : 'black'; if (D.paper !== pp) { D.paper = pp; sec.dataset.paper = pp; X.under(); } const tn = P.small ? now() - (D.tn || 0) > .3 ? topAt(P, l, t, grow, C) : D.tint : over ? HALO.top(halo(ph.i), P) : colAt(P, l, t, .5, 0); if (D.tint !== tn && (P.small ? apart(D.tint, tn) > 6 : now() - (D.tn || 0) > .7)) { D.tint = tn; D.tn = now(); sec.dataset.tint = tn; sec.firstElementChild.style.setProperty('--top9', tn); if (scrollY < sec.offsetHeight - P.H) X.tint(tn); }
-  sayNow(h); };
-const sayNow = h => { const el = $('.first .now'), mine = sun.hand === null, q = onAt(h, today), n = q || all.find(q => q.day === today && q.e.h > h) || all.find(q => q.day > today) || all[0], t = V.hhmm(h), key = t + n.e.id + mine; if (key === D.now) return; D.now = key; const e = n.e, w = pname(e.place), eu = e.free || !F.prices[e.id] ? '' : V.eur(F.prices[e.id]);
-  $('time', el).textContent = t; const nm = two(e.name); const b1 = $('b', el); b1.textContent = nm; el.classList.toggle('long', nm.length > 10); $('p span', el).textContent = q ? (mine ? two('On now: ', 'Jetzt: ') + w : `${w}, ${until(e)}`) : `${n.day === today ? two('Next: ', 'Als Nächstes: ') : date(n.day) + ', '}${e.from}, ${w}`; $('.at', el).href = to('event', e.id, n.day); const b = $('.go3', el); $('.eu', b).textContent = eu; const wd = $('.wd', b); wd.textContent = wd.dataset.w = e.free ? two('More', 'Mehr') : 'Ticket'; b.href = e.free ? to('event', e.id, n.day) : to('tickets', e.id, n.day, 'reserve'); b.setAttribute('aria-label', `${e.free ? two('More', 'Mehr') : 'Ticket'}: ${two(e.name)}, ${date(n.day)}, ${e.from}${eu ? ', ' + eu : ''}`);  /* on a phone the longest word stands beside the button, never under it */ b1.style.fontSize = ''; if (innerWidth < 861) { const k = b1.closest('p').clientWidth / b1.scrollWidth; if (k < 1) b1.style.fontSize = (parseFloat(getComputedStyle(b1).fontSize) * k * .985).toFixed(1) + 'px'; } };
+    /* ==== the letters, the hours over them, the line about now, and the bar at the top ==== */
+    const colAt = (P, l, t, u, v) => V.sample(l.r, clamp(l.f(t)(u, v, P.W / P.H))),
+      inkOn = (P, l, t, L) => V.oneInk(L.map(([u, v]) => colAt(P, l, t, u, v)));
+    /* the colour at the upper edge of the window, as the card mixes it there: the light that stands, the one that comes over it, and the bright ring between them */
+    const topAt = (P, l, t, grow, C) => {
+      const f = Math.pow(grow, 0.52),
+        v1 = Math.max(0, (P.c0[1] * f - C[1]) / (P.H * f)),
+        [La, Lb, k] = Z.two || [l, null, 0],
+        day = La === l,
+        at = P.c1,
+        far = Math.max(hypot(at[0], P.H - at[1]), hypot(P.W - at[0], P.H - at[1]), hypot(at[0], at[1])) / P.H,
+        rgb = x => [1, 3, 5].map(i => parseInt(x.slice(i, i + 2), 16)),
+        pl = (L, u, v, q) => clamp(L.f(q)(u, v, P.W / P.H));
+      const five = [0.1, 0.3, 0.5, 0.7, 0.9].map(u => {
+        const p = day ? pl(l, clamp((u * P.W - C[0] + P.c0[0] * f) / (P.W * f)), v1, t) : pl(La, u, 0, 0);
+        if (!Lb) return rgb(V.sample(La.r, p));
+        const d = (k * (far + SOFT) - hypot(u * P.W - at[0], at[1]) / P.H) / SOFT,
+          m = smooth(clamp(d)),
+          g = 0.8 * Math.exp(-(((d - 0.5) * 1.9) ** 2)),
+          a = rgb(V.sample(La.r, lerp(p, 1, g))),
+          b = rgb(V.sample(Lb.r, lerp(pl(Lb, u, 0, 0), 1, g)));
+        return a.map((x, i) => lerp(x, b[i], m));
+      });
+      return (
+        '#' +
+        [0, 1, 2]
+          .map(i =>
+            Math.round(five.reduce((n, a) => n + a[i], 0) / 5)
+              .toString(16)
+              .padStart(2, '0')
+          )
+          .join('')
+      );
+    };
+    const apart = (a, b) =>
+      a
+        ? [1, 3, 5].reduce((n, i) => n + Math.abs(parseInt(a.slice(i, i + 2), 16) - parseInt(b.slice(i, i + 2), 16)), 0)
+        : 999;
+    const D = { key: '', L: [], H: [], paper: '', now: '', tint: '' };
+    HALO.top = (r, P) => {
+      const z = Math.max(P.R * 2.35, hypot(P.W * 0.5, Math.max(P.c1[1], P.H * 0.74 - P.c1[1])) * 1.03),
+        e = clamp(1 - P.c1[1] / z);
+      return V.sample(r, 0.3 + 0.7 * e * e * (3 - 2 * e));
+    };
+    const show = (P, h, p, l, t, grow, C, ko, ph) => {
+      const sec = $('.first'),
+        big = $('.name', sec),
+        hrs = $('.hours', sec),
+        line = $('.now', sec),
+        left = $('.left1', sec);
+      if (!big) return;
+      if (!D.L.length) {
+        big.setAttribute('aria-label', 'Kultursommer');
+        big.innerHTML = P.at.map(a => `<i aria-hidden="true">${a.c}</i>`).join('');
+        D.L = $$('i', big);
+        D.H = $$('button', hrs);
+      }
+      if (D.key !== P.n) {
+        D.key = P.n;
+        hrs.style.setProperty('--num', P.num + 'px');
+        sec.style.setProperty('--sx', P.sx.toFixed(1) + 'px');
+        D.L.forEach((e, i) => {
+          const a = P.at[i];
+          e.style.fontSize = a.z + 'px';
+          e.style.left = a.x + 'px';
+          e.style.bottom = P.H - a.y - a.z * 0.0035 - 0.9 + 'px';
+          e.style.transformOrigin = `${a.m - a.x}px 100%`;
+        });
+      }
+      /* the words stand beside the tower: who flies to the clock leaves them behind on both sides */
+      const near = p < 0.5;
+      if (D.near !== near) {
+        D.near = near;
+        big.style.visibility = near ? '' : 'hidden';
+      }
+      if (near) {
+        const f = `matrix(${grow.toFixed(4)},0,0,${grow.toFixed(4)},${(C[0] - P.c0[0] * grow).toFixed(2)},${(C[1] - P.c0[1] * grow).toFixed(2)})`;
+        big.style.transform = hrs.style.transform = p > 0 ? f : '';
+      }
+      const a1 = 1 - smooth(P.small ? seg(p, 0.003, 0.045) : seg(p, 0.006, 0.075)),
+        a2 = smooth(seg(p, 0.8, 0.9));
+      if (D.a1 !== a1) {
+        D.a1 = a1;
+        line.style.opacity = hrs.style.opacity = a1 < 1 ? a1.toFixed(3) : '';
+        line.style.transform = a1 < 1 ? `translateY(${((1 - a1) * (P.small ? 44 : 34)).toFixed(1)}px)` : '';
+        line.style.visibility = hrs.style.visibility = a1 < 0.02 ? 'hidden' : '';
+      }
+      if (D.a2 !== a2) {
+        D.a2 = a2;
+        left.style.opacity = a2.toFixed(3);
+        left.style.transform = `translateY(${((1 - a2) * 22).toFixed(1)}px)`;
+        left.style.visibility = a2 < 0.02 ? 'hidden' : 'visible';
+      }
+      const at = wrap(h, 12),
+        am = wrap(h, 24) < 12;
+      if (p < 0.3)
+        D.L.forEach((e, i) => {
+          const a = P.at[i],
+            nr = 1 - seg(Math.abs(at - 0.5 - i), 0.42, 0.62),
+            g = 1 + 0.085 * io(nr),
+            top = a.y - a.z * 0.7 * (P.small ? 1 + (g - 1) * 1.3 : g),
+            from = V.rise ? V.rise(i) : 0;
+          let f = P.small ? `scale(1,${(1 + (g - 1) * 1.3).toFixed(4)})` : `scale(${g.toFixed(4)})`;
+          if (from || e._up) {
+            e._up = from;
+            e.style.visibility = from > 0.97 ? 'hidden' : '';
+            f += ` translateY(${(from * 100).toFixed(1)}%)`;
+            e.style.clipPath = from ? `inset(-40% -20% ${(from * 100).toFixed(1)}% -20%)` : '';
+          }
+          if (e._f !== f) {
+            e._f = f;
+            e.style.transform = f;
+          }
+          const b = D.H[i],
+            n = String(am ? i : 12 + i),
+            y = top - P.num * 0.5 - (P.small ? 6 : 11),
+            q = `translate(${a.m.toFixed(1)}px,${y.toFixed(1)}px)`;
+          if (b.textContent !== n) b.textContent = n;
+          if (b._f !== q) {
+            b._f = q;
+            b.style.transform = q;
+          }
+          const c = y > P.g ? K : inkOn(P, l, t, [[a.m / P.W, y / P.H]]);
+          if (b._c !== c) {
+            b._c = c;
+            b.style.color = c;
+          }
+          b.classList.toggle('on', Math.floor(at) === i);
+        });
+      /* the bar takes the ink that goes with the light behind it; when the light of the summer has reached it, it is black */
+      const v = (P.hd * 0.5) / P.H,
+        off = ko > 0 ? reach({ w: P.W, h: P.H }, P, ko) : null,
+        over = off && (off[0] + off[1]) / 2 > P.c1[1],
+        pp =
+          over ||
+          inkOn(P, l, t, [
+            [0.05, v],
+            [0.2, v],
+            [0.5, v],
+            [0.72, v],
+            [0.95, v]
+          ]) === K
+            ? 'white'
+            : 'black';
+      if (D.paper !== pp) {
+        D.paper = pp;
+        sec.dataset.paper = pp;
+        X.under();
+      }
+      const tn = P.small
+        ? now() - (D.tn || 0) > 0.3
+          ? topAt(P, l, t, grow, C)
+          : D.tint
+        : over
+          ? HALO.top(halo(ph.i), P)
+          : colAt(P, l, t, 0.5, 0);
+      if (D.tint !== tn && (P.small ? apart(D.tint, tn) > 6 : now() - (D.tn || 0) > 0.7)) {
+        D.tint = tn;
+        D.tn = now();
+        sec.dataset.tint = tn;
+        sec.firstElementChild.style.setProperty('--top9', tn);
+        if (scrollY < sec.offsetHeight - P.H) X.tint(tn);
+      }
+      sayNow(h);
+    };
+    const sayNow = h => {
+      const el = $('.first .now'),
+        mine = sun.hand === null,
+        q = onAt(h, today),
+        n = q || all.find(q => q.day === today && q.e.h > h) || all.find(q => q.day > today) || all[0],
+        t = V.hhmm(h),
+        key = t + n.e.id + mine;
+      if (key === D.now) return;
+      D.now = key;
+      const e = n.e,
+        w = pname(e.place),
+        eu = e.free || !F.prices[e.id] ? '' : V.eur(F.prices[e.id]);
+      $('time', el).textContent = t;
+      const nm = two(e.name);
+      const b1 = $('b', el);
+      b1.textContent = nm;
+      el.classList.toggle('long', nm.length > 10);
+      $('p span', el).textContent = q
+        ? mine
+          ? two('On now: ', 'Jetzt: ') + w
+          : `${w}, ${until(e)}`
+        : `${n.day === today ? two('Next: ', 'Als Nächstes: ') : date(n.day) + ', '}${e.from}, ${w}`;
+      $('.at', el).href = to('event', e.id, n.day);
+      const b = $('.go3', el);
+      $('.eu', b).textContent = eu;
+      const wd = $('.wd', b);
+      wd.textContent = wd.dataset.w = e.free ? two('More', 'Mehr') : 'Ticket';
+      b.href = e.free ? to('event', e.id, n.day) : to('tickets', e.id, n.day, 'reserve');
+      b.setAttribute(
+        'aria-label',
+        `${e.free ? two('More', 'Mehr') : 'Ticket'}: ${two(e.name)}, ${date(n.day)}, ${e.from}${eu ? ', ' + eu : ''}`
+      );
+      /* on a phone the longest word stands beside the button, never under it */ b1.style.fontSize = '';
+      if (innerWidth < 861) {
+        const k = b1.closest('p').clientWidth / b1.scrollWidth;
+        if (k < 1) b1.style.fontSize = (parseFloat(getComputedStyle(b1).fontSize) * k * 0.985).toFixed(1) + 'px';
+      }
+    };
 
-const home0 = PAGE.home; PAGE.home = () => { home0(); const sec = $('.first'), hold = $('.hold', sec), c = $('canvas.sky', sec); let back = 0; const rest = (ms = 900) => { clearTimeout(back); back = setTimeout(() => { sun.hand = null; }, ms); }, P = () => PL, wake = () => { if (c) { c._fps = 60; V.byHand(c); } };
-  hold.addEventListener('pointermove', e => { if (e.pointerType !== 'mouse' || !P().at) return; const y = e.clientY - hold.getBoundingClientRect().top; if (Z.p > .02 || y < P().top - 64 || y > P().at[0].y + 30) { if (sun.hand !== null) rest(250); return; } clearTimeout(back); sun.hand = hourOf(P(), e.clientX, y); wake(); }); hold.addEventListener('pointerleave', () => rest());
-  $$('.hours button', sec).forEach((b, i) => { b.addEventListener('focus', () => { if (b.matches(':focus-visible')) { clearTimeout(back); sun.hand = 12 + i; wake(); } }); b.addEventListener('blur', () => rest(0)); }); hold.addEventListener('click', e => { if (!P().at || Z.p > .02 || e.target.closest('a')) return; const y = e.clientY - hold.getBoundingClientRect().top; if (y > P().top - 48 && matchMedia('(hover:none)').matches) { clearTimeout(back); sun.hand = hourOf(P(), e.clientX, y); wake(); rest(9000); } });
-  /* a finger takes the sun, the clock and the letters with it, as the mouse does: on the letters as soon as it rests on them, on the picture when it goes sideways. Up and down stays the page. When it lets go, the day runs on a little with its speed */
-  { const put = (x, ms) => { clearTimeout(back); sun.quick = true; sun.hand = clamp(hourOf(P(), x, 0, true), 12, 23.4); wake(); if (ms) rest(ms); }; let w = 0, early = false;
-    V.wipe(hold, { from: () => !!P().at && Z.p <= .02, down: g => { const y = g.y - hold.getBoundingClientRect().top; early = false; g.lean = .7; if (y < P().top - 52 || y > P().at[0].y + 26) return; g.lean = .5; clearTimeout(w); w = setTimeout(() => { early = true; put(g.px); }, 70); }, start: () => clearTimeout(w), move: g => put(g.px), drop: () => { clearTimeout(w); if (early) rest(0); }, tap: () => clearTimeout(w), end: (g, v) => put(g.px + v * 130, 9000) }); }
-  if (!LEFT().L.length) { sec.classList.add('still'); return; } V.SC.pin({ el: sec, hold, f: q => { Z.to = q; wake(); } }); };
-});
+    const home0 = PAGE.home;
+    PAGE.home = () => {
+      home0();
+      const sec = $('.first'),
+        hold = $('.hold', sec),
+        c = $('canvas.sky', sec);
+      let back = 0;
+      const rest = (ms = 900) => {
+          clearTimeout(back);
+          back = setTimeout(() => {
+            sun.hand = null;
+          }, ms);
+        },
+        P = () => PL,
+        wake = () => {
+          if (c) {
+            c._fps = 60;
+            V.byHand(c);
+          }
+        };
+      hold.addEventListener('pointermove', e => {
+        if (e.pointerType !== 'mouse' || !P().at) return;
+        const y = e.clientY - hold.getBoundingClientRect().top;
+        if (Z.p > 0.02 || y < P().top - 64 || y > P().at[0].y + 30) {
+          if (sun.hand !== null) rest(250);
+          return;
+        }
+        clearTimeout(back);
+        sun.hand = hourOf(P(), e.clientX, y);
+        wake();
+      });
+      hold.addEventListener('pointerleave', () => rest());
+      $$('.hours button', sec).forEach((b, i) => {
+        b.addEventListener('focus', () => {
+          if (b.matches(':focus-visible')) {
+            clearTimeout(back);
+            sun.hand = 12 + i;
+            wake();
+          }
+        });
+        b.addEventListener('blur', () => rest(0));
+      });
+      hold.addEventListener('click', e => {
+        if (!P().at || Z.p > 0.02 || e.target.closest('a')) return;
+        const y = e.clientY - hold.getBoundingClientRect().top;
+        if (y > P().top - 48 && matchMedia('(hover:none)').matches) {
+          clearTimeout(back);
+          sun.hand = hourOf(P(), e.clientX, y);
+          wake();
+          rest(9000);
+        }
+      });
+      /* a finger takes the sun, the clock and the letters with it, as the mouse does: on the letters as soon as it rests on them, on the picture when it goes sideways. Up and down stays the page. When it lets go, the day runs on a little with its speed */
+      {
+        const put = (x, ms) => {
+          clearTimeout(back);
+          sun.quick = true;
+          sun.hand = clamp(hourOf(P(), x, 0, true), 12, 23.4);
+          wake();
+          if (ms) rest(ms);
+        };
+        let w = 0,
+          early = false;
+        V.wipe(hold, {
+          from: () => !!P().at && Z.p <= 0.02,
+          down: g => {
+            const y = g.y - hold.getBoundingClientRect().top;
+            early = false;
+            g.lean = 0.7;
+            if (y < P().top - 52 || y > P().at[0].y + 26) return;
+            g.lean = 0.5;
+            clearTimeout(w);
+            w = setTimeout(() => {
+              early = true;
+              put(g.px);
+            }, 70);
+          },
+          start: () => clearTimeout(w),
+          move: g => put(g.px),
+          drop: () => {
+            clearTimeout(w);
+            if (early) rest(0);
+          },
+          tap: () => clearTimeout(w),
+          end: (g, v) => put(g.px + v * 130, 9000)
+        });
+      }
+      if (!LEFT().L.length) {
+        sec.classList.add('still');
+        return;
+      }
+      V.SC.pin({
+        el: sec,
+        hold,
+        f: q => {
+          Z.to = q;
+          wake();
+        }
+      });
+    };
+  }
+);
 ;window.VACV&&VACV('241751',document.currentScript);

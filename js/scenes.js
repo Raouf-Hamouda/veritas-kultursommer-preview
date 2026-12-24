@@ -1,114 +1,1015 @@
 /* The scenes of the site. Each one fills the window: the day in its lights, the house from noon to night, the disciplines, the spoken lights, the foot.
    The light is drawn, every word stands in the page. */
-VAC.part('scenes', ({ addEventListener, setTimeout, setInterval, requestAnimationFrame, requestIdleCallback, IntersectionObserver, ResizeObserver, MutationObserver, matchMedia, LIFE }) => {
-const V = window.VAC, F = window.FESTIVAL, X = V.site, { S, clamp, lerp, seg, wrap, smooth } = V, K = '#000000', W0 = '#ffffff';
-const { $, $$, two, esc, T, to, now, calm, narrow, phone, VW, mar, all, today, gone, hour, pname, date, wday, dnum, PAGE, page, sign, hint, root } = X, io = X.smooth;
-const seen = V.seen, eur = n => V.eur(n), cost = e => e.free ? two('Free entry', 'Eintritt frei') : eur(F.prices[e.id]);
-/* how long until something begins, said the way one says it */
-const away = V.away = q => { const n = hour(), d = Math.round((Date.parse(q.day) - Date.parse(today)) / 864e5); if (gone(q)) return two('Over', 'Vorbei'); if (!d && q.e.e <= n) return ''; if (!d && q.e.h <= n) return two('On now, until ', 'Läuft, bis ') + (q.e.to === '24:00' ? two('midnight', 'Mitternacht') : q.e.to); if (d) return ''; const m = Math.round((q.e.h - n) * 60); if (m < 60) return two(`In ${m} minutes`, `In ${m} Minuten`); const h = Math.round(m / 60); return h > 5 ? '' : two(`In ${h} hour${h > 1 ? 's' : ''}`, `In ${h} Stunde${h > 1 ? 'n' : ''}`); };
+VAC.part(
+  'scenes',
+  ({
+    addEventListener,
+    setTimeout,
+    setInterval,
+    requestAnimationFrame,
+    requestIdleCallback,
+    IntersectionObserver,
+    ResizeObserver,
+    MutationObserver,
+    matchMedia,
+    LIFE
+  }) => {
+    const V = window.VAC,
+      F = window.FESTIVAL,
+      X = V.site,
+      { S, clamp, lerp, seg, wrap, smooth } = V,
+      K = '#000000',
+      W0 = '#ffffff';
+    const {
+        $,
+        $$,
+        two,
+        esc,
+        T,
+        to,
+        now,
+        calm,
+        narrow,
+        phone,
+        VW,
+        mar,
+        all,
+        today,
+        gone,
+        hour,
+        pname,
+        date,
+        wday,
+        dnum,
+        PAGE,
+        page,
+        sign,
+        hint,
+        root
+      } = X,
+      io = X.smooth;
+    const seen = V.seen,
+      eur = n => V.eur(n),
+      cost = e => (e.free ? two('Free entry', 'Eintritt frei') : eur(F.prices[e.id]));
+    /* how long until something begins, said the way one says it */
+    const away = (V.away = q => {
+      const n = hour(),
+        d = Math.round((Date.parse(q.day) - Date.parse(today)) / 864e5);
+      if (gone(q)) return two('Over', 'Vorbei');
+      if (!d && q.e.e <= n) return '';
+      if (!d && q.e.h <= n)
+        return two('On now, until ', 'Läuft, bis ') + (q.e.to === '24:00' ? two('midnight', 'Mitternacht') : q.e.to);
+      if (d) return '';
+      const m = Math.round((q.e.h - n) * 60);
+      if (m < 60) return two(`In ${m} minutes`, `In ${m} Minuten`);
+      const h = Math.round(m / 60);
+      return h > 5 ? '' : two(`In ${h} hour${h > 1 ? 's' : ''}`, `In ${h} Stunde${h > 1 ? 'n' : ''}`);
+    });
 
-/* ==== the day: every event is a tile in the light of its hour. One is open with its ticket, the next event by itself, any other under the pointer ====
+    /* ==== the day: every event is a tile in the light of its hour. One is open with its ticket, the next event by itself, any other under the pointer ====
    Weights between 0 and 1 say how open a tile and its row are. The weights of a row are always 1 together, so the wall is always exactly as large as its place */
-const FX = [.7, .86, .64, .5, .5, .52, .7, .85, .22, .5, .52, .5], FY = [.58, .24, .52, .5, .74, .5, .56, .42, .22, .30, .80, .62];
-/* the light of a strip: one of the twelve. The door stands a little further to the side here, so that the name has room beside it; on a phone the low sun has the soft sky of "come outside" */
-const M = V.MIX, door = q => ({ r: M.signature, q: 144, f: t => V.LAMP.door(t, q), on: (s, box, r, t) => V.doorOn(s, box, r, t, q) }), OUT = V.WORDS[7].l, OWN = { big: { 7: door({ x: .85, y0: .52, y1: .84 }) }, small: { 6: { r: OUT.r, q: 128, ...OUT.wide }, 7: door({ x: .90, w: .05, y0: .30, y1: .74 }), 9: { r: M.signature, f: t => V.LAMP.horizon(t, { y: 1.03, r: 3.2, up: .70 }) } } };
-const lamp = (i, small) => OWN[small ? 'small' : 'big'][i] || V.LIT12[i], inkAt = (i, small, as, a, b) => V.inkUnder({ l: lamp(i, small) }, as, a, b);
-const FYB = [.60, .30, .52, .5, .66, .5, .62, .60, .57, .62, .56, .66];
-const DAY = V.DAY = { o: {}, E: [], f: [], w: [], v: [], open: 0, near: 0, last: 0, t0: 0, box: null, els: [], key: '', plan: null };
-/* On a computer the tiles stand in as many rows as they need to be read with ease, and the row with the open tile is the higher one. On a phone they lie under one another.
+    const FX = [0.7, 0.86, 0.64, 0.5, 0.5, 0.52, 0.7, 0.85, 0.22, 0.5, 0.52, 0.5],
+      FY = [0.58, 0.24, 0.52, 0.5, 0.74, 0.5, 0.56, 0.42, 0.22, 0.3, 0.8, 0.62];
+    /* the light of a strip: one of the twelve. The door stands a little further to the side here, so that the name has room beside it; on a phone the low sun has the soft sky of "come outside" */
+    const M = V.MIX,
+      door = q => ({
+        r: M.signature,
+        q: 144,
+        f: t => V.LAMP.door(t, q),
+        on: (s, box, r, t) => V.doorOn(s, box, r, t, q)
+      }),
+      OUT = V.WORDS[7].l,
+      OWN = {
+        big: { 7: door({ x: 0.85, y0: 0.52, y1: 0.84 }) },
+        small: {
+          6: { r: OUT.r, q: 128, ...OUT.wide },
+          7: door({ x: 0.9, w: 0.05, y0: 0.3, y1: 0.74 }),
+          9: { r: M.signature, f: t => V.LAMP.horizon(t, { y: 1.03, r: 3.2, up: 0.7 }) }
+        }
+      };
+    const lamp = (i, small) => OWN[small ? 'small' : 'big'][i] || V.LIT12[i],
+      inkAt = (i, small, as, a, b) => V.inkUnder({ l: lamp(i, small) }, as, a, b);
+    const FYB = [0.6, 0.3, 0.52, 0.5, 0.66, 0.5, 0.62, 0.6, 0.57, 0.62, 0.56, 0.66];
+    const DAY = (V.DAY = {
+      o: {},
+      E: [],
+      f: [],
+      w: [],
+      v: [],
+      open: 0,
+      near: 0,
+      last: 0,
+      t0: 0,
+      box: null,
+      els: [],
+      key: '',
+      plan: null
+    });
+    /* On a computer the tiles stand in as many rows as they need to be read with ease, and the row with the open tile is the higher one. On a phone they lie under one another.
    The first and the last tile of a row reach to the edge of the window, but their words keep the margin of the page */
-const partOf = c => clamp(.27 + 1.05 / c, .44, .62), planDay = (W, H, n) => { const small = phone.matches, key = `${W}x${H}:${n}${small ? 's' : ''}`; if (DAY.plan?.key === key) return DAY.plan;
-  if (small) { const low = clamp((H - 280) / Math.max(1, n - 1), 48, 66); return DAY.plan = { key, small, W, H, edge: 0, pad: 0, L: W, open: W, tall: H - (n - 1) * low, low, rows: Array.from({ length: n }, (_, i) => [i, 1]) }; }
-  const pad = clamp(W * .0145, 15, 26), edge = Math.max(0, mar(W) - pad), L = W - 2 * edge, per = r => Math.ceil(n / r); let r = 1; while (r < 4 && per(r) > 2 && L * (1 - partOf(per(r))) / (per(r) - 1) < 122) r++;
-  const rows = []; for (let i = 0, a = 0; i < r; i++) { const m = Math.floor(n / r) + (i < n % r ? 1 : 0); rows.push([a, m]); a += m; } const tall = H * [1, 1, .62, .48, .40][r]; return DAY.plan = { key, small, W, H, edge, pad, L, open: L * partOf(per(r)), tall, low: r > 1 ? (H - tall) / (r - 1) : tall, rows }; };
-const rowOf = (P, i) => P.rows.findIndex(([a, m]) => i < a + m), shutOf = (P, m) => m > 1 ? (P.L - P.open) / (m - 1) : P.L;
-/* the wall with the weights w (tiles) and v (rows): one box for every tile, cut on whole points of the screen */
-const wall = (P, w, v, px, py = px) => { const on = q => Math.round(q * px) / px, down = q => Math.round(q * py) / py, out = [], R1 = P.rows.length; let y = 0; P.rows.forEach(([a, m], r) => { const h = R1 > 1 ? P.low + (P.tall - P.low) * v[r] : P.tall, y0 = down(y), y1 = r === R1 - 1 ? P.H : down(y + h), sh = shutOf(P, m); let x = P.edge; for (let i = 0; i < m; i++) { const q = m > 1 ? sh + (P.open - sh) * w[a + i] : P.L, x0 = i ? on(x) : 0, x1 = i === m - 1 ? P.W : on(x + q); out.push([x0, y0, x1 - x0, y1 - y0]); x += q; } y += h; }); return out; };
-const restOf = (P, open, live) => { const or = rowOf(P, open), w = [], v = []; P.rows.forEach(([, m], r) => { v.push(live ? +(r === or) : 1 / P.rows.length); for (let i = 0; i < m; i++) w.push(live && r === or ? +(w.length === open) : 1 / m); }); return [w, v]; };
-/* where the light stands behind a tile: always as large as behind the open one, so that a closed tile shows the middle of it */
-const lightBox = (P, i, [x, y, w, h]) => { const l = DAY.E[i].l, [fx, fy] = DAY.f[i] || [FX[l], P.small ? FY[l] : FYB[l]], bw = Math.max(P.open + P.edge, w), bh = Math.max(P.tall, h); return [clamp(x + w / 2 - fx * bw, x + w - bw, x), clamp(y + h / 2 - fy * bh, y + h - bh, y), bw, bh]; };
-V.piece('site.day', { fluid: true, w: 1600, h: 600, dur: 3600, live: true, still: 0, draw(s, t) { const W = s.w, H = s.h, n = DAY.E.length, q = now(), dt = Math.min(.06, q - DAY.last); DAY.last = q; if (!n) return s.ground(K);
-  const was = DAY.plan, P = planDay(W, H, n), live = DAY.t0 && q - DAY.t0 > .55, [gw, gv] = restOf(P, DAY.open, live), byRoll = P.small && live && DAY.roll !== undefined, e = calm ? 1 : 1 - Math.exp(-dt * (byRoll ? 17 : 8.2)); if (byRoll) gv.forEach((_, r) => { gv[r] = clamp(1 - Math.abs(r - Math.min(DAY.roll, n - 1))); }); let moving = false; if (was !== P) [DAY.w, DAY.v] = [[...gw], [...gv]];
-  for (const [A, G] of [[DAY.w, gw], [DAY.v, gv]]) G.forEach((g, i) => { A[i] += (g - A[i]) * e; if (Math.abs(g - A[i]) < .0006) A[i] = g; else moving = true; });
-  const Q = wall(P, DAY.w, DAY.v, s.px || 1, s.py); /* once more when the typeface has come: the names are measured in it */ const k1 = P.key + SANS('Az20:30'); if (k1 !== DAY.key) { DAY.key = k1; dress(P); }
-  const k = Q.map((_, i) => { const r = rowOf(P, i), m = P.rows[r][1], R1 = P.rows.length; return m > 1 ? clamp((DAY.w[i] - 1 / m) / (1 - 1 / m)) : R1 > 1 ? clamp((DAY.v[r] - 1 / R1) / (1 - 1 / R1)) : 1; });
-  Q.forEach((b, i) => { const [x, y, w, h] = b, B = lightBox(P, i, b); V.maskClip(s, S.rect(x, y, w, h), () => V.shed(s, B, lamp(DAY.E[i].l, P.small), t * .7 + i * 1.7, 0, [(x - B[0]) / B[2], (x + w - B[0]) / B[2]])); }); s.flush();
-  /* what is over keeps its light: the day is seen whole at every hour */
-  Q.forEach((b, i) => { const c = DAY.els[i], key = b.map(v => v.toFixed(1)).join(); if (!c || c._c === key) return; c._c = key; const st = c.style; st.transform = `translate(${b[0]}px,${b[1]}px)`; st.width = b[2] + 'px'; st.height = b[3] + 'px'; st.setProperty('--k', io(clamp(k[i] * 1.45 - .28)).toFixed(3)); st.setProperty('--v', k[i] > .05 ? 'visible' : 'hidden'); st.setProperty('--c', (1 - io(clamp(k[i] * 3.2))).toFixed(3)); });
-  if (V.onto) { DAY.cv = V.onto; V.onto._fps = moving || !DAY.t0 || q - DAY.t0 < .7 ? 60 : P.small ? .02 : 12; } } });
-const openDay = i => { if (i === DAY.open && DAY.els[i]?.classList.contains('on')) return; DAY.open = i; if (DAY.cv) DAY.cv._fps = 60; DAY.els.forEach((e, j) => e.classList.toggle('on', j === i)); };
-/* On a phone the scroll of the page opens the tiles: the open one stays where one reads, and the hours of the day pass through it. Each of them rests for a moment before the next one comes */
-const LOOK = .47; let dq = 0, done1 = 0; const rollDay = () => { dq = 0; clearTimeout(done1); done1 = setTimeout(() => { /* it never stays half open */ if (DAY.roll === undefined || DAY.roll === Math.round(DAY.roll)) return; DAY.roll = Math.round(DAY.roll); if (DAY.cv) { DAY.cv._fps = 60; V.byHand(DAY.cv, 500); } }, 110); const P = DAY.plan, n = DAY.els?.length; if (!P || !P.small || !n || !DAY.box?.isConnected) return; const r = DAY.box.getBoundingClientRect(); if (r.bottom < -120 || r.top > innerHeight + 200) return; const f = clamp((innerHeight * LOOK - r.top - P.tall / 2) / P.low, 0, n - 1), i = Math.max(0, Math.min(n - 2, Math.floor(f))), g = n < 2 ? 0 : i + io(clamp((f - i - .18) / .64)); if (g === DAY.roll) return; DAY.roll = g; DAY.t0 ||= now() - 1; openDay(Math.round(g)); if (DAY.cv) { DAY.cv._fps = 60; V.byHand(DAY.cv, 500); } };
-addEventListener('scroll', () => { if (!dq) dq = requestAnimationFrame(rollDay); }, { passive: true });
-const toDay = i => { const P = DAY.plan; DAY.t0 ||= now() - 1; if (!P?.small) return openDay(i); scrollBy({ top: DAY.box.getBoundingClientRect().top + i * P.low + P.tall / 2 - innerHeight * LOOK, behavior: calm ? 'instant' : 'smooth' }); };
-/* sizes and inks for this size of the wall. Every word looks for its ink on the light it stands on, and the light behind a closed tile moves a little until its name can be read well */
-const SANS = (() => { let x; return str => { x ||= document.createElement('canvas').getContext('2d'); x.font = '600 100px Sans'; return x.measureText(str).width / 100; }; })(), NEAR = [[0, 0]]; for (let d = 1; d < 7; d++) for (const [a, b] of [[1, 0], [-1, 0], [0, 1], [0, -1], [1, 1], [-1, 1], [1, -1], [-1, -1]]) NEAR.push([a * d * .06, b * d * .06]);
-const dress = P => { const box = DAY.box, set = (e, k, v) => e.style.setProperty(k, v), least = Math.min(...P.rows.map(([, m]) => shutOf(P, m))), words = DAY.E.map(({ q }) => two(q.e.name)), firsts = new Set(P.rows.map(r => r[0])); DAY.f = [];
-  set(box, '--bw', P.open.toFixed(1) + 'px'); set(box, '--bh', P.tall.toFixed(1) + 'px'); const sw = least - 2 * P.pad, long = Math.max(...words.flatMap(w => w.split(/[\s\u00ad-]+/)).map(SANS)), nm = Math.max(14, Math.min(clamp(P.W * .0148, 17, 24), sw / long * .985)), base = clamp(P.tall * .25, 40, 100), tz = clamp(P.W * .0185, 21, 32);
-  if (!P.small) { set(box, '--pad', P.pad.toFixed(1) + 'px'); set(box, '--nm', nm.toFixed(2) + 'px'); set(box, '--sw', sw.toFixed(1) + 'px'); set(box, '--hz', base.toFixed(1) + 'px'); set(box, '--tz', tz.toFixed(1) + 'px'); }
-  DAY.els.forEach((e, i) => { const pl = firsts.has(i) ? P.edge : 0; set(e, '--pl', pl + 'px'); if (!P.small) set(e, '--hb', Math.min(base, (P.open - 2 * P.pad) / X.measure(X.UP(words[i])).w).toFixed(1) + 'px'); });
-  DAY.els.forEach((e, i) => { const { l, over } = DAY.E[i], pl = firsts.has(i) ? P.edge : 0, r = $('.in', e).getBoundingClientRect(), bw = P.open + P.edge, bh = P.tall, as = bw / bh, r1 = rowOf(P, i), m = P.rows[r1][1], last = i === P.rows[r1][0] + m - 1, full = w => P.small ? P.W : w + pl + (last ? P.edge : 0), rel = (q, pad = 4) => { const b = q.getBoundingClientRect(); return [b.left - r.left - pad, b.top - r.top - pad, b.right - r.left + pad, b.bottom - r.top + pad]; }, ask = ([w, h], q, f) => { const x = clamp(w / 2 - f[0] * bw, w - bw, 0), y = clamp(h / 2 - f[1] * bh, h - bh, 0); return inkAt(l, P.small, as, [(q[0] - x) / bw, (q[1] - y) / bh], [(q[2] - x) / bw, (q[3] - y) / bh]); };
-    /* the name on the closed tile, as it stands in the open row and in the others */
-    const f0 = [FX[l], P.small ? FY[l] : FYB[l]], states = [], line = SANS(words[i]) * nm, lines = Math.max(1, Math.ceil(line / sw - .02));
-    if (P.small) states.push([[P.W, P.low], [mar(P.W) - 6, 0, rel($('.shut span', e))[2] + 2, P.low]]); else for (const [w, h] of [[shutOf(P, m), P.tall], ...(P.rows.length > 1 ? [[P.L / m, P.low]] : [])]) states.push([[full(w), h], [pl + P.pad - 5, P.pad - 5, pl + P.pad + Math.min(sw, Math.max(line, tz * 2.3)) + 5, P.pad + tz + nm * (.4 + 1.1 * lines) + 5]]);
-    let best = null; for (const [gx, gy] of NEAR) { const f = [f0[0] + (P.small ? 0 : gx), f0[1] + gy]; if (f.some(v => v < .04 || v > .96)) continue; const A = states.map(([b, q]) => ask(b, q, f)), k = A.every(q => q.c === A[0].c) ? Math.min(...A.map(q => q.k)) : 0; if (!best || k > best.k) best = { f, k, c: A[0].c }; if (k >= 5.2) break; }
-    DAY.f[i] = best.f; set(e, '--shut', best.c);
-    /* the open tile */
-    const st = [full(P.open), P.tall], top = rel($('.hd', e)), low = rel($('.go p', e)), wide = Math.max(...$$('.hd time,.hd b,.ld', e).map(q => { const g = document.createRange(); g.selectNodeContents(q); return g.getBoundingClientRect().right; })) - r.left + 4; top[2] = wide; top[3] = rel($('.ld', e))[3]; const move = q => [q[0] + pl, q[1], q[2] + pl, q[3]];
-    /* one tile, one ink, as long as it can be read down there too */ const ct = ask(st, move(top), best.f).c, lw = ask(st, move(low), best.f), c = lw.on[ct] >= Math.min(4.5, lw.k * .72) ? ct : lw.c; set(e, '--top', ct); set(e, '--low', c); set(e, '--off', c === K ? W0 : K); }); };
-/* The hand on the tiles. Only a hand that moves opens one, never a page that moves under a hand that lies still; it has to stay for a moment, so that passing over opens nothing.
+    const partOf = c => clamp(0.27 + 1.05 / c, 0.44, 0.62),
+      planDay = (W, H, n) => {
+        const small = phone.matches,
+          key = `${W}x${H}:${n}${small ? 's' : ''}`;
+        if (DAY.plan?.key === key) return DAY.plan;
+        if (small) {
+          const low = clamp((H - 280) / Math.max(1, n - 1), 48, 66);
+          return (DAY.plan = {
+            key,
+            small,
+            W,
+            H,
+            edge: 0,
+            pad: 0,
+            L: W,
+            open: W,
+            tall: H - (n - 1) * low,
+            low,
+            rows: Array.from({ length: n }, (_, i) => [i, 1])
+          });
+        }
+        const pad = clamp(W * 0.0145, 15, 26),
+          edge = Math.max(0, mar(W) - pad),
+          L = W - 2 * edge,
+          per = r => Math.ceil(n / r);
+        let r = 1;
+        while (r < 4 && per(r) > 2 && (L * (1 - partOf(per(r)))) / (per(r) - 1) < 122) r++;
+        const rows = [];
+        for (let i = 0, a = 0; i < r; i++) {
+          const m = Math.floor(n / r) + (i < n % r ? 1 : 0);
+          rows.push([a, m]);
+          a += m;
+        }
+        const tall = H * [1, 1, 0.62, 0.48, 0.4][r];
+        return (DAY.plan = {
+          key,
+          small,
+          W,
+          H,
+          edge,
+          pad,
+          L,
+          open: L * partOf(per(r)),
+          tall,
+          low: r > 1 ? (H - tall) / (r - 1) : tall,
+          rows
+        });
+      };
+    const rowOf = (P, i) => P.rows.findIndex(([a, m]) => i < a + m),
+      shutOf = (P, m) => (m > 1 ? (P.L - P.open) / (m - 1) : P.L);
+    /* the wall with the weights w (tiles) and v (rows): one box for every tile, cut on whole points of the screen */
+    const wall = (P, w, v, px, py = px) => {
+      const on = q => Math.round(q * px) / px,
+        down = q => Math.round(q * py) / py,
+        out = [],
+        R1 = P.rows.length;
+      let y = 0;
+      P.rows.forEach(([a, m], r) => {
+        const h = R1 > 1 ? P.low + (P.tall - P.low) * v[r] : P.tall,
+          y0 = down(y),
+          y1 = r === R1 - 1 ? P.H : down(y + h),
+          sh = shutOf(P, m);
+        let x = P.edge;
+        for (let i = 0; i < m; i++) {
+          const q = m > 1 ? sh + (P.open - sh) * w[a + i] : P.L,
+            x0 = i ? on(x) : 0,
+            x1 = i === m - 1 ? P.W : on(x + q);
+          out.push([x0, y0, x1 - x0, y1 - y0]);
+          x += q;
+        }
+        y += h;
+      });
+      return out;
+    };
+    const restOf = (P, open, live) => {
+      const or = rowOf(P, open),
+        w = [],
+        v = [];
+      P.rows.forEach(([, m], r) => {
+        v.push(live ? +(r === or) : 1 / P.rows.length);
+        for (let i = 0; i < m; i++) w.push(live && r === or ? +(w.length === open) : 1 / m);
+      });
+      return [w, v];
+    };
+    /* where the light stands behind a tile: always as large as behind the open one, so that a closed tile shows the middle of it */
+    const lightBox = (P, i, [x, y, w, h]) => {
+      const l = DAY.E[i].l,
+        [fx, fy] = DAY.f[i] || [FX[l], P.small ? FY[l] : FYB[l]],
+        bw = Math.max(P.open + P.edge, w),
+        bh = Math.max(P.tall, h);
+      return [clamp(x + w / 2 - fx * bw, x + w - bw, x), clamp(y + h / 2 - fy * bh, y + h - bh, y), bw, bh];
+    };
+    V.piece('site.day', {
+      fluid: true,
+      w: 1600,
+      h: 600,
+      dur: 3600,
+      live: true,
+      still: 0,
+      draw(s, t) {
+        const W = s.w,
+          H = s.h,
+          n = DAY.E.length,
+          q = now(),
+          dt = Math.min(0.06, q - DAY.last);
+        DAY.last = q;
+        if (!n) return s.ground(K);
+        const was = DAY.plan,
+          P = planDay(W, H, n),
+          live = DAY.t0 && q - DAY.t0 > 0.55,
+          [gw, gv] = restOf(P, DAY.open, live),
+          byRoll = P.small && live && DAY.roll !== undefined,
+          e = calm ? 1 : 1 - Math.exp(-dt * (byRoll ? 17 : 8.2));
+        if (byRoll)
+          gv.forEach((_, r) => {
+            gv[r] = clamp(1 - Math.abs(r - Math.min(DAY.roll, n - 1)));
+          });
+        let moving = false;
+        if (was !== P) [DAY.w, DAY.v] = [[...gw], [...gv]];
+        for (const [A, G] of [
+          [DAY.w, gw],
+          [DAY.v, gv]
+        ])
+          G.forEach((g, i) => {
+            A[i] += (g - A[i]) * e;
+            if (Math.abs(g - A[i]) < 0.0006) A[i] = g;
+            else moving = true;
+          });
+        const Q = wall(P, DAY.w, DAY.v, s.px || 1, s.py);
+        /* once more when the typeface has come: the names are measured in it */ const k1 = P.key + SANS('Az20:30');
+        if (k1 !== DAY.key) {
+          DAY.key = k1;
+          dress(P);
+        }
+        const k = Q.map((_, i) => {
+          const r = rowOf(P, i),
+            m = P.rows[r][1],
+            R1 = P.rows.length;
+          return m > 1
+            ? clamp((DAY.w[i] - 1 / m) / (1 - 1 / m))
+            : R1 > 1
+              ? clamp((DAY.v[r] - 1 / R1) / (1 - 1 / R1))
+              : 1;
+        });
+        Q.forEach((b, i) => {
+          const [x, y, w, h] = b,
+            B = lightBox(P, i, b);
+          V.maskClip(s, S.rect(x, y, w, h), () =>
+            V.shed(s, B, lamp(DAY.E[i].l, P.small), t * 0.7 + i * 1.7, 0, [(x - B[0]) / B[2], (x + w - B[0]) / B[2]])
+          );
+        });
+        s.flush();
+        /* what is over keeps its light: the day is seen whole at every hour */
+        Q.forEach((b, i) => {
+          const c = DAY.els[i],
+            key = b.map(v => v.toFixed(1)).join();
+          if (!c || c._c === key) return;
+          c._c = key;
+          const st = c.style;
+          st.transform = `translate(${b[0]}px,${b[1]}px)`;
+          st.width = b[2] + 'px';
+          st.height = b[3] + 'px';
+          st.setProperty('--k', io(clamp(k[i] * 1.45 - 0.28)).toFixed(3));
+          st.setProperty('--v', k[i] > 0.05 ? 'visible' : 'hidden');
+          st.setProperty('--c', (1 - io(clamp(k[i] * 3.2))).toFixed(3));
+        });
+        if (V.onto) {
+          DAY.cv = V.onto;
+          V.onto._fps = moving || !DAY.t0 || q - DAY.t0 < 0.7 ? 60 : P.small ? 0.02 : 12;
+        }
+      }
+    });
+    const openDay = i => {
+      if (i === DAY.open && DAY.els[i]?.classList.contains('on')) return;
+      DAY.open = i;
+      if (DAY.cv) DAY.cv._fps = 60;
+      DAY.els.forEach((e, j) => e.classList.toggle('on', j === i));
+    };
+    /* On a phone the scroll of the page opens the tiles: the open one stays where one reads, and the hours of the day pass through it. Each of them rests for a moment before the next one comes */
+    const LOOK = 0.47;
+    let dq = 0,
+      done1 = 0;
+    const rollDay = () => {
+      dq = 0;
+      clearTimeout(done1);
+      done1 = setTimeout(() => {
+        /* it never stays half open */ if (DAY.roll === undefined || DAY.roll === Math.round(DAY.roll)) return;
+        DAY.roll = Math.round(DAY.roll);
+        if (DAY.cv) {
+          DAY.cv._fps = 60;
+          V.byHand(DAY.cv, 500);
+        }
+      }, 110);
+      const P = DAY.plan,
+        n = DAY.els?.length;
+      if (!P || !P.small || !n || !DAY.box?.isConnected) return;
+      const r = DAY.box.getBoundingClientRect();
+      if (r.bottom < -120 || r.top > innerHeight + 200) return;
+      const f = clamp((innerHeight * LOOK - r.top - P.tall / 2) / P.low, 0, n - 1),
+        i = Math.max(0, Math.min(n - 2, Math.floor(f))),
+        g = n < 2 ? 0 : i + io(clamp((f - i - 0.18) / 0.64));
+      if (g === DAY.roll) return;
+      DAY.roll = g;
+      DAY.t0 ||= now() - 1;
+      openDay(Math.round(g));
+      if (DAY.cv) {
+        DAY.cv._fps = 60;
+        V.byHand(DAY.cv, 500);
+      }
+    };
+    addEventListener(
+      'scroll',
+      () => {
+        if (!dq) dq = requestAnimationFrame(rollDay);
+      },
+      { passive: true }
+    );
+    const toDay = i => {
+      const P = DAY.plan;
+      DAY.t0 ||= now() - 1;
+      if (!P?.small) return openDay(i);
+      scrollBy({
+        top: DAY.box.getBoundingClientRect().top + i * P.low + P.tall / 2 - innerHeight * LOOK,
+        behavior: calm ? 'instant' : 'smooth'
+      });
+    };
+    /* sizes and inks for this size of the wall. Every word looks for its ink on the light it stands on, and the light behind a closed tile moves a little until its name can be read well */
+    const SANS = (() => {
+        let x;
+        return str => {
+          x ||= document.createElement('canvas').getContext('2d');
+          x.font = '600 100px Sans';
+          return x.measureText(str).width / 100;
+        };
+      })(),
+      NEAR = [[0, 0]];
+    for (let d = 1; d < 7; d++)
+      for (const [a, b] of [
+        [1, 0],
+        [-1, 0],
+        [0, 1],
+        [0, -1],
+        [1, 1],
+        [-1, 1],
+        [1, -1],
+        [-1, -1]
+      ])
+        NEAR.push([a * d * 0.06, b * d * 0.06]);
+    const dress = P => {
+      const box = DAY.box,
+        set = (e, k, v) => e.style.setProperty(k, v),
+        least = Math.min(...P.rows.map(([, m]) => shutOf(P, m))),
+        words = DAY.E.map(({ q }) => two(q.e.name)),
+        firsts = new Set(P.rows.map(r => r[0]));
+      DAY.f = [];
+      set(box, '--bw', P.open.toFixed(1) + 'px');
+      set(box, '--bh', P.tall.toFixed(1) + 'px');
+      const sw = least - 2 * P.pad,
+        long = Math.max(...words.flatMap(w => w.split(/[\s\u00ad-]+/)).map(SANS)),
+        nm = Math.max(14, Math.min(clamp(P.W * 0.0148, 17, 24), (sw / long) * 0.985)),
+        base = clamp(P.tall * 0.25, 40, 100),
+        tz = clamp(P.W * 0.0185, 21, 32);
+      if (!P.small) {
+        set(box, '--pad', P.pad.toFixed(1) + 'px');
+        set(box, '--nm', nm.toFixed(2) + 'px');
+        set(box, '--sw', sw.toFixed(1) + 'px');
+        set(box, '--hz', base.toFixed(1) + 'px');
+        set(box, '--tz', tz.toFixed(1) + 'px');
+      }
+      DAY.els.forEach((e, i) => {
+        const pl = firsts.has(i) ? P.edge : 0;
+        set(e, '--pl', pl + 'px');
+        if (!P.small)
+          set(e, '--hb', Math.min(base, (P.open - 2 * P.pad) / X.measure(X.UP(words[i])).w).toFixed(1) + 'px');
+      });
+      DAY.els.forEach((e, i) => {
+        const { l, over } = DAY.E[i],
+          pl = firsts.has(i) ? P.edge : 0,
+          r = $('.in', e).getBoundingClientRect(),
+          bw = P.open + P.edge,
+          bh = P.tall,
+          as = bw / bh,
+          r1 = rowOf(P, i),
+          m = P.rows[r1][1],
+          last = i === P.rows[r1][0] + m - 1,
+          full = w => (P.small ? P.W : w + pl + (last ? P.edge : 0)),
+          rel = (q, pad = 4) => {
+            const b = q.getBoundingClientRect();
+            return [b.left - r.left - pad, b.top - r.top - pad, b.right - r.left + pad, b.bottom - r.top + pad];
+          },
+          ask = ([w, h], q, f) => {
+            const x = clamp(w / 2 - f[0] * bw, w - bw, 0),
+              y = clamp(h / 2 - f[1] * bh, h - bh, 0);
+            return inkAt(l, P.small, as, [(q[0] - x) / bw, (q[1] - y) / bh], [(q[2] - x) / bw, (q[3] - y) / bh]);
+          };
+        /* the name on the closed tile, as it stands in the open row and in the others */
+        const f0 = [FX[l], P.small ? FY[l] : FYB[l]],
+          states = [],
+          line = SANS(words[i]) * nm,
+          lines = Math.max(1, Math.ceil(line / sw - 0.02));
+        if (P.small)
+          states.push([
+            [P.W, P.low],
+            [mar(P.W) - 6, 0, rel($('.shut span', e))[2] + 2, P.low]
+          ]);
+        else
+          for (const [w, h] of [[shutOf(P, m), P.tall], ...(P.rows.length > 1 ? [[P.L / m, P.low]] : [])])
+            states.push([
+              [full(w), h],
+              [
+                pl + P.pad - 5,
+                P.pad - 5,
+                pl + P.pad + Math.min(sw, Math.max(line, tz * 2.3)) + 5,
+                P.pad + tz + nm * (0.4 + 1.1 * lines) + 5
+              ]
+            ]);
+        let best = null;
+        for (const [gx, gy] of NEAR) {
+          const f = [f0[0] + (P.small ? 0 : gx), f0[1] + gy];
+          if (f.some(v => v < 0.04 || v > 0.96)) continue;
+          const A = states.map(([b, q]) => ask(b, q, f)),
+            k = A.every(q => q.c === A[0].c) ? Math.min(...A.map(q => q.k)) : 0;
+          if (!best || k > best.k) best = { f, k, c: A[0].c };
+          if (k >= 5.2) break;
+        }
+        DAY.f[i] = best.f;
+        set(e, '--shut', best.c);
+        /* the open tile */
+        const st = [full(P.open), P.tall],
+          top = rel($('.hd', e)),
+          low = rel($('.go p', e)),
+          wide =
+            Math.max(
+              ...$$('.hd time,.hd b,.ld', e).map(q => {
+                const g = document.createRange();
+                g.selectNodeContents(q);
+                return g.getBoundingClientRect().right;
+              })
+            ) -
+            r.left +
+            4;
+        top[2] = wide;
+        top[3] = rel($('.ld', e))[3];
+        const move = q => [q[0] + pl, q[1], q[2] + pl, q[3]];
+        /* one tile, one ink, as long as it can be read down there too */ const ct = ask(st, move(top), best.f).c,
+          lw = ask(st, move(low), best.f),
+          c = lw.on[ct] >= Math.min(4.5, lw.k * 0.72) ? ct : lw.c;
+        set(e, '--top', ct);
+        set(e, '--low', c);
+        set(e, '--off', c === K ? W0 : K);
+      });
+    };
+    /* The hand on the tiles. Only a hand that moves opens one, never a page that moves under a hand that lies still; it has to stay for a moment, so that passing over opens nothing.
    What it is over is asked of the wall as it will stand once everything has come to rest: so nothing runs away from under it */
-const handOn = box => { if (box._hand) return; box._hand = true; let x0 = -1, y0 = -1, want = -1, wait = 0; const at = e => { const P = DAY.plan, r = box.getBoundingClientRect(), x = e.clientX - r.left, y = e.clientY - r.top; if (!P) return DAY.open; const i = wall(P, ...restOf(P, DAY.open, true), 1).findIndex(([a, b, w, h]) => x >= a && x < a + w && y >= b && y < b + h); return i < 0 ? DAY.open : i; };
-  box.addEventListener('pointermove', e => { if (e.pointerType !== 'mouse' || phone.matches || V.rolls() || (Math.abs(e.clientX - x0) < 2 && Math.abs(e.clientY - y0) < 2)) return; const first = x0 < 0; x0 = e.clientX; y0 = e.clientY; if (first) return; const i = at(e); if (i === want) return; want = i; clearTimeout(wait); if (i !== DAY.open) wait = setTimeout(() => { DAY.t0 ||= now() - 1; openDay(i); want = -1; }, 75); }, { passive: true }); box.addEventListener('pointerleave', () => { clearTimeout(wait); want = -1; x0 = y0 = -1; });
-  /* and when the page has moved under the mouse, the tile that lies under it now */ let rest = 0; addEventListener('scroll', () => { clearTimeout(rest); rest = setTimeout(() => { const M = V.mouse; if (!M || phone.matches || !DAY.plan) return; const r = box.getBoundingClientRect(); if (M[0] < r.left || M[0] >= r.right || M[1] < r.top || M[1] >= r.bottom) return; const i = at({ clientX: M[0], clientY: M[1] }); if (i !== DAY.open) { DAY.t0 ||= now() - 1; openDay(i); } }, 90); }, { passive: true }); };
-const soon = q => { const a = gone(q) ? '' : away(q); return a ? `<u class="cm">, </u><i>${a.replace(/^./, c => c.toLowerCase()).replace(/, (until|bis) .*$/, '<u>$&</u>')}</i>` : ''; };
-const showDay = (day, first) => { const box = $('.day', DAY.sec), Q0 = all.filter(q => q.day === day && q.e !== DAY.o.skip), Q1 = Q0.filter(q => !gone(q)), Q = !F.preview && phone.matches && Q1.length > 2 ? Q1 : Q0; box.style.setProperty('--n', Q.length); DAY.box = box; DAY.day = day; DAY.E = Q.map(q => ({ q, l: V.lightOf(q.e.h), over: gone(q) })); DAY.key = ''; DAY.plan = null;
-  const soon1 = Q.findIndex(q => !gone(q) && (q.day > today || q.e.h > hour()) && q.e.h >= (DAY.o.after ?? 0)), next = soon1 < 0 ? Q.findIndex(q => !X.past(q)) : soon1; DAY.near = next; DAY.open = next < 0 ? Q.length - 1 : next; DAY.t0 = first ? 0 : now() - .3;
-  $$('li', box).forEach(e => e.remove()); $('ol', box).innerHTML = DAY.E.map(({ q, l }, i) => { const e = q.e, over = gone(q), act = e.acts?.[q.day], who = act ? T(F.artists[act].name) + ', ' : '', u = to('event', e.id, q.day);
-    return `<li${over ? ' class="over"' : ''}><a class="shut" href="${u}" tabindex="-1" aria-hidden="true"><time>${e.from}</time><span>${T(e.name)}</span></a><div class="in"><a class="hd" href="${u}"><time datetime="${q.day}T${e.from}">${e.from}</time><b>${T(e.name)}</b></a><p class="ld">${T(e.lead)}</p><div class="go">${over || e.free ? `<a class="btn" href="${u}">${two('More', 'Mehr')}</a>` : `<a class="btn" href="${to('tickets', e.id, q.day, 'reserve')}" aria-label="Ticket: ${T(e.name)}, ${date(q.day)}, ${e.from}">Ticket</a>`}<p><b>${over ? away(q) : cost(e)}</b><span>${who}${esc(pname(e.place))}${soon(q)}</span></p></div></div></li>`; }).join('');
-  DAY.els = $$('li', box); handOn(box); DAY.els.forEach((e, i) => { e.addEventListener('focusin', () => { if (!phone.matches || $('a:focus-visible', e)) toDay(i); }); e.addEventListener('click', p => { if (!e.classList.contains('on')) { p.preventDefault(); toDay(i); } }); }); openDay(DAY.open);
-  $$('.week7 button', DAY.sec).forEach(b => b.setAttribute('aria-pressed', b.dataset.day === day)); $('h2 b', DAY.sec).textContent = DAY.o.title || (day === today ? two('Today', 'Heute') : wday(day)); $('h2 span', DAY.sec).textContent = DAY.o.title ? dnum(day) : day === today ? date(day) : dnum(day); $$('.hint', DAY.sec).forEach(e => { e.textContent = hint(); }); if (!first) X.again($('canvas', box)); };
-V.dayScene = (sec, o = {}) => { if (!sec) return; DAY.sec = sec; DAY.o = o; const near = o.day || (all.find(q => q.day >= today && !gone(q)) || all[0]).day, wk = $('.week7', sec); if (wk) wk.innerHTML = F.days.map(d => `<button type="button" data-day="${d}" aria-label="${date(d)}"${d < today ? ' class="past"' : ''}><span>${wday(d).slice(0, two(3, 2))}</span> ${+d.slice(8)}</button>`).join(''); if (wk) wk.addEventListener('click', e => { const b = e.target.closest('button'); if (b) showDay(b.dataset.day); }); showDay(near, true); phone.addEventListener('change', () => showDay(DAY.day, !DAY.t0));
-  const eye = new IntersectionObserver(q => { if (q[0].isIntersecting) { DAY.t0 ||= now(); eye.disconnect(); } }, { threshold: .35 }); eye.observe($('.day', sec)); };
+    const handOn = box => {
+      if (box._hand) return;
+      box._hand = true;
+      let x0 = -1,
+        y0 = -1,
+        want = -1,
+        wait = 0;
+      const at = e => {
+        const P = DAY.plan,
+          r = box.getBoundingClientRect(),
+          x = e.clientX - r.left,
+          y = e.clientY - r.top;
+        if (!P) return DAY.open;
+        const i = wall(P, ...restOf(P, DAY.open, true), 1).findIndex(
+          ([a, b, w, h]) => x >= a && x < a + w && y >= b && y < b + h
+        );
+        return i < 0 ? DAY.open : i;
+      };
+      box.addEventListener(
+        'pointermove',
+        e => {
+          if (
+            e.pointerType !== 'mouse' ||
+            phone.matches ||
+            V.rolls() ||
+            (Math.abs(e.clientX - x0) < 2 && Math.abs(e.clientY - y0) < 2)
+          )
+            return;
+          const first = x0 < 0;
+          x0 = e.clientX;
+          y0 = e.clientY;
+          if (first) return;
+          const i = at(e);
+          if (i === want) return;
+          want = i;
+          clearTimeout(wait);
+          if (i !== DAY.open)
+            wait = setTimeout(() => {
+              DAY.t0 ||= now() - 1;
+              openDay(i);
+              want = -1;
+            }, 75);
+        },
+        { passive: true }
+      );
+      box.addEventListener('pointerleave', () => {
+        clearTimeout(wait);
+        want = -1;
+        x0 = y0 = -1;
+      });
+      /* and when the page has moved under the mouse, the tile that lies under it now */ let rest = 0;
+      addEventListener(
+        'scroll',
+        () => {
+          clearTimeout(rest);
+          rest = setTimeout(() => {
+            const M = V.mouse;
+            if (!M || phone.matches || !DAY.plan) return;
+            const r = box.getBoundingClientRect();
+            if (M[0] < r.left || M[0] >= r.right || M[1] < r.top || M[1] >= r.bottom) return;
+            const i = at({ clientX: M[0], clientY: M[1] });
+            if (i !== DAY.open) {
+              DAY.t0 ||= now() - 1;
+              openDay(i);
+            }
+          }, 90);
+        },
+        { passive: true }
+      );
+    };
+    const soon = q => {
+      const a = gone(q) ? '' : away(q);
+      return a
+        ? `<u class="cm">, </u><i>${a.replace(/^./, c => c.toLowerCase()).replace(/, (until|bis) .*$/, '<u>$&</u>')}</i>`
+        : '';
+    };
+    const showDay = (day, first) => {
+      const box = $('.day', DAY.sec),
+        Q0 = all.filter(q => q.day === day && q.e !== DAY.o.skip),
+        Q1 = Q0.filter(q => !gone(q)),
+        Q = !F.preview && phone.matches && Q1.length > 2 ? Q1 : Q0;
+      box.style.setProperty('--n', Q.length);
+      DAY.box = box;
+      DAY.day = day;
+      DAY.E = Q.map(q => ({ q, l: V.lightOf(q.e.h), over: gone(q) }));
+      DAY.key = '';
+      DAY.plan = null;
+      const soon1 = Q.findIndex(q => !gone(q) && (q.day > today || q.e.h > hour()) && q.e.h >= (DAY.o.after ?? 0)),
+        next = soon1 < 0 ? Q.findIndex(q => !X.past(q)) : soon1;
+      DAY.near = next;
+      DAY.open = next < 0 ? Q.length - 1 : next;
+      DAY.t0 = first ? 0 : now() - 0.3;
+      $$('li', box).forEach(e => e.remove());
+      $('ol', box).innerHTML = DAY.E.map(({ q, l }, i) => {
+        const e = q.e,
+          over = gone(q),
+          act = e.acts?.[q.day],
+          who = act ? T(F.artists[act].name) + ', ' : '',
+          u = to('event', e.id, q.day);
+        return `<li${over ? ' class="over"' : ''}><a class="shut" href="${u}" tabindex="-1" aria-hidden="true"><time>${e.from}</time><span>${T(e.name)}</span></a><div class="in"><a class="hd" href="${u}"><time datetime="${q.day}T${e.from}">${e.from}</time><b>${T(e.name)}</b></a><p class="ld">${T(e.lead)}</p><div class="go">${over || e.free ? `<a class="btn" href="${u}">${two('More', 'Mehr')}</a>` : `<a class="btn" href="${to('tickets', e.id, q.day, 'reserve')}" aria-label="Ticket: ${T(e.name)}, ${date(q.day)}, ${e.from}">Ticket</a>`}<p><b>${over ? away(q) : cost(e)}</b><span>${who}${esc(pname(e.place))}${soon(q)}</span></p></div></div></li>`;
+      }).join('');
+      DAY.els = $$('li', box);
+      handOn(box);
+      DAY.els.forEach((e, i) => {
+        e.addEventListener('focusin', () => {
+          if (!phone.matches || $('a:focus-visible', e)) toDay(i);
+        });
+        e.addEventListener('click', p => {
+          if (!e.classList.contains('on')) {
+            p.preventDefault();
+            toDay(i);
+          }
+        });
+      });
+      openDay(DAY.open);
+      $$('.week7 button', DAY.sec).forEach(b => b.setAttribute('aria-pressed', b.dataset.day === day));
+      $('h2 b', DAY.sec).textContent = DAY.o.title || (day === today ? two('Today', 'Heute') : wday(day));
+      $('h2 span', DAY.sec).textContent = DAY.o.title ? dnum(day) : day === today ? date(day) : dnum(day);
+      $$('.hint', DAY.sec).forEach(e => {
+        e.textContent = hint();
+      });
+      if (!first) X.again($('canvas', box));
+    };
+    V.dayScene = (sec, o = {}) => {
+      if (!sec) return;
+      DAY.sec = sec;
+      DAY.o = o;
+      const near = o.day || (all.find(q => q.day >= today && !gone(q)) || all[0]).day,
+        wk = $('.week7', sec);
+      if (wk)
+        wk.innerHTML = F.days
+          .map(
+            d =>
+              `<button type="button" data-day="${d}" aria-label="${date(d)}"${d < today ? ' class="past"' : ''}><span>${wday(d).slice(0, two(3, 2))}</span> ${+d.slice(8)}</button>`
+          )
+          .join('');
+      if (wk)
+        wk.addEventListener('click', e => {
+          const b = e.target.closest('button');
+          if (b) showDay(b.dataset.day);
+        });
+      showDay(near, true);
+      phone.addEventListener('change', () => showDay(DAY.day, !DAY.t0));
+      const eye = new IntersectionObserver(
+        q => {
+          if (q[0].isIntersecting) {
+            DAY.t0 ||= now();
+            eye.disconnect();
+          }
+        },
+        { threshold: 0.35 }
+      );
+      eye.observe($('.day', sec));
+    };
 
-/* ==== a scene that stays while the page is scrolled: how far somebody is in it, from 0 to 1 ==== */
-const PINS = []; let pq = 0; const pins = () => { pq = 0; const top = 0; for (const p of PINS) { const r = p.el.getBoundingClientRect(); if (r.bottom < -400 || r.top > innerHeight + 400) { if (!p.off) { p.off = true; p.out?.(); } continue; } p.off = false; const u = clamp((top - r.top) / Math.max(1, r.height - p.hold.clientHeight)); p.f(u, r); if ((V.soft || calm) && u !== p.u) { p.u = u; p.hold.querySelectorAll('canvas').forEach(c => V.byHand(c)); } } }, roll = () => { if (!pq) pq = requestAnimationFrame(pins); };
-const pin = p => { if (!PINS.length) { addEventListener('scroll', roll, { passive: true }); addEventListener('resize', roll); } PINS.push(p); roll(); };
+    /* ==== a scene that stays while the page is scrolled: how far somebody is in it, from 0 to 1 ==== */
+    const PINS = [];
+    let pq = 0;
+    const pins = () => {
+        pq = 0;
+        const top = 0;
+        for (const p of PINS) {
+          const r = p.el.getBoundingClientRect();
+          if (r.bottom < -400 || r.top > innerHeight + 400) {
+            if (!p.off) {
+              p.off = true;
+              p.out?.();
+            }
+            continue;
+          }
+          p.off = false;
+          const u = clamp((top - r.top) / Math.max(1, r.height - p.hold.clientHeight));
+          p.f(u, r);
+          if ((V.soft || calm) && u !== p.u) {
+            p.u = u;
+            p.hold.querySelectorAll('canvas').forEach(c => V.byHand(c));
+          }
+        }
+      },
+      roll = () => {
+        if (!pq) pq = requestAnimationFrame(pins);
+      };
+    const pin = p => {
+      if (!PINS.length) {
+        addEventListener('scroll', roll, { passive: true });
+        addEventListener('resize', roll);
+      }
+      PINS.push(p);
+      roll();
+    };
 
-/* ==== the place: the roofs of the factory, from the afternoon into the night. The page is the clock: the hour, the light, the tower and the sentence follow it ==== */
-const HO = { h: 16.6, to: 16.6, a: 16.6, b: 23.6, last: 0, run: 0, plan: null };
-V.piece('site.dusk', { fluid: true, w: 1600, h: 684, dur: 3600, live: true, still: 0, draw(s) { const P = HO.plan, f = P ? Math.min(s.h, P.y + P.hh * .56) : s.h * .7; V.glows(s, [{ box: [0, 0, s.w, f], see: [0, 0, s.w, s.h], l: V.skyLight(X.nightSky(HO.h), 0, 1), t: 0 }], HO.top > .004 ? { top: [0, s.h * .60 * HO.top, 'white'], bow: -s.w * .05 * HO.top } : {}); if (V.onto) V.onto._fps = 2; } });
-const houseScene = sec => { if (!sec) return; const box = $('.hold', sec), c = $('canvas', box), I = $$('.roofs img', box), roofs = $('.roofs', box), H1 = $$('.hands line', box), hr = $('.hr', box), T1 = $$('.tells p', box), fall = $('.fall', box), tx = $('.tx', box); let at = -1, said = ''; const W3 = [hr, $('.tells', box), $('.link', tx)], ys = []; const lumi = x => { const v = [1, 3, 5].map(i => parseInt(x.slice(i, i + 2), 16) / 255).map(q => q <= .04045 ? q / 12.92 : ((q + .055) / 1.055) ** 2.4); return .2126 * v[0] + .7152 * v[1] + .0722 * v[2]; };
-  const lay = () => { const W = box.clientWidth, H = box.clientHeight, w = W * lerp(2.42, 1, clamp((W / H - .58) / .95)), hh = w * 1201 / 1800, y = H * .985 - hh * .691, x = clamp(W * .5 - .545 * w, W - w, 0); HO.plan = { x, y, w, hh }; roofs.style.cssText = `width:${w.toFixed(1)}px;height:${hh.toFixed(1)}px;transform:translate(${x.toFixed(1)}px,${y.toFixed(1)}px)`; tx.style.setProperty('--x', (narrow.matches ? mar(W) : Math.max(mar(W), x + w * .405)).toFixed(0) + 'px'); tx.style.setProperty('--room', (y + hh * (narrow.matches ? .20 : .415)).toFixed(0) + 'px'); const t = box.getBoundingClientRect().top, f = Math.min(H, y + hh * .56); W3.forEach((e, i) => { const r = e.getBoundingClientRect(); ys[i] = [(r.top - t) / f, (r.bottom - t - (i ? 0 : r.height * .16)) / f]; }); };
-  const inkOf = (h, [a, b]) => { let lo = 1, hi = 0; for (let j = 0; j < 6; j++) { const l = lumi(V.skyHex(h, clamp(lerp(a, b, j / 5)))); lo = Math.min(lo, l); hi = Math.max(hi, l); } return (lo + .05) / .05 >= 1.05 / (hi + .05) ? K : W0; };
-  const show = () => { const h = HO.h, k = (a, b) => io(seg(h, a, b)); I[1].style.opacity = k(16.2, 18.7).toFixed(3); I[2].style.opacity = k(19.7, 21.9).toFixed(3); fall.style.opacity = k(22.3, 23.5).toFixed(3); const v = V.hhmm(Math.min(h, 23.98)); if (v !== said) { said = v; hr.textContent = v; } H1[0].setAttribute('transform', `rotate(${(h % 12 * 30).toFixed(1)})`); H1[1].setAttribute('transform', `rotate(${(h % 1 * 360).toFixed(1)})`); const sk = X.nightSky(h); if (narrow.matches) { const t9 = V.skyHex(sk, 0); if (sec._t9 !== t9) { sec._t9 = t9; box.style.setProperty('--top9', t9); } } const pp = h > 22 || inkOf(sk, [0, 76 / Math.max(1, box.clientHeight)]) === W0 ? 'black' : 'white'; if (sec.dataset.paper !== pp) { sec.dataset.paper = pp; X.under(); } W3.forEach((e, j) => { const q = h > 22 ? W0 : inkOf(sk, ys[j]); if (e._ink !== q) { e._ink = q; e.style.color = q; } }); const i = h < 18.7 ? 0 : h < 21 ? 1 : 2; if (i !== at) { at = i; T1.forEach((e, j) => e.classList.toggle('on', j === i)); } if (c._p) X.again(c); };
-  const step = () => { const n = now(), d = Math.min(.05, n - HO.last); HO.last = n; HO.h += (HO.to - HO.h) * (calm ? 1 : 1 - Math.exp(-d * 11)); if (Math.abs(HO.to - HO.h) < .006) HO.h = HO.to; show(); HO.run = HO.h === HO.to ? 0 : requestAnimationFrame(step); };
-  if (narrow.matches) sec._tint = () => HO.top > .004 ? '#ffffff' : sec._t9 || '#ffffff'; lay(); show(); new ResizeObserver(() => { lay(); show(); }).observe(box); pin({ el: sec, hold: box, f: (p, r) => { const g = lerp(HO.a, HO.b, p), top = clamp(r.top / innerHeight); if (Math.abs(top - (HO.top || 0)) > .002) { HO.top = top < .004 ? 0 : top; box.style.setProperty('--come', (1 - smooth(clamp(HO.top * 1.7))).toFixed(3)); if (c._p) X.again(c); } if (g === HO.to) return; HO.to = g; if (!HO.run) { HO.last = now(); HO.run = requestAnimationFrame(step); } } }); };
+    /* ==== the place: the roofs of the factory, from the afternoon into the night. The page is the clock: the hour, the light, the tower and the sentence follow it ==== */
+    const HO = { h: 16.6, to: 16.6, a: 16.6, b: 23.6, last: 0, run: 0, plan: null };
+    V.piece('site.dusk', {
+      fluid: true,
+      w: 1600,
+      h: 684,
+      dur: 3600,
+      live: true,
+      still: 0,
+      draw(s) {
+        const P = HO.plan,
+          f = P ? Math.min(s.h, P.y + P.hh * 0.56) : s.h * 0.7;
+        V.glows(
+          s,
+          [{ box: [0, 0, s.w, f], see: [0, 0, s.w, s.h], l: V.skyLight(X.nightSky(HO.h), 0, 1), t: 0 }],
+          HO.top > 0.004 ? { top: [0, s.h * 0.6 * HO.top, 'white'], bow: -s.w * 0.05 * HO.top } : {}
+        );
+        if (V.onto) V.onto._fps = 2;
+      }
+    });
+    const houseScene = sec => {
+      if (!sec) return;
+      const box = $('.hold', sec),
+        c = $('canvas', box),
+        I = $$('.roofs img', box),
+        roofs = $('.roofs', box),
+        H1 = $$('.hands line', box),
+        hr = $('.hr', box),
+        T1 = $$('.tells p', box),
+        fall = $('.fall', box),
+        tx = $('.tx', box);
+      let at = -1,
+        said = '';
+      const W3 = [hr, $('.tells', box), $('.link', tx)],
+        ys = [];
+      const lumi = x => {
+        const v = [1, 3, 5]
+          .map(i => parseInt(x.slice(i, i + 2), 16) / 255)
+          .map(q => (q <= 0.04045 ? q / 12.92 : ((q + 0.055) / 1.055) ** 2.4));
+        return 0.2126 * v[0] + 0.7152 * v[1] + 0.0722 * v[2];
+      };
+      const lay = () => {
+        const W = box.clientWidth,
+          H = box.clientHeight,
+          w = W * lerp(2.42, 1, clamp((W / H - 0.58) / 0.95)),
+          hh = (w * 1201) / 1800,
+          y = H * 0.985 - hh * 0.691,
+          x = clamp(W * 0.5 - 0.545 * w, W - w, 0);
+        HO.plan = { x, y, w, hh };
+        roofs.style.cssText = `width:${w.toFixed(1)}px;height:${hh.toFixed(1)}px;transform:translate(${x.toFixed(1)}px,${y.toFixed(1)}px)`;
+        tx.style.setProperty('--x', (narrow.matches ? mar(W) : Math.max(mar(W), x + w * 0.405)).toFixed(0) + 'px');
+        tx.style.setProperty('--room', (y + hh * (narrow.matches ? 0.2 : 0.415)).toFixed(0) + 'px');
+        const t = box.getBoundingClientRect().top,
+          f = Math.min(H, y + hh * 0.56);
+        W3.forEach((e, i) => {
+          const r = e.getBoundingClientRect();
+          ys[i] = [(r.top - t) / f, (r.bottom - t - (i ? 0 : r.height * 0.16)) / f];
+        });
+      };
+      const inkOf = (h, [a, b]) => {
+        let lo = 1,
+          hi = 0;
+        for (let j = 0; j < 6; j++) {
+          const l = lumi(V.skyHex(h, clamp(lerp(a, b, j / 5))));
+          lo = Math.min(lo, l);
+          hi = Math.max(hi, l);
+        }
+        return (lo + 0.05) / 0.05 >= 1.05 / (hi + 0.05) ? K : W0;
+      };
+      const show = () => {
+        const h = HO.h,
+          k = (a, b) => io(seg(h, a, b));
+        I[1].style.opacity = k(16.2, 18.7).toFixed(3);
+        I[2].style.opacity = k(19.7, 21.9).toFixed(3);
+        fall.style.opacity = k(22.3, 23.5).toFixed(3);
+        const v = V.hhmm(Math.min(h, 23.98));
+        if (v !== said) {
+          said = v;
+          hr.textContent = v;
+        }
+        H1[0].setAttribute('transform', `rotate(${((h % 12) * 30).toFixed(1)})`);
+        H1[1].setAttribute('transform', `rotate(${((h % 1) * 360).toFixed(1)})`);
+        const sk = X.nightSky(h);
+        if (narrow.matches) {
+          const t9 = V.skyHex(sk, 0);
+          if (sec._t9 !== t9) {
+            sec._t9 = t9;
+            box.style.setProperty('--top9', t9);
+          }
+        }
+        const pp = h > 22 || inkOf(sk, [0, 76 / Math.max(1, box.clientHeight)]) === W0 ? 'black' : 'white';
+        if (sec.dataset.paper !== pp) {
+          sec.dataset.paper = pp;
+          X.under();
+        }
+        W3.forEach((e, j) => {
+          const q = h > 22 ? W0 : inkOf(sk, ys[j]);
+          if (e._ink !== q) {
+            e._ink = q;
+            e.style.color = q;
+          }
+        });
+        const i = h < 18.7 ? 0 : h < 21 ? 1 : 2;
+        if (i !== at) {
+          at = i;
+          T1.forEach((e, j) => e.classList.toggle('on', j === i));
+        }
+        if (c._p) X.again(c);
+      };
+      const step = () => {
+        const n = now(),
+          d = Math.min(0.05, n - HO.last);
+        HO.last = n;
+        HO.h += (HO.to - HO.h) * (calm ? 1 : 1 - Math.exp(-d * 11));
+        if (Math.abs(HO.to - HO.h) < 0.006) HO.h = HO.to;
+        show();
+        HO.run = HO.h === HO.to ? 0 : requestAnimationFrame(step);
+      };
+      if (narrow.matches) sec._tint = () => (HO.top > 0.004 ? '#ffffff' : sec._t9 || '#ffffff');
+      lay();
+      show();
+      new ResizeObserver(() => {
+        lay();
+        show();
+      }).observe(box);
+      pin({
+        el: sec,
+        hold: box,
+        f: (p, r) => {
+          const g = lerp(HO.a, HO.b, p),
+            top = clamp(r.top / innerHeight);
+          if (Math.abs(top - (HO.top || 0)) > 0.002) {
+            HO.top = top < 0.004 ? 0 : top;
+            box.style.setProperty('--come', (1 - smooth(clamp(HO.top * 1.7))).toFixed(3));
+            if (c._p) X.again(c);
+          }
+          if (g === HO.to) return;
+          HO.to = g;
+          if (!HO.run) {
+            HO.last = now();
+            HO.run = requestAnimationFrame(step);
+          }
+        }
+      });
+    };
 
-/* the next time something is on, said the way one says it */
-const when = q => `${q.day === today ? two('Today', 'Heute') : wday(q.day)}, ${q.e.from}`;
+    /* the next time something is on, said the way one says it */
+    const when = q => `${q.day === today ? two('Today', 'Heute') : wday(q.day)}, ${q.e.from}`;
 
-/* ==== rooms: a photograph lights the whole scene. The name that is chosen is the one in the picture; by itself it goes on ==== */
-const roomsScene = (sec, R, sec1 = 6) => { if (!sec) return; const ph = $('.ph', sec), gl = $('.glows', sec), ul = $('.names2', sec); const im = (n, k) => `${X.HERE}img/${n}${k}.webp`;
-  gl.innerHTML = R.map(r => `<picture><source media="(max-width:719px)" srcset="${im(r.pic, '-down')}"><img src="${im(r.pic, '-side')}" alt="" decoding="async"></picture>`).join(''); ph.innerHTML = R.map((r, i) => `<img src="${im(r.pic, '-soft-800')}" srcset="${im(r.pic, '-soft-800')} 800w,${im(r.pic, '-soft')} 1600w" sizes="(max-width:719px) 100vw,64vw" width="${r.size[0]}" height="${r.size[1]}" alt="${T(r.alt)}" loading="${i ? 'lazy' : 'eager'}" decoding="async">`).join(''); ul.innerHTML = R.map(r => `<li><a href="${r.href}"><b>${T(r.name)}</b><span>${r.text}</span></a></li>`).join('');
-  const A = $$('li', ul), B = [...ph.children], C = $$('img', gl); let i = -1, hand = false, vis = false, t = 0; const set = j => { if (j === i) return; for (const G of [A, B, C]) G.forEach((e, k) => { e.classList.toggle('was', k === i); e.classList.toggle('on', k === j); }); i = j; }, next = () => { clearTimeout(t); if (vis && !hand && !calm) t = setTimeout(() => { set((i + 1) % A.length); next(); }, sec1 * 1000); };
-  A.forEach((e, j) => { e.addEventListener('pointerenter', q => { if (q.pointerType === 'mouse') { hand = true; clearTimeout(t); set(j); } }); e.addEventListener('focusin', () => { hand = true; clearTimeout(t); set(j); }); e.addEventListener('focusout', () => { hand = false; next(); }); }); ul.addEventListener('pointerleave', () => { hand = false; next(); }); set(0); new IntersectionObserver(q => { vis = q[0].isIntersecting; next(); }, { threshold: .3 }).observe(sec); };
+    /* ==== rooms: a photograph lights the whole scene. The name that is chosen is the one in the picture; by itself it goes on ==== */
+    const roomsScene = (sec, R, sec1 = 6) => {
+      if (!sec) return;
+      const ph = $('.ph', sec),
+        gl = $('.glows', sec),
+        ul = $('.names2', sec);
+      const im = (n, k) => `${X.HERE}img/${n}${k}.webp`;
+      gl.innerHTML = R.map(
+        r =>
+          `<picture><source media="(max-width:719px)" srcset="${im(r.pic, '-down')}"><img src="${im(r.pic, '-side')}" alt="" decoding="async"></picture>`
+      ).join('');
+      ph.innerHTML = R.map(
+        (r, i) =>
+          `<img src="${im(r.pic, '-soft-800')}" srcset="${im(r.pic, '-soft-800')} 800w,${im(r.pic, '-soft')} 1600w" sizes="(max-width:719px) 100vw,64vw" width="${r.size[0]}" height="${r.size[1]}" alt="${T(r.alt)}" loading="${i ? 'lazy' : 'eager'}" decoding="async">`
+      ).join('');
+      ul.innerHTML = R.map(r => `<li><a href="${r.href}"><b>${T(r.name)}</b><span>${r.text}</span></a></li>`).join('');
+      const A = $$('li', ul),
+        B = [...ph.children],
+        C = $$('img', gl);
+      let i = -1,
+        hand = false,
+        vis = false,
+        t = 0;
+      const set = j => {
+          if (j === i) return;
+          for (const G of [A, B, C])
+            G.forEach((e, k) => {
+              e.classList.toggle('was', k === i);
+              e.classList.toggle('on', k === j);
+            });
+          i = j;
+        },
+        next = () => {
+          clearTimeout(t);
+          if (vis && !hand && !calm)
+            t = setTimeout(() => {
+              set((i + 1) % A.length);
+              next();
+            }, sec1 * 1000);
+        };
+      A.forEach((e, j) => {
+        e.addEventListener('pointerenter', q => {
+          if (q.pointerType === 'mouse') {
+            hand = true;
+            clearTimeout(t);
+            set(j);
+          }
+        });
+        e.addEventListener('focusin', () => {
+          hand = true;
+          clearTimeout(t);
+          set(j);
+        });
+        e.addEventListener('focusout', () => {
+          hand = false;
+          next();
+        });
+      });
+      ul.addEventListener('pointerleave', () => {
+        hand = false;
+        next();
+      });
+      set(0);
+      new IntersectionObserver(
+        q => {
+          vis = q[0].isIntersecting;
+          next();
+        },
+        { threshold: 0.3 }
+      ).observe(sec);
+    };
 
-/* ==== a light of the festival fills the scene, and what is said there is written by hand, once, when somebody comes ==== */
-const since = () => { const c = V.onto; if (!c) return 99; if (!c._vis) return 0; return now() - (c._s0 ||= now()); };
-const lampOf = (o, as) => { if (o.l !== undefined) return V.shut?.[o.l] || (o.l === 7 ? door(phone.matches ? { x: .845, w: .082, y0: .20, y1: .74, lean: .10 } : { x: .815, w: .060, y0: .13, y1: .57 }) : V.LIT12[o.l]); const d = V.WORDS[o.i]; return typeof d.l === 'number' ? V.LIT12[d.l] : { ...d.l, ...(as >= 1.1 ? d.l.wide : d.l.tall) }; };
-V.piece('site.word', { fluid: true, w: 1600, h: 684, dur: 3600, live: true, still: 3, draw(s, t, o) { const W = s.w, H = s.h, c = V.onto, l = lampOf(o, W / H), sec = c && c.closest('.scene'), hw = sec && $('.hw', sec), m = o.melt && Math.min(H * .34, 420); V.shed(s, [0, 0, W, H], l, t * .8 + 2, undefined, undefined, m ? { top: [0, m, 'white'], foot: [H - m, H, 'white'], bow: Math.min(56, W * .04) } : undefined);
-  if (hw && o.i !== undefined) { const key = W + 'x' + H; if (c._bk !== key) { c._bk = key; const a = c.getBoundingClientRect(), b = hw.getBoundingClientRect(); c._bx = [b.left - a.left, b.top - a.top, b.width, b.height]; } const B = c._bx, u = calm || V.cold ? 9 : since(), str = V.WORDS[o.i].w, k = V.inkUnder({ l: { ...l, wide: {}, tall: {} } }, W / H, [B[0] / W + .02, B[1] / H + .04], [(B[0] + B[2] * .8) / W, (B[1] + B[3]) / H - .04]).c; if (B[3] > 30 && B[2] > 30) { const b = V.inkBox(str, B[2], B[3]) || [0, 0, B[2], B[3]], z = Math.min(B[2] / (b[2] - b[0]), B[3] / (b[3] - b[1])); s.group([z, 0, 0, z, B[0] - b[0] * z, B[1] + (B[3] - (b[3] - b[1]) * z) / 2 - b[1] * z], () => V.wordIn(s, str, [0, 0, B[2], B[3]], seg(u, .3, 2.3), { c: k })); } if (c) c._fps = u < 2.6 ? 60 : 16; } else if (c) c._fps = 16; } });
-/* the night over the power house, at the end of every page. So late only purple is left, and it ends in black */
-V.piece('site.night', { fluid: true, w: 1600, h: 684, dur: 3600, live: true, still: 0, draw(s, t, o) { s.sky(o.h || 23.4, { l: [0, 0, 0, s.h * (o.y || .86)] }); if (V.onto) V.onto._fps = .2; } });
+    /* ==== a light of the festival fills the scene, and what is said there is written by hand, once, when somebody comes ==== */
+    const since = () => {
+      const c = V.onto;
+      if (!c) return 99;
+      if (!c._vis) return 0;
+      return now() - (c._s0 ||= now());
+    };
+    const lampOf = (o, as) => {
+      if (o.l !== undefined)
+        return (
+          V.shut?.[o.l] ||
+          (o.l === 7
+            ? door(
+                phone.matches
+                  ? { x: 0.845, w: 0.082, y0: 0.2, y1: 0.74, lean: 0.1 }
+                  : { x: 0.815, w: 0.06, y0: 0.13, y1: 0.57 }
+              )
+            : V.LIT12[o.l])
+        );
+      const d = V.WORDS[o.i];
+      return typeof d.l === 'number' ? V.LIT12[d.l] : { ...d.l, ...(as >= 1.1 ? d.l.wide : d.l.tall) };
+    };
+    V.piece('site.word', {
+      fluid: true,
+      w: 1600,
+      h: 684,
+      dur: 3600,
+      live: true,
+      still: 3,
+      draw(s, t, o) {
+        const W = s.w,
+          H = s.h,
+          c = V.onto,
+          l = lampOf(o, W / H),
+          sec = c && c.closest('.scene'),
+          hw = sec && $('.hw', sec),
+          m = o.melt && Math.min(H * 0.34, 420);
+        V.shed(
+          s,
+          [0, 0, W, H],
+          l,
+          t * 0.8 + 2,
+          undefined,
+          undefined,
+          m ? { top: [0, m, 'white'], foot: [H - m, H, 'white'], bow: Math.min(56, W * 0.04) } : undefined
+        );
+        if (hw && o.i !== undefined) {
+          const key = W + 'x' + H;
+          if (c._bk !== key) {
+            c._bk = key;
+            const a = c.getBoundingClientRect(),
+              b = hw.getBoundingClientRect();
+            c._bx = [b.left - a.left, b.top - a.top, b.width, b.height];
+          }
+          const B = c._bx,
+            u = calm || V.cold ? 9 : since(),
+            str = V.WORDS[o.i].w,
+            k = V.inkUnder(
+              { l: { ...l, wide: {}, tall: {} } },
+              W / H,
+              [B[0] / W + 0.02, B[1] / H + 0.04],
+              [(B[0] + B[2] * 0.8) / W, (B[1] + B[3]) / H - 0.04]
+            ).c;
+          if (B[3] > 30 && B[2] > 30) {
+            const b = V.inkBox(str, B[2], B[3]) || [0, 0, B[2], B[3]],
+              z = Math.min(B[2] / (b[2] - b[0]), B[3] / (b[3] - b[1]));
+            s.group([z, 0, 0, z, B[0] - b[0] * z, B[1] + (B[3] - (b[3] - b[1]) * z) / 2 - b[1] * z], () =>
+              V.wordIn(s, str, [0, 0, B[2], B[3]], seg(u, 0.3, 2.3), { c: k })
+            );
+          }
+          if (c) c._fps = u < 2.6 ? 60 : 16;
+        } else if (c) c._fps = 16;
+      }
+    });
+    /* the night over the power house, at the end of every page. So late only purple is left, and it ends in black */
+    V.piece('site.night', {
+      fluid: true,
+      w: 1600,
+      h: 684,
+      dur: 3600,
+      live: true,
+      still: 0,
+      draw(s, t, o) {
+        s.sky(o.h || 23.4, { l: [0, 0, 0, s.h * (o.y || 0.86)] });
+        if (V.onto) V.onto._fps = 0.2;
+      }
+    });
 
-/* an exhibition says whether it is open at this moment */
-const openNow = V.openNow = x => { const m = T(x.hours).match(/(\d+):(\d+)\D+(\d+):(\d+)/), h = hour(); if (!m) return ''; const a = +m[1] + m[2] / 60, b = (+m[3] || 24) + m[4] / 60; return h >= a && h < b ? two(`Open now, until ${m[3]}:${m[4]}`, `Jetzt geöffnet, bis ${m[3]}:${m[4]} Uhr`) : ''; };
-const place1 = x => ({ pic: x.pic, size: X.SIZE[x.pic], name: x.name, alt: x.lead, href: to('exhibition', x.id), text: `${T(F.disciplines[x.d].name)}, ${esc(pname(x.place))}<br>${openNow(x) || T(x.hours)}` });
-V.scenes = () => { V.dayScene($('.scene.days1')); houseScene($('.scene.house1')); roomsScene($('.scene.rooms'), F.exhibitions.map(place1));
-  const map = $('.scene.way2 .air,.scene.visit1 .air'); if (map) V.air(map, ['4', '2', '7', '13', '110', 'tower']); };
-V.SC = { pin, door, lamp, inkAt, FX, FY, DAY, showDay, roomsScene, houseScene, since, cost, soon, away, when, place1, lampOf };
-const home0 = PAGE.home; PAGE.home = () => { home0(); V.scenes(); };
-PAGE.lab = () => V.scenes();
-});
+    /* an exhibition says whether it is open at this moment */
+    const openNow = (V.openNow = x => {
+      const m = T(x.hours).match(/(\d+):(\d+)\D+(\d+):(\d+)/),
+        h = hour();
+      if (!m) return '';
+      const a = +m[1] + m[2] / 60,
+        b = (+m[3] || 24) + m[4] / 60;
+      return h >= a && h < b ? two(`Open now, until ${m[3]}:${m[4]}`, `Jetzt geöffnet, bis ${m[3]}:${m[4]} Uhr`) : '';
+    });
+    const place1 = x => ({
+      pic: x.pic,
+      size: X.SIZE[x.pic],
+      name: x.name,
+      alt: x.lead,
+      href: to('exhibition', x.id),
+      text: `${T(F.disciplines[x.d].name)}, ${esc(pname(x.place))}<br>${openNow(x) || T(x.hours)}`
+    });
+    V.scenes = () => {
+      V.dayScene($('.scene.days1'));
+      houseScene($('.scene.house1'));
+      roomsScene($('.scene.rooms'), F.exhibitions.map(place1));
+      const map = $('.scene.way2 .air,.scene.visit1 .air');
+      if (map) V.air(map, ['4', '2', '7', '13', '110', 'tower']);
+    };
+    V.SC = {
+      pin,
+      door,
+      lamp,
+      inkAt,
+      FX,
+      FY,
+      DAY,
+      showDay,
+      roomsScene,
+      houseScene,
+      since,
+      cost,
+      soon,
+      away,
+      when,
+      place1,
+      lampOf
+    };
+    const home0 = PAGE.home;
+    PAGE.home = () => {
+      home0();
+      V.scenes();
+    };
+    PAGE.lab = () => V.scenes();
+  }
+);
 ;window.VACV&&VACV('241751',document.currentScript);

@@ -1,52 +1,319 @@
 /* The week as a table: twelve rows of one height, seven days, one light behind the windows */
-.cal1{position:relative}
-.plan7{position:relative;--line:rgb(0 0 0/.18);color:#000}
-.plan7>canvas{position:absolute;left:var(--x0);top:var(--hd);width:calc(100% - var(--x0));height:calc(100% - var(--hd))}
-.hd7,.r7{position:relative;display:grid;grid-template-columns:var(--m) var(--ct) var(--cn) var(--cp) var(--ce) repeat(6,var(--cd)) calc(var(--cd) + var(--m))}
-.r7{height:var(--rh)}
-.hd7{height:var(--hd);grid-template-rows:minmax(0,1fr)}
-.ln7{display:contents}
-.plan7 .t7{grid-column:2}
-.r7 :is(.t7,.n7,.p7,.e7){display:flex;align-items:center;min-width:0;border-top:1px solid var(--line);white-space:nowrap;background:#fff;transition:color .3s}
-.r7 time{font:400 calc(var(--nf)*.92)/1 VAC,serif;padding-top:.06em}
-.n7 a{font:400 var(--nf)/1 VAC,serif;text-transform:uppercase;text-decoration:none;color:inherit;padding-top:.06em}
-.p7,.e7{font-size:var(--low);font-weight:500;letter-spacing:-.012em}.p7{color:#4c4862}.e7{font-weight:600}
-.plan7 u{text-decoration:none}.plan7 .s1,.plan7.small .w1{display:none}.plan7.small .s1{display:inline}
-.lean .p7{display:none}.lean .hd7,.lean .r7{grid-template-columns:var(--m) var(--ct) var(--cn) var(--ce) repeat(6,var(--cd)) calc(var(--cd) + var(--m))}
+.cal1 {
+  position: relative;
+}
+.plan7 {
+  position: relative;
+  --line: rgb(0 0 0/0.18);
+  color: #000;
+}
+.plan7 > canvas {
+  position: absolute;
+  left: var(--x0);
+  top: var(--hd);
+  width: calc(100% - var(--x0));
+  height: calc(100% - var(--hd));
+}
+.hd7,
+.r7 {
+  position: relative;
+  display: grid;
+  grid-template-columns: var(--m) var(--ct) var(--cn) var(--cp) var(--ce) repeat(6, var(--cd)) calc(
+      var(--cd) + var(--m)
+    );
+}
+.r7 {
+  height: var(--rh);
+}
+.hd7 {
+  height: var(--hd);
+  grid-template-rows: minmax(0, 1fr);
+}
+.ln7 {
+  display: contents;
+}
+.plan7 .t7 {
+  grid-column: 2;
+}
+.r7 :is(.t7, .n7, .p7, .e7) {
+  display: flex;
+  align-items: center;
+  min-width: 0;
+  border-top: 1px solid var(--line);
+  white-space: nowrap;
+  background: #fff;
+  transition: color 0.3s;
+}
+.r7 time {
+  font:
+    400 calc(var(--nf) * 0.92)/1 VAC,
+    serif;
+  padding-top: 0.06em;
+}
+.n7 a {
+  font:
+    400 var(--nf)/1 VAC,
+    serif;
+  text-transform: uppercase;
+  text-decoration: none;
+  color: inherit;
+  padding-top: 0.06em;
+}
+.p7,
+.e7 {
+  font-size: var(--low);
+  font-weight: 500;
+  letter-spacing: -0.012em;
+}
+.p7 {
+  color: #4c4862;
+}
+.e7 {
+  font-weight: 600;
+}
+.plan7 u {
+  text-decoration: none;
+}
+.plan7 .s1,
+.plan7.small .w1 {
+  display: none;
+}
+.plan7.small .s1 {
+  display: inline;
+}
+.lean .p7 {
+  display: none;
+}
+.lean .hd7,
+.lean .r7 {
+  grid-template-columns: var(--m) var(--ct) var(--cn) var(--ce) repeat(6, var(--cd)) calc(var(--cd) + var(--m));
+}
 /* a day without anything is paper, a day with something is a window */
-.c7{position:relative;background:#fff;border-top:1px solid var(--line)}
-.c7.lit{background:none;border-top-color:#fff;border-left:2px solid #fff}
-.c7.lit::before{content:"";position:absolute;inset:-1px 0 0 -2px;background:#fff;transform-origin:100% 50%;transition:transform .8s var(--out);transition-delay:calc(var(--i)*36ms + var(--j)*24ms)}
-.seen .c7.lit::before{transform:scaleX(0)}
-.c7.lit::after{content:"";position:absolute;inset:0;background:#fff;opacity:0;transition:opacity .4s;pointer-events:none}
-.c7.was::after{opacity:.52}.c7.was.on::after{opacity:.24}
-.c7.lit.dim.dim::after{opacity:.86}
-.c7 a{position:absolute;inset:0;z-index:1;color:#000;text-decoration:none;-webkit-tap-highlight-color:transparent}
-.c7 b{position:absolute;left:clamp(9px,.95vw,18px);top:50%;font-size:var(--low);font-weight:600;line-height:1;letter-spacing:-.02em;white-space:nowrap;opacity:0;transform:translate(-8px,-50%);transition:opacity .16s,transform .3s}
-.c7.on b{opacity:1;transform:translate(0,-50%);transition:opacity .3s .06s,transform .55s var(--out)}
+.c7 {
+  position: relative;
+  background: #fff;
+  border-top: 1px solid var(--line);
+}
+.c7.lit {
+  background: none;
+  border-top-color: #fff;
+  border-left: 2px solid #fff;
+}
+.c7.lit::before {
+  content: '';
+  position: absolute;
+  inset: -1px 0 0 -2px;
+  background: #fff;
+  transform-origin: 100% 50%;
+  transition: transform 0.8s var(--out);
+  transition-delay: calc(var(--i) * 36ms + var(--j) * 24ms);
+}
+.seen .c7.lit::before {
+  transform: scaleX(0);
+}
+.c7.lit::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: #fff;
+  opacity: 0;
+  transition: opacity 0.4s;
+  pointer-events: none;
+}
+.c7.was::after {
+  opacity: 0.52;
+}
+.c7.was.on::after {
+  opacity: 0.24;
+}
+.c7.lit.dim.dim::after {
+  opacity: 0.86;
+}
+.c7 a {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  color: #000;
+  text-decoration: none;
+  -webkit-tap-highlight-color: transparent;
+}
+.c7 b {
+  position: absolute;
+  left: clamp(9px, 0.95vw, 18px);
+  top: 50%;
+  font-size: var(--low);
+  font-weight: 600;
+  line-height: 1;
+  letter-spacing: -0.02em;
+  white-space: nowrap;
+  opacity: 0;
+  transform: translate(-8px, -50%);
+  transition:
+    opacity 0.16s,
+    transform 0.3s;
+}
+.c7.on b {
+  opacity: 1;
+  transform: translate(0, -50%);
+  transition:
+    opacity 0.3s 0.06s,
+    transform 0.55s var(--out);
+}
 /* the row in the hand stays black, the others step back */
-.hand .r7:not(.on) :is(.t7,.n7,.p7,.e7){color:#a5a1b5}
-.r7.off.off :is(.t7,.n7,.p7,.e7){color:#cfccd9}
+.hand .r7:not(.on) :is(.t7, .n7, .p7, .e7) {
+  color: #a5a1b5;
+}
+.r7.off.off :is(.t7, .n7, .p7, .e7) {
+  color: #cfccd9;
+}
 /* the days over the table */
-.h7{position:relative}
-.h7 button{position:absolute;inset:0 0 0 2px;display:flex;flex-direction:column;justify-content:flex-end;align-items:flex-start;gap:3px;padding:0 0 11px;color:var(--soft);text-align:left;cursor:pointer;white-space:nowrap;transition:color .3s;-webkit-tap-highlight-color:transparent}
-.h7 button>span{font-size:var(--low);font-weight:500;line-height:1;letter-spacing:-.012em}
-.h7 button>b{font:400 clamp(27px,2.35vw,44px)/.82 VAC,serif}
-.h7::after{content:"";position:absolute;left:2px;right:0;bottom:0;height:3px;background:#000;transform:scaleX(0);transform-origin:0 50%;transition:transform .5s var(--out)}
-.h7:last-child::after{right:var(--m)}
-.h7.on button{color:#000}.h7.on button>span{font-weight:600}.h7.on::after{transform:none}
-.plan7 a:focus-visible,.plan7 button:focus-visible{outline:2px solid #000;outline-offset:3px}
+.h7 {
+  position: relative;
+}
+.h7 button {
+  position: absolute;
+  inset: 0 0 0 2px;
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  align-items: flex-start;
+  gap: 3px;
+  padding: 0 0 11px;
+  color: var(--soft);
+  text-align: left;
+  cursor: pointer;
+  white-space: nowrap;
+  transition: color 0.3s;
+  -webkit-tap-highlight-color: transparent;
+}
+.h7 button > span {
+  font-size: var(--low);
+  font-weight: 500;
+  line-height: 1;
+  letter-spacing: -0.012em;
+}
+.h7 button > b {
+  font:
+    400 clamp(27px, 2.35vw, 44px)/0.82 VAC,
+    serif;
+}
+.h7::after {
+  content: '';
+  position: absolute;
+  left: 2px;
+  right: 0;
+  bottom: 0;
+  height: 3px;
+  background: #000;
+  transform: scaleX(0);
+  transform-origin: 0 50%;
+  transition: transform 0.5s var(--out);
+}
+.h7:last-child::after {
+  right: var(--m);
+}
+.h7.on button {
+  color: #000;
+}
+.h7.on button > span {
+  font-weight: 600;
+}
+.h7.on::after {
+  transform: none;
+}
+.plan7 a:focus-visible,
+.plan7 button:focus-visible {
+  outline: 2px solid #000;
+  outline-offset: 3px;
+}
 /* in a narrow window: name and price over the seven days, from edge to edge */
-.small .hd7,.small .r7{grid-template-columns:repeat(7,1fr)}
-.small .hd7{position:sticky;top:calc(var(--at,0px) + var(--t7) - 1px);z-index:3;background:#fff;transition:top .6s var(--out)}
-.small .r7{grid-template-rows:1fr var(--ch)}
-:root.away .small .hd7{top:calc(var(--t7) - 1px)}
-.small .hd7 .ln7{display:none}
-.small .r7 .ln7{grid-column:1/-1;display:flex;align-items:center;padding:0 var(--m);background:#fff}
-.small .r7 :is(.t7,.n7,.p7,.e7){border:0;background:none}
-.small .r7 .t7{width:var(--ct);flex:none}.small .r7 time{font:600 16px/1 Sans,system-ui,sans-serif;letter-spacing:-.02em;padding:0;font-variant-numeric:tabular-nums}
-.small .r7 .n7{flex:1}.small .p7{display:none}.small .n7 a{padding:9px 0 7px}
-.small .c7{border-top:0;box-shadow:inset 0 1px 0 var(--line),inset 0 -1px 0 var(--line)}.small .c7.lit{box-shadow:none;border-left-width:1px}
-.small .c7 b{left:0;right:0;text-align:center;font-size:15px}.small .c7:not(.on) b{display:none}
-.small .h7 button{align-items:center;inset:0;padding-bottom:10px;gap:4px}.small .h7 button>span{font-size:15px}.small .h7 button>b{font-size:clamp(23px,6.6vw,34px)}
-.small .h7::after,.small .h7:last-child::after{left:14%;right:14%;height:2px}
+.small .hd7,
+.small .r7 {
+  grid-template-columns: repeat(7, 1fr);
+}
+.small .hd7 {
+  position: sticky;
+  top: calc(var(--at, 0px) + var(--t7) - 1px);
+  z-index: 3;
+  background: #fff;
+  transition: top 0.6s var(--out);
+}
+.small .r7 {
+  grid-template-rows: 1fr var(--ch);
+}
+:root.away .small .hd7 {
+  top: calc(var(--t7) - 1px);
+}
+.small .hd7 .ln7 {
+  display: none;
+}
+.small .r7 .ln7 {
+  grid-column: 1/-1;
+  display: flex;
+  align-items: center;
+  padding: 0 var(--m);
+  background: #fff;
+}
+.small .r7 :is(.t7, .n7, .p7, .e7) {
+  border: 0;
+  background: none;
+}
+.small .r7 .t7 {
+  width: var(--ct);
+  flex: none;
+}
+.small .r7 time {
+  font:
+    600 16px/1 Sans,
+    system-ui,
+    sans-serif;
+  letter-spacing: -0.02em;
+  padding: 0;
+  font-variant-numeric: tabular-nums;
+}
+.small .r7 .n7 {
+  flex: 1;
+}
+.small .p7 {
+  display: none;
+}
+.small .n7 a {
+  padding: 9px 0 7px;
+}
+.small .c7 {
+  border-top: 0;
+  box-shadow:
+    inset 0 1px 0 var(--line),
+    inset 0 -1px 0 var(--line);
+}
+.small .c7.lit {
+  box-shadow: none;
+  border-left-width: 1px;
+}
+.small .c7 b {
+  left: 0;
+  right: 0;
+  text-align: center;
+  font-size: 15px;
+}
+.small .c7:not(.on) b {
+  display: none;
+}
+.small .h7 button {
+  align-items: center;
+  inset: 0;
+  padding-bottom: 10px;
+  gap: 4px;
+}
+.small .h7 button > span {
+  font-size: 15px;
+}
+.small .h7 button > b {
+  font-size: clamp(23px, 6.6vw, 34px);
+}
+.small .h7::after,
+.small .h7:last-child::after {
+  left: 14%;
+  right: 14%;
+  height: 2px;
+}
