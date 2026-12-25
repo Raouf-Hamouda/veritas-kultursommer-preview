@@ -1039,9 +1039,10 @@ VAC.part(
         s.flush();
         s.sky(h, { box: [0, y0, 600, 1040 - y0] });
         s.flush();
-        const z = V.fitSize(V.hhmm(h), 600 - 2 * M - 214, 'C'),
+        const H = e.time || V.hhmm(h),
+          z = V.fitSize(H, 600 - 2 * M - 214, 'C'),
           ch = z * V.cap('C');
-        s.text(V.hhmm(h), M, y0 + 46 + ch, z, { f: 'C', opt: true, c: at(y0 + 60) });
+        s.text(H, M, y0 + 46 + ch, z, { f: 'C', opt: true, c: at(y0 + 60) });
         const nz = Math.min(42, (600 - 2 * M) / V.width(e.n, 1, 'm', -0.018));
         let y = y0 + 46 + ch + 66;
         s.text(e.n, M, y, nz, { f: 'm', ls: -0.018, c: at(y) });

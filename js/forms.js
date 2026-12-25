@@ -238,7 +238,16 @@ VAC.part(
       lineN = l => RATES.reduce((a, r) => a + (l.n[r.id] || 0), 0),
       evOf = l =>
         l.id === 'pass'
-          ? { ...shape(F.events[5] || F.events[0]), n: two(F.pass.name), day: two(F.pass.days), p: 'VERITAS Park', h: 10 }
+          ? {
+              ...shape(F.events[5] || F.events[0]),
+              n: two(F.pass.name),
+              /* what stands after the comma stays together in one line */
+              all: two(F.pass.text).replace(/, (.+)$/, (_, b) => ', ' + b.replace(/ /g, '\u00a0')),
+              time: two('7 DAYS', '7 TAGE'),
+              day: two(F.pass.days),
+              p: 'VERITAS Park',
+              h: 10
+            }
           : shape(
               F.events.find(e => e.id === l.id),
               l.day
@@ -810,7 +819,7 @@ VAC.part(
           if (d.save !== undefined) V.keep('site.pass', T1[k], 1200, 'veritas-ticket.png');
           if (d.cal1 !== undefined) {
             const t = T1[k];
-            X.calendar(t.id === 'pass' ? all[0] : { e: F.events.find(e => e.id === t.id), day: t.day });
+            X.calendar(t.id === 'pass' ? null : { e: F.events.find(e => e.id === t.id), day: t.day });
           }
           if (d.new !== undefined) {
             if (title) host.innerHTML = title;

@@ -7516,8 +7516,10 @@
       F[e.d](s, TH, TH, t, o);
       s.flush();
     });
-    /* the part to keep */
-    const T = lines2(nameOf(e.d), w, 138),
+    /* the part to keep. The festival pass (e.all) has its own words: its name, what it opens, and all seven days in the place of the hour */
+    const head = e.all ? e.n : nameOf(e.d),
+      name = e.all || e.n,
+      T = lines2(head, w, 138),
       c = cap('m');
     let y = M + T.z * c;
     T.L.forEach((l, i) => {
@@ -7525,17 +7527,17 @@
       if (i < T.L.length - 1) y += T.z * 0.98;
     });
     /* the name of the event: one line, or two or three when it is long, never smaller than the rest of the ticket */
-    let q = Math.min(54, w / V.width(e.n, 1, 'm', -0.018)),
-      names = [e.n];
+    let q = Math.min(54, w / V.width(name, 1, 'm', -0.018)),
+      names = [name];
     for (let z = 46; q < 40 && z >= 30; z -= 2) {
-      const n = V.wrapText(e.n, z, w, 'm', -0.018);
+      const n = V.wrapText(name, z, w, 'm', -0.018);
       if (n.length <= (z > 36 ? 2 : 3) && n.every(l => V.width(l, z, 'm', -0.018) <= w)) {
         q = z;
         names = n;
         break;
       }
     }
-    if (!nameOf(e.d).toLowerCase().includes(e.n.toLowerCase()))
+    if (!head.toLowerCase().includes(name.toLowerCase()))
       names.forEach((l, i) =>
         s.text(l, x, y + 34 + q * c + T.z * 0.16 + i * q * 1.14, q, { f: 'm', ls: -0.018, c: W })
       );
@@ -7548,7 +7550,7 @@
       ls: -0.008
     });
     s.text(e.day || DAY, x, b - 128 - lh, z, { f: 's', c: W, ls: -0.004 });
-    s.text(V.hhmm(e.h) + ', ' + e.p, x, b - 128, z, { f: 's', c: W, ls: -0.004 });
+    s.text((e.all ? '' : V.hhmm(e.h) + ', ') + e.p, x, b - 128, z, { f: 's', c: W, ls: -0.004 });
     V.line(s, x, b - 62, 62, W);
     s.text('No ' + (o.no || no(e)), x + w, b - 62 / 2 + (27 * c) / 2, 27, { f: 's', al: 'r', c: W });
     if (!o.bare) small(s, CUT - 22, true, '#8b87a3');
@@ -7560,9 +7562,11 @@
       ink = v => V.inkOn(s, e.h, v, 0, 1),
       R = 66;
     V.symbol(s, X + R, M + R, R, ink(0.12));
-    V.hands1(s, X + R, M + R, R * 0.62, e.h, ink(0.12), { S: R * 0.42, w: R * 0.1 });
-    V.pic1(s, e.d, TW - M - 2 * R, M, 2 * R, ink(0.12), 0);
-    const H = V.hhmm(e.h),
+    if (!e.all) {
+      V.hands1(s, X + R, M + R, R * 0.62, e.h, ink(0.12), { S: R * 0.42, w: R * 0.1 });
+      V.pic1(s, e.d, TW - M - 2 * R, M, 2 * R, ink(0.12), 0);
+    }
+    const H = e.time || V.hhmm(e.h),
       zh = V.fitSize(H, w2),
       ch = zh * cap('C'),
       yh = M + 2 * R + 66 + ch;

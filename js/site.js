@@ -1082,14 +1082,13 @@ VAC.part(
         h.dataset.set = two(q.set || q.name);
         h.dataset.name = two(q.name);
       };
-    /* ---- the calendar of the visitor, and passing it on ---- */
-    const calendar = ({ e, day }) => {
-      const z = t => t.replace(':', '') + '00',
+    /* ---- the calendar of the visitor, and passing it on. Without an event it is the festival pass: all its days, without an hour ---- */
+    const calendar = q => {
+      const { e, day } = q || { e: { id: 'pass', name: F.pass.name }, day: F.days[0] },
+        z = t => t.replace(':', '') + '00',
         d = day.replace(/-/g, ''),
-        end =
-          e.to === '24:00'
-            ? [new Date(dt(day).getTime() + 864e5).toISOString().slice(0, 10).replace(/-/g, ''), '000000']
-            : [d, z(e.to)],
+        after = day => new Date(dt(day).getTime() + 864e5).toISOString().slice(0, 10).replace(/-/g, ''),
+        end = e.to === '24:00' ? [after(day), '000000'] : q && [d, z(e.to)],
         c = s => String(s).replace(/([,;\\])/g, '\\$1'),
         txt = [
           'BEGIN:VCALENDAR',
@@ -1098,11 +1097,12 @@ VAC.part(
           'BEGIN:VEVENT',
           `UID:${e.id}-${day}@veritas-park.eu`,
           `DTSTAMP:${new Date().toISOString().replace(/[-:]|\.\d+/g, '')}`,
-          `DTSTART;TZID=Europe/Berlin:${d}T${z(e.from)}`,
-          `DTEND;TZID=Europe/Berlin:${end[0]}T${end[1]}`,
+          ...(q
+            ? [`DTSTART;TZID=Europe/Berlin:${d}T${z(e.from)}`, `DTEND;TZID=Europe/Berlin:${end[0]}T${end[1]}`]
+            : [`DTSTART;VALUE=DATE:${d}`, `DTEND;VALUE=DATE:${after(F.days.at(-1))}`]),
           `SUMMARY:${c(two(e.name) + ', VERITAS Kultursommer')}`,
-          `LOCATION:${c(pname(e.place) + ', VERITAS Park, Bad Wilsnacker Straße 48, 19322 Wittenberge')}`,
-          `URL:${to('event', e.id, day)}`,
+          `LOCATION:${c((q ? pname(e.place) + ', ' : '') + 'VERITAS Park, Bad Wilsnacker Straße 48, 19322 Wittenberge')}`,
+          `URL:${q ? to('event', e.id, day) : to('programme')}`,
           'END:VEVENT',
           'END:VCALENDAR'
         ].join('\r\n');

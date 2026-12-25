@@ -1373,8 +1373,8 @@ void main(){ ivec2 px=ivec2(gl_FragCoord.xy); px.y=H-1-px.y; vec4 m=texelFetch(M
     }
   };
   V.lines = L => (V.LANG === 'de' && LINES[L.join('|')]) || L.map(tr);
-  /* an accent keeps the spacing of the letter it stands on, and a face that does not have it sets the plain letter */
-  const gl = (o, c) => o.g[c] || o.g[V.BASE && V.BASE[c]] || o.g['?'],
+  /* an accent keeps the spacing of the letter it stands on, and a face that does not have it sets the plain letter. A space that holds two words together is a space */
+  const gl = (o, c) => o.g[c] || o.g[/\s/.test(c) ? ' ' : V.BASE && V.BASE[c]] || o.g['?'],
     kr = (o, a, b) => {
       const P = V.PAIR;
       return (b && P && (P[a] || P[b]) ? o.k[(P[a] || a) + (P[b] || b)] : o.k[a + b]) || 0;
