@@ -1424,6 +1424,10 @@
   padding: 0;
 }
 
+/* the box office draws itself anew at every step and moves the page itself. Safari would hold the page in place meanwhile, and the way to the next step gets lost */
+[data-page='tickets'] {
+  overflow-anchor: none;
+}
 /* the same box office, opened over any other page */
 dialog.buy {
   border: 0;

@@ -601,6 +601,13 @@ VAC.part(
           ? `<p class="tip">${two(`For ${eur(p)} the festival pass opens every event, all seven days.`, `Mit dem Festivalpass für ${eur(p)} besuchen Sie alle Veranstaltungen, an allen sieben Tagen.`)} <button type="button" class="link" data-pass>${two('Take the pass', 'Zum Festivalpass')}</button></p>`
           : '';
       };
+      /* the view goes to where the box begins, if that has left the picture */
+      const begin = behavior => {
+        if (dlg) return dlg.scrollTo({ top: 0, behavior: 'instant' });
+        const b = host.getBoundingClientRect(),
+          t0 = X.HEAD();
+        if (b.top < t0 - 10) scrollTo({ top: scrollY + b.top - t0, behavior });
+      };
       const draw = f => {
         const l = B.cur,
           s = B.step;
@@ -700,12 +707,7 @@ VAC.part(
             e.tabIndex = -1;
             e.focus({ preventScroll: true });
           }
-          if (dlg) dlg.scrollTo({ top: 0, behavior: 'instant' });
-          else {
-            const b = host.getBoundingClientRect(),
-              t0 = X.HEAD();
-            if (b.top < t0 - 10) scrollTo({ top: scrollY + b.top - t0, behavior: calm ? 'auto' : 'smooth' });
-          }
+          begin(calm ? 'auto' : 'smooth');
         }
       };
       /* the line that is chosen moves up to its new place, and its light with it */
@@ -793,12 +795,7 @@ VAC.part(
         stack.classList.add('new');
         st.innerHTML = `<section class="on fin">${cv('site.hand', { w: two('see you there', 'bis dann'), c: W1 })}<p class="say">${two('Here is your ticket.', 'Hier ist Ihr Ticket.')}</p><p>${two('It also comes by e-mail, with a file for Apple Wallet and Google Wallet. This one is a preview and does not open any door yet.', 'Es kommt auch per E-Mail, mit einer Datei für Apple Wallet und Google Wallet. Dieses hier ist eine Vorschau und öffnet noch keine Tür.')}</p>${T1.length > 1 ? `<div class="views" role="group" aria-label="Tickets">${T1.map((t, i) => `<button type="button" data-t="${i}" aria-pressed="${!i}">${esc(t.e.n)}</button>`).join('')}</div>` : ''}<div class="acts"><button type="button" class="btn" data-save>${two('Save the ticket', 'Ticket speichern')}</button><button type="button" class="link" data-cal1>${two('Add to calendar', 'In den Kalender')}</button><a class="link" href="${to('visit')}">${two('How to get here', 'Anfahrt')}</a><button type="button" class="link" data-new>${two('Buy another one', 'Noch ein Ticket kaufen')}</button></div></section>`;
         mountIn(host);
-        if (dlg) dlg.scrollTo(0, 0);
-        else {
-          const b = host.getBoundingClientRect(),
-            t0 = X.HEAD();
-          if (b.top < t0 - 10) scrollTo({ top: scrollY + b.top - t0, behavior: 'instant' });
-        }
+        begin('instant');
         let k = 0;
         B.end = async b => {
           const d = b.dataset;
@@ -819,6 +816,7 @@ VAC.part(
             if (title) host.innerHTML = title;
             V.box(host, null);
             mountIn(host);
+            begin('instant');
           }
         };
       };
