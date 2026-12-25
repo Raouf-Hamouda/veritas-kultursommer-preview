@@ -437,7 +437,7 @@ VAC.part(
         total = () => lines().reduce((a, l) => a + lineSum(l), 0),
         count = () => lines().reduce((a, l) => a + lineN(l), 0),
         dlg = host.closest('dialog');
-      Object.assign(fl, { show, steps: $('.steps', host), note: pr });
+      Object.assign(fl, { show, steps: $('.steps', host), note: pr, week });
       /* on a phone the light of the line opens at the edge of the screen, and the ticket of that line looks out of it. One presses it, or pulls it in */
       const pull = $('.pull', host),
         t9 = $('.t9', pull),

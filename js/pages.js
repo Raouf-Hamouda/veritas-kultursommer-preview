@@ -1104,17 +1104,35 @@ VAC.part(
         B.lamps = B.lamps.filter(x => x === A || (x.power > 0.015 && x.run > 0.03));
         const F0 = W - seam,
           fade = F0 * 0.5,
-          half = side ? Math.min(H1 * 0.5, F0 * 2.3) * (1 + 0.6 * (B.tug || 0)) : H1 * 0.66,
+          soft = over ? 90 : side ? 46 : H1 * 0.4,
+          /* on a phone the light opens below the days, its soft edge as well, so that one always reads them and gets at them.
+             On a short day it ends with the list, and it never runs out of the picture at the bottom */
+          brim = soft * 0.95,
+          top = side && B.week ? Math.max(0, B.week.getBoundingClientRect().bottom - b0.top) + brim : 0,
+          most = Math.max(60, (H - brim - top) / 2),
+          half = side
+            ? Math.min(
+                Math.min(H1 * 0.5, F0 * 2.3, (ls.bottom - b0.top + 90 - top) / 2) * (1 + 0.6 * (B.tug || 0)),
+                most
+              )
+            : H1 * 0.66,
           list = [A, ...B.lamps.filter(x => x !== A).sort((a, b) => b.power - a.power)].filter(Boolean).slice(0, 2),
           O = {
             seam,
             grow: at && !over ? seam - (side ? 12 : at.L.eu || 0) : seam,
             wide: seam + F0 * (side ? 1.08 : 0.62),
-            mid: side && A ? clamp(lerp(A.y, H1 / 2, 0.22), half * 0.5, H1 - half * 0.5) : H1 / 2,
+            mid:
+              side && A
+                ? clamp(
+                    clamp(lerp(A.y, H1 / 2, 0.22), half * 0.5, H1 - half * 0.5),
+                    top + half,
+                    Math.max(top + half, H - brim - half)
+                  )
+                : H1 / 2,
             half,
             own: over ? Math.max(60, box[3] * 0.6) : F0 * 0.6,
             fade,
-            soft: over ? 90 : side ? 46 : H1 * 0.4,
+            soft,
             over,
             foot: H - low > 60 ? [low + 6, H] : null,
             bow: Math.min(60, (H - low) * 0.22)
