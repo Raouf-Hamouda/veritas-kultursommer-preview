@@ -399,7 +399,9 @@ VAC.part(
       V.fanScene($('.fan1 canvas'));
       $$('[data-price]').forEach(e => {
         const q = F.shop.find(g => g.id === e.dataset.price);
-        if (q) e.textContent = eur(q.price);
+        if (!q) return (e.closest('a') || e).remove(); /* hidden, or not sold any more */
+        e.textContent = eur(q.price);
+        if (q.img && $('img', e.closest('a'))) $('img', e.closest('a')).src = X.HERE + q.img; /* it has got another picture */
       });
     };
   }

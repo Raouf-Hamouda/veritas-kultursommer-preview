@@ -213,6 +213,16 @@ VAC.part(
       until = e => (e.to === '24:00' ? two('until midnight', 'bis Mitternacht') : two('until ', 'bis ') + e.to),
       actOf = (e, day) => e.acts?.[day] || e.by,
       pname = p => (F.places[p].what && F.places[p].n ? `${two(F.places[p].name)}` : two(F.places[p].name));
+    /* a list of places as the pages know them, without the ones that are gone and with the ones that came later.
+       rent: only what can be rented. New buildings with a number stand after the other numbers */
+    const KNOWN = ['2', '4', '7', '13', '14', '110', 'tower', 'court', 'river'],
+      spots = (list, rent) => {
+        const later = Object.keys(F.places).filter(k => !KNOWN.includes(k) && (!rent || F.places[k].spaces?.length)),
+          words = list.findIndex(k => !/^\d/.test(k)),
+          at = words < 0 ? list.length : words,
+          all = [...list.slice(0, at), ...later, ...list.slice(at)].filter(k => F.places[k]);
+        return all.length ? all : Object.keys(F.places).slice(0, 1);
+      };
     const night = h => h >= 21 || h < 5.2,
       nightSky = h => {
         h = wrap(h, 24.0001);
@@ -937,21 +947,22 @@ VAC.part(
       },
 
       place() {
-        const id = F.places[slug] ? slug : '4',
+        const id = F.places[slug] ? slug : spots(['4'])[0],
           p = F.places[id],
           AROUND = { 2: 'ivy', 14: 'window', 110: 'ivy', court: 'red', river: 'roofs' };
-        head(`${two(p.name)}, ${two(p.what)}`, two(p.lead));
+        head([two(p.name), two(p.what)].filter(Boolean).join(', '), two(p.lead));
         title(p);
         duo(p.pic, two(p.lead));
         put('.about .say', T(p.lead));
         put('.about .words1', `<p>${T(p.text)}</p>`);
-        if (p.spaces.length) {
+        const rents = (p.spaces || []).filter(s => F.spaces[s]);
+        if (rents.length) {
           put(
             '.facts',
             facts([
               [
                 two('You can rent it as', 'Zu mieten als'),
-                p.spaces.map(s => `<a href="${to('space', s)}">${T(F.spaces[s].name)}</a>`).join(', ')
+                rents.map(s => `<a href="${to('space', s)}">${T(F.spaces[s].name)}</a>`).join(', ')
               ]
             ])
           );
@@ -960,11 +971,8 @@ VAC.part(
           $('.facts').remove();
           $('.about .acts').remove();
         }
-        gallery(
-          p.pics
-            .filter(([n]) => n !== p.pic)
-            .concat(p.pics.length === 1 && p.pics[0][0] === p.pic ? [[AROUND[id] || 'roofs', '']] : [])
-        );
+        const more = p.pics.filter(([n]) => n !== p.pic);
+        gallery(more.length ? more : [[AROUND[id] || 'roofs', '']]);
         const l = all.filter(q => q.e.place === id && !gone(q)),
           x = F.exhibitions.filter(q => q.place === id);
         if (l.length)
@@ -984,12 +992,20 @@ VAC.part(
         put('.about .words1', `<p>${T(s.text)}</p>`);
         put(
           '.facts',
-          facts([
-            [two('Good for', 'Geeignet für'), T(s.uses)],
-            [two('Places', 'Orte'), s.fit.map(p => `<a href="${to('place', p)}">${T(F.places[p].name)}</a>`).join(', ')]
-          ])
+          facts(
+            [
+              [two('Good for', 'Geeignet für'), T(s.uses)],
+              [
+                two('Places', 'Orte'),
+                s.fit
+                  .filter(p => F.places[p])
+                  .map(p => `<a href="${to('place', p)}">${T(F.places[p].name)}</a>`)
+                  .join(', ')
+              ]
+            ].filter(q => q[1])
+          )
         );
-        gallery(s.pics.map(n => [n, CAP[n] || '']));
+        gallery((s.pics.length ? s.pics : ['roofs']).map(n => [n, CAP[n] || '']));
       }
     };
     const names = box => {
@@ -1635,6 +1651,7 @@ VAC.part(
       wday,
       dt,
       pname,
+      spots,
       all,
       today,
       gone,
@@ -1673,6 +1690,26 @@ VAC.part(
       $$('.until').forEach(e => {
         e.hidden = !F.examples;
       }); /* once the real programme is in, the lines about waiting for it are hidden */
+      /* a part "From the programme" (added in the back office) says which events it wants. One line for each, with its next day; of a single day all of them */
+      $$('ul.rows[data-list]').forEach(ul => {
+        const o = JSON.parse(ul.dataset.list),
+          of = o.of || [],
+          fits = {
+            all: () => true,
+            d: q => of.includes(q.e.d),
+            place: q => of.includes(q.e.place),
+            pick: q => of.includes(q.e.id),
+            day: q => of.includes(q.day)
+          }[o.by],
+          L = all.filter(q => fits(q) && !gone(q)),
+          one = o.by === 'day' ? L : L.filter((q, i) => L.findIndex(x => x.e === q.e) === i);
+        if (one.length) ul.innerHTML = one.map(q => row(q, { date: 1 })).join('');
+        else if (!ul.closest('[data-vk-own]')) ul.closest('section').remove();
+      });
+      if ($('.sites[data-sites]')) {
+        V.siteList($('.sites[data-sites]'), spots(['4', '2', '7', '13', '110']));
+        V.air($('.own9 .air'));
+      }
       if (PAGE[page]) PAGE[page]();
       lists();
       peek();

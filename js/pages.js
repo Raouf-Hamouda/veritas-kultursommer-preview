@@ -1713,8 +1713,8 @@ VAC.part(
       });
     PAGE.spaces = () => {
       V.leafScene($('.uses'), Object.entries(F.spaces).map(use1));
-      V.siteList($('.sites'), ['4', '2', '7', '14', '110', 'court']);
-      V.air($('.air'), ['4', '2', '7', '110', 'court'], '');
+      V.siteList($('.sites'), X.spots(['4', '2', '7', '14', '110', 'court'], true));
+      V.air($('.air'), X.spots(['4', '2', '7', '110', 'court'], true), '');
     };
     const space0 = PAGE.space;
     PAGE.space = () => {

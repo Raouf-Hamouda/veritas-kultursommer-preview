@@ -30,7 +30,8 @@ VAC.part(
     const goods = id => F.shop.find(q => q.id === id),
       kind = v => (v ? two(F.disciplines[v].name) : ''),
       nameOf = x => two(goods(x.id).name) + (x.v ? ', ' + kind(x.v) : ''),
-      picOf = (id, v) => `${HERE}img/${goods(id).pic.replace('{v}', v)}`;
+      /* an article that was added in the back office brings its own picture: img = its address, r = how wide it is for its height */
+      picOf = (id, v) => `${HERE}${goods(id).img || `img/${goods(id).pic.replace('{v}', v)}`}`;
 
     /* the countries outside the European Union one can send to */
     const REST =
@@ -123,7 +124,7 @@ VAC.part(
       }
     });
     /* ==== the things on the shelf: how wide their picture is for its height, and where in the picture the thing itself lies ==== */
-    const ROW = ['bag', 'poster', 'cards', 'books', 'camera', 'scarf', 'pins', 'stickers', 'stamps', 'tape', 'disc'];
+    const ROW = F.shop.map(q => q.id);
     const PIC = {
       bag: [0.6087, 0.1597, 0, 0.8134, 0.9174],
       poster: [0.7072, 0, 0, 1, 1],
@@ -137,6 +138,7 @@ VAC.part(
       tape: [1.5702, 0.0419, 0.001, 0.9303, 0.8567],
       disc: [1.5651, 0.0006, 0.0019, 0.9958, 0.9709]
     };
+    for (const q of F.shop) if (q.img || !PIC[q.id]) PIC[q.id] = [q.r || 1, 0, 0, 1, 1];
     /* how tall they stand on the shelf beside each other */
     const TALL = {
       bag: 1,
@@ -151,7 +153,9 @@ VAC.part(
       tape: 0.62,
       disc: 0.66
     };
+    for (const q of F.shop) TALL[q.id] ||= clamp(0.92 - (q.r || 1) * 0.2, 0.5, 0.84);
     const pic = (id, v, small) =>
+      goods(id).img ? HERE + goods(id).img :
       `${HERE}img/shelf/${goods(id).of ? id + '-' + v : id}${id === 'poster' || id === 'stamps' ? two('', '-de') : ''}${small ? '-s' : ''}.webp`;
 
     /* ==== the light. ST: which thing it belongs to, which one comes, and how far it has opened. SP: the sun goes a little way with the pointer, and from drawing to drawing ==== */
@@ -285,6 +289,22 @@ VAC.part(
         }
       })
     };
+    /* and an article that came later in one of three lights, by its place on the shelf */
+    const LATER = [
+      (q, W, H, u, v) => ({
+        l: sun(0.78 + u, 0.24 + v, 1.8, 0.85),
+        g: { k: 5, push: 4.2, shade: 0.18, x: q.x + q.w * 0.5, y: q.y + q.h * 0.06, size: q.h * 0.25, c0: q.h * 0.1, c3: 4 }
+      }),
+      (q, W, H, u, v) => ({
+        l: hill(0.8 + u, 0.6 + v, 0.62, 0.7, { s: 0.4, b: 0.55, k: 0.34 }),
+        g: { k: 9, n: 3, push: W * 0.6, shade: 0.2, y: q.y + q.h * 0.1, size: q.h * 0.26, c0: 7 }
+      }),
+      (q, W, H, u, v) => ({
+        l: sun(0.72 + u, 0.34 + v, 1.7, 0.8),
+        g: { k: 3, n: 12, push: 0.5, shade: 0.28, x: q.x + q.w * 0.5, y: q.y + q.h * 0.5, size: TAU / 12, from: SP.r || 0, c0: 8, c1: 60 }
+      })
+    ];
+    ROW.forEach((id, i) => (GLASS[id] ||= LATER[i % 3]));
     /* a poster stands in the light of its own discipline: thirteen drawings, thirteen glasses ('poster:music') */
     const glassOf = (id, q, W, H, u, v, t) => {
         const [b, k] = id.split(':');
@@ -463,6 +483,12 @@ VAC.part(
       }
 
       /* ---- the shelf and the words ---- */
+      /* up to fourteen things stand in one row, more in two. Only a few stand together in the middle. On a phone there are always two rows */
+      const cols = L.length > 14 ? Math.ceil(L.length / 2) : L.length;
+      row.classList.toggle('two9', L.length > 14);
+      row.style.setProperty('--cols', cols);
+      if (cols < 8) row.style.setProperty('--one', '11%');
+      if (L.length > 12) row.style.setProperty('--six', Math.floor(1e4 / Math.ceil(L.length / 2)) / 100 + '%');
       row.innerHTML = L.map(
         (q, i) =>
           `<button type="button" class="it" data-id="${q.id}" aria-pressed="false" aria-label="${esc(plain(two(q.name)))}${q.price ? ', ' + eur(q.price) : ''}" style="--n:${i}"><span class="pc9" style="--a:${PIC[q.id][0]};--t:${TALL[q.id]}"><img src="${pic(q.id, d, 1)}" alt=""></span><span class="nm9"><b>${T(q.name)}</b></span></button>`
@@ -624,7 +650,7 @@ VAC.part(
         X.under();
       };
       {
-        const L9 = [...ROW.filter(id => id !== 'poster'), ...IDS.map(k => 'poster:' + k)],
+        const L9 = [...ROW.filter(id => id !== 'poster'), ...(ROW.includes('poster') ? IDS.map(k => 'poster:' + k) : [])],
           one = () => {
             const id = L9.shift();
             if (!id) return;
@@ -725,7 +751,7 @@ VAC.part(
               A.cancel();
               B.cancel();
               e._go = null;
-              if (id === at) T3?.take(id, e);
+              if (id === at) T3?.take(goods(id).img ? '' : id, e);
             } else {
               if (T3?.T.e === e) T3.free();
               if (id === 'cards') [...cards].forEach(drop);
@@ -794,7 +820,7 @@ VAC.part(
         if (!calm) {
           go(id, true);
           swing(e, id === 'bag');
-        } else T3?.take(id, e);
+        } else T3?.take(goods(id).img ? '' : id, e); /* an own picture stays flat: there is no shape for it */
         if (id === 'camera' && !calm && !first) {
           clearTimeout(ST.fl);
           ST.fl = setTimeout(() => {
@@ -836,7 +862,7 @@ VAC.part(
         light._fps = 60;
         mark();
         cap();
-        for (const id of ['bag', 'poster']) {
+        for (const id of ['bag', 'poster'].filter(id => ROW.includes(id))) {
           $('.pc9 img', it(id)).src = pic(id, d, 1);
           $('.num', art(id)).outerHTML = num(id, d);
           const e = things.get(id);
@@ -1686,7 +1712,7 @@ VAC.part(
       const asked = () => {
         const h = decodeURIComponent(location.hash.slice(1)),
           m = h.match(/^cards-(\d+)$/);
-        if (m && +m[1] < 36) {
+        if (m && +m[1] < 36 && ROW.includes('cards')) {
           wish = +m[1];
           const later = n => {
             if (at !== 'cards' || wish < 0 || n > 60) return;
@@ -1710,7 +1736,8 @@ VAC.part(
       tell();
       const start = () => {
         plan();
-        if (!at) choose(asked() || (/^poster-/.test(slug) ? 'poster' : 'bag'), true);
+        const first = /^poster-/.test(slug) ? 'poster' : 'bag';
+        if (!at) choose(asked() || (ROW.includes(first) ? first : ROW[0]), true);
         /* back from the page of Stripe: it is paid, or somebody has thought again and finds the basket as it was */
         const from = /^\?(paid|basket)=1/.exec(location.search)?.[1];
         if (from) {

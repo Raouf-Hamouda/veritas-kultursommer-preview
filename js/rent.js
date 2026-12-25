@@ -28,7 +28,13 @@ VAC.part(
         hold = $('.hold', sec),
         fr = $('.fr', sec),
         ph = $('.ph', sec),
-        A = $$('.names4 li', sec),
+        ul = $('.names4', sec),
+        /* the names stand in the page. A space that came later gets its line, one that is gone loses it, and they stand in the order of the programme */
+        A = KEYS.map(k => {
+          const l = $$('li', ul).find(q => $('a', q).getAttribute('href').split('?')[1] === k) || document.createElement('li');
+          if (!l.firstChild) l.innerHTML = `<a href="${to('space', k)}">${T(F.spaces[k].name)}</a>`;
+          return l;
+        }),
         sa = $('.sa4', sec),
         up = $$('.late4', sec),
         foot = $('.foot', sec),
@@ -36,7 +42,21 @@ VAC.part(
         n = A.length,
         nt = $('.nt', ph),
         S = { i: 0, z: 2, hand: false, k: -1, G: null, was: -1, on: false, clock: 0 };
-      const IM = A.map((a, i) => (i ? null : $('.im', ph))),
+      if (A.length !== ul.children.length || A.some((l, i) => l !== ul.children[i])) {
+        ul.replaceChildren(...A);
+        A.forEach((l, i) => l.classList.toggle('on', !i));
+      }
+      /* the first photograph and its words stand in the page too. When something else belongs there now, they change before anybody sees it */
+      const q0 = F.spaces[KEYS[0]],
+        im0 = $('.im', ph);
+      if (!$('img', im0).getAttribute('src').includes(`/${q0.pic}.webp`))
+        [q0.pic, q0.pic + '-soft'].forEach((n, i) =>
+          Object.assign($$('img', im0)[i], {
+            srcset: `${HERE}img/${n}-800.webp 800w,${HERE}img/${n}.webp 1600w`,
+            src: `${HERE}img/${n}.webp`
+          })
+        );
+      const IM = A.map((a, i) => (i ? null : im0)),
         at = `${HERE}img/`,
         size = 'sizes="(max-width:719px) 100vw,56vw" decoding="async" alt=""';
       const load = () =>
@@ -75,6 +95,11 @@ VAC.part(
         if (!calm && !fast && d.animate)
           d.animate([{ opacity: 0.15 }, { opacity: 1 }], { duration: 280, easing: 'ease-out' });
       };
+      if (
+        $('.ld', sa).innerHTML !== T(q0.lead) + '.' ||
+        ($('.nm', sa) && $('.nm', sa).textContent !== $('a', A[0]).textContent)
+      )
+        say(0);
       const show = i => {
         if (i === S.i && S.on) return;
         const first = !S.on;

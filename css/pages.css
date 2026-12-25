@@ -2211,3 +2211,409 @@ dialog.buy::backdrop {
     padding-top: 26px;
   }
 }
+
+/* ==== THE PARTS THAT ARE ADDED IN THE BACK OFFICE (KULTURSOMMER_STUDIO/front/blocks.js writes them) ====
+   They stand on what the other pages have. Here is only what is new: long titles, any number of things in a row, pictures of any shape */
+.own9 .hd2 {
+  flex-wrap: wrap;
+  row-gap: clamp(14px, 1.5vw, 24px);
+}
+.own9 .hd2 .big {
+  flex: 0 1 auto;
+  max-width: 100%;
+  line-height: 0.86;
+}
+/* the longest word of a title (--w letters) always fits on its line: then the letters get smaller, the word is never cut */
+.own9 .hd2,
+.own9 .col1 {
+  container-type: inline-size;
+}
+.own9 .big {
+  --k: 1;
+  font-size: min(calc(var(--big) * var(--k)), calc(100cqw / (var(--w, 8) * 0.72)));
+  overflow-wrap: break-word;
+}
+.own9 .big.s2 {
+  --k: 0.68;
+}
+.own9 .big.s3 {
+  --k: 0.46;
+  line-height: 0.92;
+}
+.other.own9 .hd3 {
+  flex-wrap: wrap;
+  row-gap: 14px;
+}
+.other.own9 .hd3 h2 {
+  min-width: 0;
+  max-width: 100%;
+  white-space: normal;
+}
+.other.own9 .hd3 h2 b {
+  overflow-wrap: anywhere;
+}
+.other.own9 .hd3 h2 b.s2 {
+  font-size: 0.8em;
+}
+.other.own9 .hd3 h2 b.s3 {
+  font-size: 0.56em;
+  line-height: 1;
+}
+/* a long text on a button takes two lines */
+.own9 .btn {
+  max-width: 100%;
+  height: auto;
+  min-height: 64px;
+  padding-block: 14px;
+  white-space: normal;
+  text-align: center;
+  line-height: 1.12;
+  overflow-wrap: anywhere;
+}
+.own9 .col1 .big {
+  white-space: normal;
+  line-height: 0.86;
+  align-self: stretch;
+}
+.own9 .say,
+.own9 .soft,
+.own9 figcaption,
+.own9 .link {
+  min-width: 0;
+  hyphens: manual;
+  overflow-wrap: anywhere;
+}
+.own9 .link {
+  white-space: normal;
+}
+.own9 .form,
+.own9 .form > *,
+.own9 .form label {
+  min-width: 0;
+  max-width: 100%;
+  overflow-wrap: anywhere;
+}
+.own9 .col1 {
+  min-width: 0;
+}
+.scr1.own9 {
+  padding-bottom: clamp(20px, 2vw, 40px);
+}
+.scr1.own9 + .own9.scr1 {
+  padding-top: clamp(64px, 7.4vw, 128px);
+}
+/* a picture beside words needs the same air as everything else */
+.pair.own9 {
+  --pad: clamp(38px, 3.7vw, 64px);
+}
+.own9 + .pair.own9,
+.pair.own9 + .scr1.own9 {
+  margin-top: clamp(26px, 2.4vw, 42px);
+}
+.pair.own9 + .scr1.own9 {
+  padding-top: clamp(30px, 3vw, 52px);
+}
+.scr1.top9 {
+  padding-top: calc(var(--bar) + clamp(56px, 11svh, 128px));
+}
+/* the sentence on the left, the text on the right */
+.two9 {
+  align-items: start;
+  row-gap: 30px;
+}
+.two9 > .say {
+  grid-column: 1 / span 5;
+  font-size: clamp(21px, 2vw, 34px);
+  line-height: 1.18;
+  text-wrap: pretty;
+}
+.two9 > span {
+  grid-column: 1 / span 5;
+}
+.two9 > .tx8,
+.two9 > .form {
+  grid-column: 7/-1;
+}
+.two9 > .tx8:first-child {
+  grid-column: 1 / span 8;
+}
+.tx9 {
+  display: grid;
+  gap: 0.85em;
+  max-width: 40em;
+}
+.tx9 p {
+  overflow-wrap: anywhere;
+}
+.tx8 .btn {
+  margin-top: 28px;
+}
+.way .tx9 {
+  color: var(--soft);
+  gap: 0.6em;
+}
+.asks .tx9 {
+  padding: 0 0 24px;
+}
+.asks .tx9 p {
+  padding: 0;
+}
+.own9 .way > div > h3,
+.own9 summary,
+.own9 .press1 b,
+.times9 span {
+  overflow-wrap: anywhere;
+}
+/* two and four side by side */
+.own9 .way.n2 > div {
+  grid-column: span 6;
+}
+.own9 .way.n4 > div {
+  grid-column: span 3;
+}
+.own9 .kinds.n2 {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+.own9 .kinds.n4 {
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+}
+.own9 .kinds.n4 .say {
+  font-size: clamp(20px, 1.6vw, 27px);
+}
+.lamp.cut9 img {
+  object-fit: cover;
+}
+/* hours, years or numbers in the letters of the festival */
+.times9 {
+  margin: 0 var(--m);
+}
+.times9 li {
+  display: grid;
+  grid-template-columns: repeat(12, minmax(0, 1fr));
+  column-gap: var(--g);
+  align-items: baseline;
+  border-top: 1px solid var(--rule);
+  padding: clamp(14px, 1.4vw, 24px) 0 clamp(16px, 1.5vw, 26px);
+}
+.times9 li:last-child {
+  border-bottom: 1px solid var(--rule);
+}
+.times9 b {
+  grid-column: 1 / span 3;
+  font:
+    400 clamp(34px, 3.5vw, 60px)/0.9 VAC,
+    serif;
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+.times9 span {
+  grid-column: 4 / span 4;
+  font-size: clamp(21px, 1.9vw, 32px);
+  line-height: 1.14;
+  letter-spacing: -0.028em;
+  font-weight: 500;
+}
+.times9 .tx9 {
+  grid-column: 8/-1;
+  color: var(--soft);
+}
+/* a photograph stands whole, never higher than the window */
+.photo9 {
+  margin: 0 auto;
+  width: min(100% - 2 * var(--m), calc((100svh - var(--bar) - 76px) * var(--r)));
+}
+.photo9 figcaption {
+  padding-top: 12px;
+  font-weight: 500;
+}
+.beside9 .see9 {
+  align-self: start;
+}
+.beside9.left9 {
+  grid-template-columns: minmax(0, min(66vw, calc((var(--scr) - 2 * var(--pad)) * var(--r)))) minmax(0, 1fr);
+}
+.beside9.left9 .see9 {
+  order: -1;
+}
+.beside9 .tx9 {
+  color: var(--soft);
+}
+/* the photographs of a row have one height */
+.photos9 {
+  display: grid;
+  gap: var(--g);
+  padding: 0 var(--m);
+}
+.photos9 > div {
+  display: flex;
+  gap: var(--g);
+}
+.photos9 span:not(.lamp) {
+  flex: var(--r) 1 0;
+  min-width: 0;
+}
+.photos9 .few span:not(.lamp) {
+  flex: none;
+  width: min(100%, calc((100svh - var(--bar) - 60px) * var(--r)));
+}
+/* one sentence in the light */
+.call9 .in9 {
+  position: relative;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 30px clamp(40px, 6vw, 110px);
+  margin: 0 var(--m);
+  min-height: clamp(240px, 46svh, 440px);
+  padding: clamp(24px, 2.6vw, 46px);
+  overflow: hidden;
+}
+.call9 .in9 > canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+.call9 .in9 > :not(canvas) {
+  position: relative;
+}
+.call9 .in9 {
+  container-type: inline-size;
+}
+.call9 .big {
+  line-height: 0.86;
+  max-width: 100%;
+}
+.call9 .in9 > div {
+  display: grid;
+  gap: 20px;
+  justify-items: start;
+  max-width: 24em;
+}
+.call9 .say {
+  font-size: clamp(21px, 2vw, 34px);
+  line-height: 1.18;
+}
+/* the logos of partners */
+.marks9 {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: clamp(28px, 3.4vw, 60px) clamp(34px, 5vw, 92px);
+  padding: 0 var(--m);
+}
+.marks9 a,
+.marks9 li {
+  display: block;
+  min-width: 0;
+}
+.marks9 img {
+  display: block;
+  width: calc(clamp(118px, 11.4vw, 184px) * var(--k, 1));
+  max-width: 100%;
+  height: auto;
+}
+@media (max-width: 1100px) {
+  .own9 .way.n4 > div {
+    grid-column: span 6;
+  }
+  .own9 .kinds.n4 {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+@media (max-width: 860px) {
+  .two9 > .say,
+  .two9 > span,
+  .two9 > .tx8,
+  .two9 > .form,
+  .two9 > .tx8:first-child {
+    grid-column: 1/-1;
+  }
+  .two9 > span:empty {
+    display: none;
+  }
+  /* the first column is as wide as its longest hour */
+  .times9 {
+    display: grid;
+    grid-template-columns: fit-content(44%) minmax(0, 1fr);
+    column-gap: 20px;
+  }
+  .times9 li {
+    grid-column: 1/-1;
+    grid-template-columns: subgrid;
+  }
+  .times9 b {
+    grid-column: 1;
+    white-space: normal;
+  }
+  .times9 span,
+  .times9 .tx9 {
+    grid-column: 2;
+  }
+  .times9 .tx9 {
+    padding-top: 6px;
+  }
+  .beside9.left9 {
+    grid-template-columns: 1fr;
+  }
+  .beside9 .see9 {
+    order: 1;
+    margin-inline: calc(var(--m) * -1);
+  }
+  .beside9.left9 .see9 {
+    order: 1;
+  }
+}
+@media (max-width: 719px) {
+  .own9 .way > div,
+  .own9 .way.n2 > div,
+  .own9 .way.n4 > div {
+    grid-column: 1/-1;
+  }
+  .own9 .kinds,
+  .own9 .kinds.n2,
+  .own9 .kinds.n4 {
+    grid-template-columns: 1fr;
+  }
+  .own9 .btn {
+    width: 100%;
+  }
+  .photos9 > div {
+    flex-direction: column;
+  }
+  .photos9 span:not(.lamp) {
+    flex: none;
+    width: 100%;
+  }
+  .call9 .in9 {
+    margin: 0;
+    min-height: 74svh;
+    align-content: flex-end;
+    padding: var(--m);
+  }
+  .call9 .in9 > div {
+    width: 100%;
+    max-width: none;
+  }
+  .marks9 {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    justify-items: center;
+  }
+  .marks9 img {
+    width: calc(118px * var(--k, 1));
+  }
+}
+/* only very long words are divided, with a hyphen */
+@supports (hyphenate-limit-chars: 18 7 6) {
+  .own9 :is(.say, .soft, .btn, .link, h3, summary, label, figcaption, .press1 b, .times9 span, .tx9 p) {
+    hyphens: auto;
+    hyphenate-limit-chars: 18 7 6;
+  }
+}
+.own9 .press1 b,
+.own9 .press1 span {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
