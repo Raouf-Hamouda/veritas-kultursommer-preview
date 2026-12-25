@@ -1,6 +1,6 @@
 /* Everything the pages show that repeats: days, events, exhibitions, artists, places, spaces.
    Each text stands twice, first English, then German: ["English", "Deutsch"].
-   The back office (KULTURSOMMER_STUDIO) writes this file. It can also be changed by hand: every page follows. */
+   The back office (the folder back-office) writes this file. It can also be changed by hand: every page follows. */
 window.FESTIVAL = {
 
 /* true: events, exhibitions, artists and prices are marked as examples on every page. When the real ones are in, false */
