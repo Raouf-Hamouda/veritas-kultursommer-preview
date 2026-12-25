@@ -54,7 +54,7 @@ VAC.part(
           return kept[1];
         },
         split1 = (str, w, h) => {
-          const U = V.spell ? V.spell(str.trim(), 'h') : str.trim(),
+          const U = V.spell(str),
             T = U.split(/\s+/),
             n = Math.min(T.length, 7);
           let best = null;

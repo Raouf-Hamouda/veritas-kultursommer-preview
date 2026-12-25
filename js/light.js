@@ -1373,29 +1373,84 @@ void main(){ ivec2 px=ivec2(gl_FragCoord.xy); px.y=H-1-px.y; vec4 m=texelFetch(M
     }
   };
   V.lines = L => (V.LANG === 'de' && LINES[L.join('|')]) || L.map(tr);
-  /* an accent keeps the spacing of the letter it stands on, and a face that does not have it sets the plain letter. A space that holds two words together is a space */
-  const gl = (o, c) => o.g[c] || o.g[/\s/.test(c) ? ' ' : V.BASE && V.BASE[c]] || o.g['?'],
+  /* a letter that is not among the usual ones. What a keyboard writes in another way is the same sign. The other European letters stand in accents.js,
+     and it is fetched only when a name needs one: until it is there one sees the plain letter, then everything is painted once more */
+  const SAME = { "'": '’', '‘': '’', '´': '’', '`': '’', '"': '”', '—': '–', '‑': '-', '−': '–' },
+    MARKS = /[\u0300-\u036f]/;
+  let asked = false;
+  const fetchRare = () => {
+    asked = true;
+    const e = document.createElement('script');
+    e.src = ME1.replace('light.js', 'accents.js');
+    e.onload = () => {
+      V.PAIR = {};
+      for (const A of Object.values(V.accents || {})) for (const c in A.l) if (A.l[c][0]) V.PAIR[c] = A.l[c][0];
+      for (const M of [runs, seats, TITLES]) M.clear();
+      for (const M of [UPS, LOWS]) for (const c in M) delete M[c];
+      V.redrawAll();
+    };
+    document.head.append(e);
+  };
+  const rare = (o, c) => {
+    if (/\s/.test(c)) return o.g[' '];
+    if (o.g[SAME[c]]) return o.g[SAME[c]];
+    if (!V.accents) {
+      if (!asked) fetchRare();
+      return o.g[c.normalize('NFD')[0]] || o.g[' '];
+    }
+    o.id ??= Object.keys(V.fonts).find(k => V.fonts[k] === o);
+    const A = V.accents[o.id],
+      q = A?.l[c];
+    if (!q) return MARKS.test(c) ? [0, 0, 0, ''] : o.g[c.normalize('NFD')[0]] || o.g['?'];
+    const [b, w, l, r, m, x, y] = q;
+    let path = typeof m === 'string' ? unfold(m, 0, 0) : o.g[b][3];
+    if (typeof m === 'number') {
+      /* i and j lose their dot under a mark */
+      if (/[ij]/.test(b) && !/[įĮ]/.test(c))
+        path = path
+          .split('Z')
+          .filter(Boolean)
+          .map(d => d + 'Z')
+          .sort((a, b) => boxOf(b)[3] - boxOf(a)[3])[0];
+      path += unfold(A.a[m], x, y);
+    }
+    return (o.g[c] = [w, l, r, path]);
+  };
+  /* an outline that is written in steps */
+  const unfold = (d, x, y) =>
+    d.replace(/([MLCQ])([^MLCQZ]+)/g, (_, c, a) => {
+      const n = a.match(/-?\d+/g).map(Number);
+      for (let i = 0; i < n.length; i += 2) {
+        n[i] = x += n[i];
+        n[i + 1] = y += n[i + 1];
+      }
+      return c + n.join(' ');
+    });
+  /* an accent keeps the spacing of the letter it stands on */
+  const gl = (o, c) => o.g[c] || rare(o, c),
     kr = (o, a, b) => {
       const P = V.PAIR;
       return (b && P && (P[a] || P[b]) ? o.k[(P[a] || a) + (P[b] || b)] : o.k[a + b]) || 0;
     };
-  /* a typed text in the letters of a face. What the face cannot write is left out and named in `lost` */
-  V.spell = (str, f = 'C', lost) => {
-    const g = V.fonts[f].g;
-    return [...String(str).normalize('NFC')]
-      .map(c => {
-        if (/\s/.test(c)) return ' ';
-        if (g[c]) return c;
-        const b = V.BASE[c] || c.normalize('NFD')[0];
-        if (g[b]) return b;
-        if (lost && !lost.includes(c.toUpperCase())) lost.push(c.toUpperCase());
-        return '';
-      })
-      .join('')
-      .replace(/ {2,}/g, ' ');
+  /* a text as it is drawn: in the language of the page, every accent one with its letter */
+  const said = s => {
+    s = tr(String(s));
+    return MARKS.test(s) ? s.normalize('NFC') : s;
   };
+  /* a script that no face has (Cyrillic, Greek, Arabic, Chinese …, also small pictures): the browser sets the whole text in the type of the page */
+  const OTHER = /[^\u0000-\u024f\u0300-\u036f\u1e80-\u1eff\u2000-\u206f\u20ac\u2190-\u2193\u2212]/,
+    asType = (f, size) => `${{ s: 400, m: 500 }[f] || 600} ${size}px Sans,sans-serif`;
+  let rule = null;
+  const setBy = (str, f) => {
+    rule ||= document.createElement('canvas').getContext('2d');
+    rule.font = asType(f, 1000);
+    return rule.measureText(str);
+  };
+  /* a typed text: one space between two words, and none at the ends */
+  V.spell = str => String(str).normalize('NFC').trim().replace(/\s+/g, ' ');
   V.width = (str, size, f = 's', ls = 0) => {
-    str = tr(str);
+    str = said(str);
+    if (OTHER.test(str)) return (setBy(str, f).width * size) / 1000;
     const o = V.fonts[f];
     let x = 0;
     for (let i = 0; i < str.length; i++) {
@@ -1405,7 +1460,12 @@ void main(){ ivec2 px=ivec2(gl_FragCoord.xy); px.y=H-1-px.y; vec4 m=texelFetch(M
     return (x * size) / 1000;
   };
   V.ink = (str, size, f = 's', ls = 0) => {
-    str = tr(str);
+    str = said(str);
+    if (OTHER.test(str)) {
+      const m = setBy(str, f),
+        [l, r] = [-m.actualBoundingBoxLeft, m.actualBoundingBoxRight].map(v => (v * size) / 1000);
+      return { l, r, w: r - l };
+    }
     const o = V.fonts[f],
       a = str ? gl(o, str[0]) : o.g[' '],
       z = str ? gl(o, str[str.length - 1]) : o.g[' '],
@@ -1424,19 +1484,19 @@ void main(){ ivec2 px=ivec2(gl_FragCoord.xy); px.y=H-1-px.y; vec4 m=texelFetch(M
     LOWS = {},
     upOf = c =>
       (UPS[c] ??= (() => {
-        const g = V.fonts.C.g[c];
-        return g && g[3] ? Math.max(0, -boxOf(g[3])[1] - V.fonts.C.cap) : 0;
+        const g = gl(V.fonts.C, c);
+        return g[3] ? Math.max(0, -boxOf(g[3])[1] - V.fonts.C.cap) : 0;
       })()),
     lowOf = c =>
       (LOWS[c] ??= (() => {
-        const g = V.fonts.C.g[c];
-        return g && g[3] ? Math.max(0, boxOf(g[3])[3]) : 0;
+        const g = gl(V.fonts.C, c);
+        return g[3] ? Math.max(0, boxOf(g[3])[3]) : 0;
       })());
   const ticks = (l, f) => {
     const out = [];
     let x = 0;
     for (const c of l) {
-      const g = V.fonts.C.g[c] || V.fonts.C.g[' '],
+      const g = gl(V.fonts.C, c),
         v = f(c);
       if (v > 40) out.push([x + g[1], x + g[2], v]);
       x += g[0];
@@ -3619,7 +3679,7 @@ void main(){ ivec2 px=ivec2(gl_FragCoord.xy); px.y=H-1-px.y; vec4 m=texelFetch(M
     }
     /* type. o: f font, al l|c|r, ls tracking, paint {r,t,l} for lit letters, opt = true hangs the ink on the margin */
     text(str, x, y, size, o = {}) {
-      str = tr(String(str));
+      str = said(str);
       const f = o.f || 's',
         ls = o.ls || 0,
         F0 = V.fonts[f],
@@ -3633,6 +3693,20 @@ void main(){ ivec2 px=ivec2(gl_FragCoord.xy); px.y=H-1-px.y; vec4 m=texelFetch(M
         else if (o.al === 'c') X = x - (ink.l + ink.r) / 2;
       } else if (o.al === 'r') X -= w;
       else if (o.al === 'c') X -= w / 2;
+      if (OTHER.test(str)) {
+        if (this.mode !== 'svg')
+          this.raw(
+            [X - size * 0.2, y - size * 1.1, X + w + size * 0.2, y + size * 0.4],
+            c => {
+              c.font = asType(f, size);
+              c.fillStyle = o.c || '#fff';
+              c.globalAlpha *= o.a ?? 1;
+              c.fillText(str, X, y);
+            },
+            V.sig(V.sigOf(str + f + (o.c || '')), X, y, size, o.a ?? 1)
+          );
+        return w;
+      }
       if (this.mode !== 'svg' && o.paint) {
         const p = seatOf(f, str, ls, k, X, y);
         if (p.bb[0] <= p.bb[2]) this.lit(p, o.paint);
