@@ -408,7 +408,8 @@ VAC.part(
             h: 18,
             from: two('7 days', '7 Tage'),
             name: F.pass.name,
-            lead: ['Every event, all seven days', 'Alles, alle sieben Tage']
+            lead: ['Every event', 'Alles'],
+            more: [', all seven days', ', alle sieben Tage']
           }
         },
         eventOf = l => F.events.find(e => e.id === l.id),
@@ -416,7 +417,7 @@ VAC.part(
       host.classList.add('box', 'scene', 'black');
       host.classList.remove('paid');
       const fl = V.flood(host);
-      host.innerHTML = `${cv('site.flood', { id: fl.id }, 'flood')}<div class="steps"><div class="hd3">${title}<div class="week7" role="group" aria-label="${two('Day', 'Tag')}"></div></div><div class="st"></div></div><div class="show"><div class="stack"></div><p class="pr"></p></div><button type="button" class="back9" data-back hidden><svg viewBox="0 0 20 14" aria-hidden="true"><path d="M8 1 2 7l6 6M2 7h17" fill="none" stroke="currentColor" stroke-width="2"/></svg>${two('All tickets', 'Alle Tickets')}</button>`;
+      host.innerHTML = `${cv('site.flood', { id: fl.id }, 'flood')}<div class="steps"><div class="hd3">${title}<div class="week7" role="group" aria-label="${two('Day', 'Tag')}"></div></div><div class="st"></div></div><div class="show"><div class="stack"></div><p class="pr"></p></div><div class="pull" aria-hidden="true"><div class="t9"></div></div><button type="button" class="back9" data-back hidden><svg viewBox="0 0 20 14" aria-hidden="true"><path d="M8 1 2 7l6 6M2 7h17" fill="none" stroke="currentColor" stroke-width="2"/></svg>${two('All tickets', 'Alle Tickets')}</button>`;
       const back = $('.back9', host);
       const st = $('.st', host),
         show = $('.show', host),
@@ -428,6 +429,115 @@ VAC.part(
         count = () => lines().reduce((a, l) => a + lineN(l), 0),
         dlg = host.closest('dialog');
       Object.assign(fl, { show, steps: $('.steps', host), note: pr });
+      /* on a phone the light of the line opens at the edge of the screen, and the ticket of that line looks out of it. One presses it, or pulls it in */
+      const pull = $('.pull', host),
+        t9 = $('.t9', pull),
+        keyOf = q => q.e.id + q.day;
+      let held = null;
+      /* it stands upright, as wide as the light allows. Pulled in, it turns and grows until it is as it lies in the next step */
+      fl.seat = (x, y) => {
+        const f = host.clientWidth - x;
+        pull.style.setProperty('--px', (x + f * 0.57).toFixed(1) + 'px');
+        pull.style.setProperty('--py', y.toFixed(1) + 'px');
+        pull.style.setProperty('--s', Math.min(0.92, (f * 0.74) / (t9.offsetHeight || 122)).toFixed(3));
+      };
+      const tug = d => {
+        fl.tug = clamp(-d / (host.clientWidth * 0.42));
+        pull.style.setProperty('--d', d + 'px');
+        pull.style.setProperty('--k', fl.tug.toFixed(3));
+        if (fl.c) fl.c._fps = 60;
+      };
+      /* another line, another ticket: the old one goes back out of the picture first */
+      const peek = q => {
+        if (!one1.matches || B.step !== 1) return;
+        const k = keyOf(q),
+          c = $('canvas', t9);
+        B.peek = q;
+        if (pull.dataset.k === k) return;
+        pull.dataset.k = k;
+        pull.classList.remove('in');
+        clearTimeout(B.swap);
+        B.swap = setTimeout(
+          () => {
+            const o = { e: evOf({ id: q.e.id, day: q.day }), no: '0000' };
+            if (!c) {
+              t9.innerHTML = cv('ticket', o);
+              mountIn(t9);
+            } else if (c._o) {
+              c._o = o;
+              again(c);
+            } else c.dataset.o = JSON.stringify(o);
+            requestAnimationFrame(() => requestAnimationFrame(() => pull.classList.add('in')));
+          },
+          calm ? 0 : c ? 200 : 420
+        );
+      };
+      one1.addEventListener('change', () => host.isConnected && B.peek && peek(B.peek));
+      /* the line and its ticket go to their places in the next step */
+      const choose = (q, y) => {
+        const c = pull.classList.contains('in') && pull.dataset.k === keyOf(q) && t9.getBoundingClientRect(),
+          { rotate, scale } = getComputedStyle(t9);
+        take(q.e.id, q.day);
+        if (!dlg) history.pushState({ box: 1 }, '');
+        draw(1);
+        up($('.mine', st), y);
+        tug(0);
+        if (!c || !c.width || calm || !stack.animate) return;
+        stack.classList.remove('new');
+        const mid = r => [r.left + r.width / 2, r.top + r.height / 2],
+          [x0, y0] = mid(c),
+          [x1, y1] = mid(stack.getBoundingClientRect());
+        show.classList.add('come');
+        stack.animate(
+          [
+            {
+              translate: `${x0 - x1}px ${y0 - y1}px`,
+              rotate,
+              scale: String((parseFloat(scale) * t9.offsetWidth) / stack.offsetWidth || 1)
+            },
+            { translate: '0 0', rotate: '-3deg', scale: '1' }
+          ],
+          { duration: 820, easing: 'cubic-bezier(.19,1,.22,1)' }
+        ).onfinish = () => show.classList.remove('come');
+      };
+      const letGo = go => {
+        const L = fl.src?.L,
+          i = L ? L.E.findIndex(e => keyOf(e.q) === pull.dataset.k) : -1;
+        held = null;
+        pull.classList.remove('held');
+        if (go && i >= 0) choose(L.E[i].q, L.els[i].getBoundingClientRect().top);
+        else tug(0);
+      };
+      pull.addEventListener('pointerdown', e => {
+        if (e.button || !pull.classList.contains('in')) return;
+        held = { x: e.clientX, d: 0 };
+        pull.setPointerCapture(e.pointerId);
+        pull.classList.add('held');
+      });
+      pull.addEventListener('pointermove', e => {
+        if (!held) return;
+        held.d = Math.min(0, e.clientX - held.x);
+        tug(held.d);
+      });
+      pull.addEventListener('pointerup', () => held && letGo(held.d > -8 || held.d < -44));
+      pull.addEventListener('pointercancel', () => held && letGo(false));
+      /* the light stays where it is on the screen while the hours run through it */
+      let runs = 0;
+      const follow = () => {
+        runs = 0;
+        const L = fl.src?.L,
+          top = dlg ? dlg.scrollTop : scrollY;
+        if (!one1.matches || B.step !== 1 || !host.isConnected || V.mouse || held || !L?.o || B.lit === undefined) return;
+        if (!B.runsOn && top < 24) return;
+        B.runsOn = true;
+        const r = L.box.getBoundingClientRect(),
+          i = clamp(Math.floor((B.lit - r.top) / L.c), 0, L.E.length - 1);
+        if (r.bottom > 0) L.to(i);
+      };
+      (dlg || window).addEventListener('scroll', () => (runs ||= requestAnimationFrame(follow)), {
+        passive: true,
+        signal: LIFE.signal
+      });
       const nameOf = l => (l.id === 'pass' ? two(F.pass.name) : two(eventOf(l).name)),
         sumUp = l =>
           RATES.filter(r => l.n[r.id])
@@ -554,15 +664,9 @@ VAC.part(
             L: V.dayLines(ls, Q, {
               flood: fl,
               open: near,
+              on: i => peek(Q[i]),
               pick: (q, i, lit) => {
-                const go = () => {
-                  if (!ls.isConnected) return;
-                  const y = ls.children[0].children[i].getBoundingClientRect().top;
-                  take(q.e.id, q.day);
-                  if (!dlg) history.pushState({ box: 1 }, '');
-                  draw(1);
-                  up($('.mine', st), y);
-                };
+                const go = () => ls.isConnected && choose(q, ls.children[0].children[i].getBoundingClientRect().top);
                 /* on a phone the light first runs to the line one has touched */ if (one1.matches && !lit && !calm) {
                   clearTimeout(B.runs);
                   B.runs = setTimeout(go, 160);
@@ -576,6 +680,17 @@ VAC.part(
                 n
             })
           };
+          B.runsOn = false;
+          peek(Q[near]);
+          LIFE.after(document.fonts.ready, () => {
+            const e = fl.src?.L?.els?.[near];
+            if (e?.isConnected)
+              B.lit = clamp(
+                e.getBoundingClientRect().top + (dlg ? dlg.scrollTop : scrollY) + 28,
+                X.HEAD() + 40,
+                innerHeight - 90
+              );
+          });
         }
         ticket();
         chosen.keep([...B.lines, ...(l?.kept && lineN(l) ? [l] : [])].map(({ id, day, n }) => ({ id, day, n })));

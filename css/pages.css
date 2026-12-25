@@ -1222,7 +1222,8 @@
   display: none;
 }
 /* shadows are never blurred with a filter here: a phone would work them out anew every time the light under them moves */
-.stack::before {
+.stack::before,
+.t9::before {
   content: '';
   position: absolute;
   z-index: -1;
@@ -1240,6 +1241,7 @@
   );
   box-shadow: 0 21px 40px rgb(12 4 40/0.5);
 }
+.t9 canvas,
 .stack canvas,
 .stack i {
   position: absolute;
@@ -1284,6 +1286,67 @@
 }
 .stack canvas {
   z-index: 4;
+}
+/* on a phone the ticket of the line looks out of the light at the edge of the screen. One presses it, or pulls it in */
+.pull {
+  display: none;
+}
+@media (max-width: 860px) {
+  .box {
+    overflow-x: clip;
+  }
+  .box[data-step='1'] .pull {
+    display: block;
+    position: absolute;
+    z-index: 3;
+    left: 0;
+    top: 0;
+    width: min(82%, 330px);
+    transform: translate(calc(var(--px, 100vw) - 50% + var(--d, 0px)), calc(var(--py, 0px) - 50%));
+    transition: transform 0.6s var(--out);
+    pointer-events: none;
+  }
+  .t9 {
+    position: relative;
+    z-index: 0;
+    aspect-ratio: 2100/800;
+    rotate: calc(86deg - 89deg * var(--k, 0));
+    scale: calc(var(--s, 0.6) + (1 - var(--s, 0.6)) * var(--k, 0));
+    translate: 130px 0;
+    transition:
+      translate 0.2s cubic-bezier(0.5, 0, 0.9, 0.4),
+      rotate 0.6s var(--out),
+      scale 0.6s var(--out);
+    pointer-events: auto;
+    touch-action: pan-y;
+    cursor: grab;
+    -webkit-user-select: none;
+    user-select: none;
+  }
+  .in > .t9 {
+    translate: 0 0;
+    transition:
+      translate 0.75s var(--out),
+      rotate 0.6s var(--out),
+      scale 0.6s var(--out);
+  }
+  .box .pull.held,
+  .pull.held .t9 {
+    transition: none;
+    cursor: grabbing;
+  }
+  /* on its way to the next step nothing cuts it off */
+  .box .show.come {
+    overflow: visible;
+    z-index: 3;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .box .pull,
+  .pull > .t9,
+  .pull.in > .t9 {
+    transition: none;
+  }
 }
 .stack.new {
   animation: dealt 0.8s var(--out);
@@ -2097,8 +2160,18 @@ dialog.buy::backdrop {
   :lang(de) .fees li:not(.pass7) .who b {
     font-size: 27px;
   }
+  /* on the narrowest telephones the price stands beside the place, so that the light and its ticket have room */
   .box[data-step='1'] .ls {
-    width: 88%;
+    width: 77%;
+  }
+  .box[data-step='1'] .ls .lines.flat.small :is(.la .eu, .lb .by),
+  .box[data-step='1'] .ls.lines.flat.small :is(.la .eu, .lb .by) {
+    top: calc(var(--c) / 2 + 4px);
+    height: 20px;
+    font-size: 15px;
+  }
+  .box[data-step='1'] .ls :is(.ac1, .nar0) {
+    display: none;
   }
   .fees .is .link {
     font-size: 15px;

@@ -462,7 +462,7 @@ VAC.part(
         x = L.col + gap,
         right = small
           ? L.flood && !L.all
-            ? W - (nar ? 50 : 56)
+            ? W - (nar ? 12 : 56)
             : W - m - (L.all ? 92 : L.even ? 0 : 66)
           : L.flood
             ? W * 0.72
@@ -766,6 +766,7 @@ VAC.part(
         };
       LINES.set(id, L);
       box._L = L;
+      L.to = i => openLine(L, i);
       box.classList.toggle('flat', L.flat);
       box.classList.toggle('even', L.even);
       box.classList.toggle('dated', !!o.date);
@@ -865,7 +866,7 @@ VAC.part(
         /* (on a phone the number then stands instead of the place) */
         many = o.n?.[i] > 1 ? V.tickets(o.n[i]) + (q.pass ? '.&nbsp;' : ',&nbsp;') : '',
         who = q.pass
-          ? many + T(e.lead)
+          ? `${many}${T(e.lead)}<span class="nar0">${T(e.more)}</span>`
           : `${many}${o.all ? `<span class="dw">${wday(q.day)}${two('&nbsp;', ',&nbsp;')}</span>${dnum(q.day)}<span class="pl">,&nbsp;</span>` : ''}${a ? `<span class="ac1">${T(a.name)},&nbsp;</span>` : ''}<span class="pl">${esc(pname(e.place))}</span>${o.all ? '' : L.flood ? (F.preview ? '' : `<span class="sn">${soon(q)}</span>`) : soon(q)}`,
         pay = q.pass ? V.eur(V.price('pass')) : cost(e),
         href = o.all ? '' : ` href="${q.pass ? to('tickets', 'pass', '', 'reserve') : buy(q)}"`,
@@ -1103,7 +1104,7 @@ VAC.part(
         B.lamps = B.lamps.filter(x => x === A || (x.power > 0.015 && x.run > 0.03));
         const F0 = W - seam,
           fade = F0 * 0.5,
-          half = side ? Math.min(H1 * 0.5, F0 * 2.3) : H1 * 0.66,
+          half = side ? Math.min(H1 * 0.5, F0 * 2.3) * (1 + 0.6 * (B.tug || 0)) : H1 * 0.66,
           list = [A, ...B.lamps.filter(x => x !== A).sort((a, b) => b.power - a.power)].filter(Boolean).slice(0, 2),
           O = {
             seam,
@@ -1118,6 +1119,12 @@ VAC.part(
             foot: H - low > 60 ? [low + 6, H] : null,
             bow: Math.min(60, (H - low) * 0.22)
           };
+        /* on a phone the ticket of the line looks out of the light at the edge of the screen: it goes where the light opens */
+        if (side && A) {
+          const y = lerp(A.y, O.mid, 0.4);
+          B.py = B.py === undefined ? y : go(B.py, y, 9);
+          B.seat?.(seam, B.py);
+        }
         for (const x of list) {
           const y0 = x.y / H1,
             own =
