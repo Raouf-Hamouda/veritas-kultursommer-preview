@@ -876,6 +876,7 @@
 }
 .lit3.brief:not(.tight) :is(.sn, .dw),
 .lit3.lean .ac1,
+.lines.flat.small.all .many .pl,
 .lines.flat.small.all .ac1 {
   display: none;
 }
@@ -957,6 +958,40 @@
 .box h2:focus-visible {
   outline: 0;
 }
+/* above the list, when something is chosen already */
+.box .on > .mine:has(+ .go9) {
+  margin-bottom: 0;
+}
+.box .go9 {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 16px;
+  padding: clamp(10px, 1.8svh, 18px) var(--in) clamp(14px, 2.4svh, 26px) var(--m);
+}
+.box .go9 b {
+  font-weight: inherit;
+}
+@media (max-width: 860px) {
+  .box .go9 i {
+    display: none;
+  }
+  .box .go9 b {
+    display: block;
+  }
+}
+.box .pay9 {
+  flex: none;
+  height: 46px;
+  padding: 0 20px;
+  font-size: 17px;
+  font-weight: 600;
+  letter-spacing: -0.012em;
+  white-space: nowrap;
+  line-height: 1;
+  background: #fff;
+  color: #000;
+}
 .box .link {
   font-size: var(--low);
   padding: 4px 0 2px;
@@ -1012,6 +1047,10 @@
   .box:has(.mine li + li) .rates li {
     min-height: clamp(45px, 6.5svh, 60px);
     padding: 2px 0;
+  }
+  /* several events: name and e-mail side by side, so that both stay in sight */
+  .box:has(.mine li + li) .fs {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 }
 .num {

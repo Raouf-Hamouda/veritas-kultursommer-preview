@@ -269,6 +269,48 @@ VAC.part(
         s.onerror = no;
         document.head.append(s);
       }));
+    /* the tickets one has chosen stay on the computer of the visitor, from page to page, until they are bought */
+    V.tickets = n => two(`${n} ticket${n > 1 ? 's' : ''}`, `${n} Ticket${n > 1 ? 's' : ''}`);
+    const chosen = (V.chosen = {
+      all: () => {
+        const L = store.get('tickets', []);
+        return (Array.isArray(L) ? L : [])
+          .map(l => ({
+            id: l?.id,
+            day: l?.day || '',
+            n: Object.fromEntries(RATES.map(r => [r.id, clamp(Math.floor(+l?.n?.[r.id]) || 0, 0, 20)]).filter(x => x[1]))
+          }))
+          .filter(
+            l => lineN(l) && (l.id === 'pass' || sold().some(q => q.e.id === l.id && q.day === l.day && !begun(q)))
+          );
+      },
+      keep: L => store.set('tickets', L)
+    });
+    /* the ticket shop has a basket of its own, and its number stands in a cookie. The same tickets are not put into it twice, and when something was changed it begins with a new one.
+       sent: what lies there. What one has chosen stays here until it is bought, also when somebody closes the payment and comes back */
+    const jar = shop => 'pretix_widget_' + shop.replace(/\/?$/, '/').replace(/[^a-zA-Z0-9]+/g, '_'),
+      cartOf = shop => document.cookie.match(new RegExp('(?:^|; )' + jar(shop) + '=([^;]+)'))?.[1],
+      /* is it bought? Then the shop has emptied its basket, and this one is emptied too */
+      settle = async () => {
+        const sent = store.get('sent', null),
+          id = sent && !sent.demo && P.shop && cartOf(P.shop);
+        if (!id) return false;
+        const j = await fetch(
+          `${P.shop.replace(/\/?$/, '/')}widget/product_list?lang=${two('en', 'de')}&cart_id=${encodeURIComponent(id)}`
+        )
+          .then(r => r.json())
+          .catch(() => null);
+        if (typeof j?.cart_exists !== 'boolean') return false;
+        const now = store.get('sent', null);
+        if (now?.at !== sent.at) return false;
+        if (j.cart_exists) store.set('sent', { ...now, seen: 1 });
+        else if (now.seen) {
+          store.set('sent', null);
+          chosen.keep([]);
+          return true;
+        }
+        return false;
+      };
     const openShop = async (shop, lines, who, demo) => {
       if (!$('link[data-px]')) {
         const l = document.createElement('link');
@@ -279,17 +321,31 @@ VAC.part(
       }
       if (!window.PretixWidget?.open) await load(`https://pretix.eu/widget/v2.${DE ? 'de' : 'en'}.js`);
       for (let i = 0; i < 40 && !window.PretixWidget?.open; i++) await new Promise(r => setTimeout(r, 100));
-      const items = [],
+      if (!window.PretixWidget._ours) {
+        window.PretixWidget._ours = 1;
+        window.PretixWidget.addCloseListener?.(() => V.boxNow?.over());
+      }
+      const dated = !demo && Object.keys(P.dates || {}).length > 0,
+        items = [],
         add = (item, count) => {
           const q = items.find(x => x.item === item);
           if (q) q.count += count;
           else items.push({ item, count });
         };
-      lines.forEach(l =>
+      lines.forEach(l => {
+        /* every event has its own date there, so tickets for several events go into one order */
+        const at = dated ? P.dates[l.id]?.[l.id === 'pass' ? 'all' : l.day] : '';
         RATES.forEach(r => {
-          if (l.n[r.id]) add('item_' + (demo ? P.demoItems[r.id] : l.id === 'pass' ? F.pass.item : r.item), l.n[r.id]);
-        })
-      );
+          if (!l.n[r.id]) return;
+          const item = demo ? P.demoItems[r.id] : l.id === 'pass' ? F.pass.item : r.item;
+          if (!item || (dated && !at)) throw Object.assign(new Error('not in the shop'), { line: l });
+          add((at ? `subevent_${at}_` : '') + 'item_' + item, l.n[r.id]);
+        });
+      });
+      const what = JSON.stringify(items),
+        sent = store.get('sent', null),
+        again = sent?.what === what && Date.now() - sent.at < 25 * 60e3 && !!cartOf(shop);
+      if (!again) document.cookie = jar(shop) + '=;expires=Thu, 01 Jan 1970 00:00:00 GMT;path=/';
       const [given, ...rest] = who.name.split(' '),
         data = {};
       if (who.email) data.email = who.email;
@@ -300,10 +356,21 @@ VAC.part(
       window.PretixWidget.open(
         shop,
         null,
-        demo ? null : String(P.dates?.[lines[0].id]?.[lines[0].day] || '') || null,
-        items,
+        null,
+        again ? [] : items,
         data
       );
+      if (again) return;
+      const at = Date.now();
+      store.set('sent', { what, at, demo });
+      /* it counts as bought only when it was seen there before */
+      const look = async i => {
+        const now = store.get('sent', null);
+        if (now?.at !== at || now.seen || !i) return;
+        await settle();
+        setTimeout(look, 2500, i - 1);
+      };
+      if (!demo) setTimeout(look, 2500, 12);
     };
     /* the ticket on the screen has the outline of the printed one: round corners, two notches, the holes where it tears */
     for (const [k, d] of [
@@ -321,14 +388,18 @@ VAC.part(
         B = {
           step: 1,
           day: q0?.day || (sold().find(q => q.day >= today && !begun(q)) || sold()[0])?.day || today,
-          lines: [],
+          lines: chosen.all(),
           cur: null,
           who: store.get('who', { name: '', email: '' })
         };
-      if (q0) {
-        B.cur = { id: q0.id, day: q0.day || '', n: { full: 1 } };
-        B.step = 2;
-      }
+      /* an event that is in the basket already comes back with its number of tickets */
+      const has = (id, day) => B.lines.findIndex(l => l.id === id && l.day === (day || '')),
+        take = (id, day) => {
+          const i = has(id, day);
+          B.cur = i < 0 ? { id, day: day || '', n: { full: 1 } } : { ...B.lines.splice(i, 1)[0], kept: true };
+          B.step = 2;
+        };
+      if (q0) take(q0.id, q0.day);
       const PASS = {
           pass: true,
           day: '',
@@ -360,7 +431,7 @@ VAC.part(
       const nameOf = l => (l.id === 'pass' ? two(F.pass.name) : two(eventOf(l).name)),
         sumUp = l =>
           RATES.filter(r => l.n[r.id])
-            .map(r => `${l.n[r.id]} × ${T(r.name)}`)
+            .map(r => `${l.n[r.id]}\u00a0×\u00a0${T(r.name).replace(/ /g, '\u00a0')}`)
             .join(', ');
       /* the ticket lies in the light from the moment something is chosen. More tickets lie under it */
       const note = () =>
@@ -435,7 +506,7 @@ VAC.part(
             d =>
               `<button type="button" data-day="${d}" aria-pressed="${d === B.day}" aria-label="${date(d)}"><span>${wday(d).slice(0, two(3, 2))}</span> ${+d.slice(8)}</button>`
           ).join('');
-          h = `<section class="on"><h2 class="vh">${two('Choose your event', 'Wählen Sie Ihre Veranstaltung')}</h2>${B.lines.length ? '<div class="mine"></div>' : ''}<div class="ls"></div></section>`;
+          h = `<section class="on"><h2 class="vh">${two('Choose your event', 'Wählen Sie Ihre Veranstaltung')}</h2>${B.lines.length ? `<div class="mine"></div><div class="go9"><p class="sub">${V.tickets(count())}<i>, </i><b>${eur(total())}</b></p><button type="button" class="pay9" data-to="2">${two('To payment', 'Zur Zahlung')}</button></div>` : ''}<div class="ls"></div></section>`;
         } else
           h = `<section class="has"><h2 class="vh">${two('Your events', 'Ihre Veranstaltungen')}</h2><div class="mine"></div></section>`;
         const on9 =
@@ -461,6 +532,8 @@ VAC.part(
             flood: fl,
             open: s === 1 ? -1 : 0,
             all: had.length > 1 || s === 1 ? two('Remove', 'Entfernen') : two('Change', 'Ändern'),
+            n: had.map(lineN),
+            back: true,
             fit: n => (n > 1 ? 47 : 56)
           });
           if (s > 1) fl.src = { L: Q };
@@ -485,8 +558,7 @@ VAC.part(
                 const go = () => {
                   if (!ls.isConnected) return;
                   const y = ls.children[0].children[i].getBoundingClientRect().top;
-                  B.cur = { id: q.e.id, day: q.day, n: { full: 1 } };
-                  B.step = 2;
+                  take(q.e.id, q.day);
                   if (!dlg) history.pushState({ box: 1 }, '');
                   draw(1);
                   up($('.mine', st), y);
@@ -506,6 +578,7 @@ VAC.part(
           };
         }
         ticket();
+        chosen.keep([...B.lines, ...(l?.kept && lineN(l) ? [l] : [])].map(({ id, day, n }) => ({ id, day, n })));
         if (f) {
           const e = $('section.on h2', st);
           if (e) {
@@ -591,6 +664,7 @@ VAC.part(
             lines().map(l => ({ id: l.id, day: l.day, n: l.n })),
             B.who
           );
+        chosen.keep([]);
         await tear();
         B.step = 5;
         back.hidden = true;
@@ -651,6 +725,13 @@ VAC.part(
         const d = b.dataset;
         if (d.back !== undefined) return !dlg && history.state?.box ? history.back() : toList();
         if (d.when) {
+          /* the same event on a day that is in the basket already: one line, not two */
+          const i = d.when === B.cur.day ? -1 : has(B.cur.id, d.when);
+          if (i >= 0) {
+            const { n } = B.lines.splice(i, 1)[0];
+            if (B.cur.kept) for (const r of RATES) B.cur.n[r.id] = clamp((B.cur.n[r.id] || 0) + (n[r.id] || 0), 0, 20);
+            else B.cur = { id: B.cur.id, n, kept: true };
+          }
           B.cur.day = d.when;
           draw();
           $(`[data-when="${d.when}"]`, st)?.focus({ preventScroll: true });
@@ -676,8 +757,9 @@ VAC.part(
           draw(1);
         }
         if (d.pass !== undefined) {
+          const n = Math.max(1, ...lines().map(lineN));
           B.lines = [];
-          B.cur = { id: 'pass', day: '', n: { full: Math.max(1, ...lines().map(lineN)) } };
+          B.cur = { id: 'pass', day: '', n: { full: n }, kept: true };
           B.step = 2;
           draw(1);
         }
@@ -697,19 +779,30 @@ VAC.part(
           draw(1);
         }
         if (d.next && count()) {
+          if (B.cur) B.cur.kept = true;
           B.step = +d.next;
           draw(1);
         }
-        const fail = () => {
-          const p =
-            $('.err:last-child', st) ||
-            st.appendChild(Object.assign(document.createElement('p'), { className: 'err' }));
+        const fail = x => {
+          const p = $('.pay > .err', st) || Object.assign(document.createElement('p'), { className: 'err' });
+          p.setAttribute('role', 'alert');
+          $('.pay > .tt', st).after(p);
           p.hidden = false;
-          p.textContent = two(
+          const q = x?.line && rowOf(x.line),
+            it = q && T((q.e || F.pass).name) + (q.pass ? '' : ', ' + X.date(q.day));
+          p.textContent = it
+            ? two(
+                `${it}: these tickets are not on sale yet. Remove them to buy the others, or write to ${F.mail}.`,
+                `${it}: Diese Tickets gibt es noch nicht. Entfernen Sie sie, um die anderen zu kaufen, oder schreiben Sie an ${F.mail}.`
+              )
+            : two(
             `The ticket shop cannot be reached right now. Try again in a moment, or write to ${F.mail}.`,
             `Der Ticketshop ist gerade nicht erreichbar. Versuchen Sie es gleich noch einmal oder schreiben Sie an ${F.mail}.`
           );
         };
+        V.boxNow = B;
+        const told = $('.pay > .err', st);
+        if (told) told.hidden = true;
         if (d.wallet) {
           b.classList.add('busy');
           B.busy = 1;
@@ -717,7 +810,7 @@ VAC.part(
             try {
               await openShop(P.shop, lines(), B.who);
             } catch (x) {
-              fail();
+              fail(x);
             }
             b.classList.remove('busy');
             B.busy = 0;
@@ -740,7 +833,7 @@ VAC.part(
           try {
             await openShop(P.shop, lines(), B.who);
           } catch (x) {
-            fail();
+            fail(x);
           }
           b.disabled = false;
           B.busy = 0;
@@ -751,7 +844,7 @@ VAC.part(
           try {
             await openShop(P.demo, lines(), B.who, true);
           } catch (x) {
-            fail();
+            fail(x);
           }
           b.textContent = w;
         }
@@ -764,6 +857,16 @@ VAC.part(
         }
       });
       draw();
+      /* bought in the meantime, or just now in the window of the shop: one begins anew */
+      const over = async () => {
+        if (!(await settle()) || !host.isConnected) return;
+        B.lines = [];
+        B.cur = null;
+        B.step = 1;
+        draw();
+      };
+      if (B.lines.length) over();
+      B.over = over;
       return B;
     };
     /* a ticket button anywhere opens the box office on the same page */
@@ -784,7 +887,7 @@ VAC.part(
         }
         sheet1.innerHTML = `<div class="bar"><h2 class="big" tabindex="-1" autofocus>Tickets</h2><button type="button" class="shut">${two('Close', 'Schließen')}</button></div><div class="bx"></div>`;
         $('.shut', sheet1).onclick = () => sheet1.close();
-        sheet1.showModal();
+        if (!sheet1.open) sheet1.showModal();
         root.style.overflow = 'hidden';
         V.box($('.bx', sheet1), { id, day });
         mountIn(sheet1);

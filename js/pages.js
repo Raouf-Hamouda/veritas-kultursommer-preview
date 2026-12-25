@@ -861,15 +861,20 @@ VAC.part(
       const e = q.e,
         a = q.pass ? null : act(q),
         nm = T(e.name),
+        /* in the basket: how many, when it is more than one */
+        /* (on a phone the number then stands instead of the place) */
+        many = o.n?.[i] > 1 ? V.tickets(o.n[i]) + (q.pass ? '.&nbsp;' : ',&nbsp;') : '',
         who = q.pass
-          ? T(e.lead)
-          : `${o.all ? `<span class="dw">${wday(q.day)}${two('&nbsp;', ',&nbsp;')}</span>${dnum(q.day)},&nbsp;` : ''}${a ? `<span class="ac1">${T(a.name)},&nbsp;</span>` : ''}${esc(pname(e.place))}${o.all ? '' : L.flood ? (F.preview ? '' : `<span class="sn">${soon(q)}</span>`) : soon(q)}`,
+          ? many + T(e.lead)
+          : `${many}${o.all ? `<span class="dw">${wday(q.day)}${two('&nbsp;', ',&nbsp;')}</span>${dnum(q.day)}<span class="pl">,&nbsp;</span>` : ''}${a ? `<span class="ac1">${T(a.name)},&nbsp;</span>` : ''}<span class="pl">${esc(pname(e.place))}</span>${o.all ? '' : L.flood ? (F.preview ? '' : `<span class="sn">${soon(q)}</span>`) : soon(q)}`,
         pay = q.pass ? V.eur(V.price('pass')) : cost(e),
         href = o.all ? '' : ` href="${q.pass ? to('tickets', 'pass', '', 'reserve') : buy(q)}"`,
-        end = o.all ? `<button type="button" class="link" data-out="${i}">${o.all}</button>` : pay;
+        end = o.all ? `<button type="button" class="link" data-out="${i}">${o.all}</button>` : pay,
+        /* a press on another line of the basket brings it up again */
+        up = o.back && i !== L.open ? ` href="${q.pass ? to('tickets', 'pass', '', 'reserve') : buy(q)}"` : '';
       if (o.all && L.flood)
-        return `<li class="${i === L.open ? 'on' : ''}"><div class="la" aria-hidden="true"><b class="nm">${nm}</b><span class="wh">${who}</span></div><div class="lb"><time>${e.from}</time><b class="nm">${nm}</b><span class="wh">${who}</span></div><div class="lc"><span class="eu by">${end}</span></div></li>`;
-      return `<li class="${o.all || i === L.open ? 'on' : ''}"><div class="la" aria-hidden="true"><b class="nm">${nm}</b><span class="wh">${who}</span><span class="eu">${pay}</span></div><div class="lb">${o.all ? '' : `<a class="go1"${href} tabindex="-1" aria-hidden="true"></a>`}<time>${e.from}</time>${o.all ? `<b class="nm">${nm}</b>` : `<a class="nm"${href} aria-label="${nm}, ${q.pass ? '' : `${date(q.day)}, ${e.from}, `}${pay}">${nm}</a>`}<span class="wh">${who}</span><span class="eu by">${end}</span></div></li>`;
+        return `<li class="${i === L.open ? 'on' : ''}${many ? ' many' : ''}"><div class="la" aria-hidden="true"><b class="nm">${nm}</b><span class="wh">${who}</span></div><div class="lb">${up ? `<a class="go1"${up} tabindex="-1" aria-hidden="true"></a>` : ''}<time>${e.from}</time>${up ? `<a class="nm"${up}>${nm}</a>` : `<b class="nm">${nm}</b>`}<span class="wh">${who}</span></div><div class="lc"><span class="eu by">${end}</span></div></li>`;
+      return `<li class="${o.all || i === L.open ? 'on' : ''}${many ? ' many' : ''}"><div class="la" aria-hidden="true"><b class="nm">${nm}</b><span class="wh">${who}</span><span class="eu">${pay}</span></div><div class="lb">${o.all ? '' : `<a class="go1"${href} tabindex="-1" aria-hidden="true"></a>`}<time>${e.from}</time>${o.all ? `<b class="nm">${nm}</b>` : `<a class="nm"${href} aria-label="${nm}, ${q.pass ? '' : `${date(q.day)}, ${e.from}, `}${pay}">${nm}</a>`}<span class="wh">${who}</span><span class="eu by">${end}</span></div></li>`;
     };
 
     /* ==== the programme: what comes next first, then day after day. What is over stands at the end ==== */

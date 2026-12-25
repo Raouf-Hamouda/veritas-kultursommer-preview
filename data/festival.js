@@ -19,7 +19,7 @@ window.FESTIVAL = {
 "send": "https://veritas-park.eu/wp-content/plugins/veritas-receiver/",
 
 /* THE BOX OFFICE. shop: the address of the ticket shop (pretix), for example "https://pretix.eu/veritas/kultursommer/". While it is empty, the site shows a preview and charges nothing.
-   dates: the number of each date in the shop, { "concert": { "2027-05-22": "12345" } }. demo: the public demonstration shop of the platform */
+   dates: the number of each date in the shop, { "concert": { "2027-05-22": "12345" }, "pass": { "all": "12399" } }. demo: the public demonstration shop of the platform */
 "platform": {
   "shop": "",
   "dates": {},

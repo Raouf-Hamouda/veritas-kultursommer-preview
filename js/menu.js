@@ -353,7 +353,9 @@ VAC.part(
             nm = q => two(q.e.name),
             plain = v => v.replace(/­/g, '');
           if (on) put('programme', plain(`${two('On now', 'Jetzt')}: ${nm(on)}, ${pname(on.e.place)}`));
-          if (next)
+          const mine = V.chosen ? V.chosen.all().reduce((a, l) => a + Object.values(l.n).reduce((x, y) => x + y, 0), 0) : 0;
+          if (mine) put('tickets', two(`${V.tickets(mine)} in your basket`, `${V.tickets(mine)} im Warenkorb`));
+          else if (next)
             put(
               'tickets',
               plain(
