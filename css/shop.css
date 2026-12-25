@@ -323,9 +323,24 @@
   position: relative;
   z-index: 3;
   display: grid;
-  grid-template-columns: repeat(11, minmax(0, 1fr));
+  /* js/shop.js says how many stand in a row, and how wide they are when there are only a few */
+  grid-template-columns: repeat(var(--cols, 11), minmax(0, var(--one, 1fr)));
+  justify-content: center;
   margin-top: clamp(20px, 4svh, 42px);
   padding: 0 calc(var(--m) - 8px) clamp(12px, 2.2svh, 24px);
+}
+/* two rows, when there are more than fourteen things */
+.row1.two9 {
+  --ih: clamp(40px, 6.6svh, 64px);
+  row-gap: 4px;
+}
+.row1.two9 .nm9 {
+  max-width: 100%;
+  min-height: 0;
+  overflow: hidden;
+  font-size: 13px;
+  white-space: nowrap;
+  text-overflow: ellipsis;
 }
 .it {
   display: grid;
@@ -809,7 +824,8 @@ main > .next3:last-child {
     letter-spacing: -0.014em;
     margin-left: 4px;
   }
-  .row1 {
+  .row1,
+  .row1.two9 {
     --ih: inherit;
     height: var(--rw);
     box-sizing: border-box;
@@ -824,7 +840,7 @@ main > .next3:last-child {
     justify-content: center;
   }
   .it {
-    flex: 0 0 16.66%;
+    flex: 0 0 var(--six, 16.66%);
     box-sizing: border-box;
     grid-template-rows: var(--ih);
     padding: 0 3px;

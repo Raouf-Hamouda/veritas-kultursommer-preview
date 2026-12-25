@@ -808,6 +808,18 @@ VAC.part(
       court: [900, 686],
       river: [104, 926]
     });
+    /* the team can say where a place stands: spot = [x, y] in the picture from the air, which is 1800 wide and 986 high */
+    for (const [k, p] of Object.entries(F.places)) if (Array.isArray(p.spot)) POINT[k] = p.spot;
+    /* a place without a way of its own is reached over the way of its neighbour */
+    const wayOf = k => {
+      if (WAYS[k] && !F.places[k]?.spot) return WAYS[k];
+      const [x, y] = POINT[k],
+        far = q => Math.hypot(WAYS[q].at(-1)[0] - x, WAYS[q].at(-1)[1] - y),
+        near = Object.keys(WAYS)
+          .filter(q => q !== 'river')
+          .sort((a, b) => far(a) - far(b))[0];
+      return [...WAYS[near], [x, y]];
+    };
     const curve = P => {
         const o = [];
         for (let i = 0; i < P.length - 1; i++) {
@@ -835,9 +847,9 @@ VAC.part(
         return o;
       },
       CUR = {};
-    const M1 = (V.M1 = { to: 'tower', t0: 0, tour: false, hold: 0 }),
+    const M1 = (V.M1 = { to: F.places.tower ? 'tower' : Object.keys(POINT).find(k => F.places[k]), t0: 0, tour: false, hold: 0 }),
       go = (V.goTo = (k, tour) => {
-        if (!WAYS[k] || (M1.to === k && M1.t0)) return;
+        if (!POINT[k] || (M1.to === k && M1.t0)) return;
         M1.was = M1.to;
         M1.to = k;
         M1.t0 = 0;
@@ -848,7 +860,7 @@ VAC.part(
           again(c);
         });
       });
-    const TOUR = ['tower', '4', '2', '7', '13', 'court', '110', 'river'];
+    const TOUR = X.spots(['tower', '4', '2', '7', '13', 'court', '110', 'river']).filter(k => POINT[k]);
     V.piece('site.map', {
       w: 1800,
       h: 986,
@@ -866,7 +878,7 @@ VAC.part(
         if (!M1.t0 && !V.cold && (!V.onto || V.onto._vis)) M1.t0 = n;
         const el = M1.t0 ? n - M1.t0 : 0,
           p = calm ? 1 : io(seg(el, 0.1, 2.6)),
-          way = (CUR[M1.to] ||= curve(IN.concat(WAYS[M1.to].filter(q => q[0] > 340 || M1.to === 'river').slice(0)))),
+          way = (CUR[M1.to] ||= curve(IN.concat(wayOf(M1.to).filter(q => q[0] > 340 || M1.to === 'river').slice(0)))),
           end = way.at(-1);
         if (M1.to === 'river') CUR.river = curve([[-20, 452], ...WAYS.river]);
         V.stitch(s, CUR[M1.to], {
@@ -888,16 +900,16 @@ VAC.part(
       }
     });
     const air = (V.air = (box, keys, goal) => {
-      const A = (keys || Object.keys(POINT)).filter(k => POINT[k]);
+      const A = (keys || Object.keys(POINT)).filter(k => POINT[k] && F.places[k]);
       box.insertAdjacentHTML(
         'beforeend',
         A.map(k => {
           const p = F.places[k],
             [x, y] = POINT[k];
-          return `<a data-p="${k}" class="${p.n ? '' : 'word'}" href="${to('place', k)}" style="left:clamp(${p.n ? '24px' : 'calc(var(--m) + 34px)'},${(x / 18).toFixed(2)}%,100% - var(--m) - 14px);top:${(y / 9.86).toFixed(2)}%" aria-label="${T(p.name)}, ${T(p.what)}">${p.n || `<span>${T(p.name)}</span>`}</a>`;
+          return `<a data-p="${k}" class="${p.n ? '' : 'word'}" href="${to('place', k)}" style="left:clamp(${p.n ? '24px' : 'calc(var(--m) + 34px)'},${(x / 18).toFixed(2)}%,100% - var(--m) - 14px);top:${(y / 9.86).toFixed(2)}%" aria-label="${[T(p.name), T(p.what)].filter(Boolean).join(', ')}">${p.n || `<span>${T(p.name)}</span>`}</a>`;
         }).join('')
       );
-      M1.to = goal || 'tower';
+      M1.to = goal || (F.places.tower ? 'tower' : A[0]);
       M1.tour = !goal;
       $$(`[data-p="${M1.to}"]`).forEach(a => a.classList.add('on'));
       const all1 = [box, $('.sites')].filter(Boolean);
@@ -1352,7 +1364,7 @@ VAC.part(
     /* ==== what the pages do with it ==== */
     const was = { ...PAGE },
       bagRow = (V.bagRow = ids =>
-        ids
+        (F.shop.some(q => q.id === 'bag') ? ids : [])
           .map(
             d =>
               `<a href="${to('shop')}?bag-${d}" class="bag"><img src="${HERE}img/bag/${d}.webp" width="720" height="1100" alt="${two('Black bag', 'Schwarze Tasche')}, ${T(F.disciplines[d].name)}" loading="lazy" decoding="async"></a>`
@@ -1483,21 +1495,27 @@ VAC.part(
           }))
         );
       }
-      $('.bag1').innerHTML =
+      if (!F.shop.some(q => q.id === 'bag')) $('.bag1').remove();
+      else $('.bag1').innerHTML =
         `<a href="${to('shop')}?bag-${d}"><img src="${HERE}img/bag/${d}.webp" width="720" height="1100" alt="${two('Black bag', 'Schwarze Tasche')}, ${T(F.disciplines[d].name)}" loading="lazy" decoding="async"></a>`;
     };
     PAGE.visit = () => {
-      siteList($('.sites'), ['4', '2', '7', '13', '110']);
+      siteList($('.sites'), X.spots(['4', '2', '7', '13', '110']));
       air($('.air'), null, '');
     };
     const pl0 = PAGE.place;
     PAGE.place = () => {
       pl0();
-      const id = F.places[slug] ? slug : '4',
+      const id = F.places[slug] ? slug : X.spots(['4'])[0],
         box = $('.air'),
         q = all.find(x => x.e.place === id);
       $('.duo .room').innerHTML = cv('site.room', { i: q ? lightOf(q.e.h) : 3 });
-      siteList($('.sites'), ['4', '2', '7', '13', '110', 'tower', 'court', 'river'].filter(q => q !== id).slice(0, 6));
+      siteList(
+        $('.sites'),
+        X.spots(['4', '2', '7', '13', '110', 'tower', 'court', 'river'])
+          .filter(q => q !== id)
+          .slice(0, 6)
+      );
       air(box, null, POINT[id] ? id : '');
     };
     const sp0 = PAGE.space;
@@ -1514,8 +1532,8 @@ VAC.part(
       ).join('');
       $('.frame', box).innerHTML = E.map(([k, s]) => pic(s.pic, two(s.lead), '(max-width:860px) 100vw,66vw')).join('');
       X.turns(box);
-      siteList($('.sites'), ['4', '2', '7', '14', '110', 'court']);
-      air($('.air'), ['4', '2', '7', '110', 'court'], '');
+      siteList($('.sites'), X.spots(['4', '2', '7', '14', '110', 'court'], true));
+      air($('.air'), X.spots(['4', '2', '7', '110', 'court'], true), '');
     };
     /* the Park opens under its tower: the sky of this hour, the hands at the time it is. After dark it keeps the last light behind the tower */
     /* where a written line really ends */
@@ -1725,7 +1743,9 @@ VAC.part(
             u: to('space', k),
             k: two(p.lead) + ' ' + two(p.uses)
           })),
-          ...G.map(([t, k, w]) => ({ t, s: two('Page', 'Seite'), u: to(k), k: w }))
+          ...G.map(([t, k, w]) => ({ t, s: two('Page', 'Seite'), u: to(k), k: w })),
+          /* the pages that were added in the back office */
+          ...(F.more || []).map(p => ({ t: two(p.name), s: two('Page', 'Seite'), u: X.HERE + two(p.to), k: two(p.about) }))
         ].map(q => ({ ...q, a: N(q.t), b: N(q.k) }));
       d.innerHTML = `<div class="bar"><label class="vh" for="q1">${two('Search', 'Suche')}</label><input id="q1" type="search" autocomplete="off" enterkeyhint="search" placeholder="${two('Search', 'Suche')}"><button type="button">${two('Close', 'Schließen')}</button></div><ul></ul>`;
       document.body.append(d);

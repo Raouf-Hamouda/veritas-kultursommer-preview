@@ -172,14 +172,6 @@ window.FESTIVAL = {
     "text": ["Black, with twelve arcs of light.", "Schwarz, mit zwölf Bögen aus Licht."]
   },
   {
-    "id": "disc",
-    "gift": true,
-    "light": 3,
-    "pic": "obj/disc.webp",
-    "name": ["Programme disc", "Programm­scheibe"],
-    "text": ["Turn it to the hour, and the window says what is on.", "Drehen Sie sie auf die Stunde, und das Fenster zeigt, was läuft."]
-  },
-  {
     "id": "pins",
     "price": 14,
     "light": 5,
@@ -210,6 +202,14 @@ window.FESTIVAL = {
     "pic": "obj/tape.webp",
     "name": ["Tape", "Klebeband"],
     "text": ["50 mm wide, for boxes, floors and posters without a nail.", "50 mm breit, für Kisten, Böden und Plakate ohne Nagel."]
+  },
+  {
+    "id": "disc",
+    "gift": true,
+    "light": 3,
+    "pic": "obj/disc.webp",
+    "name": ["Programme disc", "Programm­scheibe"],
+    "text": ["Turn it to the hour, and the window says what is on.", "Drehen Sie sie auf die Stunde, und das Fenster zeigt, was läuft."]
   }
 ],
 

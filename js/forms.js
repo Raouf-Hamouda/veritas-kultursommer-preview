@@ -1349,8 +1349,8 @@ VAC.part(
         .join('');
       f.elements.place.innerHTML =
         `<option value="">${two('You suggest one', 'Sie schlagen einen vor')}</option>` +
-        ['4', '2', '7', '14', '110', 'court', 'river']
-          .map(k => `<option value="${k}">${T(F.places[k].name)}, ${T(F.places[k].what)}</option>`)
+        X.spots(['4', '2', '7', '14', '110', 'court', 'river'], true)
+          .map(k => `<option value="${k}">${[T(F.places[k].name), T(F.places[k].what)].filter(Boolean).join(', ')}</option>`)
           .join('');
       if (F.spaces[slug]) f.elements.kind.value = slug;
       if (F.places[slug]) f.elements.place.value = slug;

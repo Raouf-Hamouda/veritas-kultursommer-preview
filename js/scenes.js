@@ -983,7 +983,7 @@ VAC.part(
       houseScene($('.scene.house1'));
       roomsScene($('.scene.rooms'), F.exhibitions.map(place1));
       const map = $('.scene.way2 .air,.scene.visit1 .air');
-      if (map) V.air(map, ['4', '2', '7', '13', '110', 'tower']);
+      if (map) V.air(map, X.spots(['4', '2', '7', '13', '110', 'tower']));
     };
     V.SC = {
       pin,
