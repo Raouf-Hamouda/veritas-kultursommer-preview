@@ -1341,6 +1341,12 @@
     z-index: 3;
   }
 }
+/* telephones before iOS 16 cannot hold the ticket inside the page: they show the light without it */
+@supports not (overflow: clip) {
+  .box[data-step='1'] .pull {
+    display: none;
+  }
+}
 @media (prefers-reduced-motion: reduce) {
   .box .pull,
   .pull > .t9,
