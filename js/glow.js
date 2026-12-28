@@ -766,9 +766,12 @@ void main(){ vec2 g=vec2(gl_FragCoord.x,G.y-gl_FragCoord.y)+vec2(org); uint s=ui
           sx = Math.max(rx, dn(a0[0]) - ox),
           sy = Math.max(ry, dn(a0[1]) - oy),
           ex = Math.min(rX, up(a1[0]) - ox),
-          ey = Math.min(rY, up(a1[1]) - oy);
+          ey = Math.min(rY, up(a1[1]) - oy),
+          /* where the sheet is laid down larger, one row and one column more: there the rim of the picture mixes with light and not with the empty sheet beside it */
+          mx = T.lo && ex === cw ? 1 : 0,
+          my = T.lo && sy === 0 ? 1 : 0;
         if (ex <= sx || ey <= sy) continue;
-        gl.scissor(sx, ch - ey, ex - sx, ey - sy);
+        gl.scissor(sx, ch - ey, ex - sx + mx, ey - sy + my);
         const N1 = g.next && g.b,
           bx = b => {
             const p = dev(b[0], b[1]);
@@ -827,8 +830,9 @@ void main(){ vec2 g=vec2(gl_FragCoord.x,G.y-gl_FragCoord.y)+vec2(org); uint s=ui
         const [a0, b0, a1, b1] = lo < 1 ? less(R, lo) : R,
           cw = a1 - a0,
           ch = b1 - b0;
-        fit(C, cw, ch);
-        gl.viewport(0, 0, cw, ch);
+        const rim = lo < 1 ? 1 : 0;
+        fit(C, cw + rim, ch + rim);
+        gl.viewport(0, 0, cw + rim, ch + rim);
         paint(
           C,
           lo < 1 ? { a: T.a * lo, d: T.d * lo, e: T.e * lo, f: T.f * lo, lo } : T,
@@ -846,7 +850,7 @@ void main(){ vec2 g=vec2(gl_FragCoord.x,G.y-gl_FragCoord.y)+vec2(org); uint s=ui
           c.clip();
         }
         if (o.under) c.globalCompositeOperation = 'destination-over';
-        c.drawImage(cv, 0, cv.height - ch, cw, ch, a0 / lo, b0 / lo, cw / lo, ch / lo);
+        lay(c, cv, cw, ch, a0, b0, lo);
         c.restore();
       },
       V.sig(...all),
@@ -857,6 +861,11 @@ void main(){ vec2 g=vec2(gl_FragCoord.x,G.y-gl_FragCoord.y)+vec2(org); uint s=ui
   /* Several lights of one picture: all of them on one sheet, and the sheet is carried over once. The way from the card into the page is what costs, in Safari and Firefox many times more than the light itself.
    E: [{ join, T, R: [x0, y0, x1, y1] in whole points of the picture }], in the order in which they lie one above the other. False: the card is not there */
   /* A picture with more than two points to one keeps its light at two (s.lo): light has no edges, and its grain stays as fine as everywhere else. less = the points it needs there */
+  /* the light is carried onto the picture. Where it grows on the way, Safari keeps a whole copy of every part that is taken out of the sheet, hundreds of megabytes in a few seconds. So the sheet is laid down whole there, and the clip of the caller lets through what belongs to the picture */
+  const lay = (c, cv, w, h, x, y, lo) =>
+    lo < 1
+      ? c.drawImage(cv, x / lo, (y + h - cv.height) / lo, cv.width / lo, cv.height / lo)
+      : c.drawImage(cv, 0, cv.height - h, w, h, x, y, w, h);
   const less = (R, lo) => [
     Math.floor(R[0] * lo + 0.001),
     Math.floor(R[1] * lo + 0.001),
@@ -895,8 +904,9 @@ void main(){ vec2 g=vec2(gl_FragCoord.x,G.y-gl_FragCoord.y)+vec2(org); uint s=ui
     });
     const w = x1 - x0,
       h = y1 - y0;
-    fit(C, w, h);
-    gl.viewport(0, 0, w, h);
+    const rim = lo < 1 ? 1 : 0;
+    fit(C, w + rim, h + rim);
+    gl.viewport(0, 0, w + rim, h + rim);
     for (const e of E)
       e.join(C, { a: e.T[0], d: e.T[3], e: e.T[4], f: e.T[5], lo: lo < 1 && lo }, x0, y0, w, h, e.R);
     c.save();
@@ -910,7 +920,7 @@ void main(){ vec2 g=vec2(gl_FragCoord.x,G.y-gl_FragCoord.y)+vec2(org); uint s=ui
       }
       c.clip();
     }
-    c.drawImage(cv, 0, cv.height - h, w, h, x0 / lo, y0 / lo, w / lo, h / lo);
+    lay(c, cv, w, h, x0, y0, lo);
     c.restore();
     return true;
   };
@@ -1102,4 +1112,4 @@ void main(){ vec2 g=vec2(gl_FragCoord.x,G.y-gl_FragCoord.y)+vec2(org); uint s=ui
       begin();
     } catch (e) {}
 })();
-;window.VACV&&VACV('280919',document.currentScript);
+;window.VACV&&VACV('280954',document.currentScript);
