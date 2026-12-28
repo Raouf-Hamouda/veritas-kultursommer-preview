@@ -31,7 +31,7 @@ VAC.part(
       kind = v => (v ? two(F.disciplines[v].name) : ''),
       nameOf = x => two(goods(x.id).name) + (x.v ? ', ' + kind(x.v) : ''),
       /* an article that was added in the back office brings its own picture: img = its address, r = how wide it is for its height */
-      picOf = (id, v) => `${HERE}${goods(id).img || `img/${goods(id).pic.replace('{v}', v)}`}`;
+      picOf = (id, v) => `${HERE}${goods(id).img || `img/${goods(id).pic.replace('{v}', id === 'bag' ? V.bagOf(v) : v)}`}`;
 
     /* the countries outside the European Union one can send to */
     const REST =
@@ -156,7 +156,7 @@ VAC.part(
     for (const q of F.shop) TALL[q.id] ||= clamp(0.92 - (q.r || 1) * 0.2, 0.5, 0.84);
     const pic = (id, v, small) =>
       goods(id).img ? HERE + goods(id).img :
-      `${HERE}img/shelf/${goods(id).of ? id + '-' + v : id}${id === 'poster' || id === 'stamps' ? two('', '-de') : ''}${small ? '-s' : ''}.webp`;
+      `${HERE}img/shelf/${goods(id).of ? id + '-' + (id === 'bag' ? V.bagOf(v) : v) : id}${id === 'poster' || id === 'stamps' ? two('', '-de') : ''}${small ? '-s' : ''}.webp`;
 
     /* ==== the light. ST: which thing it belongs to, which one comes, and how far it has opened. SP: the sun goes a little way with the pointer, and from drawing to drawing ==== */
     const ST = { P: null, cur: '', nxt: '', want: '', k: 0, len: 1, form: 0, flash: 0, at: null },
@@ -1825,4 +1825,4 @@ VAC.part(
     });
   }
 );
-;window.VACV&&VACV('280436',document.currentScript);
+;window.VACV&&VACV('280824',document.currentScript);

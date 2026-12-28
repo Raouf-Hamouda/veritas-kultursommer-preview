@@ -41,7 +41,10 @@ window.FESTIVAL = {
     "k": 0.5,
     "item": "",
     "name": ["Reduced", "Ermäßigt"],
-    "who": ["Pupils, trainees, out of work or with a disability, with proof", "In Schule oder Ausbildung, arbeitslos oder mit Behinderung, bitte mit Nachweis"]
+    "who": [
+      "Pupils, trainees, out of work or with a disability, with proof",
+      "In Schule oder Ausbildung, arbeitslos oder mit Behinderung, bitte mit Nachweis"
+    ]
   },
   {
     "id": "student",
@@ -1307,4 +1310,4 @@ window.FESTIVAL = {
   "wood": [1600, 1068]
 }
 };
-;window.VACV&&VACV('280436',document.currentScript);
+;window.VACV&&VACV('280824',document.currentScript);

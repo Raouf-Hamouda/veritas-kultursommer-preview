@@ -59,7 +59,8 @@
           L.setTimeout(() => f(new Event(n)), 0);
           return;
         }
-        W.addEventListener(n, f, o && typeof o === 'object' ? { ...o, signal } : { capture: !!o, signal });
+        /* a part that ends its own listeners sooner brings its own signal, which has to end with this one */
+        W.addEventListener(n, f, o && typeof o === 'object' ? { ...o, signal: o.signal || signal } : { capture: !!o, signal });
       },
       setTimeout: (f, ms, ...a) => {
         if (!on) return 0;
@@ -102,8 +103,8 @@
       matchMedia: q => {
         const m = W.matchMedia(q),
           add = m.addEventListener;
-        m.addEventListener = (n, f) => {
-          if (on) add.call(m, n, f, { signal });
+        m.addEventListener = (n, f, o) => {
+          if (on) add.call(m, n, f, { signal: (o && o.signal) || signal });
         };
         return m;
       },
@@ -448,4 +449,4 @@
     );
   }
 })();
-;window.VACV&&VACV('280436',document.currentScript);
+;window.VACV&&VACV('280824',document.currentScript);

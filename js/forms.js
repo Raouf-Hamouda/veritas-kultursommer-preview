@@ -437,6 +437,10 @@ VAC.part(
         total = () => lines().reduce((a, l) => a + lineSum(l), 0),
         count = () => lines().reduce((a, l) => a + lineN(l), 0),
         dlg = host.closest('dialog');
+      /* a new box in the same place ends the one before it: its listeners go, and with them everything it still held */
+      (dlg || host)._box9?.abort();
+      const life9 = ((dlg || host)._box9 = new AbortController());
+      LIFE.signal.addEventListener('abort', () => life9.abort(), { signal: life9.signal });
       Object.assign(fl, { show, steps: $('.steps', host), note: pr, week });
       /* on a phone the light of the line opens at the edge of the screen, and the ticket of that line looks out of it. One presses it, or pulls it in */
       const pull = $('.pull', host),
@@ -481,7 +485,7 @@ VAC.part(
           calm ? 0 : c ? 200 : 420
         );
       };
-      one1.addEventListener('change', () => host.isConnected && B.peek && peek(B.peek));
+      one1.addEventListener('change', () => host.isConnected && B.peek && peek(B.peek), { signal: life9.signal });
       /* the line and its ticket go to their places in the next step */
       const choose = (q, y) => {
         const c = pull.classList.contains('in') && pull.dataset.k === keyOf(q) && t9.getBoundingClientRect(),
@@ -545,7 +549,7 @@ VAC.part(
       };
       (dlg || window).addEventListener('scroll', () => (runs ||= requestAnimationFrame(follow)), {
         passive: true,
-        signal: LIFE.signal
+        signal: life9.signal
       });
       const nameOf = l => (l.id === 'pass' ? two(F.pass.name) : two(eventOf(l).name)),
         sumUp = l =>
@@ -774,6 +778,8 @@ VAC.part(
           ],
           { duration: 460, easing: 'ease-in', fill: 'forwards' }
         ).finished;
+        /* both halves are gone from sight: their room is given back at once */
+        for (const q of [a, b]) q.width = q.height = 0;
       };
       const done = async no => {
         const T1 = lines().map(l => ({
@@ -837,9 +843,13 @@ VAC.part(
         draw(1);
       };
       host._B9 = B;
-      addEventListener('popstate', () => {
-        if (host._B9 === B && host.isConnected && !dlg && !B.busy && B.step > 1 && B.step < 5) toList();
-      });
+      addEventListener(
+        'popstate',
+        () => {
+          if (host._B9 === B && host.isConnected && !dlg && !B.busy && B.step > 1 && B.step < 5) toList();
+        },
+        { signal: life9.signal }
+      );
       const click = async e => {
         const b = e.target.closest('button');
         if (!b || b.disabled || B.busy) return;
@@ -1509,4 +1519,4 @@ VAC.part(
     stick();
   }
 );
-;window.VACV&&VACV('280436',document.currentScript);
+;window.VACV&&VACV('280824',document.currentScript);

@@ -1377,11 +1377,13 @@ VAC.part(
 
     /* ==== what the pages do with it ==== */
     const was = { ...PAGE },
+      /* the strap of a bag carries the name of its discipline: on German pages in German (FILM is the same word) */
+      bagOf = (V.bagOf = d => d + (d === 'film' ? '' : two('', '-de'))),
       bagRow = (V.bagRow = ids =>
         (F.shop.some(q => q.id === 'bag') ? ids : [])
           .map(
             d =>
-              `<a href="${to('shop')}?bag-${d}" class="bag"><img src="${HERE}img/bag/${d}.webp" width="720" height="1100" alt="${two('Black bag', 'Schwarze Tasche')}, ${T(F.disciplines[d].name)}" loading="lazy" decoding="async"></a>`
+              `<a href="${to('shop')}?bag-${d}" class="bag"><img src="${HERE}img/bag/${bagOf(d)}.webp" width="720" height="1100" alt="${two('Black bag', 'Schwarze Tasche')}, ${T(F.disciplines[d].name)}" loading="lazy" decoding="async"></a>`
           )
           .join(''));
     PAGE.home = () => {
@@ -1511,7 +1513,7 @@ VAC.part(
       }
       if (!F.shop.some(q => q.id === 'bag')) $('.bag1').remove();
       else $('.bag1').innerHTML =
-        `<a href="${to('shop')}?bag-${d}"><img src="${HERE}img/bag/${d}.webp" width="720" height="1100" alt="${two('Black bag', 'Schwarze Tasche')}, ${T(F.disciplines[d].name)}" loading="lazy" decoding="async"></a>`;
+        `<a href="${to('shop')}?bag-${d}"><img src="${HERE}img/bag/${bagOf(d)}.webp" width="720" height="1100" alt="${two('Black bag', 'Schwarze Tasche')}, ${T(F.disciplines[d].name)}" loading="lazy" decoding="async"></a>`;
     };
     PAGE.visit = () => {
       siteList($('.sites'), X.spots(['4', '2', '7', '13', '110']));
@@ -1809,4 +1811,4 @@ VAC.part(
     );
   }
 );
-;window.VACV&&VACV('280436',document.currentScript);
+;window.VACV&&VACV('280824',document.currentScript);
