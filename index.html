@@ -2,6 +2,8 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-/h/n7HU3D6PkPhecA5r/21UDy9eelqHy/r3n0iG/q3c=' 'sha256-zp8y3hh5yORQTiCicTPmwCyEtA59ltRbh/sITPZyOPA=' https://pretix.eu; style-src 'self' 'unsafe-inline' blob: https://pretix.eu; img-src 'self' data: blob: https://pretix.eu https://cdn.pretix.cloud; connect-src 'self' https://veritas-park.eu https://pretix.eu; frame-src https://pretix.eu; object-src 'none'; base-uri 'self'; form-action 'self'">
+<meta name="referrer" content="same-origin">
 <script>/* the festival speaks German first: the bare address opens the German page, unless somebody has chosen English or comes from an English page */
 try{if(localStorage.getItem('lang')!=='en'&&!/^\?(?!v=\d+$)./.test(location.search)&&document.referrer.indexOf(location.href.split(/[?#]/)[0])!==0)location.replace('de/'+location.search+location.hash)}catch(e){}</script>
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
