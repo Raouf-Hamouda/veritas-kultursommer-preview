@@ -4619,6 +4619,7 @@
     h: 720,
     dur: T,
     still: 11.7,
+    crisp: true,
     free: noSheets,
     draw(s, t, o) {
       /* the thirty-six papers are made a few at a time, long before the cards come into view */
@@ -8253,4 +8254,4 @@
     esc = s => s.replace(/&/g, '&amp;');
   /* every page prepares only its own pictures, see light.js */
 })();
-;window.VACV&&VACV('282001',document.currentScript);
+;window.VACV&&VACV('282014',document.currentScript);

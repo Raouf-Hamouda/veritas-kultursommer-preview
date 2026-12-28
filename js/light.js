@@ -5756,7 +5756,7 @@ void main(){ ivec2 px=ivec2(gl_FragCoord.xy); px.y=H-1-px.y; vec4 m=texelFetch(M
     }
     const D = Math.min(devicePixelRatio || 1, fine ? 3 : 2),
       /* the picture keeps all its points on every computer. What is slow draws it less often */ d =
-        fine ? D : full || !moves(c) ? 2 : V.soft || c._own9 ? Math.min(D, 1, p.few || 9) : D,
+        fine ? D : full || !moves(c) ? 2 : V.soft || c._own9 ? Math.min(D, 1, p.few || 9) : /* a small drawing full of fine edges keeps every point of a phone */ p.crisp && wide < 460 ? Math.min(devicePixelRatio || 1, 3) : D,
       top = V.mem.top;
     let W = Math.max(2, Math.round(Math.min(wide * d, +c.dataset.max || (fine ? 2700 : 1800)))),
       H = Math.max(2, Math.round((W * p.h) / p.w));
@@ -7506,4 +7506,4 @@ void main(){ ivec2 px=ivec2(gl_FragCoord.xy); px.y=H-1-px.y; vec4 m=texelFetch(M
     s.flush();
   };
 })();
-;window.VACV&&VACV('282001',document.currentScript);
+;window.VACV&&VACV('282014',document.currentScript);
