@@ -296,6 +296,7 @@ VAC.part(
     } else root.classList.remove('opening');
     const over = () => {
       seal.on = false;
+      ring?.remove();
       V.rise = null;
       V.sunIn = 1;
       root.classList.remove('opening', 'opened');
@@ -307,6 +308,80 @@ VAC.part(
       const a = $('b:last-child svg', ring).getAnimations?.()[0];
       return !a || a.playState === 'finished';
     };
+    /* The seal of the page rolls out itself and becomes the logo. Every sign gets its whole way at once, as V.spool would draw it, and the screen moves it alone: whatever the scripts do meanwhile (the light, the tower), it never stops.
+       Two sets lie over one another: the large signs, and small ones that take over on the way, so that the letters stay clean when they get small. The small ones have the colour the logo has at the top */
+    const roll = (P, l, wait, long, ink0, ink1) => {
+      const i = $('i', ring),
+        b = $$('b', i);
+      if (b.length !== 12 || !i.animate) return false;
+      const N = 48,
+        poses = Array.from({ length: N + 1 }, (_, k) => {
+          const s = { w: P.W, h: Math.min(P.H, root.clientHeight), rec: [] };
+          V.spool(s, k / N, l, '', { R0: Math.min(P.W, P.H) * 0.31 });
+          return s.rec;
+        }),
+        z = i.getBoundingClientRect(),
+        /* which sign of the page has the shape: seven letters, then the marks. The marks that are not there yet begin as the first one */
+        from = [0, 1, 2, 3, 4, 5, 6, ...Array.from({ length: 12 }, (_, j) => (j > 3 && j < 9 ? j + 3 : 7))],
+        has = k => k < 7 || (k > 10 && k < 16),
+        box = b.map(e => e.getBoundingClientRect()),
+        time = { duration: long * 1000, delay: wait * 1000, fill: 'both', easing: 'linear' },
+        old = b.map(e => +getComputedStyle(e).opacity);
+      const F1 = from.map((f, k) => {
+        const [x0, y0, a0, u0, v0] = poses[0][f < 7 ? f : f + 4 - 0];
+        return { f, x0, y0, a0, u0, v0, way: poses.map(q => q[k]) };
+      });
+      const put = (e, q, m) => {
+        const r = box[q.f],
+          ox = (q.x0 - r.left) * m,
+          oy = (q.y0 - r.top) * m;
+        e.style.cssText = `left:${q.x0 - z.left - ox}px;top:${q.y0 - z.top - oy}px;width:${r.width * m}px;height:${r.height * m}px;transform-origin:${ox}px ${oy}px;animation:none`;
+        e.animate(
+          q.way.map(([x, y, a, u, v]) => ({
+            transform: `translate(${(x - q.x0).toFixed(2)}px,${(y - q.y0).toFixed(2)}px) rotate(${a.toFixed(4)}rad) scale(${(u / q.u0 / m).toFixed(4)},${(v / q.v0 / m).toFixed(4)}) rotate(${(-q.a0).toFixed(4)}rad)`
+          })),
+          time
+        );
+      };
+      ring.classList.add('rolls');
+      seal.small = [];
+      seal.top = ink1;
+      F1.forEach((q, k) => {
+        const e = has(k) ? b[q.f] : b[q.f].cloneNode(true),
+          c = b[q.f].cloneNode(true),
+          g = $('svg', e),
+          h = $('svg', c);
+        g.style.animation = h.style.animation = 'none';
+        g.style.fill = ink0;
+        h.style.fill = ink1;
+        h.style.transition = 'fill 0.16s';
+        seal.small.push(h);
+        put(e, q, 1);
+        put(c, q, 0.4);
+        if (!has(k)) i.append(e);
+        i.append(c);
+        g.animate(
+          [
+            { opacity: has(k) ? old[q.f] : 1, offset: 0 },
+            { opacity: 1, offset: 0.12 },
+            { opacity: 1, offset: 0.56 },
+            { opacity: 0, offset: 0.58 },
+            { opacity: 0, offset: 1 }
+          ],
+          time
+        );
+        h.animate(
+          [
+            { opacity: 0, offset: 0 },
+            { opacity: 0, offset: 0.44 },
+            { opacity: 1, offset: 0.56 },
+            { opacity: 1, offset: 1 }
+          ],
+          time
+        );
+      });
+      return true;
+    };
     /* waits: the first light still stands, and under it the drawing already has the same seal ready */
     V.opening = (s, sky, P, waits) => {
       if (!seal.on) return 1;
@@ -315,9 +390,10 @@ VAC.part(
         seal.t0 = n - 0.38;
         sun.t0 = seal.t0 + 0.45;
         seal.end();
+        seal.first = true;
       }
       /* the drawn seal stands still until the one of the page has gone: a phone that is busy takes it away late, and one would see both */
-      if (!waits && ring && ring.isConnected && n - seal.t0 > 0.58) {
+      if (!waits && !seal.rolls && ring && ring.isConnected && n - seal.t0 > 0.58) {
         const d = n - seal.t0 - 0.58;
         seal.t0 += d;
         sun.t0 += d;
@@ -337,12 +413,28 @@ VAC.part(
         const h = narrow.matches ? clamp(VW() * 0.08, 26, 32) : 36,
           l = { h, u: h / 4, x: P.M, y: (HEAD() - h) / 2, w: V.lineW(h) },
           col = V.mixHex((seal.ink ??= P.inkAt(0.5)), P.inkAt(38 / P.H), seg(p, 0.44, 0.56));
-        const h0 = s.h;
-        s.h = Math.min(h0, root.clientHeight);
-        V.spool(s, p, l, col, { R0: Math.min(P.W, P.H) * 0.31 });
-        s.flush();
-        s.h = h0;
-      } else root.classList.add('opened');
+        if (seal.first) {
+          seal.first = false;
+          seal.rolls = !!ring?.isConnected && roll(P, l, 0.22, 1.2, seal.ink, P.inkAt(38 / P.H));
+        }
+        /* the sky at the top gets brighter while the logo arrives there */
+        const top = seal.rolls && p > 0.5 && P.inkAt(38 / P.H);
+        if (top && top !== seal.top) {
+          seal.top = top;
+          for (const e of seal.small) e.style.setProperty('fill', top);
+        }
+        if (!ring?.isConnected || seal.rolls ? !seal.rolls || p > 0.8 : !waits || seal.t0) {
+          const h0 = s.h;
+          s.h = Math.min(h0, root.clientHeight);
+          V.spool(s, p, l, col, { R0: Math.min(P.W, P.H) * 0.31, end: seal.rolls });
+          s.flush();
+          s.h = h0;
+        }
+      } else if (!root.classList.contains('opened')) {
+        root.classList.add('opened');
+        /* the logo of the page stands there now */
+        setTimeout(() => ring?.remove(), 60);
+      }
       return seg(t, 1.25, 2.5);
     };
 
@@ -1878,4 +1970,4 @@ VAC.part(
     );
   }
 );
-;window.VACV&&VACV('282126',document.currentScript);
+;window.VACV&&VACV('282140',document.currentScript);

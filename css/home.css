@@ -272,6 +272,45 @@
   margin-top: clamp(20px, 4svh, 44px);
 }
 
+/* the next day: up to six of them, one line each under its name, so that the whole day stands in one window */
+.next1 .hd3 h2 span {
+  font-size: clamp(18px, 1.53vw, 24px);
+  color: #b9b2d6;
+  letter-spacing: -0.012em;
+  white-space: nowrap;
+}
+[data-page='home'] .next1 .names2 li {
+  padding-top: clamp(9px, calc((100svh - 420px) / 6 * 0.34), 30px);
+}
+@media (min-width: 720px) {
+  /* a low window: the list keeps its distance from the title */
+  [data-page='home'] .rooms.next1 {
+    min-height: calc(330px + var(--n) * 72px);
+  }
+}
+@media (max-width: 1100px) {
+  [data-page='home'] .next1 .hd3 h2 {
+    display: block;
+  }
+  .next1 .hd3 h2 span {
+    display: block;
+    line-height: 1.2;
+    padding-top: 12px;
+    margin-left: 0.02em;
+  }
+}
+.next1 .names2 b {
+  font-size: clamp(26px, min(2.7vw, 4.6svh), 46px);
+}
+.next1 .names2 span {
+  padding-top: 5px;
+}
+.rooms .tx p:last-child {
+  display: flex;
+  flex-wrap: wrap;
+  column-gap: 32px;
+}
+
 /* ---- tickets: a word in its light, and its event ---- */
 .says1 {
   height: calc(var(--win) + clamp(20px, 6svh, 60px));

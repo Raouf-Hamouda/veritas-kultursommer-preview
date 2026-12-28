@@ -330,7 +330,8 @@ VAC.part(
           .catch(() => {});
         setTimeout(() => {
           root.classList.remove('dawn1', 'late1', 'on1');
-          for (const e of $$('.dawn9,.seal1')) e.remove();
+          /* a seal that rolls takes itself away (js/more.js) */
+          for (const e of $$('.dawn9,.seal1:not(.rolls)')) e.remove();
         }, 300);
       },
       /* a photograph that comes later than its light does not stand there all at once: it comes up then */
@@ -1270,4 +1271,4 @@ VAC.part(
     };
   }
 );
-;window.VACV&&VACV('282126',document.currentScript);
+;window.VACV&&VACV('282140',document.currentScript);

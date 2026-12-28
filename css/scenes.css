@@ -401,6 +401,8 @@
   left: 0;
   top: 0;
   width: 100%;
+  /* they grow with the roofs, from the same corner */
+  transform-origin: 0 0;
   opacity: 0;
   pointer-events: none;
 }

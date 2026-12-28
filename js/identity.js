@@ -2529,6 +2529,7 @@
       m = (WB[i][0] + WB[i][1]) / 2,
       co = Math.cos(a) * k,
       si = Math.sin(a) * k;
+    if (s.rec) return void s.rec.push([x, y, a, c, c]);
     s.flat(V.logo.word[i], col, [co, si, -si, co, x - m * co + 61.05 * si, y - m * si - 61.05 * co], 'nonzero', al);
   };
   const LW = h => V.lineW(h);
@@ -2562,7 +2563,8 @@
       kw = (2 * u) / CAP,
       cr = RC * k,
       base = R - cr;
-    for (let i = 0; i < 7; i++) {
+    /* o.end: only the line and the two words at its end, the signs roll by themselves (js/more.js) */
+    for (let i = 0; i < 7 && !o.end; i++) {
       const a = (i - 3) * 30 * RAD + rot,
         m = ((RB[i][0] + RB[i][1]) / 2) * k;
       if (a <= 1e-6 || run <= 0) {
@@ -2575,7 +2577,7 @@
         letter(s, i, cx + lerp(m + a * base, mid - xf, z), lerp(cy - base, y + 3 * u, z), 0, lerp(cr, 2 * u, z), col);
       }
     }
-    for (let j = 0; j < 12; j++) {
+    for (let j = 0; j < 12 && !o.end; j++) {
       const li = [9, 10, 11, 0, 1, 2, 3].indexOf(j),
         fin = (j + 4) % 12,
         a = j * 30 * RAD + rot;
@@ -2586,15 +2588,17 @@
             ? ease.out(clamp(((li - 3) * 30 * RAD + rot - 78 * RAD) / (46 * RAD))) * smooth(seg(run, 0.12, 0.4))
             : 0;
       if (li >= 0) g = Math.max(g, oq(seg(p, 0.79, 1)));
-      if (g <= 0) continue;
+      if (g <= 0 && !s.rec) continue;
       const f = smooth(run),
         len = lerp(0.355, V.LEN(fin), f) * g,
         th = lerp(0.074, V.TH, f),
         A = a - Math.PI / 2,
         c = Math.cos(A),
         n = Math.sin(A);
-      s.flat(S.bar(cx + c * R, cy + n * R, cx + c * R * (1 - len), cy + n * R * (1 - len), R * th), col);
+      if (s.rec) s.rec.push([cx + c * R, cy + n * R, A, R * len, R * th]);
+      else s.flat(S.bar(cx + c * R, cy + n * R, cx + c * R * (1 - len), cy + n * R * (1 - len), R * th), col);
     }
+    if (s.rec) return;
     const q = ease.out(seg(p, 0.82, 0.92)),
       wv = ease.out(seg(p, 0.87, 1)),
       bx = wx + V.WORD.w * kw + 2 * u,
@@ -8254,4 +8258,4 @@
     esc = s => s.replace(/&/g, '&amp;');
   /* every page prepares only its own pictures, see light.js */
 })();
-;window.VACV&&VACV('282126',document.currentScript);
+;window.VACV&&VACV('282140',document.currentScript);

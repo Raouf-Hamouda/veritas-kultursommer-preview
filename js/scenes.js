@@ -1218,17 +1218,18 @@ VAC.part(
     /* ==== rooms: a photograph lights the whole scene. The name that is chosen is the one in the picture; by itself it goes on ==== */
     const roomsScene = (sec, R, sec1 = 6) => {
       if (!sec) return;
+      sec.style.setProperty('--n', R.length);
       const ph = $('.ph', sec),
         gl = $('.glows', sec),
         ul = $('.names2', sec);
       const im = (n, k) => `${X.HERE}img/${n}${k}.webp`;
       gl.innerHTML = R.map(
         r =>
-          `<picture><source media="(max-width:719px)" srcset="${im(r.pic, '-down')}"><img src="${im(r.pic, '-side')}" alt="" decoding="async"></picture>`
+          `<picture><source media="(max-width:719px)" srcset="${im(r.glow || r.pic, '-down')}"><img src="${im(r.glow || r.pic, '-side')}" alt="" decoding="async"></picture>`
       ).join('');
       ph.innerHTML = R.map(
         (r, i) =>
-          `<img src="${im(r.pic, '-800')}" srcset="${V.widths(`${X.HERE}img/${r.pic}`)}" sizes="(max-width:719px) 100vw,64vw" width="${r.size[0]}" height="${r.size[1]}" style="aspect-ratio:${r.size.join('/')};object-fit:cover" alt="${T(r.alt)}" ${i ? 'loading="lazy"' : V.opens() ? 'loading="lazy" fetchpriority="low"' : 'loading="eager"'} decoding="async">`
+          `<img src="${im(r.pic, r.small || '-800')}" srcset="${r.small ? `${im(r.pic, r.small)} 960w,${im(r.pic, '')} 1600w` : V.widths(`${X.HERE}img/${r.pic}`)}" sizes="(max-width:719px) 100vw,64vw" width="${r.size[0]}" height="${r.size[1]}" style="aspect-ratio:${r.size.join('/')};object-fit:cover" alt="${T(r.alt)}" ${i ? 'loading="lazy"' : V.opens() ? 'loading="lazy" fetchpriority="low"' : 'loading="eager"'} decoding="async">`
       ).join('');
       ul.innerHTML = R.map(r => `<li><a href="${r.href}"><b>${T(r.name)}</b><span>${r.text}</span></a></li>`).join('');
       const A = $$('li', ul),
@@ -1392,10 +1393,46 @@ VAC.part(
       href: to('exhibition', x.id),
       text: `${T(F.disciplines[x.d].name)}, ${esc(pname(x.place))}<br>${openNow(x) || T(x.hours)}`
     });
+    /* what is on the day after the one that stands above it (V.dayScene): everything of that day, one after the other, with its photograph, so that a visit can be planned. After the last day the exhibitions stand here */
+    const nextDay = sec => {
+      if (!sec) return;
+      const near = (all.find(q => q.day >= today && !gone(q)) || all[0]).day,
+        day = F.days.find(d => d > near),
+        /* a day with more than six: the evening counts, that is what people come for */
+        L = day ? all.filter(q => q.day === day).slice(-6) : [];
+      if (!L.length) {
+        $('h2 b', sec).textContent = two('Exhibitions', 'Ausstellungen');
+        $('.whole', sec)?.remove();
+        return roomsScene(sec, F.exhibitions.map(place1));
+      }
+      sec.classList.add('next1');
+      $('h2', sec).innerHTML = `<b>${near === today ? two('Tomorrow', 'Morgen') : wday(day)}</b> <span>${near === today ? date(day) : dnum(day)}</span>`;
+      const w = $('.whole', sec);
+      if (w) w.href = to('programme') + '?' + day;
+      const GLOW = ['window', 'white', 'steel'];
+      roomsScene(
+        sec,
+        L.map((q, i) => {
+          const pic = q.e.pic || F.places[q.e.place]?.pic || 'four',
+            night = pic === 'power-night';
+          return {
+            pic,
+            small: night ? '-960' : '',
+            glow: GLOW[i % 3],
+            size: X.SIZE[pic] || [3, 2],
+            name: q.e.name,
+            alt: q.e.lead,
+            href: to('event', q.e.id, day),
+            text: `${q.e.from}, ${esc(pname(q.e.place))}, ${cost(q.e)}`
+          };
+        }),
+        5
+      );
+    };
     V.scenes = () => {
       V.dayScene($('.scene.days1'));
       houseScene($('.scene.house1'));
-      roomsScene($('.scene.rooms'), F.exhibitions.map(place1));
+      nextDay($('.scene.rooms'));
       const map = $('.scene.way2 .air,.scene.visit1 .air');
       if (map) V.air(map, X.spots(['4', '2', '7', '13', '110', 'tower']));
     };
@@ -1433,4 +1470,4 @@ VAC.part(
     PAGE.lab = () => V.scenes();
   }
 );
-;window.VACV&&VACV('282126',document.currentScript);
+;window.VACV&&VACV('282140',document.currentScript);
