@@ -404,9 +404,14 @@ VAC.part(
         const q = F.shop.find(g => g.id === e.dataset.price);
         if (!q) return (e.closest('a') || e).remove(); /* hidden, or not sold any more */
         e.textContent = eur(q.price);
-        if (q.img && $('img', e.closest('a'))) $('img', e.closest('a')).src = X.HERE + q.img; /* it has got another picture */
+        const i = $('img', e.closest('a'));
+        if (q.img && i) {
+          /* it has got another picture */
+          i.removeAttribute('srcset');
+          i.src = X.HERE + q.img;
+        }
       });
     };
   }
 );
-;window.VACV&&VACV('280824',document.currentScript);
+;window.VACV&&VACV('280912',document.currentScript);

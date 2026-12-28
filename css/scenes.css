@@ -377,7 +377,7 @@
   position: absolute;
   overflow: visible;
 }
-.house1 .roofs img + img {
+.house1 .roofs picture + picture img {
   will-change: opacity;
 }
 .house1 .hands line {

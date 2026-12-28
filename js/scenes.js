@@ -759,6 +759,13 @@ VAC.part(
           .map(q => (q <= 0.04045 ? q / 12.92 : ((q + 0.055) / 1.055) ** 2.4));
         return 0.2126 * v[0] + 0.7152 * v[1] + 0.0722 * v[2];
       };
+      /* an upright phone gets a narrower cut of the same pictures, only what it shows of them: it begins 558 points further right */
+      const seat1 = e => {
+        const { x, w } = HO.plan,
+          cut = e.naturalWidth && e.naturalWidth < e.naturalHeight ? 558 : 0;
+        e.style.objectPosition = `${(+x.toFixed(1) + (cut * w) / 1800).toFixed(cut ? 3 : 1)}px 0`;
+      };
+      for (const e of I) e.addEventListener('load', () => HO.plan && seat1(e));
       const lay = () => {
         const W = box.clientWidth,
           H = box.clientHeight,
@@ -769,8 +776,8 @@ VAC.part(
         HO.plan = { x, y, w, hh };
         /* the pictures are wider than a narrow window: only what one sees of them is ever drawn. The hands have a small sheet of their own over the clock */
         roofs.style.cssText = `height:${hh.toFixed(1)}px;transform:translate(0,${y.toFixed(1)}px)`;
-        for (const e of I) e.style.objectPosition = `${x.toFixed(1)}px 0`;
         const z = w / 1800;
+        I.forEach(seat1);
         hands.style.cssText = `left:${(x + 1243.6 * z).toFixed(2)}px;top:${(535.6 * z).toFixed(2)}px;width:${(48 * z).toFixed(2)}px;height:${(48 * z).toFixed(2)}px`;
         /* in an upright window the words stand over the roofs, in a wide one beside the chimneys */
         const up = narrow.matches && (W < 480 || W < H * 1.1);
@@ -1127,4 +1134,4 @@ VAC.part(
     PAGE.lab = () => V.scenes();
   }
 );
-;window.VACV&&VACV('280824',document.currentScript);
+;window.VACV&&VACV('280912',document.currentScript);

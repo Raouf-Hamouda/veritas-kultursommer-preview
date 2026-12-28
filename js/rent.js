@@ -72,7 +72,16 @@ VAC.part(
           e.style.visibility = 'hidden';
           ph.insertBefore(e, nt);
           IM[i] = e;
-        });
+        }),
+        /* and gives the others back once the new one covers them: unpacked, each of them weighs 13 MB. The first one stands in the page and stays */
+        spare = i => {
+          if (!phone.matches || S.i !== i) return;
+          IM.forEach((e, j) => {
+            if (!e || !j || j === i || j === (i + 1) % n) return;
+            e.remove();
+            IM[j] = null;
+          });
+        };
       /* the words that belong to the photograph */
       const say = i => {
         const k = KEYS[i],
@@ -118,7 +127,7 @@ VAC.part(
           const go9 = () => {
             if (e._ok) return;
             e._ok = true;
-            if (S.i === i) open(i, e, old);
+            if (S.i === i && IM[i] === e) open(i, e, old);
           };
           p9.decode().then(go9, go9);
           setTimeout(go9, 2500);
@@ -144,6 +153,7 @@ VAC.part(
           const g = $('img', e),
             away = () => {
               if (IM[S.i] !== old) old.style.visibility = 'hidden';
+              spare(i);
             };
           setTimeout(() => (g.complete ? away() : g.addEventListener('load', away, { once: true })), 1000);
         }
@@ -237,7 +247,7 @@ VAC.part(
         new IntersectionObserver(
           q => {
             S.seen = q[0].isIntersecting;
-            if (S.seen) load();
+            if (S.seen) load(S.i);
           },
           { threshold: 0.4 }
         ).observe(narrow.matches ? $('.g1', hold) : hold);
@@ -302,4 +312,4 @@ VAC.part(
       };
   }
 );
-;window.VACV&&VACV('280824',document.currentScript);
+;window.VACV&&VACV('280912',document.currentScript);
