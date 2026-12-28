@@ -491,10 +491,10 @@ VAC.part(
           I: $$('.nm i', e),
           fade: $$(FADE, e)
         })),
-        /* a name holds still for a good third of its way, then it makes room */
+        /* a name holds still for a good half of its way, then it makes room */
         seatOf = x => {
           const i = Math.min(n - 1, Math.floor(x));
-          return i + io(seg(x - i, 0.18, 0.82));
+          return i + io(seg(x - i, 0.27, 0.73));
         },
         put = (j, y, a) => {
           const w = W9[j],
@@ -550,9 +550,11 @@ VAC.part(
           if (rests && !LD.still) {
             LD.still = true;
             const i = clamp(Math.round(seatOf(x) + LD.dir * 0.32), 0, n - 1);
-            LD.off = clamp(x, i - 0.17, i + 0.17) - LD.x;
+            LD.off = clamp(x, i - 0.26, i + 0.26) - LD.x;
           }
-          const more = V.glide(LD, 'q', seatOf(clamp(LD.x + LD.off, 0, n - 1)), d, rests ? 0.17 : 0.07, 10, 0.002),
+          /* there is time to see each of them: a quick swipe does not chase them past. Only who is far ahead is caught up with sooner */
+          const goal = seatOf(clamp(LD.x + LD.off, 0, n - 1)),
+            more = V.glide(LD, 'q', goal, d, rests ? 0.22 : 0.12, Math.max(1.9, Math.abs(goal - LD.q) * 1.3), 0.002),
             q = LD.q,
             i = Math.min(n - 1, Math.floor(q + 0.002)),
             k = q - i < 0.002 ? 0 : q - i,
@@ -878,7 +880,14 @@ VAC.part(
           return;
         }
         const w = c.clientWidth,
-          box = c.parentElement.clientWidth,
+          box = c.parentElement.clientWidth;
+        /* the whole fan is in the window: nothing has to move along */
+        if (w <= box) {
+          if (dx) c.style.transform = '';
+          dx = 0;
+          return;
+        }
+        const
           q = (clamp(H.p, 0, 35) / 35) * 2 - 1,
           x = w / 2 + ((Math.sin(q * 22 * V.RAD) * 1400 * 1.09) / P.w) * w,
           side = 12,
@@ -918,6 +927,12 @@ VAC.part(
         if (V.onto) V.onto._fps = calm ? 0.2 : 30;
       }
     });
+
+    const park0 = PAGE.park;
+    PAGE.park = () => {
+      park0();
+      V.yearsScene($('.years1'));
+    };
 
     /* ==== photographs one after another: the page leafs through them while it is scrolled, a name one points at comes at once ==== */
     /* own: the photographs in their own colours, as they hang in an exhibition */
@@ -1703,7 +1718,13 @@ VAC.part(
           d.className = 'choice';
           d.setAttribute('aria-label', 'Cookies');
           d.innerHTML = `<p>${two('May we count visits?', 'Dürfen wir Besuche zählen?')} <a href="${V.site.HERE}${two('privacy.html', 'de/datenschutz.html')}">${two('Privacy', 'Datenschutz')}</a></p><div><button type="button" class="btn" data-c="no">${two('No', 'Nein')}</button><button type="button" class="btn" data-c="yes">${two('Yes', 'Ja')}</button></div>`;
+          /* the ticket at the foot waits until this is answered: the page knows it from here (asks9: the question stands there, asked9: it comes or goes) */
+          const says = here => {
+            document.body.classList.toggle('asks9', here === true);
+            document.body.classList.toggle('asked9', here === false);
+          };
           document.body.append(d);
+          says(false);
           d.addEventListener('click', e => {
             const b = e.target.closest('[data-c]');
             if (!b) return;
@@ -1714,14 +1735,23 @@ VAC.part(
             go = () => {
               removeEventListener('scroll', by);
               d.classList.remove('here');
-              setTimeout(() => d.remove(), 600);
+              says(false);
+              setTimeout(() => {
+                d.remove();
+                says();
+              }, 600);
             },
             by = () => {
               /* it never lies over the last lines of a page, unless somebody has called it from there */
               if ((Math.abs(scrollY - y0) > innerHeight * 1.1 || (own === true && atEnd())) && !d.matches(':focus-within')) go();
             };
           addEventListener('scroll', by, { passive: true });
-          requestAnimationFrame(() => requestAnimationFrame(() => d.classList.add('here')));
+          requestAnimationFrame(() =>
+            requestAnimationFrame(() => {
+              d.classList.add('here');
+              says(true);
+            })
+          );
         };
       if (legal) {
         const b = document.createElement('button');
@@ -1760,4 +1790,4 @@ VAC.part(
     };
   }
 );
-;window.VACV&&VACV('281922',document.currentScript);
+;window.VACV&&VACV('282126',document.currentScript);

@@ -12,7 +12,7 @@
 .head {
   view-transition-name: head;
 }
-:root:has(dialog[open]) .head {
+:root.box9 .head {
   view-transition-name: none;
 }
 ::view-transition-old(root) {
@@ -402,7 +402,7 @@ main:focus {
   .cart2.here ~ .choice.here {
     transform: translateY(-76px);
   } /* one question at a time: the ticket waits until this one is answered */
-  body:has(.choice.here) .stick:not(.cart2) {
+  body.asks9 .stick:not(.cart2) {
     transform: scale(0.93);
     opacity: 0;
     visibility: hidden;
@@ -413,7 +413,7 @@ main:focus {
       transform 0.5s var(--out),
       opacity 0.24s;
   }
-  body:has(.choice:not(.here)) .stick.here:not(.cart2) {
+  body.asked9 .stick.here:not(.cart2) {
     transition:
       transform 0.6s var(--out) 0.26s,
       opacity 0.35s 0.26s;
@@ -948,7 +948,7 @@ main > .scene.folk1:last-child {
 }
 /* ---- the disciplines ---- */
 .figs {
-  height: calc(100svh + 14 * 18svh);
+  height: calc(100svh + 14 * 42svh);
 }
 .figs .fig {
   inset: clamp(88px, 12.5svh, 136px) calc(33% + clamp(20px, 2.4vw, 44px)) clamp(206px, 33svh, 320px) var(--m);
@@ -1098,7 +1098,7 @@ main > .scene.folk1:last-child {
 }
 
 .figs.with1 {
-  height: calc(100svh + 15.4 * 18svh);
+  height: calc(100svh + 15.4 * 42svh);
 }
 .figs.with1 .fig {
   bottom: clamp(236px, 39svh, 380px);
@@ -1206,7 +1206,7 @@ main > .scene.folk1:last-child {
 }
 @media (max-width: 719px) {
   .figs {
-    height: calc(100svh + 14 * 21svh);
+    height: calc(100svh + 14 * 38svh);
   }
   .figs .hold {
     display: grid;
@@ -1264,7 +1264,7 @@ main > .scene.folk1:last-child {
   }
 
   .figs.with1 {
-    height: calc(100svh + 15.4 * 21svh);
+    height: calc(100svh + 15.4 * 38svh);
   }
   .figs.with1 .fig {
     bottom: auto;
@@ -1788,6 +1788,11 @@ main > .scene.folk1:last-child {
   }
   .house1 > .hold::before {
     height: 84px;
+  }
+  /* while the menu is open its own light goes on behind the clock (js/menu.js) */
+  :root.menu9 .first > .hold > .lid9,
+  :root.menu9 :is(.first, .house1) > .hold::before {
+    display: none;
   }
   /* the light of the opening goes on behind the clock (js/opening.js). Of the strip under it only the lower half is left, which goes over into the scene */
   .first > .hold.lit9::before {

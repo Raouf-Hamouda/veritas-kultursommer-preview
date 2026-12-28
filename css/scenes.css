@@ -388,13 +388,12 @@
 .house1 .dusk {
   position: absolute;
   inset: 0;
-  background: linear-gradient(#000 0, rgb(0 0 0/0.72) 40%, rgb(0 0 0/0.9) 78%, #000);
   opacity: 0;
   will-change: opacity;
 }
 /* the veil of the night leaves a last light behind the roofs */
 .house1 .dusk {
-  background: linear-gradient(#000, rgb(0 0 0/0.62) 38%, rgb(0 0 0/0.42) 60%, rgb(0 0 0/0.42) 78%, rgb(0 0 0/0.76) 90%, #000);
+  background: linear-gradient(#000, rgb(0 0 0/0.57) 38%, rgb(0 0 0/0.37) 60%, rgb(0 0 0/0.37) 78%, rgb(0 0 0/0.71) 90%, #000);
 }
 /* the lights of the night: one picture over the part of the photograph where the windows are (js/scenes.js) */
 .house1 .lamps {
@@ -413,7 +412,7 @@
   object-fit: cover;
 }
 /* on a phone (js/scenes.js) the veil is one narrow strip that the card stretches over the scene: a sheet of its own as large as the window for a soft shadow would be a waste */
-.house1 img:is(.fall, .dusk) {
+.house1 img.dusk {
   inset: 0 auto auto 0;
   width: 4px;
   height: calc(25% + 2px);
@@ -439,14 +438,14 @@
     serif;
   margin-left: -0.02em;
   padding-bottom: 0.17em;
-  transition: color 0.5s;
+  transition: color 0.3s;
 }
 .house1 .tells {
   display: grid;
-  transition: color 0.5s;
+  transition: color 0.3s;
 }
 .house1 .tx .link {
-  transition: color 0.5s;
+  transition: color 0.3s;
 }
 .house1 .tells p {
   grid-area: 1/1;
@@ -458,6 +457,15 @@
   text-wrap: balance;
   opacity: 0;
   transition: opacity 0.32s;
+}
+/* the finger leads them (js/scenes.js) */
+.house1 .tells.led p,
+.house1 .tells.led p.on {
+  transition: none;
+}
+/* the roofs come nearer and the words come to rest softly: each on a sheet of its own, so nothing is painted anew */
+.house1.nr :is(.roofs, .lamps, .tx) {
+  will-change: transform;
 }
 /* one sentence has gone before the next one comes: two never lie over each other */
 .house1 .tells p.on {
@@ -554,9 +562,11 @@
   display: flex;
   flex-direction: column;
 }
+/* only a breath of it: the photograph has its own colours */
 .rooms .glows {
   position: absolute;
   inset: 0;
+  opacity: 0.3;
 }
 .rooms .glows img {
   position: absolute;
@@ -1096,9 +1106,6 @@
   .house1 .tells p {
     font-size: 25px;
     line-height: 1.15;
-  }
-  .house1 .fall {
-    background: linear-gradient(rgb(0 0 0/0.8), rgb(0 0 0/0.85) 78%, #000);
   }
 
   .figs {

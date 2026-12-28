@@ -1674,7 +1674,8 @@ dialog.buy::backdrop {
 .gift1 .f input:not([type='radio']):not([type='checkbox']),
 .gift1 .f select {
   height: clamp(50px, 7.6svh, 60px);
-  --field: rgb(255 255 255/0.5);
+  /* nearly white: the words lie clearly on top of the light, not in it */
+  --field: rgb(255 255 255/0.92);
 }
 
 /* ---- questions ---- */
