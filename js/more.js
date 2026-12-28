@@ -315,6 +315,12 @@ VAC.part(
         sun.t0 = seal.t0 + 0.45;
         seal.end();
       }
+      /* the drawn seal stands still until the one of the page has gone: a phone that is busy takes it away late, and one would see both */
+      if (!waits && ring && ring.isConnected && n - seal.t0 > 0.58) {
+        const d = n - seal.t0 - 0.58;
+        seal.t0 += d;
+        sun.t0 += d;
+      }
       const t = waits ? 0.38 : n - seal.t0,
         p = seg(t, 0.6, 1.8);
       if (t > 3.4) {
@@ -1871,4 +1877,4 @@ VAC.part(
     );
   }
 );
-;window.VACV&&VACV('282027',document.currentScript);
+;window.VACV&&VACV('282103',document.currentScript);
