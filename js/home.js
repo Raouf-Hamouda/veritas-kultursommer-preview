@@ -106,7 +106,7 @@ VAC.part(
           bow: small ? 0 : W * 0.02
         });
         s.flush();
-        if (c) c._fps = 16;
+        if (c) c._fps = 30;
       }
     });
     /* where the word stands: between the title and the line with the event */
@@ -425,7 +425,7 @@ VAC.part(
       saysScene($('.scene.says1'));
       waysScene($('.offers'));
       V.signsScene($('.signs3'));
-      V.fanScene($('.fan1 canvas'));
+      V.fanScene($('.fan1 canvas'), true);
       $$('[data-price]').forEach(e => {
         const q = F.shop.find(g => g.id === e.dataset.price);
         if (!q) return (e.closest('a') || e).remove(); /* hidden, or not sold any more */
@@ -440,4 +440,4 @@ VAC.part(
     };
   }
 );
-;window.VACV&&VACV('281419',document.currentScript);
+;window.VACV&&VACV('281553',document.currentScript);

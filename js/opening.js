@@ -139,6 +139,7 @@ VAC.part(
         P.g = base + 2;
         P.t = { k, x: M + A.w * z + gap - WL * k, y: fy - TH * k, foot: fy };
         P.sx = W - M - B.w * z;
+        P.kx = A.w * z + gap * 0.6;
       }
       P.c0 = [P.t.x + CX * P.t.k, P.t.y + CY * P.t.k];
       const free = lt - hd,
@@ -240,6 +241,7 @@ VAC.part(
       ready = i => i._dec && i.naturalWidth,
       one = (n, big) => V.img(V.IMG + n + (big ? '' : '-400') + '.webp'),
       tall = (n, big) => {
+        big ||= START.big;
         const a = one(n, big);
         return !big || ready(a) ? a : one(n, false);
       },
@@ -279,6 +281,55 @@ VAC.part(
         }
       };
     };
+    /* ==== the first moment ==== The page brings its first light along, and once in a visit the seal (its head and its first lines, KULTURSOMMER_TOOLS/first_light.py), so something stands there before the scripts, the letters and the photographs have come. The drawing takes them over when the tower can come up. A line that is too slow does not hold the page for ever, and nobody who scrolls has to wait */
+    const root = document.documentElement,
+      START = { on: !root.classList.contains('dawn1'), t: 0, op: 0, up: 0, big: false },
+      /* which photograph it is, the large or the small one, goes by the finest the drawing can be here (light.js: at most 1800 points across). While it is getting ready it is coarser for a moment, and would ask for both */
+      standsBy = P => {
+        START.big ||= TW * P.t.k * Math.min(devicePixelRatio || 1, 1800 / P.W) > 420;
+        return ready(one('tower-tall', START.big)) && (dark(hour()) <= 0 || ready(one('tower-night', START.big)));
+      },
+      waitsFor = P => {
+        const n = now();
+        START.t ||= n;
+        if (
+          !V.hasty &&
+          Z.to < 0.003 &&
+          n - START.t < (root.classList.contains('opening') ? 5 : 1.2) &&
+          !(standsBy(P) && V.sealed())
+        )
+          return true;
+        begins();
+        return false;
+      },
+      begins = () => {
+        START.on = V.first1 = true;
+        root.classList.add('on1');
+        /* the large photograph for the flight comes now, beside the opening. A phone that shows it from the beginning has it already */
+        fetch(V.IMG + 'tower-tall.webp', { priority: 'low' })
+          .then(r => r.blob())
+          .catch(() => {});
+        setTimeout(() => {
+          root.classList.remove('dawn1', 'late1', 'on1');
+          for (const e of $$('.dawn9,.seal1')) e.remove();
+        }, 300);
+      },
+      /* a photograph that comes later than its light does not stand there all at once: it comes up then */
+      riseOf = (im, op, flies) => {
+        if (!op || calm || flies) return op;
+        const n = now();
+        START.op ||= n;
+        if (!START.up && ready(im)) START.up = n - START.op > 0.4 ? n : -1;
+        return START.up > 0 ? Math.min(op, seg(n, START.up, START.up + 1.25)) : op;
+      };
+    /* who jumps past the opening does not wait for a light that is not on the screen any more */
+    addEventListener(
+      'scroll',
+      () => {
+        if (!START.on && $('.first')?.getBoundingClientRect().bottom < 1) begins();
+      },
+      { passive: true }
+    );
     let pad;
     /* cut: the light comes after this and is laid under it. Then the hole can be cut out of the picture itself */
     const tower = (s, P, l, h, h1, op, k, x, y, ko, cut) => {
@@ -290,13 +341,17 @@ VAC.part(
         hh = TH * k,
         big = w * px > 420,
         im = tall('tower-tall', big || k > P.t.k * 1.02);
-      if (!ready(im)) return;
+      op = riseOf(im, op, k > P.t.k * 1.001);
+      if (!ready(im) || op <= 0) return;
       const li = night > 0 ? tall('tower-night', big) : null,
-        up = (1 - io(clamp(op * 1.6 - 0.5))) * hh,
+        /* it comes down from above, quick at first, and sets down softly on its ground */
+        e = op >= 1 ? 1 : 1 - Math.pow(1 - Math.pow(op, 1.15), 3.4),
+        up = (e - 1) * (y + hh),
         lights = li && ready(li) ? night : 0;
       if (k < P.t.k * 1.02) {
-        const f = P.t.foot;
+        /* its shadow gathers while it comes nearer */
         if (op >= 1) ground(s, P, h, night);
+        else if (e > 0.9) s.group(null, () => ground(s, P, h, night), smooth(seg(e, 0.9, 1)));
         const go = () => {
           V.tinted(s, im, x, y + up, w, hh, sky, opt);
           if (lights) {
@@ -305,10 +360,8 @@ VAC.part(
           }
           hands(s, k, x, y + up, h1, night, 1);
         };
-        if (up > 0) {
-          if (up < hh) s.clip(S.rect(0, 0, s.w, f), go);
-          s.flush();
-        } else go();
+        go();
+        if (op < 1) s.flush();
         /* while the page rests, the large photograph for the flight is made ready */
         if (op >= 1 && now() - sun.t0 > 3.6 && sun.h === (sun.hand ?? hour())) {
           const b = tall('tower-tall', true);
@@ -691,7 +744,10 @@ VAC.part(
         const W = s.w,
           H = s.h,
           P = planOf(W, H),
-          c = V.onto;
+          c = V.onto,
+          waits = !START.on && waitsFor(P);
+        /* until then the light stays at its first hour */
+        if (waits) sun.t0 = 0;
         sunStep();
         const p = zStep(),
           h = sun.h,
@@ -773,8 +829,8 @@ VAC.part(
             [0.8, v],
             [0.94, v]
           ]);
-        const op = V.opening ? V.opening(s, h, P) : 1;
-        if (op > 0 && ko < 1 && !done) tower(s, P, l, h, h + 12 * e * e, op, k, x, y, ko);
+        const op = V.opening ? V.opening(s, h, P, waits) : 1;
+        if (op > 0 && ko < 1 && !done && !waits) tower(s, P, l, h, h + 12 * e * e, op, k, x, y, ko);
         if (q) {
           marks(s, P, p, k, x, y, q, B.sec, ko >= 1 ? ph.w : 0);
           count(s, P, p, q, ph);
@@ -782,11 +838,12 @@ VAC.part(
         }
         show(P, h, p, l, tt, grow, C, ko, ph);
         if (c)
-          c._fps =
-            Math.abs(Z.to - Z.p) > 0.0004 ||
-            Math.abs((sun.hand ?? hour()) - h) > 0.004 ||
-            now() - sun.t0 < 3.5 ||
-            (ph && Z.u0 && (ph.k > 0 || Z.at !== Z.go))
+          c._fps = waits
+            ? 12
+            : Math.abs(Z.to - Z.p) > 0.0004 ||
+                Math.abs((sun.hand ?? hour()) - h) > 0.004 ||
+                now() - Math.max(sun.t0, START.up) < 4 ||
+                (ph && Z.u0 && (ph.k > 0 || Z.at !== Z.go))
               ? 60
               : p > 0.4
                 ? 30
@@ -873,6 +930,15 @@ VAC.part(
       a
         ? [1, 3, 5].reduce((n, i) => n + Math.abs(parseInt(a.slice(i, i + 2), 16) - parseInt(b.slice(i, i + 2), 16)), 0)
         : 999;
+    /* the large photographs further down, the roofs in the evening and the hall, come when the opening is over, one after the other: they never stand in the way of the tower */
+    const others = L => {
+      if (V.opens()) return void setTimeout(others, 700);
+      L ||= $$('main img[loading=lazy][fetchpriority=low]');
+      if (!L.length) return;
+      L.shift().loading = 'eager';
+      setTimeout(others, V.first1 ? 220 : 0, L);
+    };
+    others();
     const D = { key: '', L: [], H: [], paper: '', now: '', tint: '' };
     HALO.top = (r, P) => {
       const z = Math.max(P.R * 2.35, hypot(P.W * 0.5, Math.max(P.c1[1], P.H * 0.74 - P.c1[1])) * 1.03),
@@ -902,6 +968,8 @@ VAC.part(
         big.style.transformOrigin = P.small ? `0 ${-up}px` : '';
         hrs.style.setProperty('--num', P.num + 'px');
         sec.style.setProperty('--sx', P.sx.toFixed(1) + 'px');
+        /* and as far as this what is on now may reach on a small phone held sideways: the tower stands behind it */
+        sec.style.setProperty('--kx', P.kx ? P.kx.toFixed(1) + 'px' : 'none');
         D.L.forEach((e, i) => {
           const a = P.at[i];
           e.style.fontSize = a.z + 'px';
@@ -990,15 +1058,17 @@ VAC.part(
         sec.dataset.paper = pp;
         X.under();
       }
-      /* the strip behind the clock of a phone goes with every picture of the light. The ground of the page only follows now and then: a new one lets the browser paint the whole page */
+      /* the strip behind the clock of a phone goes with every picture of the light. The ground of the page only follows now and then: a new one lets the browser paint the whole page. But as long as the page stands at its top, one sees the ground behind the clock: while the light comes up it goes along in small steps */
       if (!P.small) noLid();
       const tn = P.small ? lid(P, l, t, grow, C) : over ? HALO.top(halo(ph.i), P) : colAt(P, l, t, 0.5, 0);
       if (D.edge !== tn) X.strip(sec.firstElementChild, (D.edge = tn));
-      if (now() - (D.tn || 0) > (P.small ? 0.3 : 0.7) && (P.small ? apart(D.tint, tn) > 6 : D.tint !== tn)) {
+      const step = P.small ? apart(D.tint, tn) : D.tint !== tn ? 99 : 0,
+        quick = P.small && Z.to < 0.003 && step > 15;
+      if (now() - (D.tn || 0) > (quick ? 0.045 : P.small ? 0.3 : 0.7) && step > 6) {
         D.tint = tn;
         D.tn = now();
         sec.dataset.tint = tn;
-        if (scrollY < sec.offsetTop + sec.offsetHeight - P.hd * 0.5) X.tint(tn);
+        if (scrollY < sec.offsetTop + sec.offsetHeight - P.hd * 0.5) X.tint(tn, quick);
       }
       sayNow(h);
     };
@@ -1008,7 +1078,7 @@ VAC.part(
         q = onAt(h, today),
         n = q || all.find(q => q.day === today && q.e.h > h) || all.find(q => q.day > today) || all[0],
         t = V.hhmm(h),
-        key = t + n.e.id + mine;
+        key = t + n.e.id + mine + innerWidth;
       if (key === D.now) return;
       D.now = key;
       const e = n.e,
@@ -1156,4 +1226,4 @@ VAC.part(
     };
   }
 );
-;window.VACV&&VACV('281419',document.currentScript);
+;window.VACV&&VACV('281553',document.currentScript);

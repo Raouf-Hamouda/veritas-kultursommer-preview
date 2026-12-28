@@ -99,7 +99,7 @@
       return URL.createObjectURL(new Blob([t], { type: 'text/css' }));
     };
     root.classList.add('old9');
-    for (const l of D.head.querySelectorAll('link[rel=stylesheet]')) {
+    for (const l of D.querySelectorAll('link[rel=stylesheet]')) {
       const u = (l._u = l.href);
       V.oldCss(u).then(
         b => {
@@ -5059,7 +5059,7 @@ void main(){ ivec2 px=ivec2(gl_FragCoord.xy); px.y=H-1-px.y; vec4 m=texelFetch(M
         );
       const big = areaOf(c) > GRAND;
       return Math.min(
-        c._few ? 12 : c._calm ? 24 : 60,
+        c._few ? 24 : c._calm ? 30 : 60,
         c._fps,
         [60, big ? 24 : 40, big ? 15 : 24, big ? 10 : 15, big ? 6 : 10][Q.lv]
       );
@@ -5756,7 +5756,8 @@ void main(){ ivec2 px=ivec2(gl_FragCoord.xy); px.y=H-1-px.y; vec4 m=texelFetch(M
                 ? el
                 : V.wrap(el + (+c.dataset.off || 0), p.dur),
       sy = c.dataset.sync !== undefined && !calm ? V.wrap(performance.now() / 1000, p.dur) : null,
-      o = { ...c._o, seed: (c._still || calm) && !c._hover ? 3 : 1 + (((performance.now() / 90) | 0) % 997), el };
+      /* the grain lies still like the grain of a paper, only the light moves in it: changed eleven times a second it shook */
+      o = { ...c._o, seed: 3, el };
     if (c.dataset.sky === 'one') o.hour = V.oneHour();
     else if (V.HOUR !== undefined && c.dataset.sky !== undefined) o.hour = V.HOUR;
     if (p.rest && c.dataset.sky === undefined) {
@@ -5824,8 +5825,8 @@ void main(){ ivec2 px=ivec2(gl_FragCoord.xy); px.y=H-1-px.y; vec4 m=texelFetch(M
       });
   };
   /* the oldest picture is drawn first and never more than a few milliseconds of work go into one frame, so the page always scrolls freely */
-  /* Scrolling comes first, on every device: the light holds still while the page is moved and goes on when it stands, except where the hand moves the light itself.
-   Its own clock stands still with it, so nothing jumps afterwards. And no new work is given to a card that has not finished the last: waiting for it would stop the page */
+  /* What moves goes on moving while the page is scrolled: what stood still until the page stood came late, and went on with a jerk. Only without a card, or on a device that can hardly keep up, the light holds still for that long, and its own clock with it.
+   No new work is given to a card that has not finished the last: waiting for it would stop the page */
   let pace = 1,
     stood1 = 0,
     last1 = 0,
@@ -5850,7 +5851,7 @@ void main(){ ivec2 px=ivec2(gl_FragCoord.xy); px.y=H-1-px.y; vec4 m=texelFetch(M
       : (high1 = Math.max(high1, performance.now() - stood1))); /* it stands still or goes on, it never goes back */
   const rests = now => {
     const dt = now - last1,
-      r = now - rolled < 200 && (!V.always || V.soft);
+      r = now - rolled < 200 && (V.soft || Q.lv > 2);
     last1 = now;
     if (dt < 400) {
       if (r) {
@@ -7427,4 +7428,4 @@ void main(){ ivec2 px=ivec2(gl_FragCoord.xy); px.y=H-1-px.y; vec4 m=texelFetch(M
     s.flush();
   };
 })();
-;window.VACV&&VACV('281419',document.currentScript);
+;window.VACV&&VACV('281553',document.currentScript);

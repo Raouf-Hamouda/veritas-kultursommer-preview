@@ -1,5 +1,5 @@
-/* One discipline. You walk through the hall until it fills the window; behind it the light of the evening stands in a glass that has the form of this discipline, and goes over into the white of the page.
-   There stand the people one can meet, each with their days and their tickets. */
+/* One discipline. Its own picture fills the window; behind it the light of the evening stands in a glass that has the form of this discipline, and goes over into the white of the page.
+   There stand the people one can meet, each with their days and their tickets, and then what the shop has with this drawing. */
 VAC.part(
   'discipline',
   ({
@@ -17,6 +17,7 @@ VAC.part(
     const V = window.VAC,
       F = window.FESTIVAL,
       X = V.site,
+      HERE = V.HERE,
       SC = V.SC,
       { clamp } = V;
     const { $, $$, two, esc, T, to, now, calm, all, pname, date, PAGE, slug, hint, actOf } = X,
@@ -36,6 +37,67 @@ VAC.part(
         H1.x += H1.vx * q;
         H1.y += H1.vy * q;
       }
+    };
+    /* its own picture over the whole width. It stands a little higher than the middle: below, the page goes over into the dark, and there is its name.
+       The tiles of the workshops are whole only in a few formats, so the nearest one is laid over the window */
+    const TILES = [4, 2.25, 1, 4 / 9, 0.25],
+      SHOWS = { photography: 1.6, 'fine-arts': 1.1, 'art-installations': 6.4, music: 1.5, dance: 0.9, fashion: 0.8, literature: 1.4, film: 1, theatre: 2.2, sports: 1.1, 'health-wellness': 1.4 };
+    V.piece('site.own13', {
+      fluid: true,
+      w: 1452,
+      h: 760,
+      dur: 3600,
+      live: true,
+      still: 0,
+      draw(s, t) {
+        const W = s.w,
+          H = s.h,
+          h = H * (W < H ? 0.8 : 0.84),
+          T1 = (calm ? 0 : t) + (SHOWS[id] || 0),
+          c = V.onto;
+        s.ground('#000000');
+        if (id === 'creative-workshops') {
+          const r = TILES.reduce((a, b) => (Math.abs(Math.log((b * h) / W)) < Math.abs(Math.log((a * h) / W)) ? b : a)),
+            w = Math.max(W, h * r),
+            g = w / r;
+          s.group([1, 0, 0, 1, (W - w) / 2, Math.min(0, (h - g) / 2)], () => X.figure(s, id, w, g, T1));
+        } else X.figure(s, id, W, h, T1);
+        if (c) c._fps = 60;
+      }
+    });
+    /* what goes with a discipline in the shop, beside the bag and the poster with its own drawing */
+    const GOES = {
+      photography: ['camera', 'books'],
+      'fine-arts': ['books', 'stickers'],
+      'art-installations': ['tape', 'camera'],
+      music: ['pins', 'stickers'],
+      dance: ['scarf', 'stickers'],
+      fashion: ['scarf', 'pins'],
+      literature: ['books', 'pins'],
+      'culinary-arts': ['books', 'pins'],
+      film: ['camera', 'tape'],
+      theatre: ['scarf', 'tape'],
+      'creative-workshops': ['tape', 'stickers'],
+      sports: ['pins', 'scarf'],
+      'health-wellness': ['scarf', 'books']
+    };
+    const SMALL = { books: 560, camera: 560, scarf: 560, pins: 420 };
+    const goods13 = d => {
+      const sec = $('.shop13'),
+        L = ['bag', 'poster', ...GOES[d]].map(k => F.shop.find(q => q.id === k)).filter(q => q && !q.gift && !q.off && (!q.of || q.of.includes(d)));
+      if (!L.length) return sec.remove();
+      const pic = q => {
+        if (q.id === 'bag')
+          return `<img src="${HERE}img/bag/${V.bagOf(d)}.webp" srcset="${HERE}img/bag/${V.bagOf(d)}-480.webp 480w,${HERE}img/bag/${V.bagOf(d)}.webp 720w" sizes="(max-width:860px) 34vw,300px" width="720" height="1100" alt="" loading="lazy" decoding="async">`;
+        if (q.id === 'poster') return `<canvas data-piece="poster.${d}" data-still aria-hidden="true"></canvas>`;
+        if (q.canvas) return `<canvas data-piece="${q.canvas}" aria-hidden="true"></canvas>`;
+        const f = q.img || `img/${q.pic}`,
+          n = !q.img && SMALL[q.id];
+        return `<img src="${HERE}${f}"${n ? ` srcset="${HERE}${f.replace('.webp', `-${n}.webp`)} ${n}w,${HERE}${f} ${q.id === 'pins' ? 825 : 1100}w" sizes="(max-width:860px) 40vw,340px"` : ''} alt="" loading="lazy" decoding="async">`;
+      };
+      $('.goods13', sec).innerHTML = L.map(
+        q => `<a class="g-${q.id}" href="${to('shop')}${q.of ? `?${q.id}-${d}` : `#${q.id}`}"><span class="pc">${pic(q)}</span><b>${T(q.name)}</b><i>${V.eur(q.price)}</i></a>`
+      ).join('');
     };
     V.piece('site.form13', {
       fluid: true,
@@ -131,7 +193,6 @@ VAC.part(
         whose = x => actOf(x.e, x.day);
       X.head(two(q.name), two(q.lead));
       X.title(q);
-      V.hallScene($('.hall1'), d);
       $('.told1 .lead').innerHTML = T(q.lead);
       $('.told1 .more').innerHTML = T(q.text);
       /* the DJs under Music, the films under Film: the first thing one sees after the hall */
@@ -189,7 +250,7 @@ VAC.part(
       else box.remove();
       $('.melt1 canvas').dataset.o = JSON.stringify({ ...V.SAYD[d], from: 'white', ink: '#000000' });
       $('[data-apply]').href = to('part', d, '', 'apply');
-      $('.bag1').innerHTML = V.bagRow([d]);
+      goods13(d);
       V.signsScene($('.signs3'), d);
       /* a name is never broken: when its longest word is wider than the column, it gets a little smaller */
       const fit3 = () =>
@@ -218,4 +279,4 @@ VAC.part(
     };
   }
 );
-;window.VACV&&VACV('281419',document.currentScript);
+;window.VACV&&VACV('281553',document.currentScript);

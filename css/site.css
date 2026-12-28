@@ -3752,8 +3752,10 @@ dialog.buy.going::backdrop {
 .now {
   transition: opacity 0.6s;
 }
+/* the line about now comes after the words */
 .opening.opened .now {
   opacity: 1;
+  transition-delay: 1.05s;
 }
 .opening .head .logo,
 .opening .head nav,

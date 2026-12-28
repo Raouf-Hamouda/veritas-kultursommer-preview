@@ -260,7 +260,7 @@ VAC.part(
         );
         if (c && Q.box && o.i !== undefined && !V.cold && c.isConnected)
           wordIn1(c, Q.sec, V.WORDS[o.i].w, o.ink || (o.l === 'meet' ? W0 : inkFor(l, box, Q.box)));
-        if (c) c._fps = 16;
+        if (c) c._fps = 30;
       }
     });
 
@@ -530,19 +530,19 @@ VAC.part(
       live: true,
       still: 9,
       draw(s, t) {
+        /* it is put together once, as soon as one sees it, clock and words at the same time, and then it stands */
         const c = V.onto,
-          u = calm ? 12 : came(c, 0.8),
+          u = calm ? 12 : came(c, 0.94),
           P = V.pieces['mark.fest'],
-          g = s.ground,
-          turn = 24;
+          g = s.ground;
         if (u <= 0) return;
         s.ground = () => {};
         try {
-          P.draw(s, calm ? 9 : Math.min(9, u % turn), { once: true, ink: c && c.closest('.dark') ? W0 : K });
+          P.draw(s, Math.min(9, u * 1.2), { once: true, soon: true, ink: c && c.closest('.dark') ? W0 : K });
         } finally {
           s.ground = g;
         }
-        if (c) c._fps = u % turn < 4 ? 60 : 4;
+        if (c) c._fps = u < 3.4 ? 60 : 1;
       }
     });
 
@@ -643,12 +643,13 @@ VAC.part(
       });
     };
 
-    /* ==== the postcards of the identity: the card under the hand opens. On a phone the finger leafs through them, and the fan moves along so that the open card is always seen whole ==== */
-    const fan = (V.fanScene = c => {
+    /* ==== the postcards of the identity: the card of this hour opens when one comes, and then the one under the hand. On a phone the finger leafs through them, and the fan moves along so that the open card is always seen whole ==== */
+    const fan = (V.fanScene = (c, own) => {
       if (!c || c._fan) return;
       c._fan = true;
       const P = V.pieces.cards36,
-        H = { on: true, to: 6 },
+        h36 = clamp(Math.floor(V.now() * 1.5), 0, 35),
+        H = own ? { on: true, to: h36, p: h36, k: 0, shut: !calm } : { on: true, to: 6 },
         go = () => {
           c._o = { ...c._o, hand: H };
         };
@@ -669,48 +670,39 @@ VAC.part(
           H.to = clamp(p0 - ((e.clientX - x0) / innerWidth) * 30, 0, 35);
         } else H.to = at(e);
         H.on = true;
+        H.shut = false;
+        c._fps = 60;
         if (H.am1 !== undefined) H.am1 = 1;
         clearTimeout(back);
         if (c._o.hand !== H) go();
-      }); /* the page itself leafs through them while it goes by, and two fingers on the pad do it sideways. Without a hand they lie still */
-      let y1 = -1,
-        near1 = false,
-        run9 = 0,
-        q1 = 0;
-      const by = () => {
-        q1 = 0;
-        if (H.down || !near1) return;
-        const r = c.getBoundingClientRect(),
-          k = clamp((innerHeight * 0.92 - r.top) / (innerHeight * 0.92 + r.height * 0.3));
-        if (y1 >= 0 && Math.abs(scrollY - y1) < 2) return;
-        y1 = scrollY;
-        if (r.bottom > 0 && r.top < innerHeight) {
-          H.to = lerp(2, 33, k);
-          H.on = true;
-          if (c._o.hand !== H) go();
-        }
-      };
-      addEventListener(
-        'scroll',
-        () => {
-          if (near1 && !q1) q1 = requestAnimationFrame(by);
-        },
-        { passive: true }
-      );
+      }); /* the page goes by and they lie still: nobody has to leaf through all of them. Two fingers on the pad do it sideways */
+      let near1 = false,
+        run9 = 0;
       new IntersectionObserver(
         q => {
           near1 = q[q.length - 1].isIntersecting;
-          by();
           if (near1 && !run9 && matchMedia('(max-width:900px)').matches) along();
         },
         { rootMargin: '120px 0px' }
       ).observe(c);
+      if (H.shut)
+        new IntersectionObserver(
+          (q, o) => {
+            if (!q[q.length - 1].isIntersecting) return;
+            o.disconnect();
+            H.shut = false;
+            c._fps = 60;
+          },
+          { rootMargin: '0px 0px -26% 0px' }
+        ).observe(c);
       c.addEventListener(
         'wheel',
         e => {
           if (Math.abs(e.deltaX) <= Math.abs(e.deltaY)) return;
           e.preventDefault();
           H.to = clamp(H.to + e.deltaX / 46, 0, 35);
+          H.shut = false;
+          c._fps = 60;
           if (c._o.hand !== H) go();
         },
         { passive: false }
@@ -721,6 +713,8 @@ VAC.part(
         x0 = e.clientX;
         p0 = H.to = clamp(H.p ?? 18, 0, 35);
         H.on = true;
+        H.shut = false;
+        c._fps = 60;
         clearTimeout(back);
         if (c._o.hand !== H) go();
       });
@@ -784,12 +778,13 @@ VAC.part(
         V.glows(s, [{ box: [0, 0, W, H], see: [0, 0, W, H], l: PASS, t: calm ? 0 : t * 0.6 }], {
           foot: [H * 0.92, H, 'white']
         });
-        if (V.onto) V.onto._fps = calm ? 0.2 : 10;
+        if (V.onto) V.onto._fps = calm ? 0.2 : 24;
       }
     });
 
     /* ==== photographs one after another: the page leafs through them while it is scrolled, a name one points at comes at once ==== */
-    V.leafScene = (sec, R) => {
+    /* own: the photographs in their own colours, as they hang in an exhibition */
+    V.leafScene = (sec, R, own) => {
       if (!sec || !R.length) return;
       const hold = $('.hold', sec),
         ph = $('.ph', sec),
@@ -800,7 +795,8 @@ VAC.part(
         n = R.length,
         first = foot ? 1.5 : 0.15,
         im = (q, k) => `${X.HERE}img/${q}${k}.webp`,
-        from = (r, later) => X.upright(r.pic + '-soft', later);
+        from = (r, later) => X.upright(r.pic + (own ? '' : '-soft'), later);
+      sec.classList.toggle('own', !!own);
       sec.style.setProperty('--n', n);
       sec.style.setProperty('--first', foot ? 1 : 0);
       ph.innerHTML = R.map(
@@ -856,7 +852,7 @@ VAC.part(
             to1 = Math.abs(st.b - st.a) > 1 ? (far1 > 0.5 ? 1 : 0) : clamp(far1);
           if (!there(P[st.b])) st.f = 0;
           else if (calm) st.f = to1;
-          else run = V.glide(st, 'f', to1, dt, 0.2, 1.75, 0.002);
+          else run = V.glide(st, 'f', to1, dt, 0.26, 1.75, 0.002);
           st.f = clamp(st.f);
           if (!run && (st.f === 1 || (st.f === 0 && !to1))) {
             if (st.f === 1) st.a = st.b;
@@ -901,7 +897,7 @@ VAC.part(
           load();
           const u = p * (n + first) - first,
             i = Math.max(0, Math.min(n - 1, Math.floor(u)));
-          st.to = Math.min(n - 1, i + io(clamp((u - i - 0.56) / 0.44)));
+          st.to = Math.min(n - 1, i + io(clamp((u - i - 0.3) / 0.7)));
           go();
           const a = foot ? io(clamp((p * (n + first) - 0.1) / 1.05)) : 1;
           if (a !== st.veil) {
@@ -1112,27 +1108,10 @@ VAC.part(
         band.classList.toggle('live', !!q.box);
         return q.box;
       };
-    /* The foot is one window: the sky ends on the line on which the house stands, and right under it lie the logo and the few lines one needs. ground: where that line is, view: how high the window is */
-    const groundOf = (c, W, H, end) => {
-      const e = (c._in ||= $('.in', end)),
-        k = W + 'x' + H,
-        view = H / 1.4,
-        y = e.offsetTop + Math.min(14, view * 0.014),
-        n = now(),
-        g = c._gr,
-        /* how much the foot still gives way to the question that lies over it: the house is cut once, for the place it has without it */ less =
-          (g && (g.go || g.less)) || X.root.classList.contains('asks')
-            ? parseFloat(getComputedStyle(end).paddingBottom) || 0
-            : 0;
-      if (!g || g.k !== k || calm || !c._vis || V.cold)
-        return (c._gr = { k, y, view, n, less, rest: y + less, go: false });
-      g.less = less;
-      if (Math.abs(y + less - g.rest) > 1.5) g.rest = y + less;
-      g.y += (y - g.y) * (1 - Math.exp(-Math.min(0.05, n - g.n) * 9));
-      g.n = n;
-      if (Math.abs(y - g.y) < 0.3) g.y = y;
-      g.go = g.y !== y;
-      return g;
+    /* The foot is one window: the sky ends on the line on which the house stands, and right under it lie the logo and the few lines one needs. y: where that line is, view: how high the window is. It never moves while one looks at it */
+    const groundOf = (c, H, end) => {
+      const view = H / 1.4;
+      return { y: (c._in ||= $('.in', end)).offsetTop + Math.min(14, view * 0.014), view };
     };
     /* the thirteen lamps of the house (in the measures of its picture). When somebody comes, they go on one after another; where the hand is, somebody stands with a light, and the rest of the house goes dark */
     const LAMPS = [
@@ -1214,7 +1193,7 @@ VAC.part(
         const low = V.lowEdge ? above(band) : null,
           pour = low ? V.lowEdge(low, POUR) : null,
           lit = !!pour && pour.k > 0,
-          G = groundOf(c, W, H, band.parentNode),
+          G = groundOf(c, H, band.parentNode),
           h = G.y / 0.975,
           small = W < 720,
           dark = band.classList.contains('dark'),
@@ -1283,7 +1262,6 @@ VAC.part(
           highOf = z => Math.min((z * 0.965) / 0.675, (W * (small ? 1.34 : 0.7)) / 1.5),
           hh = highOf(zone),
           w = hh * 1.5,
-          w1 = G.less || G.go ? highOf(zone + G.rest - G.y) * 1.5 : w,
           x = small ? W - w * 0.93 : W - w * 0.965,
           y1 = G.y - hh * 0.815,
           HR = Math.round(hr * 5) / 5;
@@ -1293,7 +1271,6 @@ VAC.part(
             return io(clamp((n - c._h0) / 0.7));
           },
           O = {
-            w1,
             veil: (g, W1, H1) => {
               const l = g.createLinearGradient(0, H1 * 0.7, 0, H1 * 0.835);
               for (let i = 0; i <= 6; i++) l.addColorStop(i / 6, `rgba(0,0,0,${io(i / 6).toFixed(3)})`);
@@ -1402,7 +1379,7 @@ VAC.part(
             });
         }
         LM.box = [x, y1, w, hh];
-        c._fps = calm ? 0.2 : move || G.go || (pour && pour.moving) || n - (c._h0 ?? -9) < 0.8 ? 60 : 14;
+        c._fps = calm ? 0.2 : move || (pour && pour.moving) || n - (c._h0 ?? -9) < 0.8 ? 60 : 30;
       }
     });
 
@@ -1610,14 +1587,15 @@ VAC.part(
     const choice = () => {
       const st = V.desk.store,
         legal = $('.end .legal'),
-        ask = () => {
+        end = $('.end .in'),
+        atEnd = () => end && end.getBoundingClientRect().top < innerHeight,
+        ask = own => {
           if ($('.choice')) return;
           const d = document.createElement('aside');
           d.className = 'choice';
           d.setAttribute('aria-label', 'Cookies');
           d.innerHTML = `<p>${two('May we count visits?', 'Dürfen wir Besuche zählen?')} <a href="${V.site.HERE}${two('privacy.html', 'de/datenschutz.html')}">${two('Privacy', 'Datenschutz')}</a></p><div><button type="button" class="btn" data-c="no">${two('No', 'Nein')}</button><button type="button" class="btn" data-c="yes">${two('Yes', 'Ja')}</button></div>`;
           document.body.append(d);
-          X.root.classList.add('asks');
           d.addEventListener('click', e => {
             const b = e.target.closest('[data-c]');
             if (!b) return;
@@ -1628,13 +1606,11 @@ VAC.part(
             go = () => {
               removeEventListener('scroll', by);
               d.classList.remove('here');
-              setTimeout(() => {
-                d.remove();
-                X.root.classList.remove('asks');
-              }, 600);
+              setTimeout(() => d.remove(), 600);
             },
             by = () => {
-              if (Math.abs(scrollY - y0) > innerHeight * 1.1 && !d.matches(':focus-within')) go();
+              /* it never lies over the last lines of a page, unless somebody has called it from there */
+              if ((Math.abs(scrollY - y0) > innerHeight * 1.1 || (own === true && atEnd())) && !d.matches(':focus-within')) go();
             };
           addEventListener('scroll', by, { passive: true });
           requestAnimationFrame(() => requestAnimationFrame(() => d.classList.add('here')));
@@ -1656,10 +1632,11 @@ VAC.part(
           if (scrollY < 260) return;
           removeEventListener('scroll', on);
           setTimeout(() => {
+            if (atEnd()) return;
             try {
               sessionStorage.setItem('asked', '1');
             } catch (e) {}
-            ask();
+            ask(true);
           }, 500);
         };
         addEventListener('scroll', on, { passive: true });
@@ -1675,4 +1652,4 @@ VAC.part(
     };
   }
 );
-;window.VACV&&VACV('281419',document.currentScript);
+;window.VACV&&VACV('281553',document.currentScript);

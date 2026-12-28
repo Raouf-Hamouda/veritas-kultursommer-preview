@@ -1,8 +1,59 @@
 /* One discipline (js/discipline.js) */
+/* ---- its own picture fills the window and goes over into the dark below, in which the name stands ---- */
+.own1 .inside {
+  height: 100svh;
+  min-height: 480px;
+  max-height: none;
+  justify-content: flex-end;
+}
+.own1 .pic {
+  position: absolute;
+  inset: 0;
+}
+.own1 .pic::before,
+.own1 .pic::after {
+  content: '';
+  position: absolute;
+  z-index: 1;
+  left: 0;
+  right: 0;
+  pointer-events: none;
+}
+.own1 .pic::before {
+  top: 0;
+  height: clamp(96px, 15svh, 150px);
+  background: linear-gradient(#000, rgb(0 0 0/0.74) 34%, rgb(0 0 0/0.34) 68%, transparent);
+}
+.own1 .pic::after {
+  bottom: 0;
+  height: 62%;
+  background: linear-gradient(
+    transparent,
+    rgb(0 0 0/0.05) 10%,
+    rgb(0 0 0/0.18) 21%,
+    rgb(0 0 0/0.38) 33%,
+    rgb(0 0 0/0.62) 45%,
+    rgb(0 0 0/0.82) 57%,
+    rgb(0 0 0/0.95) 69%,
+    #000 80%
+  );
+}
+.own1 .foot {
+  position: relative;
+  z-index: 2;
+  padding-top: 0;
+  padding-bottom: clamp(20px, 3.3svh, 38px);
+}
 /* ---- the light of the evening in the glass of this discipline: out of the dark of the hall, into the white of the page ---- */
 .who13 {
-  --gl: clamp(430px, 96svh, 940px);
+  --gl: clamp(400px, 82svh, 820px);
   padding: calc(var(--gl) * 0.9) 0 var(--air);
+}
+.own1 + .on1 {
+  padding-bottom: 0;
+}
+.own1 + .on1 .told1 {
+  padding-top: clamp(40px, 7.4svh, 84px);
 }
 .scene.who13 > canvas {
   inset: 0 0 auto;
@@ -15,8 +66,14 @@
   padding-top: 0;
   padding-bottom: clamp(30px, 5.4svh, 60px);
 }
+/* without artists the list of the programme stands here: it reaches up into the end of the light, and its ground covers nothing of it */
 .who13.bare13 {
-  padding-bottom: 0;
+  padding: var(--gl) 0 0;
+}
+.bare13 + .on13 {
+  margin-top: calc(clamp(400px, 82svh, 820px) * -0.1);
+  background: none;
+  z-index: 1;
 }
 /* the people, side by side: name, what they do, their days and their tickets stand on the same lines */
 .by13 {
@@ -126,7 +183,7 @@
   padding-bottom: clamp(18px, 3.4svh, 36px);
 }
 .by13.one .tx {
-  grid-column: 1 / span 6;
+  grid-column: 1 / span 9;
   grid-row: 2;
   padding: 0;
   font-size: clamp(23px, 2vw, 34px);
@@ -136,19 +193,18 @@
   color: #000;
 }
 .by13.one .dt {
-  grid-column: 8/-1;
-  grid-row: 2;
-  padding: 0;
-  gap: 0;
+  grid-column: 1/-1;
+  grid-row: 3;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  column-gap: clamp(30px, 5vw, 90px);
+  row-gap: 0;
+  padding: clamp(24px, 4.4svh, 46px) 0 0;
 }
 .by13.one .dt li {
   grid-template-columns: minmax(0, 1fr) auto auto;
   gap: 24px;
   padding: 14px 0;
   border-top: 1px solid var(--rule);
-}
-.by13.one .dt li:last-child {
-  border-bottom: 1px solid var(--rule);
 }
 .by13.one .dt .d {
   grid-column: auto;
@@ -165,8 +221,115 @@
 .ex .pair.pale {
   padding-block: 0 var(--air);
 }
+/* ---- the shop: the bag and the poster with this drawing, and two things that go with them. They stand on one line ---- */
+.shop13 .hd3 {
+  display: grid !important;
+  justify-items: start;
+  gap: clamp(18px, 3svh, 30px);
+  padding: clamp(20px, 4svh, 48px) var(--m) clamp(26px, 4.6svh, 50px) !important;
+}
+.shop13 h2 a {
+  text-decoration: none;
+}
+.goods13 {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: clamp(24px, 3.4vw, 64px);
+  padding: 0 var(--m) clamp(20px, 4svh, 50px);
+}
+.goods13 a {
+  display: grid;
+  grid-template: auto auto/1fr auto;
+  gap: clamp(16px, 2.8svh, 28px) 14px;
+  align-items: baseline;
+  text-decoration: none;
+}
+.goods13 .pc {
+  grid-column: 1/-1;
+  height: clamp(250px, 50svh, 480px);
+  display: grid;
+  place-items: end center;
+}
+.goods13 .pc > * {
+  display: block;
+  width: auto;
+  height: auto;
+  max-width: 100%;
+  max-height: 100%;
+  min-height: 0;
+  transition: transform 0.6s var(--out);
+}
+.goods13 .g-bag img {
+  height: 100%;
+}
+.goods13 .g-poster canvas {
+  height: 92%;
+  aspect-ratio: 1000/1414;
+  box-shadow:
+    0 1px 2px rgb(20 12 60/0.16),
+    0 18px 40px -12px rgb(20 12 60/0.42);
+}
+.goods13 .g-pins img,
+.goods13 .g-stickers img {
+  height: 78%;
+}
+.goods13 b {
+  font:
+    400 clamp(24px, 2.1vw, 38px)/0.86 VAC,
+    serif;
+  text-transform: uppercase;
+}
+.goods13 i {
+  font-style: normal;
+  font-weight: 500;
+  font-size: clamp(18px, 1.36vw, 23px);
+  letter-spacing: -0.016em;
+  line-height: 1;
+  white-space: nowrap;
+}
+@media (hover: hover) {
+  .goods13 a:hover .pc > * {
+    transform: translateY(-8px);
+  }
+  .goods13 a:hover b,
+  .shop13 h2 a:hover {
+    text-decoration: underline;
+    text-decoration-thickness: 2px;
+    text-underline-offset: 0.16em;
+  }
+}
+
+/* ---- the last part is one window: the word of this discipline, and beside it the way in for people who do this ---- */
+.melt1.join1 {
+  min-height: 0;
+}
 .melt1.join1 > .dawn {
-  height: 30svh;
+  height: clamp(130px, 26svh, 260px);
+}
+.melt1 .your1 {
+  grid-template-columns: minmax(0, 6fr) minmax(0, 5fr);
+  gap: 0 clamp(40px, 6vw, 110px);
+  padding: clamp(120px, 23svh, 230px) var(--m) 0;
+}
+.melt1 .your1 .hw {
+  align-self: center;
+  width: auto;
+  height: clamp(170px, 36svh, 360px);
+  margin: 0;
+}
+.melt1 .your1 > div:last-child {
+  display: grid;
+  justify-items: start;
+  gap: clamp(18px, 3svh, 30px);
+}
+.melt1.join1 .hd3 {
+  padding: clamp(56px, 11svh, 120px) var(--m) 0 !important;
+}
+.melt1 .signs3 {
+  margin-block: clamp(26px, 5svh, 54px) clamp(80px, 17svh, 180px);
+}
+.melt1.join1 > .dusk {
+  height: clamp(220px, 44svh, 460px);
 }
 
 @media (max-width: 1240px) and (min-width: 861px) {
@@ -178,6 +341,50 @@
 @media (max-width: 860px) {
   .who13 {
     --gl: 78svh;
+  }
+  .bare13 + .on13 {
+    margin-top: -7.8svh;
+  }
+  .shop13 .hd3 .btn {
+    width: 100%;
+  }
+  .goods13 {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 38px 22px;
+  }
+  .goods13 .pc {
+    height: 58vw;
+  }
+  .goods13 a:nth-child(n + 3) .pc {
+    height: 36vw;
+  }
+  .goods13 a {
+    column-gap: 8px;
+  }
+  .goods13 b {
+    font-size: min(23px, calc((50vw - 77px) / 6.75));
+  }
+  .goods13 i {
+    font-size: 17px;
+  }
+  .goods13 a:nth-child(n + 3) .pc > * {
+    height: auto;
+    max-height: 100%;
+  }
+  .melt1.join1 > .dawn {
+    height: 22svh;
+  }
+  .melt1 .your1 {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 40px;
+    padding-top: 20svh;
+    padding-bottom: 24svh;
+  }
+  .melt1 .your1 .hw {
+    height: 150px;
+  }
+  .melt1.join1 > .dusk {
+    height: 40svh;
   }
   .by13,
   .by13.one {
@@ -208,6 +415,7 @@
   }
   .pe .dt,
   .by13.one .dt {
+    grid-template-columns: minmax(0, 1fr);
     display: grid;
     padding-top: 20px;
     gap: 0;

@@ -1781,7 +1781,8 @@ VAC.part(
             deal(
               `<a class="btn" href="${to('exhibition', x.id)}">${two('About this exhibition', 'Mehr zur Ausstellung')}</a>`
             )
-        }))
+        })),
+        true
       );
       const L = all
         .filter(
@@ -1991,4 +1992,4 @@ VAC.part(
     };
   }
 );
-;window.VACV&&VACV('281419',document.currentScript);
+;window.VACV&&VACV('281553',document.currentScript);

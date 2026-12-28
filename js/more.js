@@ -238,11 +238,14 @@ VAC.part(
       })
     );
 
-    /* ---- once in a visit the seal opens the site: it unrolls and becomes the logo, then the sun comes up behind the name ---- */
-    const seal = { on: false, t0: 0 };
+    /* ---- once in a visit the seal opens the site: it unrolls and becomes the logo, the tower comes down between the two words, and where it sets down the letters come up out of the ground, from the tower outwards. Then comes everything else ----
+       The page brings the seal and the first light along itself (its head and its first lines, written by KULTURSOMMER_TOOLS/first_light.py), so both stand there before anything else has come. Its signs go on one after the other like the hours of a clock, and while the phone is still getting ready a soft wave runs round them. When everything is there (js/opening.js) the drawing takes it over */
+    const seal = { on: false, t0: 0 },
+      ring = $('.seal1');
     try {
       seal.on =
         page === 'home' &&
+        root.classList.contains('opening') &&
         !calm &&
         !location.hash &&
         !document.hidden &&
@@ -250,48 +253,64 @@ VAC.part(
       sessionStorage.setItem('seal', '1');
     } catch (e) {}
     if (seal.on) {
-      root.classList.add('opening');
       const E = ['pointerdown', 'wheel', 'keydown', 'touchmove', 'scroll'],
-        skip = () => {
+        skip = ev => {
+          /* only a hand ends it: other parts send a scroll of their own when they begin, and a phone sends one when it opens a page */
+          if (ev && ev.type && (!ev.isTrusted || (ev.type === 'scroll' && scrollY < 8))) return;
           for (const e of E) removeEventListener(e, skip);
           if (!seal.on) return;
-          seal.on = false;
           sun.t0 = now() - 9;
-          root.classList.remove('opening');
-          V.rise = null;
+          V.hasty = true;
+          over();
         };
       for (const e of E) addEventListener(e, skip, { passive: true });
-      V.begin = () => setTimeout(skip, 4600);
+      seal.end = () => setTimeout(skip, 4600);
     } else root.classList.remove('opening');
-    V.opening = (s, sky, P) => {
+    const over = () => {
+      seal.on = false;
+      V.rise = null;
+      V.sunIn = 1;
+      root.classList.remove('opening', 'opened');
+    };
+    /* all twelve signs are there */
+    V.sealed = () => {
+      if (!seal.on || !ring) return true;
+      const a = $('svg:last-child', ring)
+        .getAnimations?.()
+        .find(a => a.animationName === 'sign1');
+      return !a || a.playState === 'finished';
+    };
+    /* waits: the first light still stands, and under it the drawing already has the same seal ready */
+    V.opening = (s, sky, P, waits) => {
       if (!seal.on) return 1;
       const n = now();
-      if (!seal.t0) {
-        seal.t0 = n;
-        sun.t0 = n + 0.45;
+      if (!waits && !seal.t0) {
+        seal.t0 = n - 0.38;
+        sun.t0 = seal.t0 + 0.45;
+        seal.end();
       }
-      const t = n - seal.t0,
-        p = seg(t, 0.7, 2.1);
+      const t = waits ? 0.38 : n - seal.t0,
+        p = seg(t, 0.6, 1.8);
       if (t > 3.4) {
-        seal.on = false;
-        V.rise = null;
-        V.sunIn = 1;
-        root.classList.remove('opening');
+        over();
         return 1;
       }
       V.sunIn = seg(t, 1.9, 2.7);
-      V.rise = i => 1 - io(seg(t, 1.8 + i * 0.035, 2.65 + i * 0.035));
+      V.rise = i => {
+        const a = 2.02 + (i < 6 ? 5 - i : i - 6) * 0.07;
+        return Math.pow(1 - seg(t, a, a + 0.95), 3);
+      };
       if (p < 1) {
         const h = narrow.matches ? clamp(VW() * 0.08, 26, 32) : 36,
           l = { h, u: h / 4, x: P.M, y: (HEAD() - h) / 2, w: V.lineW(h) },
           col = V.mixHex((seal.ink ??= P.inkAt(0.5)), P.inkAt(38 / P.H), seg(p, 0.44, 0.56));
         const h0 = s.h;
         s.h = Math.min(h0, root.clientHeight);
-        s.group(null, () => V.spool(s, p, l, col, { R0: Math.min(P.W, P.H) * 0.31 }), io(seg(t, 0, 0.4)));
+        V.spool(s, p, l, col, { R0: Math.min(P.W, P.H) * 0.31 });
         s.flush();
         s.h = h0;
       } else root.classList.add('opened');
-      return seg(t, 1.8, 3.2);
+      return seg(t, 1.25, 2.5);
     };
 
     /* ---- the countdown: one heavy mark for each month that is left, and the second runs through the fine ones ---- */
@@ -344,7 +363,7 @@ VAC.part(
             : two(q.n === 1 ? 'MONTH' : 'MONTHS', q.n === 1 ? 'MONAT' : 'MONATE'),
           z = (R * 0.118) / V.cap('c');
         s.text(u, cx, cy + R * 0.37, z, { f: 'c', al: 'c', opt: true, c: W0 });
-        if (V.onto) V.onto._fps = 20;
+        if (V.onto) V.onto._fps = 30;
       }
     });
 
@@ -1826,4 +1845,4 @@ VAC.part(
     );
   }
 );
-;window.VACV&&VACV('281419',document.currentScript);
+;window.VACV&&VACV('281553',document.currentScript);

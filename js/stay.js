@@ -17,6 +17,8 @@
     RANK = ['site', 'scenes', 'pages', 'flow', 'home', 'rent', 'shop', 'week', 'discipline', 'event', 'take'],
     rank = u => RANK.indexOf((u.match(/css\/(\w+)\.css/) || [])[1]);
   V.STAMP = STAMP ? '?v=' + STAMP : '';
+  /* the home page is still opening (first_light.py, js/opening.js): what can wait waits */
+  V.opens = () => root.classList.contains('dawn1') || root.classList.contains('opening');
   V.went = 0;
   V.visit = u => {
     location.href = u;
@@ -281,6 +283,10 @@
   H.scrollRestoration = 'manual';
   addEventListener('pagehide', () => {
     H.scrollRestoration = 'auto';
+    /* the home page asks for it before anything else has come (its head, first_light.py): who reloads in the middle of it, or comes back into it, does not get its first light */
+    try {
+      sessionStorage.setItem('deep ' + idOf(location), scrollY > innerHeight / 2 ? 1 : 0);
+    } catch (e) {}
   });
   addEventListener('pageshow', e => {
     H.scrollRestoration = 'manual';
@@ -317,7 +323,10 @@
       const m = p.css.includes(l._u) ? 'all' : 'not all';
       if ((l.media || 'all') !== m) l.media = m;
     }
-    root.replaceChild(D.importNode(doc.body, true), D.body);
+    /* the home page carries its styles behind its first moment (first_light.py). By now they stand in the head, and the first moment is over */
+    const body = D.importNode(doc.body, true);
+    body.querySelectorAll('link[rel=stylesheet],.dawn9,.seal1').forEach(e => e.remove());
+    root.replaceChild(body, D.body);
     scrollTo({ top: 0, left: 0, behavior: 'instant' });
     V.began = null;
     now1 = life();
@@ -423,7 +432,7 @@
     const quiet = () =>
       new Promise(ok => {
         const f = () =>
-          D.hidden || V.rolls()
+          D.hidden || V.rolls() || V.opens()
             ? setTimeout(f, 400)
             : (W.requestIdleCallback || (g => setTimeout(g, 40)))(ok, { timeout: 2000 });
         f();
@@ -451,4 +460,4 @@
     );
   }
 })();
-;window.VACV&&VACV('281419',document.currentScript);
+;window.VACV&&VACV('281553',document.currentScript);

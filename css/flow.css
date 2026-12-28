@@ -100,7 +100,6 @@ main:focus {
   position: relative;
   display: grid;
   min-height: 140svh;
-  transition: padding-bottom 0.5s var(--out);
   margin: 0;
   padding: 0;
   background: #000;
@@ -318,16 +317,7 @@ main:focus {
   }
 }
 
-/* what lies over the foot of the window never hides the last lines of the page */
-@media (max-width: 860px) {
-  :root.asks .end {
-    padding-bottom: 96px;
-  }
-}
 @media (min-width: 861px) {
-  :root.asks .end {
-    padding-bottom: 84px;
-  }
   .choice {
     max-width: max(400px, calc((100vw - 2 * var(--m)) / 3 - 14px));
   }
@@ -641,6 +631,14 @@ main:focus {
 }
 .uses .veil {
   z-index: 1;
+}
+/* photographs in their own colours are brighter: the shade also lies behind the words on the right */
+@media (min-width: 861px) {
+  .uses.own .veil {
+    background:
+      radial-gradient(62% 74% at 88% 88%, rgb(5 4 14/0.88), rgb(5 4 14/0.7) 42%, transparent),
+      linear-gradient(90deg, rgb(5 4 14/0.92), rgb(5 4 14/0.74) 24%, rgb(5 4 14/0.28) 46%, transparent 64%);
+  }
 }
 .uses .foot {
   position: absolute;

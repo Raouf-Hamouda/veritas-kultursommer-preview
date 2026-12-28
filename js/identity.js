@@ -4552,6 +4552,34 @@
     g.fillRect(0, 0, c.width, c.height);
     return c;
   };
+  /* the shadow of one card, soft on all four sides and round at its corners. In the measures of a card, with a margin of EDGE1 round it */
+  const EDGE1 = 180;
+  let soft2 = null;
+  const softCard = () => {
+    if (soft2) return soft2;
+    const k = 0.16,
+      c = (soft2 = document.createElement('canvas'));
+    c.width = Math.round((CW + 2 * EDGE1) * k);
+    c.height = Math.round((CH + 2 * EDGE1) * k);
+    const g = c.getContext('2d');
+    g.shadowColor = '#000';
+    g.shadowBlur = 100 * k;
+    g.shadowOffsetX = 3000;
+    g.fillRect(EDGE1 * k - 3000, EDGE1 * k, CW * k, CH * k);
+    return c;
+  };
+  const drop1 = (s, a, dx, dy) =>
+    s.raw(
+      [-EDGE1 + dx, -EDGE1 + dy, CW + EDGE1 + dx, CH + EDGE1 + dy],
+      g => {
+        g.save();
+        g.globalAlpha *= a;
+        g.imageSmoothingEnabled = true;
+        g.drawImage(softCard(), -EDGE1 + dx, -EDGE1 + dy, CW + 2 * EDGE1, CH + 2 * EDGE1);
+        g.restore();
+      },
+      V.sig('d1', Math.round(a * 400), dx, dy)
+    );
   const auto = t => {
     const u = (wrap(t, T) / T) * RUN - 4,
       n = Math.floor(u),
@@ -4592,8 +4620,22 @@
         H.last = now;
         if (H.on) {
           H.p = H.p === undefined ? p : H.p;
-          /* under a finger they follow at once, by themselves they are leafed through calmly */
-          V.glide(H, 'p', H.to, dt, H.down ? 0.12 : 0.26, H.down ? 1e9 : 17, 0.002);
+          H.k ??= 1;
+          /* under a finger they follow at once. Otherwise a card further off opens in its own place while the last one closes: nobody has to leaf through all of them to see one */
+          if (!H.down && Math.abs(H.to - H.p) > 1.7) {
+            (H.old ||= []).push({ p: H.p, k: H.k });
+            H.p = H.to;
+            H.pV = H.k = H.kV = 0;
+          }
+          let go = V.glide(H, 'p', H.to, dt, H.down ? 0.12 : 0.2, 1e9, 0.002);
+          if (V.glide(H, 'k', H.shut ? 0 : 1, dt, 0.36, 1e9, 0.002)) go = true;
+          if (H.old) {
+            for (const q of H.old) V.glide(q, 'k', 0, dt, 0.3, 1e9, 0.003);
+            H.old = H.old.filter(q => q.k > 0);
+            if (H.old.length) go = true;
+            else H.old = null;
+          }
+          if (at0) at0._fps = go || (H.am1 !== undefined && Math.abs((H.am ?? 1) - H.am1) > 0.003) || (H.out && H.out.size) ? 60 : 6;
           H.shift = ((H.p + 4) / RUN) * T - t;
           p = H.p;
         } else {
@@ -4622,12 +4664,17 @@
             }
           : j => j - 1;
       const w = [],
-        g = [0];
-      for (let j = 0; j < N - 1; j++) w.push(1 + 7 * am * Math.exp(-(((j - p) / 1.1) ** 2)));
+        g = [0],
+        /* how far card j is open, z: how wide it reaches to its neighbours */ up = (j, z) => {
+          let v = (H && H.on ? H.k : 1) * Math.exp(-(((j - p) / z) ** 2));
+          if (H && H.on && H.old) for (const q of H.old) v += q.k * Math.exp(-(((j - q.p) / z) ** 2));
+          return am * v;
+        };
+      for (let j = 0; j < N - 1; j++) w.push(1 + 7 * up(j, 1.1));
       if (out) for (const [j, k] of out) w[Math.min(j, N - 2)] *= k;
       for (let j = 0; j < N - 1; j++) g.push(g[j] + w[j]);
       const A = g.map(v => -TH + (2 * TH * v) / g[N - 1]),
-        L = A.map((_, j) => 56 * am * Math.exp(-(((j - p) / 0.95) ** 2)));
+        L = A.map((_, j) => 56 * up(j, 0.95));
       const m = j => {
           const c = Math.cos(A[j]),
             q = Math.sin(A[j]),
@@ -4672,7 +4719,8 @@
           );
       for (const j of J) {
         const e = clamp((L[j] - 2) / 30);
-        if (e > 0.02)
+        if (e > 0.02 && s.mode !== 'svg') s.group(MT[j], () => drop1(s, 0.3 * e, 14, 40));
+        else if (e > 0.02)
           for (const [d, a] of [
             [26, 0.03],
             [16, 0.045],
@@ -4761,15 +4809,10 @@
             [0, CH]
           ].map(([x, y]) => inv(MT[j], ...map(MT[pv(j)], x, y))),
         SW = 122;
-      let sh = null,
-        st = null;
+      let sh = null;
       if (s.mode !== 'svg') {
         sh = s.G.createLinearGradient(-SW, 0, 0, 0);
-        st = s.G.createLinearGradient(0, -SW * 0.8, 0, 0);
-        for (let q = 0; q <= 6; q++) {
-          sh.addColorStop(q / 6, `rgba(0,0,0,${(0.31 * (q / 6) ** 2.1).toFixed(3)})`);
-          st.addColorStop(q / 6, `rgba(0,0,0,${(0.2 * (q / 6) ** 2.1).toFixed(3)})`);
-        }
+        for (let q = 0; q <= 6; q++) sh.addColorStop(q / 6, `rgba(0,0,0,${(0.31 * (q / 6) ** 2.1).toFixed(3)})`);
       }
       const shade = (j, B, paint) => {
         const P = cut(B, under(j));
@@ -4778,7 +4821,27 @@
       };
       for (const j of J)
         if (pv(j) < 0) continue;
-        else if (sh) {
+        else if (sh && L[pv(j)] > L[j] + 1) {
+          /* the card under it stands higher: its shadow goes round the corner, on the left of this card and above it */
+          const Z = 3000,
+            P = [
+              [
+                [-Z, -Z],
+                [0, -Z],
+                [0, Z],
+                [-Z, Z]
+              ],
+              [
+                [0, -Z],
+                [Z, -Z],
+                [Z, 0],
+                [0, 0]
+              ]
+            ]
+              .map(q => cut(q, under(j)))
+              .filter(q => q.length > 2);
+          if (P.length) s.group(MT[j], () => s.clip(P.map(V.S.poly).join(''), () => drop1(s, 0.6, -4, 10)));
+        } else if (sh) {
           shade(
             j,
             [
@@ -4789,17 +4852,6 @@
             ],
             sh
           );
-          if (L[pv(j)] > L[j] + 1)
-            shade(
-              j,
-              [
-                [0, -SW * 0.8],
-                [CW, -SW * 0.8],
-                [CW, 0],
-                [0, 0]
-              ],
-              st
-            );
         } else
           for (let q = 0; q < 9; q++) {
             const d = 118 * (1 - q / 9) ** 1.7 + 4,
@@ -5565,12 +5617,22 @@
         cy = H / 2,
         u = o.once ? t : wrap(t, 12);
       V.markAt1(s, u, x0 + R, cy, R, c, c);
+      /* on the page the words come up softly beside the clock while its signs appear */
+      const up = (i, f) => {
+        const q = out3(seg(u, 0.3 + i * 0.16, 1.7 + i * 0.16));
+        if (q > 0) q < 1 ? s.group([1, 0, 0, 1, 0, (1 - q) * z * 0.34], f, smooth(q)) : f();
+      };
       const ch = z * CC,
         pit = ch * 1.41,
         zy = Math.min(z * 0.5, tw / V.width(YT(), 1, 'm')),
         tot = 2 * pit + ch + zy * 1.55,
         top = cy - tot / 2 + ch * 0.1,
         x = x0 + 2 * R + gap;
+      if (o.soon) {
+        L.forEach((l, i) => up(i, () => s.text(l, x, top + i * pit + ch, z, { f: 'c', opt: true, c })));
+        up(3.4, () => s.text(YT(), x, top + tot, zy, { f: 'm', opt: true, c, a: 0.78 }));
+        return;
+      }
       L.forEach((l, i) => rise(s, l, x, top + i * pit + ch, z, out3(seg(u, 2 + i * 0.12, 2.9 + i * 0.12)), c, Q));
       s.text(YT(), x, top + tot, zy, { f: 'm', opt: true, c, a: smooth(seg(u, 2.8, 3.5)) * 0.78 });
     }
@@ -8163,4 +8225,4 @@
     esc = s => s.replace(/&/g, '&amp;');
   /* every page prepares only its own pictures, see light.js */
 })();
-;window.VACV&&VACV('281419',document.currentScript);
+;window.VACV&&VACV('281553',document.currentScript);

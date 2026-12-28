@@ -407,10 +407,12 @@ VAC.part(
         tint0 = tint1;
         if (narrow.matches) root.style.backgroundColor = tint0;
       },
-      tint = c => {
+      /* once: without waiting, for a light that comes up while the page stands still */
+      tint = (c, once) => {
         if (!c) return;
         tint1 = c;
-        if (!tint0) tintNow();
+        if (once) clearTimeout(tintT);
+        if (!tint0 || once) tintNow();
         else if (c !== tint0 && !tintT) tintT = setTimeout(tintNow, 120);
       };
     /* the strip over a light, behind the clock of a phone or behind the menu of the shop, takes its colour from here, at once or in dur seconds. It cannot fade by itself: Safari leaves a fade of --top9 at its first picture */
@@ -1618,7 +1620,9 @@ VAC.part(
           if (gr) bar.style.setProperty('--gr', gr);
           else bar.style.removeProperty('--gr');
         }
-        const tc = sky ? top : tn || (p === 'black' ? '#000000' : '#ffffff');
+        /* the light of the opening tells its colour with its first picture. Until then the ground stays as it is: white would flash behind the clock of a phone */
+        const quiet = el ? el.matches('.first') : V.opens(),
+          tc = sky ? top : tn || (quiet ? '' : p === 'black' ? '#000000' : '#ffffff');
         tint(tc);
         if (LETS.length) letsGo();
         reading();
@@ -2144,4 +2148,4 @@ VAC.part(
     }
   }
 );
-;window.VACV&&VACV('281419',document.currentScript);
+;window.VACV&&VACV('281553',document.currentScript);
