@@ -20,7 +20,7 @@
   mix-blend-mode: normal;
 }
 ::view-transition-new(root) {
-  animation: over1 0.2s cubic-bezier(0.2, 0, 0.2, 1) both;
+  animation: over1 0.42s cubic-bezier(0.35, 0, 0.25, 1) both;
   mix-blend-mode: normal;
 }
 @keyframes over1 {
@@ -29,11 +29,11 @@
   }
 }
 ::view-transition-group(head) {
-  animation-duration: 0.2s;
+  animation-duration: 0.42s;
 }
 ::view-transition-old(head),
 ::view-transition-new(head) {
-  animation-duration: 0.2s;
+  animation-duration: 0.42s;
 }
 main:focus {
   outline: 0;
@@ -417,6 +417,17 @@ main:focus {
     opacity: 0;
     visibility: hidden;
   }
+  /* the question has gone before the ticket comes */
+  .choice:not(.here) {
+    transition:
+      transform 0.5s var(--out),
+      opacity 0.24s;
+  }
+  body:has(.choice:not(.here)) .stick.here:not(.cart2) {
+    transition:
+      transform 0.6s var(--out) 0.26s,
+      opacity 0.35s 0.26s;
+  }
   .choice .btn {
     height: 44px;
     padding: 0 16px;
@@ -656,7 +667,7 @@ main:focus {
   display: block;
   text-decoration: none;
   color: #a7a0c6;
-  transition: color 0.35s;
+  transition: color 0.5s;
 }
 .names3 b {
   display: block;
@@ -689,17 +700,23 @@ main:focus {
   display: grid;
   align-items: end;
 }
+/* the old words have gone before the new ones come. The button stays as it is, it only leads somewhere else */
 .sa > div {
   grid-area: 1/1;
-  opacity: 0;
   visibility: hidden;
-  transition:
-    opacity 0.35s,
-    visibility 0.35s;
+  transition: visibility 0s 0.24s;
 }
 .sa > .on {
-  opacity: 1;
   visibility: inherit;
+  transition: none;
+}
+.sa > div > :not(.go2) {
+  opacity: 0;
+  transition: opacity 0.24s;
+}
+.sa > .on > :not(.go2) {
+  opacity: 1;
+  transition: opacity 0.55s 0.24s;
 }
 .sa .nm {
   display: none;
@@ -958,9 +975,10 @@ main > .scene.folk1:last-child {
 .told .nm span {
   display: inline-block;
 }
+/* a name goes while its figure leaves, and the next one comes while the new figure opens: both take the same second */
 .told .nm {
   visibility: hidden;
-  transition: visibility 0s 0.1s;
+  transition: visibility 0s 0.36s;
 }
 .told .on .nm {
   visibility: visible;
@@ -972,8 +990,8 @@ main > .scene.folk1:last-child {
   transform: translateY(100%);
   clip-path: inset(-0.3em -1em 100% -1em);
   transition:
-    transform 0.1s var(--out),
-    clip-path 0.1s var(--out);
+    transform 0.36s var(--go),
+    clip-path 0.36s var(--go);
 }
 .told .past .nm i {
   transform: translateY(-100%);
@@ -983,8 +1001,8 @@ main > .scene.folk1:last-child {
   transform: none;
   clip-path: inset(-0.3em -1em -0.35em -1em);
   transition:
-    transform 0.42s var(--out) 0.03s,
-    clip-path 0.42s var(--out) 0.03s;
+    transform 0.74s var(--out) 0.28s,
+    clip-path 0.74s var(--out) 0.28s;
 }
 .told .more {
   display: flex;
@@ -994,7 +1012,7 @@ main > .scene.folk1:last-child {
   padding-top: clamp(18px, 3.2svh, 34px);
   opacity: 1;
   visibility: hidden;
-  transition: none;
+  transition: visibility 0s 0.24s;
 }
 .told .on {
   pointer-events: auto;
@@ -1002,17 +1020,16 @@ main > .scene.folk1:last-child {
 }
 .told .on .more {
   visibility: visible;
+  transition: none;
 }
-/* the words change at once, the button never goes away. Who passes quickly sees every name whole */
+/* the old sentence has gone before the new one comes with its name: two never lie over each other. The button never goes away */
 .told .more :is(p, .link) {
-  opacity: 0.2;
+  opacity: 0;
+  transition: opacity 0.24s;
 }
 .told .on .more :is(p, .link) {
   opacity: 1;
-  transition: opacity 0.26s;
-}
-.told.fast * {
-  transition: none !important;
+  transition: opacity 0.6s 0.3s;
 }
 .told .more p {
   font-size: clamp(18px, 1.62vw, 27px);
@@ -1668,7 +1685,7 @@ main > .scene.folk1:last-child {
     height: calc(var(--bar) - 14px);
     transition:
       translate 0.6s var(--out),
-      color 0.12s,
+      color 0.22s,
       display 0.6s allow-discrete;
   }
   .head::before {

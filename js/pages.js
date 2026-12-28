@@ -359,9 +359,8 @@ VAC.part(
         let moving = false;
         for (let i = 0; i < n; i++) {
           const g = L.all || i === L.open ? 1 : 0;
-          L.w[i] += (g - L.w[i]) * (calm ? 1 : 1 - Math.exp(-dt * 11.5));
-          if (Math.abs(g - L.w[i]) < 0.0008) L.w[i] = g;
-          else moving = true;
+          if (calm) L.w[i] = g;
+          else if (V.glide(L.w, i, g, dt, V.rolls() ? 0.24 : 0.17)) moving = true;
         }
         const P = plan(L, Math.max(1, s.px || 1));
         P.forEach(([a, h, e, edge], i) => {
@@ -1659,7 +1658,7 @@ VAC.part(
                 { opacity: 0.15, transform: 'translateY(6px)' },
                 { opacity: 1, transform: 'none' }
               ],
-              { duration: 300, easing: 'cubic-bezier(.19,1,.22,1)' }
+              { duration: 480, easing: 'cubic-bezier(.32,.72,0,1)' }
             );
         });
     };
@@ -1986,4 +1985,4 @@ VAC.part(
     };
   }
 );
-;window.VACV&&VACV('280133',document.currentScript);
+;window.VACV&&VACV('280158',document.currentScript);

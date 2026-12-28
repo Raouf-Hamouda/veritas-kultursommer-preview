@@ -123,7 +123,20 @@ VAC.part(
           : [word],
       texts = l => l.map((q, i) => `<text x="193.6" y="${l.length < 2 ? 26 : i ? 35 : 17}">${esc(q)}</text>`).join(''),
       wide1 = svg => {
-        const w = 194 + Math.max(...$$('text', svg).map(t => t.getComputedTextLength()));
+        const L = $$('text', svg);
+        let m = Math.max(...L.map(t => t.getComputedTextLength()));
+        /* while the bar is away nothing can be measured in it: the word is measured beside it, or it would be cut off when the bar comes back */
+        if (!(m > 0)) {
+          const q = document.createElement('canvas').getContext('2d'),
+            s = getComputedStyle(L[0]);
+          q.font = '500 16.67px Sans';
+          m =
+            1 +
+            Math.max(
+              ...L.map(t => q.measureText(t.textContent).width + (parseFloat(s.letterSpacing) || 0) * t.textContent.length)
+            );
+        }
+        const w = 194 + m;
         svg.setAttribute('viewBox', `0 0 ${w.toFixed(1)} 40`);
         svg.style.aspectRatio = w / 40;
       };
@@ -204,14 +217,14 @@ VAC.part(
                   )
                   .finished.catch(() => 0);
         while (SAY.want !== SAY.now) {
-          await go(0, -11.5, 150, 'cubic-bezier(.5,0,1,.7)');
+          await go(0, -11.5, 200, 'cubic-bezier(.5,0,.75,.6)');
           const w = SAY.want;
           SAY.now = w;
           g.innerHTML = texts(split2(w || HOME1));
           wide1(svg);
           const n = hour();
           runMarks(lp, w ? lp + 1 : n + 12 * Math.ceil((lp - n) / 12), 0.8);
-          await go(-11.5, 0, 420, 'cubic-bezier(.19,1,.22,1)');
+          await go(-11.5, 0, 520, 'cubic-bezier(.32,.72,0,1)');
         }
         SAY.busy = false;
       };
@@ -1796,4 +1809,4 @@ VAC.part(
     );
   }
 );
-;window.VACV&&VACV('280133',document.currentScript);
+;window.VACV&&VACV('280158',document.currentScript);

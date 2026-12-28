@@ -4476,7 +4476,8 @@
         H.last = now;
         if (H.on) {
           H.p = H.p === undefined ? p : H.p;
-          H.p += (H.to - H.p) * (1 - Math.exp(-dt * 9));
+          /* under a finger they follow at once, by themselves they are leafed through calmly */
+          V.glide(H, 'p', H.to, dt, H.down ? 0.12 : 0.26, H.down ? 1e9 : 17, 0.002);
           H.shift = ((H.p + 4) / RUN) * T - t;
           p = H.p;
         } else {
@@ -8044,4 +8045,4 @@
     esc = s => s.replace(/&/g, '&amp;');
   /* every page prepares only its own pictures, see light.js */
 })();
-;window.VACV&&VACV('280133',document.currentScript);
+;window.VACV&&VACV('280158',document.currentScript);

@@ -66,20 +66,20 @@ VAC.part(
                   ? [
                       { transform: A(i), easing: 'cubic-bezier(.45,0,.4,1)' },
                       { transform: ring(i, 0), offset: 0.36, easing: 'cubic-bezier(.4,0,.5,1)' },
-                      { transform: ring(i, 95), offset: 0.62, easing: 'cubic-bezier(.19,1,.22,1)' },
+                      { transform: ring(i, 95), offset: 0.62, easing: 'cubic-bezier(.32,.72,0,1)' },
                       { transform: C(i) }
                     ]
                   : [
                       { transform: C(i), easing: 'cubic-bezier(.45,0,.4,1)' },
                       { transform: ring(i, 95), offset: 0.34, easing: 'cubic-bezier(.4,0,.5,1)' },
-                      { transform: ring(i, 0), offset: 0.66, easing: 'cubic-bezier(.19,1,.22,1)' },
+                      { transform: ring(i, 0), offset: 0.66, easing: 'cubic-bezier(.32,.72,0,1)' },
                       { transform: A(i) }
                     ],
               {
                 duration: mid ? 320 : open ? 860 : 640,
                 delay: mid ? 0 : i * (open ? 7 : 4),
                 fill: 'backwards',
-                easing: mid ? 'cubic-bezier(.19,1,.22,1)' : 'linear'
+                easing: mid ? 'cubic-bezier(.32,.72,0,1)' : 'linear'
               }
             );
           })
@@ -556,4 +556,4 @@ VAC.part(
     })();
   }
 );
-;window.VACV&&VACV('280133',document.currentScript);
+;window.VACV&&VACV('280158',document.currentScript);

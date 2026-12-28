@@ -125,6 +125,24 @@
   V.lerp = lerp;
   V.smooth = smooth;
   V.seg = (t, a, b) => clamp((t - a) / (b - a));
+  /* Goes after a goal the way a heavy thing does: it starts softly, is never quicker than top, and lands softly. The goal may move at any time. S[k] is where it stands, S[k + 'V'] how fast it goes, time about how long it stays behind. True while it is on its way */
+  V.glide = (S, k, to, dt, time, top = 1e9, eps = 0.0005) => {
+    const K = k + 'V',
+      at = S[k],
+      v = S[K] || 0;
+    if (at === to && !v) return false;
+    const w = 2 / time,
+      x = w * dt,
+      e = 1 / (1 + x + 0.48 * x * x + 0.235 * x * x * x),
+      d = clamp(at - to, -top * time, top * time),
+      t = (v + w * d) * dt;
+    S[k] = at - d + (d + t) * e;
+    S[K] = (v - w * t) * e;
+    if (Math.abs(S[k] - to) > eps || Math.abs(S[K]) > eps * 20) return true;
+    S[k] = to;
+    S[K] = 0;
+    return false;
+  };
   V.ease = {
     out: x => 1 - Math.pow(1 - clamp(x), 4),
     io: x => ((x = clamp(x)), x < 0.5 ? 8 * x ** 4 : 1 - Math.pow(-2 * x + 2, 4) / 2),
@@ -5143,6 +5161,8 @@ void main(){ ivec2 px=ivec2(gl_FragCoord.xy); px.y=H-1-px.y; vec4 m=texelFetch(M
   };
   /* how fast the page moves, in points a millisecond, downwards more than 0 */ let speed = 0,
     stood = 0;
+  /* how many windows go by in a second */
+  V.pace = () => (performance.now() - rolled < 140 ? (Math.abs(speed) * 1000) / innerHeight : 0);
   let mute1 = 0;
   addEventListener(
     'scroll',
@@ -5378,8 +5398,8 @@ void main(){ ivec2 px=ivec2(gl_FragCoord.xy); px.y=H-1-px.y; vec4 m=texelFetch(M
         g = document.createElement('canvas'),
         was = V.onto;
       if (p.fluid) {
-        p.w = Math.max(40, Math.round(c.clientWidth));
-        p.h = Math.max(40, Math.round(c.clientHeight));
+        p.w = Math.max(40, Math.round(wideOf(c)));
+        p.h = Math.max(40, Math.round(highOf(c)));
       }
       g._vis = true;
       g._s0 = performance.now() / 1000 - 99;
@@ -5397,7 +5417,7 @@ void main(){ ivec2 px=ivec2(gl_FragCoord.xy); px.y=H-1-px.y; vec4 m=texelFetch(M
       V.onto = was;
       if (V.wants && !V.soft) {
         const D = Math.min(devicePixelRatio || 1, 2),
-          W1 = Math.min(c.clientWidth * D, +c.dataset.max || 1800);
+          W1 = Math.min(wideOf(c) * D, +c.dataset.max || 1800);
         idle(() => {
           if (!V.rolls()) V.glr(W1, (W1 * p.h) / p.w);
         });
@@ -5497,13 +5517,31 @@ void main(){ ivec2 px=ivec2(gl_FragCoord.xy); px.y=H-1-px.y; vec4 m=texelFetch(M
   const box = new ResizeObserver(L => {
     for (const e of L) {
       const c = e.target;
-      if (c._p && c._vis && (c.clientWidth !== c._p.w || c.clientHeight !== c._p.h)) {
+      if (c._p && c._vis && (wideOf(c) !== c._p.w || highOf(c) !== c._p.h)) {
         c._rs = true;
         if (c._still || calm) V.redraw(c);
       }
     }
     wake();
   });
+  /* Safari paints a drawing once more onto a sheet as fine as the screen, up to three times over while it moves. On a screen with three points to one a soft light has two: there it is laid out at two thirds of its size and scaled up, and that sheet has just the points of the light. Only for lights without letters or sharp edges that fill their box */
+  const THIN = V.apple && PHONE && devicePixelRatio > 2.4 && !!(window.CSS && CSS.supports && CSS.supports('scale', '1.5')),
+    LIGHTS = new Set(['site.day', 'site.dusk', 'site.eve', 'site.melt', 'site.soft', 'site.says', 'site.halo', 'site.ways']),
+    thin = c => {
+      c._z = false;
+      const o = c.offsetParent,
+        s = getComputedStyle(c);
+      if (!o || s.position !== 'absolute' || s.transform !== 'none' || (s.scale && s.scale !== 'none')) return;
+      const a = c.getBoundingClientRect();
+      if (Math.abs(c.offsetWidth - o.clientWidth) > 1 || Math.abs(c.offsetHeight - o.clientHeight) > 1) return;
+      c.classList.add('z3');
+      const b = c.getBoundingClientRect();
+      if ([a.left - b.left, a.top - b.top, a.width - b.width, a.height - b.height].some(v => Math.abs(v) > 1.2))
+        c.classList.remove('z3');
+      else c._z = true;
+    },
+    wideOf = c => (c._z && c.offsetParent ? c.offsetParent.clientWidth : c.clientWidth),
+    highOf = c => (c._z && c.offsetParent ? c.offsetParent.clientHeight : c.clientHeight);
   V.seat1 = (c, p, o = {}) => {
     c._p = p.fluid ? Object.assign({}, p) : p;
     c._o = o;
@@ -5515,15 +5553,17 @@ void main(){ ivec2 px=ivec2(gl_FragCoord.xy); px.y=H-1-px.y; vec4 m=texelFetch(M
   const size = (c, full) => {
     const p = c._p;
     if (!c.clientWidth) return;
+    if (THIN && c._z === undefined && p.fluid && LIGHTS.has(c.dataset.piece)) thin(c);
+    const wide = wideOf(c);
     if (p.fluid) {
-      p.w = Math.max(40, Math.round(c.clientWidth));
-      p.h = Math.max(40, Math.round(c.clientHeight));
+      p.w = Math.max(40, Math.round(wide));
+      p.h = Math.max(40, Math.round(highOf(c)));
     }
     const D = Math.min(devicePixelRatio || 1, 2),
       /* the picture keeps all its points on every computer. What is slow draws it less often */ d =
         full || !moves(c) ? 2 : V.soft ? Math.min(D, 1, p.few || 9) : D,
       top = V.mem.top;
-    let W = Math.max(2, Math.round(Math.min(c.clientWidth * d, +c.dataset.max || 1800))),
+    let W = Math.max(2, Math.round(Math.min(wide * d, +c.dataset.max || 1800))),
       H = Math.max(2, Math.round((W * p.h) / p.w));
     /* no taller than the card of this device can draw in one go */
     if (H > top) {
@@ -7228,4 +7268,4 @@ void main(){ ivec2 px=ivec2(gl_FragCoord.xy); px.y=H-1-px.y; vec4 m=texelFetch(M
     s.flush();
   };
 })();
-;window.VACV&&VACV('280133',document.currentScript);
+;window.VACV&&VACV('280158',document.currentScript);

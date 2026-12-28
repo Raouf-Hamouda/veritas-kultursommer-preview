@@ -218,8 +218,7 @@ VAC.part(
           P = planDay(W, H, n),
           live = DAY.t0 && q - DAY.t0 > 0.55,
           [gw, gv] = restOf(P, DAY.open, live),
-          byRoll = P.small && live && DAY.roll !== undefined,
-          e = calm ? 1 : 1 - Math.exp(-dt * (byRoll ? 17 : 8.2));
+          byRoll = P.small && live && DAY.roll !== undefined;
         if (byRoll)
           gv.forEach((_, r) => {
             gv[r] = clamp(1 - Math.abs(r - Math.min(DAY.roll, n - 1)));
@@ -231,9 +230,8 @@ VAC.part(
           [DAY.v, gv]
         ])
           G.forEach((g, i) => {
-            A[i] += (g - A[i]) * e;
-            if (Math.abs(g - A[i]) < 0.0006) A[i] = g;
-            else moving = true;
+            if (calm) A[i] = g;
+            else if (V.glide(A, i, g, dt, byRoll ? 0.24 : 0.17)) moving = true;
           });
         const Q = wall(P, DAY.w, DAY.v, s.px || 1, s.py);
         /* once more when the typeface has come: the names are measured in it */ const k1 = P.key + SANS('Az20:30');
@@ -271,7 +269,14 @@ VAC.part(
           st.height = b[3] + 'px';
           st.setProperty('--k', io(clamp(k[i] * 1.45 - 0.28)).toFixed(3));
           st.setProperty('--v', k[i] > 0.05 ? 'visible' : 'hidden');
-          st.setProperty('--c', (1 - io(clamp(k[i] * 3.2))).toFixed(3));
+          const c9 = (1 - io(clamp(k[i] * 3.2))).toFixed(3);
+          st.setProperty('--c', c9);
+          if (P.small) {
+            /* the closed words stay in the middle of their row, on whole points of the screen */
+            const d9 = devicePixelRatio || 1;
+            st.setProperty('--sy', Math.round(((b[3] - P.low) / 2) * d9) / d9 + 'px');
+            st.setProperty('--u', +c9 ? 'visible' : 'hidden');
+          }
         });
         if (V.onto) {
           DAY.cv = V.onto;
@@ -364,6 +369,7 @@ VAC.part(
       DAY.f = [];
       set(box, '--bw', P.open.toFixed(1) + 'px');
       set(box, '--bh', P.tall.toFixed(1) + 'px');
+      if (P.small) set(box, '--lo', P.low.toFixed(1) + 'px');
       const sw = least - 2 * P.pad,
         long = Math.max(...words.flatMap(w => w.split(/[\s\u00ad-]+/)).map(SANS)),
         nm = Math.max(14, Math.min(clamp(P.W * 0.0148, 17, 24), (sw / long) * 0.985)),
@@ -652,6 +658,39 @@ VAC.part(
       roll();
     };
 
+    /* What the scroll calls for comes in its own time. Every change has ended before the next one begins, what was passed on the way is left out, and while the page flies by the scene holds still, though never longer than one change takes. at(): somebody has chosen by hand */
+    const paced = (turn, gap) => {
+      let want,
+        is,
+        last = -9,
+        asked = 0,
+        t = 0;
+      const look = () => {
+          t = 0;
+          if (want === is) return;
+          const n = now(),
+            w = Math.max(last + gap - n, V.pace() > 1.5 && n - asked < gap ? 0.07 : 0);
+          if (w > 0.001 && !calm) {
+            t = setTimeout(look, w * 1000);
+            return;
+          }
+          last = n;
+          is = want;
+          turn(want);
+        },
+        f = q => {
+          if (q === want) return;
+          if (want === is) asked = now();
+          want = q;
+          if (!t) look();
+        };
+      f.at = q => {
+        want = is = q;
+        last = now();
+      };
+      return f;
+    };
+
     /* ==== the place: the roofs of the factory, from the afternoon into the night. The page is the clock: the hour, the light, the tower and the sentence follow it ==== */
     const HO = { h: 16.6, to: 16.6, a: 16.6, b: 23.6, last: 0, run: 0, plan: null };
     V.piece('site.dusk', {
@@ -682,10 +721,36 @@ VAC.part(
         H1 = $$('.hands line', box),
         hr = $('.hr', box),
         T1 = $$('.tells p', box),
-        fall = $('.fall', box),
         tx = $('.tx', box);
+      let fall = $('.fall', box);
+      /* on a phone the veil of the night is a strip one point wide that is stretched over the scene, instead of a sheet as large as the window */
+      if (V.mem.phone) {
+        const s9 = document.createElement('canvas'),
+          g9 = s9.getContext('2d'),
+          l9 = g9.createLinearGradient(0, 0, 0, 512),
+          e9 = new Image();
+        s9.width = 1;
+        s9.height = 512;
+        for (const [at9, a9] of [
+          [0, 1],
+          [0.4, 0.72],
+          [0.78, 0.9],
+          [1, 1]
+        ])
+          l9.addColorStop(at9, `rgba(0,0,0,${a9})`);
+        g9.fillStyle = l9;
+        g9.fillRect(0, 0, 1, 512);
+        e9.className = 'fall';
+        e9.alt = '';
+        e9.src = s9.toDataURL();
+        fall.replaceWith(e9);
+        fall = e9;
+      }
       let at = -1,
-        said = '';
+        said = '',
+        gone = 0,
+        lit = 0;
+      const tell = paced(i => T1.forEach((e, j) => e.classList.toggle('on', j === i)), 0.95);
       const W3 = [hr, $('.tells', box), $('.link', tx)],
         ys = [];
       const lumi = x => {
@@ -761,7 +826,8 @@ VAC.part(
           a2 = k(19.7, 21.9);
         veil(I[1], a1);
         veil(I[2], a2);
-        veil(fall, k(22.3, 23.5));
+        /* whoever is quicker than the evening leaves in the dark all the same: the next scene begins black */
+        veil(fall, Math.max(k(22.3, 23.5), gone));
         under1(I[0], a1 > 0.9995);
         under1(I[1], a2 > 0.9995);
         const v = V.hhmm(Math.min(h, 23.98));
@@ -794,16 +860,22 @@ VAC.part(
         const i = h < 18.7 ? 0 : h < 21 ? 1 : 2;
         if (i !== at) {
           at = i;
-          T1.forEach((e, j) => e.classList.toggle('on', j === i));
+          tell(i);
         }
-        if (c._p) X.again(c);
+        /* the sky goes from colour to colour in soft steps: thirty pictures a second are enough for it */
+        const n = now();
+        if (c._p && (HO.h === HO.to || n - lit > 0.03 || n < lit)) {
+          lit = n;
+          X.again(c);
+        }
       };
       const step = () => {
         const n = now(),
           d = Math.min(0.05, n - HO.last);
         HO.last = n;
-        HO.h += (HO.to - HO.h) * (calm ? 1 : 1 - Math.exp(-d * 11));
-        if (Math.abs(HO.to - HO.h) < 0.006) HO.h = HO.to;
+        /* an evening is never shorter than a good second */
+        if (calm) HO.h = HO.to;
+        else V.glide(HO, 'h', HO.to, d, 0.26, 5.6, 0.004);
         show();
         HO.run = HO.h === HO.to ? 0 : requestAnimationFrame(step);
       };
@@ -824,6 +896,11 @@ VAC.part(
             HO.top = top < 0.004 ? 0 : top;
             box.style.setProperty('--come', (1 - smooth(clamp(HO.top * 1.7))).toFixed(3));
             if (c._p) X.again(c);
+          }
+          const g9 = io(clamp((innerHeight - r.bottom) / (innerHeight * 0.34)));
+          if (g9 !== gone) {
+            gone = g9;
+            if (!HO.run && HO.h < 23.5) show();
           }
           if (g === HO.to) return;
           HO.to = g;
@@ -1024,6 +1101,7 @@ VAC.part(
     };
     V.SC = {
       pin,
+      paced,
       door,
       lamp,
       inkAt,
@@ -1049,4 +1127,4 @@ VAC.part(
     PAGE.lab = () => V.scenes();
   }
 );
-;window.VACV&&VACV('280133',document.currentScript);
+;window.VACV&&VACV('280158',document.currentScript);

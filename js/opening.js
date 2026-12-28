@@ -202,12 +202,13 @@ VAC.part(
         d = Math.min(0.05, n - Z.last);
       Z.last = n;
       const goal = Z.to;
-      if (!Z.began) {
+      if (!Z.began || calm) {
         Z.p = goal;
+        Z.pV = 0;
         Z.began = true;
       } else {
-        Z.p += (goal - Z.p) * (1 - Math.exp(-d * 15));
-        if (Math.abs(goal - Z.p) < 0.0005) Z.p = goal;
+        V.glide(Z, 'p', goal, d, 0.19, Z.top || 1);
+        Z.p = clamp(Z.p);
       }
       if (Z.p >= ARR) Z.u0 ||= n;
       else if (Z.p < ARR - 0.06) Z.u0 = 0;
@@ -1041,12 +1042,13 @@ VAC.part(
       V.SC.pin({
         el: sec,
         hold,
-        f: q => {
+        f: (q, r) => {
           Z.to = q;
+          Z.top = r.bottom < innerHeight - 4 ? 2.4 : 1;
           wake();
         }
       });
     };
   }
 );
-;window.VACV&&VACV('280133',document.currentScript);
+;window.VACV&&VACV('280158',document.currentScript);

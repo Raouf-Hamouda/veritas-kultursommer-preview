@@ -740,7 +740,7 @@ VAC.part(
           }),
           B = y.animate([{ transform: y0 }, { transform: up ? I : y1 }], {
             duration: ms,
-            easing: up ? 'cubic-bezier(.19,1,.22,1)' : 'cubic-bezier(.45,.0,.25,1)',
+            easing: up ? 'cubic-bezier(.32,.72,0,1)' : 'cubic-bezier(.45,.0,.25,1)',
             fill: 'both'
           });
         e._go = [A, B];
@@ -778,7 +778,7 @@ VAC.part(
             : [{ transform: 'rotate(-7deg)' }, { transform: 'none' }],
           big
             ? { duration: 1500, delay: 260, easing: 'ease-out', fill: 'backwards' }
-            : { duration: 900, easing: 'cubic-bezier(.19,1,.22,1)' }
+            : { duration: 900, easing: 'cubic-bezier(.32,.72,0,1)' }
         );
       };
       const choose = (id, first) => {
@@ -1825,4 +1825,4 @@ VAC.part(
     });
   }
 );
-;window.VACV&&VACV('280133',document.currentScript);
+;window.VACV&&VACV('280158',document.currentScript);

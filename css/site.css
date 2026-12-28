@@ -51,7 +51,9 @@
   --rule: #cdc9da;
   --lamp: linear-gradient(90deg, #ff6633, #ffb79a 22%, #ffe9e1 38%, #e4e2f6 60%, #8e7ffd);
   --lamp-v: linear-gradient(#8e7ffd, #e4e2f6 36%, #ffe9e1 58%, #ff6633);
-  --out: cubic-bezier(0.19, 1, 0.22, 1);
+  /* out: comes in softly and lands long. go: leaves without haste */
+  --out: cubic-bezier(0.32, 0.72, 0, 1);
+  --go: cubic-bezier(0.5, 0, 0.6, 1);
   --io: cubic-bezier(0.65, 0, 0.35, 1);
 }
 * {
@@ -72,6 +74,14 @@ html {
 /* the ground under every part of a page. On a phone the colour of the page itself follows the bar (js/site.js, tint) and may be black: where a light flows out from one part under the next, that next part has no ground of its own */
 main {
   background: #fff;
+}
+/* a soft light on an iPhone, laid out at two thirds and scaled up (js/light.js, thin) */
+canvas.z3 {
+  inset: 0 auto auto 0 !important;
+  width: calc(100% / 1.5) !important;
+  height: calc(100% / 1.5) !important;
+  scale: 1.5;
+  transform-origin: 0 0;
 }
 /* the page ends where it ends: nothing is pulled out beyond its first and its last line */
 html,
@@ -270,7 +280,7 @@ strong {
   color: var(--sky, #000);
   transition:
     translate 0.6s var(--out),
-    color 0.12s;
+    color 0.22s;
 }
 .head::before {
   content: '';
@@ -3494,13 +3504,13 @@ dialog.buy {
 dialog.finder.going,
 dialog.buy.going {
   transform: var(--from);
-  transition-duration: 0.28s;
+  transition-duration: 0.38s;
   pointer-events: none;
 }
 dialog.finder.going::backdrop,
 dialog.buy.going::backdrop {
   opacity: 0;
-  transition-duration: 0.26s;
+  transition-duration: 0.36s;
 }
 .finder .bar {
   display: grid;

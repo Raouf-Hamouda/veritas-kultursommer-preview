@@ -165,10 +165,11 @@
 }
 .sa4 > div,
 .sa4 .do4 {
-  transition: opacity 0.19s;
+  transition: opacity 0.55s;
 }
 .sa4.out > div:first-child {
   opacity: 0;
+  transition: opacity 0.2s;
 }
 .sa4 .ld {
   font-size: clamp(20px, 1.65vw, 29px);

@@ -77,26 +77,24 @@ VAC.part(
       const say = i => {
         const k = KEYS[i],
           q = F.spaces[k],
+          a = $('.see', sa),
+          b = $('.btn', sa),
           put = () => {
             $('.ld', sa).innerHTML = T(q.lead) + '.';
             const m = $('.nm', sa),
-              w = $('.wh', sa),
-              a = $('.see', sa),
-              b = $('.btn', sa);
+              w = $('.wh', sa);
             if (m) m.textContent = $('a', A[i]).textContent;
             if (w) w.innerHTML = T(q.uses) + '.';
-            if (a) a.href = to('space', k);
-            b.dataset.kind = k;
-            if (!leaf) b.href = to('spaces', k, '', 'rent');
+            sa.classList.remove('out');
           };
-        /* the new words are there at once and only grow bright. Who passes quickly reads every one of them */ const n2 =
-            now(),
-          fast = n2 - (S.w || -9) < 0.5;
-        S.w = n2;
-        put();
-        const d = sa.firstElementChild;
-        if (!calm && !fast && d.animate)
-          d.animate([{ opacity: 0.15 }, { opacity: 1 }], { duration: 280, easing: 'ease-out' });
+        if (a) a.href = to('space', k);
+        b.dataset.kind = k;
+        if (!leaf) b.href = to('spaces', k, '', 'rent');
+        /* the old words go, then the new ones come. The button stays */
+        clearTimeout(S.t9);
+        if (calm || !S.on) return put();
+        sa.classList.add('out');
+        S.t9 = setTimeout(put, 210);
       };
       if (
         $('.ld', sa).innerHTML !== T(q0.lead) + '.' ||
@@ -114,13 +112,26 @@ VAC.part(
         S.i = i;
         A.forEach((x, j) => x.classList.toggle('on', j === i));
         if (first && i === 0) return;
+        /* the door opens when the photograph behind it is there */
+        const p9 = $('img', e);
+        if (!e._ok && p9.decode && !calm) {
+          const go9 = () => {
+            if (e._ok) return;
+            e._ok = true;
+            if (S.i === i) open(i, e, old);
+          };
+          p9.decode().then(go9, go9);
+          setTimeout(go9, 2500);
+        } else open(i, e, old);
+      };
+      const open = (i, e, old) => {
         e.style.zIndex = ++S.z;
         e.style.visibility = 'visible';
         const lt = $('.lt', e);
         if (!calm && e.animate) {
           e.animate([{ clipPath: 'inset(0 50% 0 50%)' }, { clipPath: 'inset(0 0% 0 0%)' }], {
-            duration: now() - (S.w || -9) < 0.5 ? 560 : 950,
-            easing: 'cubic-bezier(.19,1,.22,1)'
+            duration: 1050,
+            easing: 'cubic-bezier(.32,.72,0,1)'
           });
           if (S.k >= 1)
             lt.animate([{ opacity: 1 }, { opacity: 1, offset: 0.3 }, { opacity: 0 }], {
@@ -158,6 +169,7 @@ VAC.part(
         hold.style.top = S.over ? `${-S.over}px` : '';
         S.k = -1;
       };
+      const next1 = SC.paced(i => show(i), 0.9);
       const paint = (p, r) => {
         if (!S.G) measure();
         const way = long(),
@@ -171,10 +183,9 @@ VAC.part(
           if (!S.hand || S.at !== i) {
             S.at = i;
             S.hand = false;
-            show(i);
+            next1(i);
           }
-        } else if (leaf && q >= 1) show(0);
-        else if (leaf && S.i && S.on) show(0);
+        } else if (leaf && (q >= 1 || (S.i && S.on))) next1(0);
         if (q === S.q && S.k >= 0) return;
         S.q = q;
         S.k = k;
@@ -241,6 +252,7 @@ VAC.part(
           S.hand = true;
           S.on = true;
           show(i);
+          next1.at(i);
         });
         e.addEventListener('focusin', () => {
           if (!$('a', e).matches(':focus-visible')) return;
@@ -253,6 +265,7 @@ VAC.part(
           S.hand = true;
           S.on = true;
           show(i);
+          next1.at(i);
         });
       });
       /* the button takes the use along into the form */
@@ -289,4 +302,4 @@ VAC.part(
       };
   }
 );
-;window.VACV&&VACV('280133',document.currentScript);
+;window.VACV&&VACV('280158',document.currentScript);

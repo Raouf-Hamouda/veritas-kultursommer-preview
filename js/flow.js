@@ -382,8 +382,7 @@ VAC.part(
         hand = -1,
         far = 0,
         mx = -1,
-        my = -1,
-        last2 = -9;
+        my = -1;
       const intro = $('.first1', told),
         lead = intro ? 1.4 : 0;
       told.insertAdjacentHTML(
@@ -435,9 +434,6 @@ VAC.part(
         turn = i => {
           if (i === at) return;
           at = i;
-          const n2 = now();
-          told.classList.toggle('fast', n2 - last2 < 0.5);
-          last2 = n2;
           V.byHand($('canvas', fig), 1250);
           clearInterval(AC.run);
           if (intro) {
@@ -470,35 +466,19 @@ VAC.part(
         lay();
         new ResizeObserver(lay).observe(box);
       });
-      let y0 = scrollY,
-        t0 = now(),
-        v = 0,
-        wait = 0;
+      /* a name belongs to its figure: both turn together, and one turn has ended before the next begins */
+      const next1 = SC.paced(i => {
+        if (hand < 0) turn(i);
+      }, 1.02);
+      next1.at(at);
       SC.pin({
         el: sec,
         hold: box,
         out: () => inside(false),
         f: (p, r) => {
-          const n1 = now(),
-            y = scrollY,
-            dt = Math.max(0.008, n1 - t0);
-          v = dt > 0.25 ? 0 : lerp(v, Math.abs(y - y0) / innerHeight / dt, 0.45);
-          y0 = y;
-          t0 = n1;
           far = Math.min(n - 1, Math.floor(p * (n + lead) - lead));
           if (far < 0) far = -1;
-          clearTimeout(wait);
-          if (hand < 0 && far !== at) {
-            /* also in a quick passage one sees them go by, at most six in a second, so that each can be read */ if (
-              n1 - last2 >
-              0.16
-            )
-              turn(far);
-            else
-              wait = setTimeout(() => {
-                if (hand < 0) turn(far);
-              }, 90);
-          }
+          if (hand < 0) next1(far);
           inside(r.top <= 60 && r.bottom > box.clientHeight * 0.55);
         }
       });
@@ -510,12 +490,14 @@ VAC.part(
           if (hand !== i) {
             hand = i;
             turn(i);
+            next1.at(i);
           }
         });
         l.addEventListener('focusin', e => {
           if (e.target.matches(':focus-visible')) {
             hand = i;
             turn(i);
+            next1.at(i);
           }
         });
       });
@@ -587,8 +569,8 @@ VAC.part(
           dt = Math.min(0.05, n - HL.last),
           u = calm ? 9 : came(c, 2);
         HL.last = n;
-        HL.k = calm ? HL.to : HL.k + (HL.to - HL.k) * (1 - Math.exp(-dt * 13));
-        if (Math.abs(HL.to - HL.k) < 0.0004) HL.k = HL.to;
+        if (calm) HL.k = HL.to;
+        else V.glide(HL, 'k', HL.to, dt, 0.2, 1.4, 0.0004);
         const far = 0.34 * Math.pow(1 - seg(u, 0, 2.8), 3),
           P = { ...(W < H * 1.25 ? HALLP : HALLQ) },
           walk = Math.min(1, lerp(-far, 1, HL.k)),
@@ -827,7 +809,8 @@ VAC.part(
       const A = $$('li', ul),
         P = [...ph.children],
         G = [...sa.children],
-        st = { at: 0, to: 0, hand: -1, a: -1, last: 0, on: -1, raf: 0 },
+        /* a: the photograph that is there, b: the one that comes, f: how far it has come */
+        st = { a: 0, b: 0, f: 0, to: 0, hand: -1, veil: -1, last: 0, on: -1, raf: 0 },
         load = () =>
           P.forEach(e => {
             if (e.dataset.src) {
@@ -836,30 +819,66 @@ VAC.part(
               delete e.dataset.src;
             }
           });
+      const there = e => {
+        if (e._ok || !e.decode) return true;
+        if (e.complete && e.naturalWidth && !e._asks) {
+          e._asks = true;
+          const ok = () => {
+            e._ok = true;
+            go();
+          };
+          e.decode().then(ok, ok);
+        } else if (!e._asks && !e._waits) {
+          e._waits = true;
+          e.addEventListener('load', go, { once: true });
+        }
+        return false;
+      };
       const paint = () => {
         st.raf = 0;
         const q = now(),
           dt = Math.min(0.05, q - st.last),
           goal = st.hand >= 0 ? st.hand : st.to;
         st.last = q;
-        st.at += (goal - st.at) * (calm ? 1 : 1 - Math.exp(-dt * 9));
-        if (Math.abs(goal - st.at) < 0.003) st.at = goal;
-        const i = Math.min(n - 1, Math.floor(st.at)),
-          f = st.at - i;
+        /* The next one follows the finger. What lies further away comes at once, and nothing in between flashes up on the way */
+        if (st.a === st.b && goal !== st.a) {
+          const way = goal > st.a ? 1 : -1;
+          st.b = Math.abs(goal - st.a) >= 1 ? Math.round(goal) : st.a + way;
+          st.f = st.fV = 0;
+        }
+        let run = false;
+        if (st.a !== st.b) {
+          const way = st.b > st.a ? 1 : -1,
+            far1 = (goal - st.a) * way,
+            to1 = Math.abs(st.b - st.a) > 1 ? (far1 > 0.5 ? 1 : 0) : clamp(far1);
+          if (!there(P[st.b])) st.f = 0;
+          else if (calm) st.f = to1;
+          else run = V.glide(st, 'f', to1, dt, 0.2, 1.75, 0.002);
+          st.f = clamp(st.f);
+          if (!run && (st.f === 1 || (st.f === 0 && !to1))) {
+            if (st.f === 1) st.a = st.b;
+            st.b = st.a;
+            st.f = st.fV = 0;
+            run = goal !== st.a;
+          }
+        }
+        const lo = Math.min(st.a, st.b),
+          hi = Math.max(st.a, st.b),
+          f = st.b >= st.a ? st.f : 1 - st.f;
         P.forEach((e, k) => {
-          const o = k === i ? 1 : k === i + 1 ? f : 0;
+          const o = k === lo ? 1 : k === hi ? f : 0;
           if (e._o === o) return;
           e._o = o;
           e.style.opacity = o.toFixed(3);
           e.style.visibility = o > 0.002 ? 'visible' : 'hidden';
         });
-        const on = Math.round(st.at);
+        const on = st.f >= 0.5 ? st.b : st.a;
         if (on !== st.on) {
           st.on = on;
           A.forEach((e, k) => e.classList.toggle('on', k === on));
           G.forEach((e, k) => e.classList.toggle('on', k === on));
         }
-        if (st.at !== goal) st.raf = requestAnimationFrame(paint);
+        if (run) st.raf = requestAnimationFrame(paint);
       };
       const go = () => {
           if (!st.raf) {
@@ -878,8 +897,8 @@ VAC.part(
           st.to = Math.min(n - 1, i + io(clamp((u - i - 0.56) / 0.44)));
           go();
           const a = foot ? io(clamp((p * (n + first) - 0.1) / 1.05)) : 1;
-          if (a !== st.a) {
-            st.a = a;
+          if (a !== st.veil) {
+            st.veil = a;
             veil.style.opacity = a.toFixed(3);
             for (const e of [ul, sa]) {
               e.style.opacity = clamp((a - 0.35) / 0.65).toFixed(3);
@@ -1639,4 +1658,4 @@ VAC.part(
     };
   }
 );
-;window.VACV&&VACV('280133',document.currentScript);
+;window.VACV&&VACV('280158',document.currentScript);

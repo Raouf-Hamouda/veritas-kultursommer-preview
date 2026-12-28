@@ -222,6 +222,23 @@
     flex: none;
     height: calc(280px + (var(--n, 6) - 1) * 54px);
   }
+  /* a row paints nothing itself: its words lie on sheets that never change their size, and only the edge of the row moves. A sheet that grows with the row would be a new one at every step of the scroll */
+  .nr .day li,
+  .nr.day li {
+    will-change: transform;
+  }
+  .day .shut {
+    bottom: auto;
+    height: var(--lo, 54px);
+    transform: translateY(var(--sy, 0px));
+    visibility: var(--u, visible);
+  }
+  .nr .day .shut,
+  .nr.day .shut,
+  .nr .day .in,
+  .nr.day .in {
+    will-change: transform, opacity;
+  }
   .week7 {
     order: 3;
     justify-content: space-between;
@@ -374,6 +391,11 @@
   opacity: 0;
   will-change: opacity;
 }
+.house1 img.fall {
+  width: 100%;
+  height: 100%;
+  background: none;
+}
 .house1 .tx {
   position: absolute;
   left: var(--x);
@@ -410,11 +432,12 @@
   max-width: 19em;
   text-wrap: balance;
   opacity: 0;
-  transition: opacity 0.45s;
+  transition: opacity 0.32s;
 }
+/* one sentence has gone before the next one comes: two never lie over each other */
 .house1 .tells p.on {
   opacity: 1;
-  transition: opacity 0.7s 0.2s;
+  transition: opacity 0.7s 0.3s;
 }
 .house1 .tx .link {
   font-size: var(--low);

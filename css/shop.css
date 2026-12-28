@@ -218,9 +218,9 @@
   visibility: hidden;
   transform: translate3d(0, 16px, 0);
   transition:
-    opacity 0.16s,
-    transform 0s 0.16s,
-    visibility 0s 0.16s;
+    opacity 0.22s,
+    transform 0s 0.22s,
+    visibility 0s 0.22s;
 }
 .say2.on {
   opacity: 1;
@@ -228,8 +228,8 @@
   transform: none;
   pointer-events: auto;
   transition:
-    opacity 0.42s 0.16s,
-    transform 0.62s 0.16s var(--out),
+    opacity 0.5s 0.22s,
+    transform 0.7s 0.22s var(--out),
     visibility 0s;
 }
 .say2 h2 {

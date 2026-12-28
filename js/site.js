@@ -1889,7 +1889,7 @@ VAC.part(
         this._go1 = 0;
         this.classList.remove('going');
         if (this.open) shut0.call(this, v);
-      }, 270);
+      }, 360);
     };
 
     /* ==== what is pressed gives way ==== Everywhere by the same depth, a few points, whatever its size, and it comes back when it is let go. A finger that only wants to scroll presses nothing */
@@ -1944,4 +1944,4 @@ VAC.part(
     }
   }
 );
-;window.VACV&&VACV('280133',document.currentScript);
+;window.VACV&&VACV('280158',document.currentScript);

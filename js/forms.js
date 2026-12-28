@@ -506,7 +506,7 @@ VAC.part(
             },
             { translate: '0 0', rotate: '-3deg', scale: '1' }
           ],
-          { duration: 820, easing: 'cubic-bezier(.19,1,.22,1)' }
+          { duration: 820, easing: 'cubic-bezier(.32,.72,0,1)' }
         ).onfinish = () => show.classList.remove('come');
       };
       const letGo = go => {
@@ -724,8 +724,8 @@ VAC.part(
         const d = e ? y - e.getBoundingClientRect().top : 0;
         if (!calm && e.animate && Math.abs(d) > 4) {
           e.animate([{ transform: `translateY(${d}px)` }, { transform: 'none' }], {
-            duration: 520,
-            easing: 'cubic-bezier(.19,1,.22,1)'
+            duration: 620,
+            easing: 'cubic-bezier(.32,.72,0,1)'
           });
           $('section.on', st)?.animate([{ opacity: 0 }, { opacity: 0, offset: 0.35 }, { opacity: 1 }], {
             duration: 560
@@ -1509,4 +1509,4 @@ VAC.part(
     stick();
   }
 );
-;window.VACV&&VACV('280133',document.currentScript);
+;window.VACV&&VACV('280158',document.currentScript);
