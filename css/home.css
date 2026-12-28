@@ -677,7 +677,7 @@
   }
 
   [data-page='home'] .house1 {
-    height: calc(100svh + 130svh);
+    height: calc(100svh + 175svh);
   }
   .house1 .hr {
     font-size: 88px;

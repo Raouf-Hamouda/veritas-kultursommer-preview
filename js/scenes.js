@@ -662,6 +662,37 @@ VAC.part(
       roll();
     };
 
+    /* ==== the rules of the scroll, one for all scenes that stay ====
+       The finger leads. The picture stays FOLLOW seconds behind it, and there is no speed limit: whoever is quick has seen everything in time, nothing comes late.
+       run: from 0 to 1; it begins with a times the even pace and ends with b times.
+       taken: how far out the front of a light stands when it has taken the share x of the window. A front that simply moves on takes nearly nothing at first and then nearly everything at once.
+       path: a smooth way through values that lie at even distances of the finger; path(L)(0) is the first, path(L)(1) the last. With it a scene can go quickly where the picture changes little and slowly where it changes much, so that every step changes the same
+       land: a scene that stays does not stop dead. Its words and pictures come to rest softly, d points before and after the place where it begins to stay, and go on as softly where it is let go. s: how far the page is past that place, way: how long the scene stays. Gives back by how many points they lie lower */
+    const FOLLOW = 0.09,
+      run = (x, a, b) => (x <= 0 ? 0 : x >= 1 ? 1 : x * (a + x * (3 - 2 * a - b + x * (a + b - 2)))),
+      taken = x => {
+        if (x <= 0 || x >= 1) return clamp(x);
+        let a = 0,
+          b = 1;
+        for (let i = 0; i < 16; i++) {
+          const m = (a + b) / 2;
+          if (0.75 * smooth(seg(m, 0.16, 0.86)) + 0.25 * m < x) a = m;
+          else b = m;
+        }
+        return (a + b) / 2;
+      },
+      path = L => x => {
+        const y = clamp(x) * (L.length - 1),
+          i = Math.min(L.length - 2, Math.floor(y)),
+          f = y - i,
+          b = L[i],
+          c = L[i + 1],
+          a = L[i - 1] ?? 2 * b - c,
+          d = L[i + 2] ?? 2 * c - b;
+        return b + 0.5 * f * (c - a + f * (2 * a - 5 * b + 4 * c - d + f * (3 * (b - c) + d - a)));
+      },
+      land = (s, way, d) => (Math.max(0, d - Math.abs(s)) ** 2 - Math.max(0, d - Math.abs(s - way)) ** 2) / (4 * d);
+
     /* What the scroll calls for comes in its own time. Every change has ended before the next one begins, what was passed on the way is left out, and while the page flies by the scene holds still, though never longer than one change takes. at(): somebody has chosen by hand */
     const paced = (turn, gap) => {
       let want,
@@ -784,8 +815,18 @@ VAC.part(
       };
     };
 
-    /* ==== the place: the roofs of the factory, from the afternoon into the night. The page is the clock: the hour, the light, the tower and the sentence follow it ==== */
-    const HO = { h: 16.6, to: 16.6, a: 16.6, b: 23.6, last: 0, run: 0, plan: null };
+    /* ==== the place: the roofs of the factory, from the afternoon into the night. The page is the clock: the hour, the light, the tower and the sentence hang on the finger ====
+       q: how far the page is past the place where the scene begins to stay, in windows. way: how long it stays.
+       EVE: the hour at every tenth of that way. The afternoon changes the light slowly and the dusk quickly, so the hours are set so that the light changes by the same amount from one to the next.
+       The clock goes as long as one sees it: it is on its way already while the scene comes, and it goes on while the scene leaves */
+    const EVE = [16.6, 17.65, 18.65, 19.45, 20.1, 20.65, 21.25, 22.05, 22.7, 23.05, 23.4],
+      evening = path(EVE),
+      HO = { h: EVE[0], q: -1, qV: 0, to: -1, way: 1, last: 0, run: 0, plan: null },
+      hourAt = q => {
+        const come = clamp(-q / 0.75),
+          go = clamp((q - HO.way) / 0.5);
+        return evening(q / HO.way) - (7.5 * (EVE[1] - EVE[0]) * come * (1 - come / 2)) / HO.way + 0.58 * go;
+      };
     V.piece('site.dusk', {
       fluid: true,
       w: 1600,
@@ -798,7 +839,7 @@ VAC.part(
           f = P ? Math.min(s.h, P.y + P.hh * 0.56) : s.h * 0.7;
         V.glows(
           s,
-          [{ box: [0, 0, s.w, f], see: [0, 0, s.w, s.h], l: V.skyLight(X.nightSky(HO.h), 0, 1), t: 0 }],
+          [{ box: [0, 0, s.w, f], see: [0, 0, s.w, s.h], l: V.skyLight(HO.h, 0, 1), t: 0 }],
           HO.top > 0.004 ? { top: [0, s.h * 0.6 * HO.top, 'white'], bow: -s.w * 0.05 * HO.top } : {}
         );
         if (V.onto) V.onto._fps = 2;
@@ -815,9 +856,9 @@ VAC.part(
         hr = $('.hr', box),
         T1 = $$('.tells p', box),
         tx = $('.tx', box);
-      /* two veils: the night (dusk) leaves a last light behind the roofs, it never gets quite dark. The black one (fall) only comes over someone who is quicker than the evening */
-      let fall = $('.fall', box),
-        dusk = document.createElement('div');
+      /* the veil of the night (dusk) leaves a last light behind the roofs, it never gets quite dark */
+      const fall = $('.fall', box);
+      let dusk = document.createElement('div');
       dusk.className = 'dusk';
       fall.before(dusk);
       /* on a phone a veil is a strip one point wide that is stretched over the scene, instead of a sheet as large as the window */
@@ -837,22 +878,15 @@ VAC.part(
         e.replaceWith(e9);
         return e9;
       };
-      if (V.mem.phone) {
-        fall = slim(fall, [
-          [0, 1],
-          [0.4, 0.72],
-          [0.78, 0.9],
-          [1, 1]
-        ]);
+      if (V.mem.phone)
         dusk = slim(dusk, [
           [0, 1],
-          [0.36, 0.7],
-          [0.58, 0.46],
-          [0.78, 0.4],
-          [0.9, 0.72],
+          [0.36, 0.65],
+          [0.58, 0.41],
+          [0.78, 0.35],
+          [0.9, 0.67],
           [1, 1]
         ]);
-      }
       /* the lights of the night: the marks and the hands of the clock and a few windows, on the windows of the photograph itself. They lie over the veils */
       const lamps = document.createElement('div'),
         im8 = `${X.HERE}img/skyline-lamps`;
@@ -860,15 +894,32 @@ VAC.part(
       lamps.setAttribute('aria-hidden', 'true');
       lamps.innerHTML = `<picture><source media="(max-width:719px) and (max-aspect-ratio:7/10)" srcset="${im8}-tall.webp"><img src="${im8}.webp" alt="" loading="lazy" decoding="async"></picture>`;
       lamps.append(hands.cloneNode(true));
-      fall.after(lamps);
+      /* the black veil for whoever was quicker than the evening is not needed any more: nobody is */
+      fall.replaceWith(lamps);
       const lamp = $('img', lamps),
         hand2 = $('.hands', lamps);
       H1.push(...$$('line', hand2));
-      let at = -1,
-        said = '',
-        gone = 0,
+      let said = '',
         lit = 0;
-      const tell = paced(i => T1.forEach((e, j) => e.classList.toggle('on', j === i)), 0.95);
+      /* the three sentences follow one another as far as the finger goes: one goes up and away, then the next one comes up from below. Each stands still for more than a third of a window */
+      const TELL = lead({
+        n: T1.length,
+        lo: 0.3,
+        draw: (a, b, f) =>
+          T1.forEach((e, j) => {
+            const o = j === a && a === b ? 1 : j === a ? 1 - smooth(seg(f, 0, 0.45)) : j === b ? smooth(seg(f, 0.5, 1)) : 0,
+              y = o === 1 || !o ? 0 : j === a ? (o - 1) * 12 : (1 - o) * 16;
+            e.style.opacity = o.toFixed(3);
+            e.style.transform = y ? `translateY(${y.toFixed(1)}px)` : '';
+            e.style.visibility = o ? '' : 'hidden';
+            e.classList.toggle('on', j === (f < 0.5 ? a : b));
+          })
+      });
+      $('.tells', box).classList.add('led');
+      T1.forEach((e, j) => {
+        e.classList.toggle('on', !j);
+        e.style.visibility = j ? 'hidden' : '';
+      });
       const W3 = [hr, $('.tells', box), $('.link', tx)],
         ys = [];
       const lumi = x => {
@@ -899,13 +950,14 @@ VAC.part(
           hh = (w * 1201) / 1800,
           y = H * 0.985 - hh * 0.691,
           x = clamp(W * 0.5 - 0.545 * w, W - w, 0);
-        HO.plan = { x, y, w, hh };
+        const z = w / 1800,
+          low = HO.plan?.low || 0;
+        /* c: what the roofs come nearer to while the evening falls: the middle of the window, at the height of the clock */
+        HO.plan = { x, y, w, hh, z, H, low, c: [W / 2, y + 559.6 * z] };
         /* the pictures are wider than a narrow window: only what one sees of them is ever drawn. The hands have a small sheet of their own over the clock */
-        roofs.style.cssText = `height:${hh.toFixed(1)}px;transform:translate(0,${y.toFixed(1)}px)`;
-        const z = w / 1800;
+        roofs.style.height = `${hh.toFixed(1)}px`;
         /* the lights are the part of the photograph from line 520 to line 800 */
         lamps.style.height = `${(280 * z).toFixed(2)}px`;
-        lamps.style.transform = `translate(0,${(y + 520 * z).toFixed(1)}px)`;
         [...I, lamp].forEach(seat1);
         for (const [e, y0] of [
           [hands, 535.6],
@@ -916,7 +968,7 @@ VAC.part(
         const up = narrow.matches && (W < 480 || W < H * 1.1);
         tx.style.setProperty('--x', (up ? mar(W) : Math.max(mar(W), x + w * 0.405)).toFixed(0) + 'px');
         tx.style.setProperty('--room', (y + hh * (up ? 0.2 : 0.415)).toFixed(0) + 'px');
-        const t = box.getBoundingClientRect().top,
+        const t = box.getBoundingClientRect().top + low,
           f = Math.min(H, y + hh * 0.56);
         W3.forEach((e, i) => {
           const r = e.getBoundingClientRect();
@@ -959,9 +1011,25 @@ VAC.part(
           const v = e._gone || +e._a === 0 ? 'hidden' : '';
           if (e.style.visibility !== v) e.style.visibility = v;
         };
+      /* the roofs and the words: they come to rest softly and leave softly, and with every step of the finger the roofs come a little nearer */
+      const stand = () => {
+        const { H, y, z, c } = HO.plan,
+          low = land(HO.q * H, HO.way * H, H * 0.22),
+          g = 1 + 0.06 * clamp((HO.q + 0.5) / (HO.way + 1)),
+          at = (e, top) => {
+            const m = `translate(${(c[0] * (1 - g)).toFixed(2)}px,${(c[1] + (top - c[1]) * g + low).toFixed(2)}px) scale(${g.toFixed(5)})`;
+            if (e._m !== m) e.style.transform = e._m = m;
+          };
+        HO.plan.low = low;
+        at(roofs, y);
+        at(lamps, y + 520 * z);
+        const m = low ? `translateY(${low.toFixed(2)}px)` : '';
+        if (tx._m !== m) tx.style.transform = tx._m = m;
+      };
       const show = () => {
-        const h = HO.h,
+        const h = (HO.h = hourAt(HO.q)),
           k = (a, b) => io(seg(h, a, b));
+        stand();
         const a1 = k(16.2, 18.7),
           a2 = k(19.7, 21.9);
         veil(I[1], a1);
@@ -969,8 +1037,6 @@ VAC.part(
         const n1 = k(22.3, 23.5);
         veil(dusk, n1);
         veil(lamps, k(21.3, 22.6));
-        /* whoever is quicker than the evening leaves in the dark all the same: the next scene begins black */
-        veil(fall, gone * (1 - n1));
         under1(I[0], a1 > 0.9995);
         under1(I[1], a2 > 0.9995);
         const v = V.hhmm(Math.min(h, 23.98));
@@ -979,7 +1045,8 @@ VAC.part(
           V.setText(hr, v);
         }
         H1.forEach((e, i) => e.setAttribute('transform', `rotate(${(i % 2 ? (h % 1) * 360 : (h % 12) * 30).toFixed(1)})`));
-        const sk = X.nightSky(h);
+        /* the sky takes every minute of the dusk: X.nightSky leaves an hour and a half of it out within a few minutes */
+        const sk = h;
         if (narrow.matches) {
           const t9 = V.skyHex(sk, 0);
           if (sec._t9 !== t9) {
@@ -987,7 +1054,7 @@ VAC.part(
             X.strip(box, t9);
           }
         }
-        const pp = h > 22 || inkOf(sk, [0, 76 / Math.max(1, box.clientHeight)]) === W0 ? 'black' : 'white';
+        const pp = h > 22 || inkOf(sk, [0, 76 / Math.max(1, HO.plan.H)]) === W0 ? 'black' : 'white';
         if (sec.dataset.paper !== pp) {
           sec.dataset.paper = pp;
           X.under();
@@ -999,14 +1066,9 @@ VAC.part(
             e.style.color = q;
           }
         });
-        const i = h < 18.7 ? 0 : h < 21 ? 1 : 2;
-        if (i !== at) {
-          at = i;
-          tell(i);
-        }
         /* the sky goes from colour to colour in soft steps: thirty pictures a second are enough for it */
         const n = now();
-        if (c._p && (HO.h === HO.to || n - lit > 0.03 || n < lit)) {
+        if (c._p && (HO.q === HO.to || n - lit > 0.03 || n < lit)) {
           lit = n;
           X.again(c);
         }
@@ -1015,11 +1077,13 @@ VAC.part(
         const n = now(),
           d = Math.min(0.05, n - HO.last);
         HO.last = n;
-        /* an evening is never shorter than a good second */
-        if (calm) HO.h = HO.to;
-        else V.glide(HO, 'h', HO.to, d, 0.26, 5.6, 0.004);
+        /* who jumps over more than a window is there at once */
+        if (calm || Math.abs(HO.to - HO.q) > 1.2) {
+          HO.q = HO.to;
+          HO.qV = 0;
+        } else V.glide(HO, 'q', HO.to, d, FOLLOW, 1e9, 0.0004);
         show();
-        HO.run = HO.h === HO.to ? 0 : requestAnimationFrame(step);
+        HO.run = HO.q === HO.to ? 0 : requestAnimationFrame(step);
         /* the hour has arrived after the page stood still: the ground of the page takes its last colour */
         if (!HO.run) X.under();
       };
@@ -1034,17 +1098,14 @@ VAC.part(
         el: sec,
         hold: box,
         f: (p, r) => {
-          const g = lerp(HO.a, HO.b, p),
-            top = clamp(r.top / innerHeight);
+          const top = clamp(r.top / innerHeight);
+          HO.way = Math.max(0.01, r.height / HO.plan.H - 1);
+          TELL.to((clamp(p) - 0.28) / 0.34 + 0.5);
+          const g = Math.max(-1, Math.min(HO.way + 1, -r.top / HO.plan.H));
           if (Math.abs(top - (HO.top || 0)) > 0.002) {
             HO.top = top < 0.004 ? 0 : top;
             box.style.setProperty('--come', (1 - smooth(clamp(HO.top * 1.7))).toFixed(3));
             if (c._p) X.again(c);
-          }
-          const g9 = io(clamp((innerHeight - r.bottom) / (innerHeight * 0.34)));
-          if (g9 !== gone) {
-            gone = g9;
-            if (!HO.run && HO.h < 23.5) show();
           }
           if (g === HO.to) return;
           HO.to = g;
@@ -1246,6 +1307,11 @@ VAC.part(
     V.SC = {
       pin,
       lead,
+      run,
+      taken,
+      path,
+      land,
+      FOLLOW,
       paced,
       door,
       lamp,

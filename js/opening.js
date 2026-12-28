@@ -17,6 +17,8 @@ VAC.part(
     const V = window.VAC,
       F = window.FESTIVAL,
       X = V.site,
+      /* the rules of the scroll (js/scenes.js) */
+      { run, taken, FOLLOW } = V.SC,
       { S, clamp, lerp, seg, wrap, smooth } = V,
       LP = V.LAMP,
       GL = window.DRAWN.letters,
@@ -194,33 +196,50 @@ VAC.part(
       if (Math.abs(goal - sun.h) < 0.004) sun.h = goal;
     };
 
-    /* ==== how far somebody has flown: 0 before the tower, 1 when the dial stands ==== */
-    const Z = { to: 0, p: 0, last: 0, u0: 0, began: false, go: 0, at: 0, dir: 1, moved: 0, own: 0, goes: 0, mix: 0, way: -1 },
-      FLY = 0.64,
-      OPEN = [0.47, 0.82],
-      ARR = 0.86;
+    /* ==== how far somebody has flown: 0 before the tower, 1 when the dial stands ====
+       The clock comes nearer from the first step on and lands softly (up to FLY). While it still lands the light opens (OPEN), and at the end of it number and words stand already and only the light goes slowly on */
+    const Z = { to: 0, p: 0, last: 0, u0: 0, began: false, go: 0, at: 0, dir: 1, moved: 0, still: true, own: 0, goes: 0, mix: 0, way: -1, said: 0, led: 0, down: true },
+      FLY = 0.58,
+      OPEN = [0.27, 0.853],
+      ARR = 0.8;
     const zStep = () => {
       const n = now(),
         d = Math.min(0.05, n - Z.last);
       Z.last = n;
-      const goal = Z.to;
-      if (!Z.began || calm) {
+      const goal = Z.to,
+        at1 = !Z.began || calm;
+      if (at1) {
         Z.p = goal;
         Z.pV = 0;
         Z.began = true;
       } else {
-        V.glide(Z, 'p', goal, d, 0.19, Z.top || 1);
+        V.glide(Z, 'p', goal, d, FOLLOW);
         Z.p = clamp(Z.p);
       }
+      /* the number and the words under it come and go as far as the finger does (said). When it stops on the way they do it to the end by themselves: nobody stands before half a word */
+      const come = seg(seg(Z.p, ...OPEN), 0.52, 0.88),
+        stops = n - Z.led > 0.2;
+      if (at1) Z.said = Math.round(come);
+      else
+        V.glide(
+          Z,
+          'said',
+          stops ? +(come > (Z.down ? 0.1 : 0.9)) : Z.down ? Math.max(Z.said, come) : Math.min(Z.said, come),
+          d,
+          stops ? 0.16 : 0.05,
+          1e9,
+          0.002
+        );
       if (Z.p >= ARR) Z.u0 ||= n;
       else if (Z.p < ARR - 0.06) Z.u0 = 0;
-      /* the dial shows one number after the other. The finger turns it: every bit of the way takes the next number and its light further, and when the finger rests, the number that has begun to come arrives. Whoever only looks sees it go on by itself */
-      if (Z.p < 0.69) Z.go = Z.at = Z.atV = Z.own = Z.goes = Z.mix = 0;
-      const rests = n - Z.moved > 0.16,
-        whole = Math.round(Z.go + Z.dir * 0.34),
-        aim = rests ? whole : Z.go;
-      if (rests) Z.go = whole;
-      if (Z.u0) V.glide(Z, 'at', aim, d, 0.13, 3.4, 0.002);
+      /* the dial shows one number after the other. The finger turns it: every bit of the way takes the next number and its light further, and when the finger rests, the number that has begun to come arrives in its own time. From wherever it stands then the finger takes it on. Whoever only looks sees it go on by itself */
+      if (Z.p <= OPEN[0]) Z.go = Z.at = Z.atV = Z.own = Z.goes = Z.mix = 0;
+      const rests = n - Z.moved > 0.16;
+      if (rests && !Z.still) {
+        Z.still = true;
+        Z.go = Math.round(Z.go + Z.dir * 0.34);
+      }
+      if (Z.u0) V.glide(Z, 'at', Z.go, d, rests ? 0.3 : FOLLOW, rests ? 1.5 : 1e9, 0.002);
       if (!rests) Z.mix *= Math.exp(-d * 9);
       if (Z.own) {
         Z.own = n - Z.goes < TURN ? clamp((n - Z.goes) / TURN, 1e-6, 1) : 0;
@@ -228,7 +247,7 @@ VAC.part(
           Z.go++;
           Z.at++;
         }
-      } else if (Z.u0 && !calm && Z.at === aim && rests && n - Math.max(Z.u0, Z.moved, Z.goes + TURN) > LAST - TURN) {
+      } else if (Z.u0 && !calm && Z.at === Z.go && rests && n - Math.max(Z.u0, Z.moved, Z.goes + TURN) > LAST - TURN) {
         Z.goes = n;
         Z.own = 1e-6;
         Z.mix = 1;
@@ -642,17 +661,23 @@ VAC.part(
       const at = Z.at + Z.own,
         i = Math.floor(at + 1e-4),
         k = clamp(at - i);
-      /* by itself the light starts slowly and lands slowly, under the finger it goes exactly as far as the finger */
-      return { i: wrap(i, n), j: wrap(i + 1, n), k, w: lerp(k, io(k), Z.mix) };
+      /* by itself the light starts slowly and lands slowly. Under the finger it always goes on, slowly while a number stands and quicker while the next one comes: for more than half of the way the number stands */
+      return {
+        i: wrap(i, n),
+        j: wrap(i + 1, n),
+        k: lerp(seg(k, 0.22, 0.84), k, Z.mix),
+        w: lerp(taken(run(k, 0.28, 0.28)), io(k), Z.mix)
+      };
     };
     const marks = (s, P, p, k, x, y, q, sec, kk) => {
       const R = P.R,
         [cx, cy] = P.c1,
-        m = smooth(seg(p, 0.5, 0.7)),
+        t = seg(p, ...OPEN),
+        m = smooth(seg(t, 0.06, 0.7)),
         fr = kk > 0 && kk < 1 ? front(s, P.c1, kk, SOFT) : -1e9,
         m0 = q.months || q.L.length,
         hair = Math.max(1.1 / R, 0.0062);
-      if (p < 0.46) return;
+      if (t <= 0) return;
       for (let e = 0; e < 60; e++) {
         const big = e % 5 === 0,
           i = e / 5,
@@ -660,13 +685,13 @@ VAC.part(
           far = wrap(sec - e, 60),
           a = far < 1 ? smooth(far) : Math.pow(Math.max(0, 1 - (far - 1) / 13), 2.2);
         if (!big) {
-          const g = out3(seg(p, 0.68 + e * 0.0016, 0.76 + e * 0.0016));
+          const g = out3(seg(t, 0.6 + e * 0.0035, 0.8 + e * 0.0035));
           if (g > 0) s.flat(V.mark(i, cx, cy, R * push, (0.085 + 0.125 * a) * g, hair * (1 + 1.1 * a)), K);
           continue;
         }
         /* a pane of the real clock turns black and goes to its place on the dial */
         const full = i < m0,
-          al = seg(p, 0.47 + i * 0.004, 0.56 + i * 0.004);
+          al = seg(t, 0.02 + i * 0.011, 0.19 + i * 0.011);
         if (al <= 0) continue;
         const th = (i * Math.PI) / 6,
           L1 = 0.335 * R * push,
@@ -700,8 +725,11 @@ VAC.part(
       }
       s.flush();
     };
-    const count = (s, P, p, q, ph) => {
-      if (p < 0.69) return;
+    const count = (s, P, q, ph) => {
+      const t = 0.52 + 0.36 * Z.said,
+        /* the first number comes up while the light goes past the dial */
+        c = seg(t, 0.52, 0.8);
+      if (Z.said <= 0) return;
       const R = P.R,
         [cx, cy] = P.c1,
         top = cy - R * 0.41,
@@ -714,17 +742,19 @@ VAC.part(
         [n0, u0] = q.L[ph.i],
         [n1, u1] = q.L[ph.j],
         k = ph.k;
-      if (p < ARR && !Z.u0) {
-        roll(s, n0, cx, top, h, w, calm ? 1 : seg(p, 0.7, 0.85), K);
-        unit(u0, smooth(seg(p, 0.75, 0.85)));
+      if (k <= 0) {
+        roll(s, n0, cx, top, h, w, c, K);
+        unit(u0, smooth(seg(t, 0.62, 0.84)));
         return;
       }
-      roll(s, n0, cx, top, h, w, 1 + seg(k, 0, 0.3), K);
-      unit(u0, 1 - smooth(seg(k, 0, 0.25)));
-      if (k > 0) {
+      const both = () => {
+        roll(s, n0, cx, top, h, w, 1 + seg(k, 0, 0.3), K);
+        unit(u0, 1 - smooth(seg(k, 0, 0.25)));
         roll(s, n1, cx, top, h, w, seg(k, 0.24, 0.72), K);
         unit(u1, smooth(seg(k, 0.35, 0.62)));
-      }
+      };
+      /* who goes back up while a number is still changing */
+      c < 1 ? s.group(null, both, c) : both();
     };
 
     /* ==== the picture ==== */
@@ -753,18 +783,19 @@ VAC.part(
           h = sun.h,
           tt = calm ? 0 : t,
           l = lightAt(P, h);
-        const e = smooth(seg(p, 0, FLY)),
+        const e = run(seg(p, 0, FLY), 1.4, 0),
           grow = Math.pow(P.k1 / P.t.k, e),
           k = P.t.k * grow,
-          e2 = smooth(seg(p, 0, FLY * 0.86)),
-          C = [lerp(P.c0[0], P.c1[0], e2), lerp(P.c0[1], P.c1[1], e2)],
+          C = [lerp(P.c0[0], P.c1[0], e), lerp(P.c0[1], P.c1[1], e)],
           x = C[0] - CX * k,
           y = C[1] - CY * k,
           far = Math.pow(grow, 0.52),
           bx = C[0] - P.c0[0] * far,
           by = C[1] - P.c0[1] * far,
-          ko = seg(p, ...OPEN),
-          q = p > 0.4 ? LEFT() : null,
+          ko = taken(run(seg(p, ...OPEN), 0.3, 0.3)),
+          /* the hands go on by three hours on the way, always as far as the finger */
+          h9 = h + 3 * e,
+          q = p > OPEN[0] - 0.03 ? LEFT() : null,
           ph = q ? phase(q.L.length) : null,
           B = q ? beatOf(P, H, tt) : null,
           all1 = [0, 0, W, H];
@@ -792,7 +823,7 @@ VAC.part(
             s.mode === 'cv' &&
             V.canUnder(G) &&
             !document.documentElement.classList.contains('opening') &&
-            tower(s, P, l, h, h + 12 * e * e, 1, k, x, y, ko, true) === true;
+            tower(s, P, l, h, h9, 1, k, x, y, ko, true) === true;
           V.glows(s, G, done ? { ...F1, under: true } : F1);
         } else {
           const kk = ph.w;
@@ -830,10 +861,10 @@ VAC.part(
             [0.94, v]
           ]);
         const op = V.opening ? V.opening(s, h, P, waits) : 1;
-        if (op > 0 && ko < 1 && !done && !waits) tower(s, P, l, h, h + 12 * e * e, op, k, x, y, ko);
+        if (op > 0 && ko < 1 && !done && !waits) tower(s, P, l, h, h9, op, k, x, y, ko);
         if (q) {
           marks(s, P, p, k, x, y, q, B.sec, ko >= 1 ? ph.w : 0);
-          count(s, P, p, q, ph);
+          count(s, P, q, ph);
           s.flush();
         }
         show(P, h, p, l, tt, grow, C, ko, ph);
@@ -841,6 +872,7 @@ VAC.part(
           c._fps = waits
             ? 12
             : Math.abs(Z.to - Z.p) > 0.0004 ||
+                (Z.said > 0 && Z.said < 1) ||
                 Math.abs((sun.hand ?? hour()) - h) > 0.004 ||
                 now() - Math.max(sun.t0, START.up) < 4 ||
                 (ph && Z.u0 && (ph.k > 0 || Z.at !== Z.go))
@@ -986,12 +1018,15 @@ VAC.part(
         const f = `matrix(${grow.toFixed(4)},0,0,${grow.toFixed(4)},${(C[0] - P.c0[0] * grow).toFixed(2)},${(C[1] - P.c0[1] * grow).toFixed(2)})`;
         big.style.transform = hrs.style.transform = p > 0 ? f : '';
       }
-      const a1 = 1 - smooth(P.small ? seg(p, 0.003, 0.045) : seg(p, 0.006, 0.075)),
-        a2 = smooth(seg(p, 0.8, 0.9));
+      const a1 = 1 - smooth(seg(p, 0.002, 0.07)),
+        a2 = smooth(seg(Z.said, 0.33, 1));
       if (D.a1 !== a1) {
         D.a1 = a1;
         line.style.opacity = hrs.style.opacity = a1 < 1 ? a1.toFixed(3) : '';
-        line.style.transform = a1 < 1 ? `translateY(${((1 - a1) * (P.small ? 44 : 34)).toFixed(1)}px)` : '';
+        /* the word takes the line under it along, out of the window */
+        const low = P.at[0].y;
+        line.style.transform =
+          a1 < 1 ? `translateY(${(C[1] + (low - P.c0[1]) * grow - low).toFixed(1)}px)` : '';
         line.style.visibility = hrs.style.visibility = a1 < 0.02 ? 'hidden' : '';
       }
       if (D.a2 !== a2) {
@@ -1209,20 +1244,26 @@ VAC.part(
         el: sec,
         hold,
         f: (q, r) => {
-          /* the flight ends before the scene does. On the rest of the way the finger turns the dial: one push, one number. It begins as soon as the first number stands, so that no bit of the way does nothing */
+          /* the flight ends before the scene does. On the rest of the way the finger turns the dial: one push, one number. It begins as soon as the light of the first number has arrived, so that no bit of the way does nothing */
           const way = r.height - hold.clientHeight,
             stay = parseFloat(getComputedStyle(sec).scrollMarginBottom) || 0,
             fly = Math.max(1, way - stay),
-            from = fly * 0.9,
+            from = fly * OPEN[1],
             u = clamp((q * way - from) / Math.max(1, way - from)) * 2;
-          Z.to = clamp((q * way) / fly);
+          const to = clamp((q * way) / fly);
+          if (to !== Z.to) {
+            Z.down = to > Z.to;
+            Z.led = now();
+          }
+          Z.to = to;
           if (Z.way >= 0 && u !== Z.way && stay) {
             Z.dir = u > Z.way ? 1 : -1;
+            if (Z.still) Z.go = Z.at;
+            Z.still = false;
             Z.go += u - Z.way;
             Z.moved = now();
           }
           Z.way = u;
-          Z.top = r.bottom < innerHeight - 4 ? 2.4 : 1;
           wake();
         }
       });
