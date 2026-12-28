@@ -366,6 +366,7 @@
 }
 .offers a {
   position: relative;
+  -webkit-tap-highlight-color: transparent; /* the light answers the finger */
   box-sizing: border-box;
   min-height: clamp(290px, 50svh, 520px);
   display: grid;

@@ -266,8 +266,26 @@ VAC.part(
         }, 250);
     };
 
-    /* ==== four ways to come, each with a quarter of the white page. The one under the hand gets its light from the edge of the window; on a phone it is the one in the middle of the screen. The light goes back before the next one comes ==== */
-    const WAYS = { i: 0, k: 0, on: -1, last: 0, m: 0, mV: 0, seen: -9 },
+    /* ==== four ways to come, each with a quarter of the white page. The light opens out of the place that is touched, in the colours of the one that is touched, and stays there. With a mouse it opens under the pointer and goes along with it.
+   Whoever only scrolls past gets the light of the one in the middle of the window, from the side where the finger was last. A new light always opens over the one before, so it never gets dark in between ==== */
+    /* cur: the light that is there, nx: the one that is opening over it. x, y: its middle, tx, ty: where that is going. then: whose turn it is after this one */
+    const WAYS = {
+        k: 0,
+        on: -1,
+        last: 0,
+        m: 0,
+        mV: 0,
+        m0: 0,
+        seen: -9,
+        cur: null,
+        nx: null,
+        then: -1,
+        hx: -1,
+        down: false,
+        press: 0,
+        pressV: 0
+      },
+      OPEN9 = 1.15,
       WLIT = [
         [
           [0.34, '#ffffff'],
@@ -323,98 +341,220 @@ VAC.part(
         if (!A.length) return;
         const r = (W < 720 ? 330 : Math.min(W * 0.36, 540)) / H,
           cap = W / H / (W < 720 ? 1 : 1.24),
+          mouse = matchMedia('(hover:hover)').matches,
           at = i => [i % 2 ? 1.02 * W : -0.02 * W, A[i].offsetTop + A[i].offsetHeight / 2],
-          /* the light of one of them, k: how far it is lit */
-          light = (i, k) => {
-            const [x, y] = at(i),
-              f0 = V.LAMP.beat({
-                x: x / W,
-                y: y / H,
-                z: r * (0.45 + 0.55 * X.smooth(k)),
-                dir: [i % 2 ? -1 : 1, 0],
-                lean: 0.22,
-                beat: 1,
-                wave: 0,
-                flow: calm ? 0 : t * 0.09,
-                move: calm ? 0 : 0.05,
-                g: Math.min(1, k * 1.6),
-                y0: 2,
-                len: 0,
-                top: 1e4
-              });
-            return { r: WLIT[i], q: 220, f: () => V.moved((u, v, as) => f0(u, v, Math.min(as, cap)), f0, 0, cap) };
+          /* q: one light, k: how far it is lit. It leans to the side where there is more room */
+          light = (q, k) => {
+            const f0 = V.LAMP.beat({
+              x: q.x / W,
+              y: q.y / H,
+              z: r * (0.45 + 0.55 * X.smooth(k)) * (1 + 0.09 * WAYS.press),
+              dir: [clamp(1 - (2 * q.x) / W, -1, 1), 0],
+              lean: 0.22,
+              beat: 1,
+              wave: 0,
+              flow: calm ? 0 : t * 0.09,
+              move: calm ? 0 : 0.05,
+              g: Math.min(1, k * 1.6),
+              y0: 2,
+              len: 0,
+              top: 1e4
+            });
+            return {
+              r: WLIT[q.i % WLIT.length],
+              q: 220,
+              f: () => V.moved((u, v, as) => f0(u, v, Math.min(as, cap)), f0, 0, cap)
+            };
           },
           paint = (l, next) =>
             V.glows(s, [{ box: [0, 0, W, H], see: [0, 0, W, H], l, t: 0, next }], {
               top: [0, H * 0.13, 'white'],
               foot: [H * 0.87, H, 'white']
-            });
-        /* without a mouse the light hangs on the finger: beside the words in the middle of the window it is whole, and on the way to the next ones their light opens over it, as far as one has come. Where two stand side by side, one of each row is lit, left and right in turn */
-        if (!matchMedia('(hover:hover)').matches) {
+            }),
+          back = n - WAYS.seen > 0.5;
+        /* the scene was away: what was lit then is forgotten */
+        WAYS.seen = n;
+        for (const j of ['cur', 'nx'])
+          if (WAYS[j]) {
+            if (back && !calm && !WAYS[j].fresh) WAYS[j] = null;
+            else WAYS[j].fresh = false;
+          }
+        let k = 0;
+        if (mouse) {
+          const lit = WAYS.on >= 0;
+          WAYS.k += ((lit ? 1 : 0) - WAYS.k) * (calm ? 1 : 1 - Math.exp(-dt * (lit ? 3.4 : 6)));
+          if (!lit && WAYS.k < 0.004) {
+            WAYS.k = 0;
+            WAYS.cur = WAYS.nx = null;
+          }
+          k = WAYS.k;
+        } else {
+          /* where two stand side by side, one of each row is lit, left and right in turn */
           const L = A.map((a, i) => i).filter(i => !i || at(i)[1] > at(i - 1)[1] + A[i].offsetHeight * 0.4),
             way = L.map((i, n) => (n % 2 && A[i + 1] && !L.includes(i + 1) ? i + 1 : i)),
             Y = way.map(i => at(i)[1]),
             h = innerHeight,
-            to = h * 0.5 - sec.getBoundingClientRect().top;
-          if (calm || Math.abs(to - WAYS.m) > h || n - WAYS.seen > 0.5) {
+            to = h * 0.5 - sec.getBoundingClientRect().top,
+            end = Y.length - 1;
+          if (calm || back || Math.abs(to - WAYS.m) > h) {
             WAYS.m = to;
             WAYS.mV = 0;
           } else V.glide(WAYS, 'm', to, dt, 0.07);
-          WAYS.seen = n;
-          if (c) c._fps = Math.abs(WAYS.m - to) > 0.3 || !V.mem.phone ? 60 : 30;
           const m = WAYS.m,
-            end = Y.length - 1,
-            k = Math.min(V.seg(m, Y[0] - h * 0.8, Y[0] - h * 0.12), 1 - V.seg(m, Y[end] + h * 0.12, Y[end] + h * 0.8));
-          if (k < 0.004) return;
-          if (!end) return paint(light(way[0], k));
-          let j = 0;
-          while (j < end - 1 && m > Y[j + 1]) j++;
-          const f = V.seg((m - Y[j]) / (Y[j + 1] - Y[j]), 0.06, 0.94);
-          if (f <= 0 || f >= 1) return paint(light(way[f < 1 ? j : j + 1], k));
-          const [x, y] = at(way[j + 1]),
-            [x0, y0] = at(way[j]),
-            soft = r * 1.15,
-            far = Math.max(...[0, W].flatMap(a => [0, H].map(b => Math.hypot(a - x, b - y)))) / H,
-            all = Math.hypot(x - x0, y - y0) / H + r * 0.8 + soft;
-          return paint(light(way[j], k), {
-            l: light(way[j + 1], k),
-            t: 0,
-            box: [0, 0, W, H],
-            at: [x, y],
-            k: (f * all) / (far + soft),
-            soft,
-            flare: 0
-          });
+            i = way[Y.reduce((b, y, j) => (Math.abs(y - m) < Math.abs(Y[b] - m) ? j : b), 0)],
+            is = WAYS.nx || WAYS.cur,
+            from = () => [WAYS.hx < 0 ? at(i)[0] : WAYS.hx, at(i)[1]];
+          k = Math.min(V.seg(m, Y[0] - h * 0.8, Y[0] - h * 0.12), 1 - V.seg(m, Y[end] + h * 0.12, Y[end] + h * 0.8));
+          if (!is) {
+            const [x, y] = from();
+            WAYS.cur = { i, x, y, tx: x, ty: y };
+            WAYS.m0 = m;
+          } else if (is.i !== i && !WAYS.down && Math.abs(m - WAYS.m0) > (end ? (Y[end] - Y[0]) / end : h) * 0.4) {
+            WAYS.m0 = m;
+            opens(i, ...from());
+          }
         }
-        const same = WAYS.on === WAYS.i,
-          g = same ? 1 : 0;
-        WAYS.k += (g - WAYS.k) * (calm ? 1 : 1 - Math.exp(-dt * (g ? 3.4 : 11)));
-        if (!same && WAYS.k < 0.03) {
-          WAYS.k = 0;
-          if (WAYS.on >= 0) WAYS.i = WAYS.on;
+        /* another one was touched while a light was still opening: now it is its turn */
+        if (WAYS.then >= 0 && WAYS.nx && n - WAYS.nx.t0 >= OPEN9 * 0.69) {
+          const q = WAYS.nx,
+            i = WAYS.then;
+          WAYS.then = -1;
+          if (i !== q.i) opens(i, q.tx, q.ty, q.hand);
         }
-        if (c) c._fps = WAYS.k > 0 || WAYS.on >= 0 ? 60 : 30;
-        if (WAYS.k < 0.004) return;
-        paint(light(WAYS.i, WAYS.k));
+        let go = V.glide(WAYS, 'press', WAYS.down && !calm ? 1 : 0, dt, 0.3);
+        for (const q of [WAYS.cur, WAYS.nx])
+          if (q)
+            for (const j of ['x', 'y'])
+              if (calm) q[j] = q['t' + j];
+              else if (V.glide(q, j, q['t' + j], dt, mouse ? 0.34 : 0.26, 1e9, 0.2)) go = true;
+        const cur = WAYS.cur,
+          nx = WAYS.nx,
+          lit = q => (q.off ? 0 : q.hand ? 1 : k);
+        if (c)
+          c._fps = go || nx || (mouse && k > 0 && k < 0.99) || Math.abs(WAYS.mV) > 6 || !V.mem.phone ? 60 : 30;
+        if (!cur) return;
+        const u = nx && !calm ? clamp((n - nx.t0) / OPEN9) : 1;
+        if (u >= 1) {
+          if (nx) {
+            WAYS.cur = nx;
+            WAYS.nx = null;
+          }
+          const q = WAYS.cur;
+          return lit(q) < 0.004 ? 0 : paint(light(q, lit(q)));
+        }
+        const e = 1 - Math.pow(1 - u, 3),
+          soft = r * 1.15,
+          far = Math.max(...[0, W].flatMap(a => [0, H].map(b => Math.hypot(a - nx.x, b - nx.y)))) / H,
+          all = Math.hypot(nx.x - cur.x, nx.y - cur.y) / H + r * 0.8 + soft;
+        paint(light(cur, lit(cur)), {
+          l: light(nx, lit(nx) * (0.4 + 0.6 * e)),
+          t: 0,
+          box: [0, 0, W, H],
+          at: [nx.x, nx.y],
+          k: Math.min(1, (e * all) / (far + soft)),
+          soft,
+          flare: 0
+        });
       }
     });
+    /* a light opens at x, y. While the one before is still opening, that one moves over to the new place; and where the same one is already lit, it only comes nearer */
+    const opens = (i, x, y, hand) => {
+      const is = WAYS.nx || WAYS.cur,
+        go = WAYS.nx && now() - WAYS.nx.t0 < OPEN9 * 0.69;
+      if (go || (is && !is.off && hand && is.hand && is.i === i && Math.hypot(x - is.x, y - is.y) < 110)) {
+        is.tx = x;
+        is.ty = y;
+        is.hand ||= hand;
+        WAYS.then = go ? i : -1;
+        return;
+      }
+      const q = { i, x, y, tx: x, ty: y, t0: now(), hand, fresh: true };
+      if (WAYS.nx) WAYS.cur = WAYS.nx;
+      WAYS.cur ||= { ...q, off: true };
+      WAYS.nx = q;
+      WAYS.then = -1;
+    };
     const waysScene = sec => {
       if (!sec) return;
-      const c = $('canvas', sec);
-      $$('a', sec).forEach((a, i) => {
-        const on = () => {
+      const c = $('canvas', sec),
+        A = $$('a', sec),
+        spot = e => {
+          const b = c.getBoundingClientRect();
+          return [e.clientX - b.left, clamp(e.clientY - b.top, b.height * 0.07, b.height * 0.93)];
+        },
+        /* how far this place is from one of them, and the one that is nearest */
+        far = (a, x, y) =>
+          Math.hypot(
+            Math.max(a.offsetLeft - x, 0, x - a.offsetLeft - a.offsetWidth),
+            Math.max(a.offsetTop - y, 0, y - a.offsetTop - a.offsetHeight)
+          ),
+        nearest = (x, y) => A.reduce((b, a, i) => (far(a, x, y) < far(A[b], x, y) ? i : b), 0),
+        wake = () => {
+          V.byHand(c, OPEN9 * 1000 + 200);
+          c._fps = 60;
+        },
+        soft = { passive: true };
+      /* the finger: the light opens under it at once, whether it taps, holds or scrolls. The page goes along with the finger, so up and down the light stays under it by itself; to the side it follows */
+      sec.addEventListener(
+        'touchstart',
+        e => {
+          const [x, y] = spot(e.changedTouches[0]);
+          WAYS.down = true;
+          WAYS.m0 = WAYS.m;
+          opens(nearest(x, y), x, y, true);
+          wake();
+        },
+        soft
+      );
+      sec.addEventListener(
+        'touchmove',
+        e => {
+          const q = WAYS.nx || WAYS.cur;
+          if (q && q.hand) q.tx = spot(e.changedTouches[0])[0];
+        },
+        soft
+      );
+      for (const k of ['touchend', 'touchcancel'])
+        sec.addEventListener(
+          k,
+          () => {
+            WAYS.down = false;
+            WAYS.m0 = WAYS.m;
+          },
+          soft
+        );
+      for (const k of ['touchstart', 'touchmove'])
+        addEventListener(
+          k,
+          e => {
+            if (e.touches[0]) WAYS.hx = e.touches[0].clientX;
+          },
+          soft
+        );
+      /* the mouse. From the keyboard the light comes from the edge of the window */
+      A.forEach((a, i) => {
+        const on = (x, y) => {
+            if (WAYS.on === i) return;
             WAYS.on = i;
-            if (c) c._fps = 60;
+            if (WAYS.cur) opens(i, x, y);
+            else WAYS.cur = { i, x, y, tx: x, ty: y, fresh: true };
+            wake();
           },
           off = () => {
             if (WAYS.on === i) WAYS.on = -1;
           };
         a.addEventListener('pointerenter', e => {
-          if (e.pointerType === 'mouse') on();
+          if (e.pointerType === 'mouse') on(...spot(e));
         });
         a.addEventListener('pointerleave', off);
-        a.addEventListener('focus', on);
+        a.addEventListener('focus', () => {
+          if (a.matches(':focus-visible')) on(c.clientWidth * (i % 2 ? 1.02 : -0.02), a.offsetTop + a.offsetHeight / 2);
+        });
         a.addEventListener('blur', off);
+      });
+      sec.addEventListener('pointermove', e => {
+        const q = WAYS.nx || WAYS.cur;
+        if (e.pointerType === 'mouse' && q) [q.tx, q.ty] = spot(e);
       });
     };
 
@@ -440,4 +580,4 @@ VAC.part(
     };
   }
 );
-;window.VACV&&VACV('281833',document.currentScript);
+;window.VACV&&VACV('281856',document.currentScript);

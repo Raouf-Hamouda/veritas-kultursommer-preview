@@ -1045,6 +1045,10 @@ main > .scene.folk1:last-child {
   opacity: 1;
   transition: opacity 0.6s 0.3s;
 }
+/* the scroll leads the names: nothing here has a time of its own */
+.told.led :is(.nm, .nm i, .more, .more p, .more .link) {
+  transition: none;
+}
 .told .more p {
   font-size: clamp(18px, 1.62vw, 27px);
   line-height: 1.24;
@@ -1186,7 +1190,7 @@ main > .scene.folk1:last-child {
 }
 @media (max-width: 719px) {
   .figs {
-    height: calc(100svh + 14 * 30svh);
+    height: calc(100svh + 14 * 21svh);
   }
   .figs .hold {
     display: grid;
@@ -1244,7 +1248,7 @@ main > .scene.folk1:last-child {
   }
 
   .figs.with1 {
-    height: calc(100svh + 15.4 * 30svh);
+    height: calc(100svh + 15.4 * 21svh);
   }
   .figs.with1 .fig {
     bottom: auto;

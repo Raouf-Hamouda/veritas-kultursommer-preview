@@ -370,7 +370,7 @@ VAC.part(
     });
 
     /* ==== the disciplines: one figure fills the scene and opens into the next. Its name stands large under it ====
-   Whoever scrolls past quickly is let past: the figure waits until the page is calm. Whoever scrolls slowly turns one after the other */
+   The scroll turns them, name and figure together, exactly as far as the finger goes, one after the other. When the page rests between two of them, the one that has begun to come arrives */
     const AC = { q: V.stand && V.stand(0) };
     V.piece('site.acts', {
       fluid: true,
@@ -457,6 +457,7 @@ VAC.part(
         },
         turn = i => {
           if (i === at) return;
+          free();
           at = i;
           V.byHand($('canvas', fig), 1250);
           clearInterval(AC.run);
@@ -479,6 +480,107 @@ VAC.part(
           }
           if (AC.in) V.sayLogo(i < 0 ? '' : name(i));
         },
+        /* ---- the finger leads. x: where the scroll stands (0: the first one, 1: the second), q: what is shown ---- */
+        LD = { x: 0, q: 0, qV: 0, off: 0, still: false, last: 0, moved: -9, dir: 1, run: 0 },
+        go1 = V.bez1(0.5, 0, 0.6, 1),
+        out1 = V.bez1(0.32, 0.72, 0, 1),
+        /* does every one of them have a button, it stays where it is while the names change */
+        FADE = '.more > p, .more > .link' + (D.every(e => $('.more > .btn', e)) ? '' : ', .more > .btn'),
+        W9 = D.map(e => ({
+          nm: $('.nm', e),
+          I: $$('.nm i', e),
+          fade: $$(FADE, e)
+        })),
+        /* a name holds still for a good third of its way, then it makes room */
+        seatOf = x => {
+          const i = Math.min(n - 1, Math.floor(x));
+          return i + io(seg(x - i, 0.18, 0.82));
+        },
+        put = (j, y, a) => {
+          const w = W9[j],
+            q = (y * 100).toFixed(1);
+          /* a name that has gone or has not begun to come is not there at all: no dot or foot of a letter stays behind */
+          w.nm.style.visibility = Math.abs(y) < 1.34 ? 'visible' : 'hidden';
+          for (const e of w.I) {
+            e.style.transform = y ? `translateY(${q}%)` : 'none';
+            e.style.clipPath = y < 0 ? `inset(${-q}% -1em -.35em -1em)` : `inset(-.3em -1em ${y ? q + '%' : '-.35em'} -1em)`;
+          }
+          for (const e of w.fade) e.style.opacity = a.toFixed(3);
+          w.led = true;
+        },
+        bare = j => {
+          const w = W9[j];
+          if (!w.led) return;
+          w.led = false;
+          w.nm.style.visibility = '';
+          for (const e of w.I) e.style.transform = e.style.clipPath = '';
+          for (const e of w.fade) e.style.opacity = '';
+        },
+        /* the mouse on the list, the keyboard and the introduction have a time of their own */
+        free = () => {
+          if (AC.q.k === undefined) return;
+          V.standFree(AC.q, now());
+          told.classList.remove('led');
+          W9.forEach((w, j) => bare(j));
+        },
+        leads = () => {
+          LD.run = 0;
+          if (hand >= 0 || far < 0) return;
+          const t = now(),
+            d = Math.min(0.05, t - LD.last),
+            rests = t - LD.moved > 0.13,
+            x = clamp(LD.x + LD.off, 0, n - 1),
+            Q = AC.q,
+            c = $('canvas', fig);
+          LD.last = t;
+          if (Q.k === undefined) {
+            /* something else stands there. Is it far from where the scroll is, it turns there by itself first; a change that is under way is let finish */
+            const i = Math.round(seatOf(x));
+            if (at < 0 || Math.abs(Q.to - i) > 1) turn(i);
+            if (Q.t0 || Q.at !== Q.to) {
+              if (LD.see) LD.run = requestAnimationFrame(leads);
+              return;
+            }
+            LD.q = Q.at;
+            LD.qV = 0;
+            V.standLed(Q);
+            told.classList.add('led');
+          }
+          /* the page rests: the one that has begun to come arrives, and from there it goes on when the page goes on, never back */
+          if (rests && !LD.still) {
+            LD.still = true;
+            const i = clamp(Math.round(seatOf(x) + LD.dir * 0.32), 0, n - 1);
+            LD.off = clamp(x, i - 0.17, i + 0.17) - LD.x;
+          }
+          const more = V.glide(LD, 'q', seatOf(clamp(LD.x + LD.off, 0, n - 1)), d, rests ? 0.17 : 0.07, 10, 0.002),
+            q = LD.q,
+            i = Math.min(n - 1, Math.floor(q + 0.002)),
+            k = q - i < 0.002 ? 0 : q - i,
+            main = k < 0.5 ? i : i + 1;
+          Q.at = i;
+          Q.next = k ? i + 1 : i;
+          Q.k = k;
+          W9.forEach((w, j) => {
+            if (j === i) put(j, -1.35 * go1(seg(k, 0, 0.42)), 1 - seg(k, 0.02, 0.26));
+            else if (k && j === i + 1) put(j, 1.35 * (1 - out1(seg(k, 0.3, 1))), seg(k, 0.52, 0.95));
+            else bare(j);
+          });
+          if (main !== at) {
+            at = main;
+            show(main);
+            D.forEach((e, j) => {
+              e.classList.toggle('on', j === main);
+              e.classList.toggle('past', j < main);
+            });
+            if (AC.in) V.sayLogo(name(main), true);
+          }
+          Q.to = main;
+          if (more || !rests) {
+            V.byHand(c, 250);
+            c._fps = 60;
+            LD.run = requestAnimationFrame(leads);
+          }
+        },
         inside = v => {
           if (v === AC.in) return;
           AC.in = v;
@@ -490,19 +592,35 @@ VAC.part(
         lay();
         new ResizeObserver(lay).observe(box);
       });
-      /* a name belongs to its figure: both turn together, and one turn has ended before the next begins */
-      const next1 = SC.paced(i => {
-        if (hand < 0) turn(i);
-      }, 1.02);
-      next1.at(at);
       SC.pin({
         el: sec,
         hold: box,
-        out: () => inside(false),
+        out: () => {
+          inside(false);
+          cancelAnimationFrame(LD.run);
+          LD.run = 0;
+          free();
+        },
         f: (p, r) => {
-          far = Math.min(n - 1, Math.floor(p * (n + lead) - lead));
-          if (far < 0) far = -1;
-          if (hand < 0) next1(far);
+          const x = p * (n + lead) - lead,
+            x1 = clamp(x - 0.5, 0, n - 1);
+          far = x < 0 ? -1 : Math.min(n - 1, Math.floor(x));
+          LD.see = r.bottom > 0 && r.top < innerHeight;
+          if (x1 !== LD.x) {
+            const dx = x1 - LD.x;
+            LD.dir = dx > 0 ? 1 : -1;
+            LD.off -= Math.sign(LD.off) * Math.min(Math.abs(LD.off), Math.abs(dx) * 0.6);
+            LD.still = false;
+            LD.x = x1;
+            LD.moved = now();
+          }
+          if (hand < 0) {
+            if (calm || far < 0) turn(far);
+            else if (!LD.run) {
+              LD.last = now();
+              LD.run = requestAnimationFrame(leads);
+            }
+          }
           inside(r.top <= 60 && r.bottom > box.clientHeight * 0.55);
         }
       });
@@ -514,14 +632,12 @@ VAC.part(
           if (hand !== i) {
             hand = i;
             turn(i);
-            next1.at(i);
           }
         });
         l.addEventListener('focusin', e => {
           if (e.target.matches(':focus-visible')) {
             hand = i;
             turn(i);
-            next1.at(i);
           }
         });
       });
@@ -1671,4 +1787,4 @@ VAC.part(
     };
   }
 );
-;window.VACV&&VACV('281833',document.currentScript);
+;window.VACV&&VACV('281856',document.currentScript);

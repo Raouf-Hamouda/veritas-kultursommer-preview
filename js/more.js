@@ -189,7 +189,7 @@ VAC.part(
       if (!SAY.now && Math.abs(hour() - lp) > 1 / 240 && !document.hidden) setMarks(hour());
     }, 9000);
     /* while the disciplines pass, the word after the line changes with them: it goes back into the line, the next one comes out of it, and the marks of the clock go on by one hour */
-    const SAY = { want: '', now: '', busy: false },
+    const SAY = { want: '', now: '', busy: false, quick: false },
       HOME1 = 'Arts & Culture',
       sayNext = async () => {
         const svg = $('.head .logo svg');
@@ -217,18 +217,20 @@ VAC.part(
                   )
                   .finished.catch(() => 0);
         while (SAY.want !== SAY.now) {
-          await go(0, -11.5, 200, 'cubic-bezier(.5,0,.75,.6)');
+          /* the scroll leads the names: then this word keeps up with them */
+          await go(0, -11.5, SAY.quick ? 70 : 200, 'cubic-bezier(.5,0,.75,.6)');
           const w = SAY.want;
           SAY.now = w;
           g.innerHTML = texts(split2(w || HOME1));
           wide1(svg);
           const n = hour();
-          runMarks(lp, w ? lp + 1 : n + 12 * Math.ceil((lp - n) / 12), 0.8);
-          await go(-11.5, 0, 520, 'cubic-bezier(.32,.72,0,1)');
+          runMarks(lp, w ? lp + 1 : n + 12 * Math.ceil((lp - n) / 12), SAY.quick ? 0.3 : 0.8);
+          await go(-11.5, 0, SAY.quick ? 160 : 520, 'cubic-bezier(.32,.72,0,1)');
         }
         SAY.busy = false;
       };
-    V.sayLogo = word => {
+    V.sayLogo = (word, quick) => {
+      SAY.quick = !!quick;
       SAY.want = word || '';
       sayNext();
     };
@@ -1845,4 +1847,4 @@ VAC.part(
     );
   }
 );
-;window.VACV&&VACV('281833',document.currentScript);
+;window.VACV&&VACV('281856',document.currentScript);

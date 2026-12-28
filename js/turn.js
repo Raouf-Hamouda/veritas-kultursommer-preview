@@ -1235,7 +1235,7 @@ VAC.part(
 
     /* ---- the window of the disciplines ----
    One figure stands. When another one is asked for, the twelve parts leave from left to right into the row, and the row opens on the new one.
-   Whoever scrolls on in the meantime gets the newest one, never a queue. The fourteenth place is the clock: it is free ---- */
+   By itself this takes its second. When the scroll leads (q.k: how far the next one has come over the one that is there), it goes exactly as far as the finger, forwards and backwards. The fourteenth place is the clock: it is free ---- */
     const IDS = V.DISC.map(d => d.id),
       OUT = 0.5,
       IN = 0.7,
@@ -1244,28 +1244,52 @@ VAC.part(
       BEAT = 1.8,
       NEW = OUT - LAP,
       ALL = OUT + IN - LAP;
-    V.stand = i => ({ at: i, to: i, next: i, t0: 0, st: -9 });
+    V.stand = i => ({ at: i, to: i, next: i, t0: 0, st: -9, k: undefined, born: {}, left: 0, was: i });
+    /* the scroll takes over a figure that stands, and lets go of it again: then the change that has begun goes on by itself from where it is */
+    V.standLed = q => {
+      q.born = { [q.at]: q.st };
+      q.k = 0;
+    };
+    V.standFree = (q, now) => {
+      if (q.k === undefined) return;
+      q.st = q.born[q.at] ?? now - IN;
+      q.t0 = q.k > 0 ? now - q.k * ALL : 0;
+      q.k = undefined;
+    };
     V.standing = (s, q, W, H, now, calm) => {
       const R0 = Math.min(W, H) * 0.36,
-        C = clock(W / 2, H / 2, R0);
-      if (calm) q.at = q.next = q.to;
-      if (!q.t0 && q.to !== q.at) {
-        q.t0 = now;
-        q.next = q.to;
-      }
-      let u = q.t0 ? now - q.t0 : 0;
-      if (q.t0 && u < NEW) q.next = q.to;
-      if (q.t0 && u >= ALL) {
-        q.at = q.next;
-        q.st = q.t0 + NEW;
-        q.t0 = 0;
-        u = 0;
-        if (q.to !== q.at) {
+        C = clock(W / 2, H / 2, R0),
+        led = q.k !== undefined;
+      let u = 0;
+      if (led) {
+        /* every figure keeps the moment at which it was first seen, so it goes on moving where it was */
+        u = q.k * ALL;
+        q.born[q.at] ??= now - IN;
+        if (u > NEW) q.born[q.next] ??= now;
+        if (!u || q.was !== q.at) q.left = now;
+        q.was = q.at;
+      } else {
+        if (calm) q.at = q.next = q.to;
+        if (!q.t0 && q.to !== q.at) {
           q.t0 = now;
           q.next = q.to;
         }
+        u = q.t0 ? now - q.t0 : 0;
+        if (q.t0 && u < NEW) q.next = q.to;
+        if (q.t0 && u >= ALL) {
+          q.at = q.next;
+          q.st = q.t0 + NEW;
+          q.t0 = 0;
+          u = 0;
+          if (q.to !== q.at) {
+            q.t0 = now;
+            q.next = q.to;
+          }
+        }
       }
-      const go = !!q.t0,
+      const go = led ? u > 0 : !!q.t0,
+        stA = led ? q.born[q.at] : q.st,
+        stE = led ? q.born[q.next] : q.t0 + NEW,
         hang = !!HANG[q.next],
         idA = IDS[q.at],
         idB = IDS[q.next],
@@ -1289,15 +1313,15 @@ VAC.part(
           near,
           t: now,
           ft: T0[id] + (age - IN * 0.6) * RATE,
-          f0: T0[id] + ((gone && go ? q.t0 - st : 0) - IN * 0.6) * RATE,
+          f0: T0[id] + ((gone && go ? (led ? q.left : q.t0) - st : 0) - IN * 0.6) * RATE,
           alive: age - IN * 0.82,
           beat: BEAT,
-          p: clamp(age / IN),
+          p: clamp((led && !gone ? u - NEW : age) / IN),
           gone
         };
       };
-      const A = u < OUT && idA ? ctx(idA, Qo, go ? 1 - smooth(seg(u, 0, OUT * 0.62)) : 1, q.st, true) : null,
-        E = go && u > NEW && idB ? ctx(idB, Qi, smooth(seg(u, NEW + IN * 0.42, ALL)), q.t0 + NEW, false) : null;
+      const A = u < OUT && idA ? ctx(idA, Qo, go ? 1 - smooth(seg(u, 0, OUT * 0.62)) : 1, stA, true) : null,
+        E = go && u > NEW && idB ? ctx(idB, Qi, smooth(seg(u, NEW + IN * 0.42, ALL)), stE, false) : null;
       if (u < OUT && !idA) fan(s, { W, h: H, hang, Q: Qo, t: now }, C);
       if (A && WAY[idA].under) WAY[idA].under(s, A);
       if (E && WAY[idB].under) WAY[idB].under(s, E);
@@ -1314,4 +1338,4 @@ VAC.part(
     };
   }
 );
-;window.VACV&&VACV('281833',document.currentScript);
+;window.VACV&&VACV('281856',document.currentScript);
