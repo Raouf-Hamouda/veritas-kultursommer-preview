@@ -41,7 +41,14 @@ VAC.part(
         leaf = !!foot,
         n = A.length,
         nt = $('.nt', ph),
-        S = { i: 0, a: 0, b: 0, z: 2, hand: false, k: -1, G: null, was: -1, on: false, clock: 0, over: 0, sv: 0, vw: 0 },
+        S = { i: 0, a: 0, b: 0, z: 2, hand: false, k: -1, G: null, was: -1, on: false, clock: 0, over: 0, sv: 0, vw: 0, at: 0, atV: 0, to: 0, top: 0, last: 0, run: 0 },
+        /* the way of the photograph at every tenth of the scroll. While it fills the window a small step changes everything one sees, later the same step changes little: so it begins slowly and gets quicker, and every step of the finger changes the same. It moves from the first step on */
+        /* on Home it settles slowly at the end, and the words stand meanwhile; on its own page the uses go on at once */
+        BACK = SC.path(
+          leaf
+            ? [0.04, 0.11, 0.163, 0.213, 0.263, 0.318, 0.388, 0.482, 0.625, 0.8, 0.96]
+            : [0.04, 0.12, 0.18, 0.237, 0.3, 0.378, 0.482, 0.64, 0.81, 0.89, 0.96]
+        ),
         /* how far the page is scrolled while the scene stays */
         long = () => run.offsetHeight - hold.clientHeight;
       if (A.length !== ul.children.length || A.some((l, i) => l !== ul.children[i])) {
@@ -255,42 +262,64 @@ VAC.part(
         },
         LEAD = leaf && SC.lead({ n, lo: 0.14, draw: doors, can: there });
       if (leaf) sa.classList.add('led');
-      const paint = (p, r) => {
-        if (!S.G) measure();
-        const way = long(),
-          leafs = leaf ? n * 0.28 * S.sv : 0,
-          q = calm ? 1 : clamp((p * way) / Math.max(1, way - leafs)),
-          y = p * way - (way - leafs),
-          /* the photograph draws back over nearly the whole way, evenly: it answers the first step of the finger, and nothing stands still behind it */
-          k9 = clamp((q - 0.04) / 0.92),
-          k = 0.4 * k9 + 0.6 * io(k9),
-          G = S.G;
-        if (leaf) LEAD.to(y / (0.28 * S.sv) - 0.5);
-        if (q === S.q && S.k >= 0) return;
-        S.q = q;
-        S.k = k;
-        ph.style.transform =
-          k >= 1
-            ? 'none'
-            : `translate(${(G.dx * (1 - k)).toFixed(2)}px,${((G.dy + clamp(-r.top, 0, S.over)) * (1 - k)).toFixed(2)}px) scale(${Math.exp(Math.log(G.s) * (1 - k)).toFixed(5)})`;
-        ph.style.willChange = k > 0 && k < 1 ? 'transform' : '';
-        ph.classList.toggle('big', k < 1);
-        nt.style.opacity = (io(1 - clamp(q / 0.52)) * (leaf ? 0.3 : 0.8)).toFixed(3);
-        nt.style.visibility = q < 0.52 ? 'visible' : 'hidden';
-        const l0 = $('.lt', IM[0]);
-        l0.style.opacity = io(1 - clamp((q - 0.36) / 0.56)).toFixed(3);
-        /* the words come in one go once the hall is light enough: whoever stops here never reads half a word */ up.forEach(
-          (e, i) => {
-            const at = 0.78 + i * 0.04,
+      /* at: how far the finger has come on the way of the photograph, 0 to 1 */
+      const draw = () => {
+          if (!S.G) measure();
+          const x = calm ? 1 : S.at,
+            q = BACK(x),
+            k9 = clamp((q - 0.04) / 0.92),
+            k = 0.4 * k9 + 0.6 * io(k9),
+            G = S.G;
+          if (x === S.q && S.k >= 0) return;
+          S.q = x;
+          S.k = k;
+          ph.style.transform =
+            k >= 1
+              ? 'none'
+              : `translate(${(G.dx * (1 - k)).toFixed(2)}px,${((G.dy + clamp(-S.top, 0, S.over)) * (1 - k)).toFixed(2)}px) scale(${Math.exp(Math.log(G.s) * (1 - k)).toFixed(5)})`;
+          ph.style.willChange = k > 0 && k < 1 ? 'transform' : '';
+          ph.classList.toggle('big', k < 1);
+          nt.style.opacity = (io(1 - clamp(q / 0.52)) * (leaf ? 0.3 : 0.8)).toFixed(3);
+          nt.style.visibility = q < 0.52 ? 'visible' : 'hidden';
+          const l0 = $('.lt', IM[0]);
+          /* the evening light in the room goes on turning into daylight while the words stand: they speak of daylight */
+          l0.style.opacity = (1 - clamp((x - 0.45) / 0.55)).toFixed(3);
+          /* the words come in one go as soon as the photograph has left their place, first the title: whoever stops here never reads half a word */
+          up.forEach((e, i) => {
+            const at = i ? 0.78 : 0.71,
               on = e.classList.contains('in4');
-            if (on ? q < at - 0.08 : q >= at) e.classList.toggle('in4', !on);
+            if (on ? q < at - 0.06 : q >= at) e.classList.toggle('in4', !on);
+          });
+          if (foot) {
+            const off = foot.classList.contains('off4');
+            if (off ? x < 0.06 : x >= 0.1) foot.classList.toggle('off4', !off);
           }
-        );
-        if (foot) {
-          const off = foot.classList.contains('off4');
-          if (off ? q < 0.06 : q >= 0.1) foot.classList.toggle('off4', !off);
-        }
-      };
+        },
+        /* the photograph goes after the finger as softly as every other scene that stays. Who jumps is there at once */
+        step = () => {
+          const n = now(),
+            d = Math.min(0.05, n - S.last);
+          S.last = n;
+          if (calm || Math.abs(S.to - S.at) > 0.8) {
+            S.at = S.to;
+            S.atV = 0;
+          } else V.glide(S, 'at', S.to, d, SC.FOLLOW, 1e9, 0.0005);
+          draw();
+          S.run = S.at === S.to ? 0 : requestAnimationFrame(step);
+        },
+        paint = (p, r) => {
+          if (!S.G) measure();
+          const way = long(),
+            leafs = leaf ? n * 0.28 * S.sv : 0;
+          if (leaf) LEAD.to((p * way - (way - leafs)) / (0.28 * S.sv) - 0.5);
+          S.top = r.top;
+          S.to = clamp((p * way) / Math.max(1, way - leafs));
+          if (S.k < 0) draw();
+          if (S.at !== S.to && !S.run) {
+            S.last = now();
+            S.run = requestAnimationFrame(step);
+          }
+        };
       SC.pin({
         el: run,
         hold,
