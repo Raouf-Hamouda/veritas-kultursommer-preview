@@ -962,7 +962,7 @@ VAC.part(
         }
         if (d.demo !== undefined) {
           const w = b.textContent;
-          b.textContent = two('Opening …', 'Öffnet sich …');
+          b.textContent = two('Opening …', 'Wird geöffnet …');
           try {
             await openShop(P.demo, lines(), B.who, true);
           } catch (x) {
@@ -1473,7 +1473,7 @@ VAC.part(
         .map(([k, s]) => `<option value="${k}">${T(s.name)}</option>`)
         .join('');
       f.elements.place.innerHTML =
-        `<option value="">${two('You suggest one', 'Sie schlagen einen vor')}</option>` +
+        `<option value="">${two('You suggest one', 'Bitte vorschlagen')}</option>` +
         X.spots(['4', '2', '7', '14', '110', 'court', 'river'], true)
           .map(k => `<option value="${k}">${[T(F.places[k].name), T(F.places[k].what)].filter(Boolean).join(', ')}</option>`)
           .join('');
@@ -1509,4 +1509,4 @@ VAC.part(
     stick();
   }
 );
-;window.VACV&&VACV('280158',document.currentScript);
+;window.VACV&&VACV('280436',document.currentScript);

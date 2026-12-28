@@ -2010,7 +2010,7 @@
       g.globalCompositeOperation = 'destination-in';
       g.drawImage(V.pic(im), 0, 0, W1, H1);
       g.globalCompositeOperation = 'source-over';
-    });
+    }, im.src + W1);
   V.tinted = (s, im, x, y, w, h, hour, o = {}) => {
     if (!im.complete || !im.naturalWidth) return false;
     if (s.mode === 'svg') {
@@ -8045,4 +8045,4 @@
     esc = s => s.replace(/&/g, '&amp;');
   /* every page prepares only its own pictures, see light.js */
 })();
-;window.VACV&&VACV('280158',document.currentScript);
+;window.VACV&&VACV('280436',document.currentScript);

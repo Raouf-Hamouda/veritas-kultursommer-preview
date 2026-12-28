@@ -798,9 +798,15 @@
   .things4 .pc {
     height: 40vw;
   }
-  .things4 b,
   .cards4 b {
     font-size: min(23px, 5.5vw);
+  }
+  /* the longest name, Notizbücher, and its price stand side by side in half a window */
+  .things4 a {
+    column-gap: 8px;
+  }
+  .things4 b {
+    font-size: min(23px, calc((50vw - 77px) / 6.75));
   }
   .things4 i {
     font-size: 17px;
@@ -819,7 +825,7 @@
 }
 /* ---- a phone held sideways ----
    The opening fits the low window: the tower stands between the two words, like on a computer, and what is on now lies in one line under them */
-@media (orientation: landscape) and (max-height: 520px) {
+@media (orientation: landscape) and (min-width: 480px) and (max-height: 520px) {
   .first .hold {
     min-height: 230px;
   }

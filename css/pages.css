@@ -2076,6 +2076,9 @@ dialog.buy::backdrop {
   .buy > .bar {
     height: 70px;
   }
+  .buy .bar .big {
+    font-size: min(34px, 9.4vw);
+  }
   .fees .hd3 h2 {
     flex-basis: 100%;
   }

@@ -17,10 +17,12 @@
       });
   /* the narrowest screens, a folded phone with 280 points: the page is laid out for 320 and shown a little smaller, so nothing runs over the edge. Unfolded, it is as wide as the screen again */
   const vp = D.querySelector('meta[name="viewport"]'),
-    vp0 = vp && vp.content,
+    /* on Android the keys lie over the page instead of making it lower. Other phones do so anyway and would only complain about the word */
+    keys = /Android/.test(navigator.userAgent) ? ',interactive-widget=resizes-visual' : '',
+    vp0 = vp && vp.content + keys,
     fold = () => {
       const w = screen.width,
-        q = w < 320 ? `width=320,initial-scale=${(w / 320).toFixed(4)},viewport-fit=cover` : vp0;
+        q = w < 320 ? `width=320,initial-scale=${(w / 320).toFixed(4)},viewport-fit=cover${keys}` : vp0;
       if (vp.content !== q) vp.content = q;
     };
   if (vp) {
@@ -448,12 +450,30 @@
           f(8000);
         } catch (e) {}
     }, 4000);
+  /* Safari says that letters are there a little before it writes with them, and a title measured in that moment came out too small. So a word is measured twice, each time with other letters behind the ones it asks for: as long as the two widths differ, they are not there */
+  const inkpen = document.createElement('canvas').getContext('2d');
+  V.wrote = ([font, text = 'KULTRSOMEÄÖÜ']) => {
+    const [a, b] = ['monospace', 'serif'].map(k => {
+      inkpen.font = font + ', ' + k;
+      return inkpen.measureText(text).width;
+    });
+    return Math.abs(a - b) < 0.5;
+  };
   /* letters that do not come, or come late, never hold the page up: after a few seconds it goes on without them */
-  V.fontsIn = (L, ms = 3000) =>
-    Promise.race([
+  V.fontsIn = (L, ms = 3000) => {
+    const till = performance.now() + ms,
+      all = L || [['400 40px VAC'], ['400 40px Sans']];
+    return Promise.race([
       (L ? Promise.all(L.map(f => document.fonts.load(...f))) : document.fonts.ready).catch(() => {}),
       new Promise(ok => setTimeout(ok, ms))
-    ]);
+    ]).then(
+      () =>
+        new Promise(ok => {
+          const look = () => (performance.now() > till || all.every(V.wrote) ? ok() : setTimeout(look, 24));
+          look();
+        })
+    );
+  };
   /* The phone has taken the card away. It does that when there is too little room, so everything is given back first, and a new card is only asked for after a moment, each time a longer one. What stands on the page stays there meanwhile */
   let shock0 = -1e9,
     shocks = 0,
@@ -3002,7 +3022,7 @@ void main(){ ivec2 px=ivec2(gl_FragCoord.xy); px.y=H-1-px.y; vec4 m=texelFetch(M
   FREE.set('trays', () => noTray());
   TIDY.set('trays', noTray);
   V.hasTray = key => trays.has(key);
-  V.tray = (s, key, w, h, make) => {
+  V.tray = (s, key, w, h, make, kin) => {
     let c = trays.get(key);
     if (c) {
       trays.delete(key);
@@ -3014,7 +3034,15 @@ void main(){ ivec2 px=ivec2(gl_FragCoord.xy); px.y=H-1-px.y; vec4 m=texelFetch(M
     let old = null;
     /* on a phone a large picture that was not needed for some seconds makes room for the next one */
     if (PHONE && w * h > 6e5) noTray(4000);
-    if (trays.size >= 7)
+    /* and of the same photograph in other hours only the last one stays beside the new one */
+    if (PHONE && kin) {
+      const L = [...trays].filter(([, q]) => q._kin === kin && (!q._s || q._s.done));
+      if (L.length > 1) {
+        old = L[0][1];
+        trays.delete(L[0][0]);
+      }
+    }
+    if (!old && trays.size >= 7)
       for (const [k, q] of trays)
         if (!q._s || q._s.done) {
           old = q;
@@ -3026,6 +3054,7 @@ void main(){ ivec2 px=ivec2(gl_FragCoord.xy); px.y=H-1-px.y; vec4 m=texelFetch(M
     c.height = h;
     c._n = ++V.pics;
     c._s = s;
+    c._kin = kin;
     c._u = performance.now();
     make(c.getContext('2d'), c);
     trays.set(key, c);
@@ -4126,7 +4155,7 @@ void main(){ ivec2 px=ivec2(gl_FragCoord.xy); px.y=H-1-px.y; vec4 m=texelFetch(M
             if (e.run === DONE) continue;
             if (cur) c.restore();
             cur = 0;
-            if (V.together(c, e.run, this.ra, this.rb)) continue;
+            if (V.together(c, e.run, this.ra, this.rb, this.lo)) continue;
             for (const v of e.run) v.run = null;
           }
           const n = needs(e);
@@ -4324,7 +4353,7 @@ void main(){ ivec2 px=ivec2(gl_FragCoord.xy); px.y=H-1-px.y; vec4 m=texelFetch(M
         B = GLR(W, H, (hall ? 1 : 0) + (lines ? 2 : 0));
       if (!B.gl) return null;
       if (V.cold) V.wants = true;
-      const q = H0 ? maskFor(room(W), room(H0), true) : null,
+      const q = H0 ? maskFor(room(W), room(H0), true, true) : null,
         m = q && q.x;
       if (q) {
         busy.add(q.key);
@@ -4771,8 +4800,21 @@ void main(){ ivec2 px=ivec2(gl_FragCoord.xy); px.y=H-1-px.y; vec4 m=texelFetch(M
   };
   FREE.set('masks', noPool);
   /* near = a small sheet that is only painted on and then goes to the card: Safari hands it over at once when it lies in the memory of the page, and waits for the card otherwise */
-  const maskFor = (w, h, near) => {
+  const maskFor = (w, h, near, any) => {
     near = near && V.apple && !V.soft && w * h < SMALL;
+    /* any = it only has to be large enough. On a phone one or two are kept then, and not one for every size a drawing needs while it moves */
+    any = any && PHONE;
+    if (any) {
+      let b = null;
+      for (const q of pool.values())
+        if (!q.near === !near && q.c.width >= w && q.c.height >= h && q.b <= w * h * 6.6 && !busy.has(q.key))
+          if (!b || q.b < b.b) b = q;
+      if (b) {
+        pool.delete(b.key);
+        pool.set(b.key, b);
+        return b;
+      }
+    }
     let key = w + 'x' + h + (near ? 'n' : '');
     while (busy.has(key)) key += '+';
     let m = pool.get(key);
@@ -4784,9 +4826,22 @@ void main(){ ivec2 px=ivec2(gl_FragCoord.xy); px.y=H-1-px.y; vec4 m=texelFetch(M
     const c = document.createElement('canvas');
     c.width = w;
     c.height = h;
-    m = { c, x: c.getContext('2d', V.soft || near ? { willReadFrequently: true } : undefined), key, b: w * h * 4 };
+    m = {
+      c,
+      x: c.getContext('2d', V.soft || near ? { willReadFrequently: true } : undefined),
+      key,
+      near,
+      b: w * h * 4
+    };
     pool.set(key, m);
     held += m.b;
+    if (any)
+      for (const [k, q] of pool)
+        if (q !== m && !q.near === !near && q.c.width <= w && q.c.height <= h && !busy.has(k)) {
+          pool.delete(k);
+          held -= q.b;
+          q.c.width = q.c.height = 0;
+        }
     if (held > ROOM)
       for (const [k, q] of pool) {
         if (held <= ROOM) break;
@@ -4836,6 +4891,7 @@ void main(){ ivec2 px=ivec2(gl_FragCoord.xy); px.y=H-1-px.y; vec4 m=texelFetch(M
         jit: o.jit ?? 0.02,
         px: s,
         py: h / p.h,
+        lo: own && cv._fine > 2 ? 2 / cv._fine : 1,
         base: [s, 0, 0, h / p.h, 0, 0],
         keep: own ? cv._k || (cv._k = []) : null,
         host: own ? cv : null,
@@ -4998,6 +5054,8 @@ void main(){ ivec2 px=ivec2(gl_FragCoord.xy); px.y=H-1-px.y; vec4 m=texelFetch(M
     if (c) c._go = performance.now() + ms;
   };
   const level = n => {
+    /* a phone that had to give way once keeps to two points to one: going back and forth would be seen */
+    if (n > Q.lv) Q.weary = true;
     Q.lv = n;
     for (const c of live) c._rs = true;
   };
@@ -5269,6 +5327,16 @@ void main(){ ivec2 px=ivec2(gl_FragCoord.xy); px.y=H-1-px.y; vec4 m=texelFetch(M
       )
     );
   };
+  /* On a phone a drawing that moves lies on a sheet of its own for as long as one sees it. Otherwise it is a part of the ground of the page, and Safari paints that anew in whole tiles, 512 points high, for every one of its steps */
+  V.lift = (c, on = true) => {
+    if (TOUCH && !calm) c.classList.toggle('mv', on);
+  };
+  const lift1 = c => {
+    const n = performance.now();
+    c._mn = n - (c._ml || 0) < 640 ? (c._mn || 0) + 1 : 0;
+    c._ml = n;
+    if (!c._mv && c._mn > 1 && c._vis) V.lift(c, (c._mv = true));
+  };
   const make = c => {
     if (V.holds()) return ask(c);
     size(c);
@@ -5293,6 +5361,7 @@ void main(){ ivec2 px=ivec2(gl_FragCoord.xy); px.y=H-1-px.y; vec4 m=texelFetch(M
       } else {
         live.delete(c);
         if (c._k) letGo(c);
+        if (c._mv) V.lift(c, (c._mv = false));
       }
     });
     wake();
@@ -5524,9 +5593,8 @@ void main(){ ivec2 px=ivec2(gl_FragCoord.xy); px.y=H-1-px.y; vec4 m=texelFetch(M
     }
     wake();
   });
-  /* Safari paints a drawing once more onto a sheet as fine as the screen, up to three times over while it moves. On a screen with three points to one a soft light has two: there it is laid out at two thirds of its size and scaled up, and that sheet has just the points of the light. Only for lights without letters or sharp edges that fill their box */
+  /* Safari paints a drawing once more onto a sheet as fine as the screen, up to three times over while it moves. On a screen with three points to one a drawing has two: there it is laid out at two thirds of its size and scaled up, and that sheet has just the points of the drawing. Only for drawings that fill their box */
   const THIN = V.apple && PHONE && devicePixelRatio > 2.4 && !!(window.CSS && CSS.supports && CSS.supports('scale', '1.5')),
-    LIGHTS = new Set(['site.day', 'site.dusk', 'site.eve', 'site.melt', 'site.soft', 'site.says', 'site.halo', 'site.ways']),
     thin = c => {
       c._z = false;
       const o = c.offsetParent,
@@ -5550,26 +5618,44 @@ void main(){ ivec2 px=ivec2(gl_FragCoord.xy); px.y=H-1-px.y; vec4 m=texelFetch(M
     c._still = c.dataset.still !== undefined;
     if (!p.fluid) c.style.aspectRatio = p.w + '/' + p.h;
   };
+  /* photographs, figures, signs, words and tickets have hard edges: on a phone with three points to one they are drawn with every point the screen has, as long as it keeps up without effort. The light in them stays at two (Scene.lo) */
+  const FINE = TOUCH && devicePixelRatio > 2.4,
+    SHARP = (V.sharp = new Set(
+      'home tower wheel acts foot fest map bar seven gift badge pass card power sign signs free form13 cast yours fig count'
+        .split(' ')
+        .map(n => 'site.' + n)
+        .concat('seal.line', 'seal.turn', 'ticket', 'ticket.life', 'ticket.dial')
+    ));
+  /* They have every point while the page stands. What the hand moves has two to one: in motion nobody sees the difference, and that is when a phone needs its memory and its time */
+  const stands = () => performance.now() - rolled > 420,
+    fines = c =>
+      FINE && !V.soft && !Q.lv && !Q.weary && SHARP.has(c.dataset.piece) && (stands() || (c._fine > 0 && !led(c)));
   const size = (c, full) => {
     const p = c._p;
     if (!c.clientWidth) return;
-    if (THIN && c._z === undefined && p.fluid && LIGHTS.has(c.dataset.piece)) thin(c);
+    const fine = fines(c);
+    if (fine && c._z) {
+      c.classList.remove('z3');
+      c._z = undefined;
+    }
+    if (THIN && c._z === undefined && p.fluid && !fine) thin(c);
     const wide = wideOf(c);
     if (p.fluid) {
       p.w = Math.max(40, Math.round(wide));
       p.h = Math.max(40, Math.round(highOf(c)));
     }
-    const D = Math.min(devicePixelRatio || 1, 2),
+    const D = Math.min(devicePixelRatio || 1, fine ? 3 : 2),
       /* the picture keeps all its points on every computer. What is slow draws it less often */ d =
-        full || !moves(c) ? 2 : V.soft ? Math.min(D, 1, p.few || 9) : D,
+        fine ? D : full || !moves(c) ? 2 : V.soft ? Math.min(D, 1, p.few || 9) : D,
       top = V.mem.top;
-    let W = Math.max(2, Math.round(Math.min(wide * d, +c.dataset.max || 1800))),
+    let W = Math.max(2, Math.round(Math.min(wide * d, +c.dataset.max || (fine ? 2700 : 1800)))),
       H = Math.max(2, Math.round((W * p.h) / p.w));
     /* no taller than the card of this device can draw in one go */
     if (H > top) {
       W = Math.max(2, Math.round((W * top) / H));
       H = top;
     }
+    c._fine = fine ? W / wide : 0;
     if (c.width !== W || c.height !== H) {
       letGo(c);
       c.width = W;
@@ -5629,6 +5715,7 @@ void main(){ ivec2 px=ivec2(gl_FragCoord.xy); px.y=H-1-px.y; vec4 m=texelFetch(M
           c._area = S.area || 0;
           c._calm = !!S.calm;
           if (!c._part) c._whole = true;
+          if (!S.same) lift1(c);
         }
       } finally {
         V.onto = null;
@@ -5756,6 +5843,16 @@ void main(){ ivec2 px=ivec2(gl_FragCoord.xy); px.y=H-1-px.y; vec4 m=texelFetch(M
     if (now >= free && now >= restTill && !V.holds() && !behind()) {
       const due = [],
         v = now - rolled < 120 ? Math.max(-9, Math.min(9, speed)) : 0;
+      /* what stands still again goes back into the ground of the page */
+      if (TOUCH && now - rolled > 900)
+        for (const c of live) if (c._mv && now - c._ml > 1700) V.lift(c, (c._mv = false));
+      if (FINE)
+        for (const c of live)
+          if (!c._rs && c.width > 1 && fines(c) !== c._fine > 0) {
+            c._rs = true;
+            c._last = 0;
+            if (!moves(c)) V.redraw(c);
+          }
       for (const c of live)
         if (
           !c._hold &&
@@ -7268,4 +7365,4 @@ void main(){ ivec2 px=ivec2(gl_FragCoord.xy); px.y=H-1-px.y; vec4 m=texelFetch(M
     s.flush();
   };
 })();
-;window.VACV&&VACV('280158',document.currentScript);
+;window.VACV&&VACV('280436',document.currentScript);

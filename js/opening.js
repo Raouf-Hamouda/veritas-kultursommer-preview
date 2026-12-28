@@ -102,7 +102,8 @@ VAC.part(
         lt = l ? l.offsetTop : H * 0.82;
       if (PL.W === W && PL.H === H && PL.nh === nh && PL.lt === lt) return PL;
       const M = mar(W),
-        small = W < 720 && W < H * 1.1,
+        /* the keys of some Android phones take half of the window: it is still a phone held upright */
+        small = W < 720 && (W < 480 || W < H * 1.1),
         hd = HEAD(),
         A = word('KULTUR'),
         B = word('SOMMER'),
@@ -260,7 +261,8 @@ VAC.part(
       };
     };
     let pad;
-    const tower = (s, P, l, h, h1, op, k, x, y, ko) => {
+    /* cut: the light comes after this and is laid under it. Then the hole can be cut out of the picture itself */
+    const tower = (s, P, l, h, h1, op, k, x, y, ko, cut) => {
       const px = s.px || 1,
         night = dark(h),
         sky = Math.round((h < 4.9 ? 21.7 : Math.min(h, 21.7)) * 50) / 50,
@@ -303,11 +305,43 @@ VAC.part(
         y1 = clamp((s.h - y) / k, 0, TH),
         away = ko >= 1;
       if (y1 <= y0 || away) return;
+      /* what the light takes away around (X1, Y1), z points for one of the page */
+      const hole = (g, X1, Y1, z, ...R) => {
+        const [a, b] = gone1(s, P, ko),
+          r1 = b * z,
+          r0 = Math.max(0, a * z);
+        if (r1 <= 0) return;
+        const l = g.createRadialGradient(X1, Y1, 0, X1, Y1, r1);
+        for (let i = 0; i <= 8; i++) {
+          const u = i / 8,
+            e = 1 - u;
+          l.addColorStop(clamp((r0 + (r1 - r0) * u) / r1), `rgba(0,0,0,${(e * e * (3 - 2 * e)).toFixed(3)})`);
+        }
+        g.globalCompositeOperation = 'destination-out';
+        g.fillStyle = l;
+        g.fillRect(...R);
+        g.globalCompositeOperation = 'source-over';
+      };
       s.raw([Math.max(0, x), Math.max(0, y), Math.min(s.w, x + w), Math.min(s.h, y + hh)], g => {
-        const hp = Math.ceil((y1 - y0) * q);
+        const hp = Math.ceil((y1 - y0) * q),
+          at = [x, y + y0 * k, w, (hp / q) * k];
         let src = T,
           sy = y0 * q;
-        if (ko > 0 || lights) {
+        if (cut || ko <= 0) {
+          g.drawImage(T, 0, sy, T.width, hp, ...at);
+          if (lights) {
+            const N = V.pic(li),
+              nw = N.naturalWidth || N.width,
+              z = nw / T.width,
+              a = g.globalAlpha;
+            g.globalAlpha = a * lights;
+            g.drawImage(N, 0, sy * z, nw, hp * z, ...at);
+            g.globalAlpha = a;
+          }
+          if (ko > 0) hole(g, x + CX * k, y + CY * k, 1, ...at);
+          return;
+        }
+        {
           pad ||= document.createElement('canvas');
           if (pad.width !== T.width || pad.height < hp) {
             pad.width = T.width;
@@ -323,32 +357,15 @@ VAC.part(
             c.drawImage(V.pic(li), 0, -sy, T.width, T.height);
             c.globalAlpha = 1;
           }
-          if (ko > 0) {
-            const [a, b] = gone1(s, P, ko),
-              X1 = CX * q,
-              Y1 = CY * q - sy,
-              r1 = (b / k) * q,
-              r0 = Math.max(0, (a / k) * q);
-            if (r1 > 0) {
-              const l = c.createRadialGradient(X1, Y1, 0, X1, Y1, r1);
-              for (let i = 0; i <= 8; i++) {
-                const u = i / 8,
-                  e = 1 - u;
-                l.addColorStop(clamp((r0 + (r1 - r0) * u) / r1), `rgba(0,0,0,${(e * e * (3 - 2 * e)).toFixed(3)})`);
-              }
-              c.globalCompositeOperation = 'destination-out';
-              c.fillStyle = l;
-              c.fillRect(0, 0, T.width, hp);
-              c.globalCompositeOperation = 'source-over';
-            }
-          }
+          hole(c, CX * q, CY * q - sy, q / k, 0, 0, T.width, hp);
           src = pad;
           sy = 0;
         }
-        g.drawImage(src, 0, sy, T.width, hp, x, y + y0 * k, w, (hp / q) * k);
+        g.drawImage(src, 0, sy, T.width, hp, ...at);
       });
       s.flush();
       hands(s, k, x, y, h1, night, 1 - smooth(seg(ko, 0.02, 0.3)));
+      return true;
     };
     const hands = (s, k, x, y, h, night, a) => {
       if (a <= 0) return;
@@ -671,10 +688,9 @@ VAC.part(
           B = q ? beatOf(P, H, tt) : null,
           all1 = [0, 0, W, H];
         if (q && !q.L.length) q.L = [[' ', '', 0]];
-        if (ko < 1)
-          V.glows(
-            s,
-            [
+        let done = false;
+        if (ko < 1) {
+          const G = [
               {
                 box: [bx, by, W * far, H * far],
                 see: all1,
@@ -684,11 +700,20 @@ VAC.part(
                   ko > 0 ? { l: B.lit(halo(0)), t: 0, box: all1, at: P.c1, k: ko, soft: SOFT, flare: 0.8 } : undefined
               }
             ],
-            by + P.g * far < H
-              ? { foot: [by + (P.g + (P.small ? 10 : 4)) * far, by + (P.small ? P.at[11].y : H - 30) * far, 'white'] }
-              : footOf(P, H, ko)
-          );
-        else {
+            F1 =
+              by + P.g * far < H
+                ? { foot: [by + (P.g + (P.small ? 10 : 4)) * far, by + (P.small ? P.at[11].y : H - 30) * far, 'white'] }
+                : footOf(P, H, ko);
+          /* while the summer opens in the clock, the tower comes first and the light is laid under it: a hole can be cut into it without a second sheet, of which a phone would keep one for every frame */
+          done =
+            ko > 0 &&
+            k >= P.t.k * 1.02 &&
+            s.mode === 'cv' &&
+            V.canUnder(G) &&
+            !document.documentElement.classList.contains('opening') &&
+            tower(s, P, l, h, h + 12 * e * e, 1, k, x, y, ko, true) === true;
+          V.glows(s, G, done ? { ...F1, under: true } : F1);
+        } else {
           const kk = io(ph.k);
           V.glows(
             s,
@@ -724,7 +749,7 @@ VAC.part(
             [0.94, v]
           ]);
         const op = V.opening ? V.opening(s, h, P) : 1;
-        if (op > 0 && ko < 1) tower(s, P, l, h, h + 12 * e * e, op, k, x, y, ko);
+        if (op > 0 && ko < 1 && !done) tower(s, P, l, h, h + 12 * e * e, op, k, x, y, ko);
         if (q) {
           marks(s, P, p, k, x, y, q, B.sec, ko >= 1 ? io(ph.k) : 0);
           count(s, P, p, q, ph);
@@ -803,13 +828,19 @@ VAC.part(
       }
       if (D.key !== P.n) {
         D.key = P.n;
+        /* on a phone the word lies on a sheet of its own. Its box is only as high as its letters: otherwise that sheet would be as large as the window */
+        const up = P.small ? Math.floor(Math.min(...P.at.map(a => a.y - a.z * 0.8))) - 6 : 0,
+          low = P.small ? Math.ceil(Math.max(...P.at.map(a => a.y))) + 8 : P.H;
+        big.style.top = P.small ? up + 'px' : '';
+        big.style.bottom = P.small ? P.H - low + 'px' : '';
+        big.style.transformOrigin = P.small ? `0 ${-up}px` : '';
         hrs.style.setProperty('--num', P.num + 'px');
         sec.style.setProperty('--sx', P.sx.toFixed(1) + 'px');
         D.L.forEach((e, i) => {
           const a = P.at[i];
           e.style.fontSize = a.z + 'px';
           e.style.left = a.x + 'px';
-          e.style.bottom = P.H - a.y - a.z * 0.0035 - 0.9 + 'px';
+          e.style.bottom = low - a.y - a.z * 0.0035 - 0.9 + 'px';
           e.style.transformOrigin = `${a.m - a.x}px 100%`;
         });
       }
@@ -1051,4 +1082,4 @@ VAC.part(
     };
   }
 );
-;window.VACV&&VACV('280158',document.currentScript);
+;window.VACV&&VACV('280436',document.currentScript);

@@ -60,8 +60,8 @@ VAC.part(
       if (!d && q.e.h <= n)
         return two('On now, until ', 'Läuft, bis ') + (q.e.to === '24:00' ? two('midnight', 'Mitternacht') : q.e.to);
       if (d) return '';
-      const m = Math.round((q.e.h - n) * 60);
-      if (m < 60) return two(`In ${m} minutes`, `In ${m} Minuten`);
+      const m = Math.max(1, Math.round((q.e.h - n) * 60));
+      if (m < 60) return two(`In ${m} minute${m > 1 ? 's' : ''}`, `In ${m} Minute${m > 1 ? 'n' : ''}`);
       const h = Math.round(m / 60);
       return h > 5 ? '' : two(`In ${h} hour${h > 1 ? 's' : ''}`, `In ${h} Stunde${h > 1 ? 'n' : ''}`);
     });
@@ -773,7 +773,7 @@ VAC.part(
         const z = w / 1800;
         hands.style.cssText = `left:${(x + 1243.6 * z).toFixed(2)}px;top:${(535.6 * z).toFixed(2)}px;width:${(48 * z).toFixed(2)}px;height:${(48 * z).toFixed(2)}px`;
         /* in an upright window the words stand over the roofs, in a wide one beside the chimneys */
-        const up = narrow.matches && W < H * 1.1;
+        const up = narrow.matches && (W < 480 || W < H * 1.1);
         tx.style.setProperty('--x', (up ? mar(W) : Math.max(mar(W), x + w * 0.405)).toFixed(0) + 'px');
         tx.style.setProperty('--room', (y + hh * (up ? 0.2 : 0.415)).toFixed(0) + 'px');
         const t = box.getBoundingClientRect().top,
@@ -1127,4 +1127,4 @@ VAC.part(
     PAGE.lab = () => V.scenes();
   }
 );
-;window.VACV&&VACV('280158',document.currentScript);
+;window.VACV&&VACV('280436',document.currentScript);

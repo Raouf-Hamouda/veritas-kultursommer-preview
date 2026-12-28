@@ -162,13 +162,18 @@ VAC.part(
     /* writes the word on its sheet; what was being written there stops */
     const penOn = (V.pen9 = (cv, ms, wait = 0) => {
       cancelAnimationFrame(cv._r9);
-      if (calm || !ms) return penTo(cv, 1);
+      if (calm || !ms) {
+        V.lift(cv, false);
+        return penTo(cv, 1);
+      }
+      V.lift(cv);
       penTo(cv, 0);
       const t0 = performance.now() + wait,
         f = n => {
           const p = clamp((n - t0) / ms);
           if (p > 0) penTo(cv, p);
           if (p < 1) cv._r9 = requestAnimationFrame(f);
+          else V.lift(cv, false);
         };
       cv._r9 = requestAnimationFrame(f);
     });
@@ -1194,6 +1199,10 @@ VAC.part(
           c = V.onto,
           band = c && c.closest && c.closest('.band');
         if (!band) return s.ground(K);
+        if (!band._sky) {
+          band._sky = true;
+          requestAnimationFrame(() => (band.style.background = 'none'));
+        }
         const low = V.lowEdge ? above(band) : null,
           pour = low ? V.lowEdge(low, POUR) : null,
           lit = !!pour && pour.k > 0,
@@ -1658,4 +1667,4 @@ VAC.part(
     };
   }
 );
-;window.VACV&&VACV('280158',document.currentScript);
+;window.VACV&&VACV('280436',document.currentScript);

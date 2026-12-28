@@ -893,7 +893,7 @@ VAC.part(
         `<section class="day2${was ? ' was' : ''}" id="d${day.slice(8)}${was && next.some(n => n[0] === day) ? 'b' : ''}" data-day="${day}"><div class="hd3"><h2><b>${day === today ? (was ? two('Earlier today', 'Heute vorbei') : two('Today', 'Heute')) : wday(day)}</b><span>${day === today ? date(day) : dnum(day)}</span></h2></div>${!i && fold.length ? `<details class="run"><summary><canvas data-piece="site.strips" data-o='${JSON.stringify({ l: fold.map(q => V.lightOf(q.e.h)) })}' aria-hidden="true"></canvas><b>${two(`${fold.length} events are on now`, `${fold.length} laufen gerade`)}</b></summary><div class="ls0"></div></details>` : ''}<div class="ls"></div></section>`;
       host.innerHTML =
         next.concat(past).map(one).join('') ||
-        `<p class="none say">${two('Nothing in this discipline yet. More follows.', 'In dieser Sparte gibt es noch nichts. Es folgt mehr.')}</p>`;
+        `<p class="none say">${two('Nothing in this discipline yet. More follows.', 'In dieser Sparte gibt es noch nichts. Weiteres folgt.')}</p>`;
       $$('.day2', host).forEach((e, i) => V.dayLines($('.ls', e), next.concat(past)[i][1], { paper: W0 }));
       if (fold.length) V.dayLines($('.ls0', host), fold, { open: fold.length - 1, paper: W0 });
       if (X.isReady()) V.mount(host);
@@ -1985,4 +1985,4 @@ VAC.part(
     };
   }
 );
-;window.VACV&&VACV('280158',document.currentScript);
+;window.VACV&&VACV('280436',document.currentScript);

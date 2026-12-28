@@ -579,8 +579,14 @@ void main(){ vec2 g=vec2(gl_FragCoord.x,G.y-gl_FragCoord.y)+vec2(org); uint s=ui
       return false;
     }
   };
+  /* these lights can be laid under what already stands on the sheet (o.under) */
+  V.canUnder = list =>
+    !V.soft &&
+    list.every(g => V.canGlow(g.l, g.t || 0) && (!g.next || V.canGlow(g.next.l, g.next.t || 0))) &&
+    !!card;
   /* list: [{ see: [x, y, w, h] what of it is seen, box: [x, y, w, h] where it stands, l, t, next: { l, t, box, at: [x, y], k: 0..1, soft, flare } }]
    o: top / foot = [from, to, 'black' | 'white' | '#…']: along this height the light goes over into the ground of the page; bow = by how much that edge is curved.
+   under = the lights are laid under what already stands on the sheet, see V.canUnder.
    dim = [from, to, how much]: below this line the light goes down into the night, so that words can stand there.
    top can carry a fourth value: 65 colours from left to right (Oklab) and how much of each is there. That is what stands above, and it pours into the edge */
   const hexa = c => (c === 'white' ? W0 : c === 'black' ? K : c),
@@ -756,10 +762,11 @@ void main(){ vec2 g=vec2(gl_FragCoord.x,G.y-gl_FragCoord.y)+vec2(org); uint s=ui
         const w = g.see || g.box,
           a0 = dev(w[0], w[1]),
           a1 = dev(w[0] + w[2], w[1] + w[3]),
-          sx = Math.max(rx, Math.round(a0[0]) - ox),
-          sy = Math.max(ry, Math.round(a0[1]) - oy),
-          ex = Math.min(rX, Math.round(a1[0]) - ox),
-          ey = Math.min(rY, Math.round(a1[1]) - oy);
+          [dn, up] = T.lo ? [v => Math.floor(v + 0.001), v => Math.ceil(v - 0.001)] : [Math.round, Math.round],
+          sx = Math.max(rx, dn(a0[0]) - ox),
+          sy = Math.max(ry, dn(a0[1]) - oy),
+          ex = Math.min(rX, up(a1[0]) - ox),
+          ey = Math.min(rY, up(a1[1]) - oy);
         if (ex <= sx || ey <= sy) continue;
         gl.scissor(sx, ch - ey, ex - sx, ey - sy);
         const N1 = g.next && g.b,
@@ -814,25 +821,49 @@ void main(){ vec2 g=vec2(gl_FragCoord.x,G.y-gl_FragCoord.y)+vec2(org); uint s=ui
           oy = Math.max(s.ra || 0, Math.floor(T.d * y0 + T.f + 0.001)),
           X1 = Math.min(c.canvas.width, Math.ceil(T.a * x1 + T.e - 0.001)),
           Y1 = Math.min(s.rb ?? c.canvas.height, Math.ceil(T.d * y1 + T.f - 0.001)),
-          cw = X1 - ox,
-          ch = Y1 - oy;
-        if (cw < 1 || ch < 1) return;
+          R = [ox, oy, X1, Y1],
+          lo = s.lo || 1;
+        if (X1 - ox < 1 || Y1 - oy < 1) return;
+        const [a0, b0, a1, b1] = lo < 1 ? less(R, lo) : R,
+          cw = a1 - a0,
+          ch = b1 - b0;
         fit(C, cw, ch);
         gl.viewport(0, 0, cw, ch);
-        paint(C, T, ox, oy, cw, ch, [ox, oy, X1, Y1]);
+        paint(
+          C,
+          lo < 1 ? { a: T.a * lo, d: T.d * lo, e: T.e * lo, f: T.f * lo, lo } : T,
+          a0,
+          b0,
+          cw,
+          ch,
+          [a0, b0, a1, b1]
+        );
         c.save();
         c.setTransform(1, 0, 0, 1, 0, 0);
-        c.drawImage(cv, 0, cv.height - ch, cw, ch, ox, oy, cw, ch);
+        if (lo < 1) {
+          c.beginPath();
+          c.rect(ox, oy, X1 - ox, Y1 - oy);
+          c.clip();
+        }
+        if (o.under) c.globalCompositeOperation = 'destination-over';
+        c.drawImage(cv, 0, cv.height - ch, cw, ch, a0 / lo, b0 / lo, cw / lo, ch / lo);
         c.restore();
       },
       V.sig(...all),
-      paint
+      o.under ? undefined : paint
     );
     s.flush();
   };
   /* Several lights of one picture: all of them on one sheet, and the sheet is carried over once. The way from the card into the page is what costs, in Safari and Firefox many times more than the light itself.
    E: [{ join, T, R: [x0, y0, x1, y1] in whole points of the picture }], in the order in which they lie one above the other. False: the card is not there */
-  V.together = (c, E, ra = 0, rb = 1e9) => {
+  /* A picture with more than two points to one keeps its light at two (s.lo): light has no edges, and its grain stays as fine as everywhere else. less = the points it needs there */
+  const less = (R, lo) => [
+    Math.floor(R[0] * lo + 0.001),
+    Math.floor(R[1] * lo + 0.001),
+    Math.ceil(R[2] * lo - 0.001),
+    Math.ceil(R[3] * lo - 0.001)
+  ];
+  V.together = (c, E, ra = 0, rb = 1e9, lo = 1) => {
     const C = open();
     if (!C) return false;
     /* only the rows that are painted */ if (E.some(e => e.R[1] < ra || e.R[3] > rb)) {
@@ -843,6 +874,7 @@ void main(){ vec2 g=vec2(gl_FragCoord.x,G.y-gl_FragCoord.y)+vec2(org); uint s=ui
       })).filter(e => e.R[3] > e.R[1]);
       if (!E.length) return true;
     }
+    if (lo < 1) E = E.map(e => ({ join: e.join, T: e.T.map(v => v * lo), R: less(e.R, lo), O: e.R }));
     const { gl, cv } = C;
     let x0 = 1e9,
       y0 = 1e9,
@@ -865,16 +897,20 @@ void main(){ vec2 g=vec2(gl_FragCoord.x,G.y-gl_FragCoord.y)+vec2(org); uint s=ui
       h = y1 - y0;
     fit(C, w, h);
     gl.viewport(0, 0, w, h);
-    for (const e of E) e.join(C, { a: e.T[0], d: e.T[3], e: e.T[4], f: e.T[5] }, x0, y0, w, h, e.R);
+    for (const e of E)
+      e.join(C, { a: e.T[0], d: e.T[3], e: e.T[4], f: e.T[5], lo: lo < 1 && lo }, x0, y0, w, h, e.R);
     c.save();
     c.setTransform(1, 0, 0, 1, 0, 0);
     c.globalAlpha = 1;
-    if (!apart || sum !== w * h) {
+    if (!apart || sum !== w * h || lo < 1) {
       /* what lies between them stays as it is */ c.beginPath();
-      for (const { R } of E) c.rect(R[0], R[1], R[2] - R[0], R[3] - R[1]);
+      for (const { R, O } of E) {
+        const q = O || R;
+        c.rect(q[0], q[1], q[2] - q[0], q[3] - q[1]);
+      }
       c.clip();
     }
-    c.drawImage(cv, 0, cv.height - h, w, h, x0, y0, w, h);
+    c.drawImage(cv, 0, cv.height - h, w, h, x0 / lo, y0 / lo, w / lo, h / lo);
     c.restore();
     return true;
   };
@@ -1066,4 +1102,4 @@ void main(){ vec2 g=vec2(gl_FragCoord.x,G.y-gl_FragCoord.y)+vec2(org); uint s=ui
       begin();
     } catch (e) {}
 })();
-;window.VACV&&VACV('280158',document.currentScript);
+;window.VACV&&VACV('280436',document.currentScript);

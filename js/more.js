@@ -1394,8 +1394,8 @@ VAC.part(
           $('canvas', c).setAttribute(
             'aria-label',
             q.days
-              ? two(`${q.n} days to the first edition`, `Noch ${q.n} Tage bis zur ersten Ausgabe`)
-              : two(`${q.n} months to the first edition`, `Noch ${q.n} Monate bis zur ersten Ausgabe`)
+              ? two(`${q.n} day${q.n > 1 ? 's' : ''} to the first edition`, `Noch ${q.n} Tag${q.n > 1 ? 'e' : ''} bis zur ersten Ausgabe`)
+              : two(`${q.n} month${q.n > 1 ? 's' : ''} to the first edition`, `Noch ${q.n} Monat${q.n > 1 ? 'e' : ''} bis zur ersten Ausgabe`)
           );
       }
     };
@@ -1809,4 +1809,4 @@ VAC.part(
     );
   }
 );
-;window.VACV&&VACV('280158',document.currentScript);
+;window.VACV&&VACV('280436',document.currentScript);

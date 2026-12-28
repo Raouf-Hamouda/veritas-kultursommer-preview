@@ -300,7 +300,7 @@ main:focus {
 }
 
 /* on a tablet and on a phone held sideways the seal stands over the form, not beside it */
-@media (min-width: 720px) and (max-width: 860px), (orientation: landscape) and (max-height: 520px) {
+@media (min-width: 720px) and (max-width: 860px), (orientation: landscape) and (min-width: 480px) and (max-height: 520px) {
   .last2 {
     padding-top: 70px;
   }
@@ -850,6 +850,22 @@ main > .scene.folk1:last-child {
   }
   .uses .veil {
     background: linear-gradient(transparent 34%, rgb(5 4 14/0.72) 66%, rgb(5 4 14/0.94));
+  }
+  /* a shade that only changes from the top to the foot is a strip of four points, drawn out over the window: the same picture for next to no memory. And each photograph lies on a sheet of its own, so nothing is painted anew while one goes over into the next */
+  @supports (overflow: clip) {
+    .uses .veil,
+    .uses .ph::after {
+      right: auto;
+      width: 4px;
+      transform: scaleX(200);
+      transform-origin: 0 0;
+    }
+    .uses.nr .ph::after {
+      will-change: transform;
+    }
+    .uses.nr .ph img {
+      will-change: opacity;
+    }
   }
   .names3 {
     display: none;
@@ -1657,7 +1673,7 @@ main > .scene.folk1:last-child {
     column-gap: 5px;
   }
   body .things4 b {
-    font-size: min(23px, 4.5vw);
+    font-size: min(23px, calc((50vw - 69px) / 6.75));
   }
   body .things4 i {
     white-space: nowrap;
@@ -1720,6 +1736,12 @@ main > .scene.folk1:last-child {
   /* what stays in place is painted anew, as a whole, for every step of the scroll. So the frame that stays paints nothing at all: the ground belongs to its scene, and each of its parts lies on a sheet of its own that only moves along */
   :is(.first, .house1, .figs, .uses, .hall1).nr > .hold > *,
   :is(.first, .house1).nr > .hold::before {
+    will-change: transform;
+  }
+  /* a block of words as large as the window would be painted anew, as a whole, each time one number in it changes. So its parts lie on small sheets of their own, and the block itself has none */
+  .first.nr .open > *,
+  .first.nr .hours button,
+  .house1.nr .tx > * {
     will-change: transform;
   }
   .first > .hold {
@@ -1818,7 +1840,7 @@ main > .scene.folk1:last-child {
   }
 }
 /* a phone held sideways: the figure stands on the left, its words on the right */
-@media (orientation: landscape) and (max-height: 520px) {
+@media (orientation: landscape) and (min-width: 480px) and (max-height: 520px) {
   .uses > .hold,
   .hall1 > .hold {
     top: 0;

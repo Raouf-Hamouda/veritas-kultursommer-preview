@@ -315,6 +315,7 @@ VAC.part(
           }
         paint();
         if (live) raf = requestAnimationFrame(step);
+        else V.lift(c, false), V.lift(box, false);
       };
       const pluck = (i, p, a) => {
         const s = A[i];
@@ -323,6 +324,8 @@ VAC.part(
         for (let n = 0; n < N; n++)
           s.v[n] += a * TAU * s.f * Math.sin((n + 1) * Math.PI * clamp(p, 0.04, 0.96)) * Math.pow(n + 1, -0.35);
         if (!raf) {
+          V.lift(c);
+          V.lift(box);
           last = performance.now();
           raf = requestAnimationFrame(step);
         }
@@ -491,4 +494,4 @@ VAC.part(
     };
   }
 );
-;window.VACV&&VACV('280158',document.currentScript);
+;window.VACV&&VACV('280436',document.currentScript);

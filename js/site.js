@@ -365,16 +365,18 @@ VAC.part(
       far = (a, b) =>
         [1, 3, 5].reduce((n, i) => n + Math.abs(parseInt(a.slice(i, i + 2), 16) - parseInt(b.slice(i, i + 2), 16)), 0);
     /* newer iPhones take the colour of the page itself for the strip with the clock and for the edge below. Every part of the page paints its own ground, so nothing else changes.
-       But a browser paints the whole page anew each time this colour changes. So a small step waits until the page stands still, and only a great one is made on the way */
+       But a browser paints the whole page anew each time this colour changes. So a small step waits until the page stands still, and a great one until it no longer flies */
     let tint0 = '',
       tint1 = '',
       tintT = 0;
     const tintNow = () => {
         tintT = 0;
         if (tint1 === tint0) return;
-        if (V.rolls() && far(tint0, tint1) < 110) return void (tintT = setTimeout(tintNow, 160));
+        const small = far(tint0, tint1) < 110;
+        if (V.rolls() && small) return void (tintT = setTimeout(tintNow, 160));
+        if (meta && meta.content !== tint1) meta.content = tint1;
+        if (narrow.matches && tint0 && V.rolls() && V.pace() > 0.9) return void (tintT = setTimeout(tintNow, 90));
         tint0 = tint1;
-        if (meta && meta.content !== tint0) meta.content = tint0;
         if (narrow.matches) root.style.backgroundColor = tint0;
       },
       tint = c => {
@@ -742,7 +744,7 @@ VAC.part(
               ...F.days.filter(q => q >= today).map(q => part(q, false)),
               ...F.days.filter(q => q <= today).map(q => part(q, true))
             ].join('') ||
-            `<p class="none say">${two('Nothing in this discipline yet. More follows.', 'In dieser Sparte gibt es noch nichts. Es folgt mehr.')}</p>`;
+            `<p class="none say">${two('Nothing in this discipline yet. More follows.', 'In dieser Sparte gibt es noch nichts. Weiteres folgt.')}</p>`;
           const a = $('.days .past');
           if (a)
             a.insertAdjacentHTML(
@@ -1051,7 +1053,7 @@ VAC.part(
       },
       CAP = {
         red: ['The red windows', 'Die roten Fenster'],
-        window: ['The tower from a window', 'Der Turm aus dem Fenster'],
+        window: ['The tower from a window', 'Der Turm, vom Fenster aus gesehen'],
         wood: ['The wooden floor', 'Der Holzboden'],
         long: ['The white hall', 'Die weiße Halle'],
         wide: ['The second floor of Building 13', 'Der zweite Stock von Gebäude 13'],
@@ -1059,12 +1061,12 @@ VAC.part(
         canteen: ['The old canteen', 'Die alte Kantine'],
         blue: ['The blue door', 'Die blaue Tür'],
         power: ['The power house', 'Das Kraftwerk'],
-        ivy: ['The overgrown yard', 'Der verwachsene Hof'],
+        ivy: ['The overgrown yard', 'Der verwilderte Hof'],
         letters: ['The letters on the roof', 'Die Buchstaben auf dem Dach'],
         sun: ['The fourth floor of Building 7', 'Der vierte Stock von Gebäude 7'],
         white: ['The white hall', 'Die weiße Halle'],
         court: ['The stair in the courtyard', 'Die Treppe im Hof'],
-        roofs: ['The factory from a roof', 'Die Fabrik von einem Dach'],
+        roofs: ['The factory from a roof', 'Die Fabrik, von einem Dach aus gesehen'],
         aerial: ['The Park from the air', 'Der Park aus der Luft']
       },
       gallery = L => {
@@ -1596,7 +1598,17 @@ VAC.part(
       scrollTo({ top: Math.max(31, y), behavior: at || calm ? 'instant' : 'smooth' });
     };
     addEventListener('scroll', roll, { passive: true });
-    let W1 = 0;
+    /* on some phones the keys take half of the window, and the page gets another height with it: a field that was in sight stays in sight. The bar of the browser is lower than any keys, so nothing moves when it comes and goes */
+    let W1 = 0,
+      H1 = innerHeight,
+      keys0 = 0,
+      hush = 0,
+      atKeys = true;
+    const now0 = () => performance.now(),
+      filled = () => {
+        const e = document.activeElement;
+        return e && e.matches('input,textarea,select') ? e : null;
+      };
     addEventListener('resize', () => {
       roll();
       if (VW() !== W1) {
@@ -1607,7 +1619,28 @@ VAC.part(
         wall.key = '';
         $$('canvas.sky').forEach(again);
       }
+      hush = now0() + 500;
+      clearTimeout(keys0);
+      keys0 = setTimeout(() => {
+        const e = filled(),
+          d = Math.abs(innerHeight - H1);
+        H1 = innerHeight;
+        if (!e || !atKeys || d < 130) return;
+        const r = e.getBoundingClientRect();
+        if (r.top < HEAD() + 6 || r.bottom > innerHeight - 6) e.scrollIntoView({ block: 'center', behavior: 'instant' });
+      }, 160);
     });
+    addEventListener('focusin', () => (atKeys = true));
+    addEventListener(
+      'scroll',
+      () => {
+        const e = now0() > hush && filled();
+        if (!e) return;
+        const r = e.getBoundingClientRect();
+        atKeys = r.bottom > HEAD() && r.top < innerHeight;
+      },
+      { passive: true }
+    );
 
     /* the other language opens the same thing */
     /* the language somebody chooses is kept */ document.addEventListener(
@@ -1758,7 +1791,7 @@ VAC.part(
       V.began = LIFE.after(V.fontsIn([VACF]), () => {
         inked();
         /* the letters are still on their way, or got lost: when they are there, what was measured without them is measured again */
-        if (!document.fonts.check(...VACF)) {
+        if (!V.wrote(VACF)) {
           const again = () => {
               for (const k of Object.keys(size)) size[k] = undefined;
               inked();
@@ -1768,7 +1801,7 @@ VAC.part(
               document.fonts
                 .load(...VACF)
                 .then(L => {
-                  if (!L.length || !document.fonts.check(...VACF)) throw 0;
+                  if (!L.length || !V.wrote(VACF)) throw 0;
                 })
                 .catch(async () => {
                   const f = new FontFace('VAC', `url(${V.HERE}fonts/VACCapitals-Bold.woff2)`);
@@ -1944,4 +1977,4 @@ VAC.part(
     }
   }
 );
-;window.VACV&&VACV('280158',document.currentScript);
+;window.VACV&&VACV('280436',document.currentScript);

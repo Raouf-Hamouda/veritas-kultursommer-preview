@@ -41,7 +41,7 @@ window.FESTIVAL = {
     "k": 0.5,
     "item": "",
     "name": ["Reduced", "Ermäßigt"],
-    "who": ["Pupils, trainees, out of work or with a disability, with proof", "Schule, Ausbildung, arbeitslos oder mit Behinderung, bitte mit Nachweis"]
+    "who": ["Pupils, trainees, out of work or with a disability, with proof", "In Schule oder Ausbildung, arbeitslos oder mit Behinderung, bitte mit Nachweis"]
   },
   {
     "id": "student",
@@ -321,9 +321,9 @@ window.FESTIVAL = {
     "name": ["Music", "Musik"],
     "lead": [
       "One evening it is a single voice in the courtyard, the next a full stage in the power house. Sometimes you sit, sometimes you dance.",
-      "An einem Abend singt eine einzelne Stimme im Hof, am nächsten steht im Kraftwerk eine volle Bühne. Mal sitzt man, mal wird getanzt."
+      "An einem Abend singt eine einzelne Stimme im Hof, am nächsten ist die Bühne im Kraftwerk voll. Mal sitzt man, mal wird getanzt."
     ],
-    "text": ["Come a little early, and you hear the musicians tune up.", "Kommen Sie etwas früher, dann hören Sie beim Stimmen zu."]
+    "text": ["Come a little early, and you hear the musicians tune up.", "Kommen Sie etwas früher, dann hören Sie, wie die Instrumente gestimmt werden."]
   },
   "dance": {
     "name": ["Dance", "Tanz"],
@@ -341,7 +341,7 @@ window.FESTIVAL = {
     ],
     "text": [
       "You see how a jacket is made, and in the evening you see it walk.",
-      "Sie sehen, wie eine Jacke entsteht, und am Abend ist sie auf dem Laufsteg."
+      "Sie sehen, wie eine Jacke entsteht, und am Abend ist sie auf dem Laufsteg zu sehen."
     ]
   },
   "literature": {
@@ -361,7 +361,7 @@ window.FESTIVAL = {
     ],
     "text": [
       "The kitchen stands in the open, so you see what happens to your dinner.",
-      "Die Küche steht offen da, Sie sehen also, was mit Ihrem Abendessen passiert."
+      "Die Küche ist offen, Sie sehen also, was mit Ihrem Abendessen passiert."
     ]
   },
   "film": {
@@ -395,7 +395,7 @@ window.FESTIVAL = {
     ],
     "text": [
       "Every workshop says from which age it works. Material and tools are there.",
-      "Bei jedem Workshop steht, ab welchem Alter er passt. Material und Werkzeug liegen bereit."
+      "Bei jedem Workshop steht, ab welchem Alter er geeignet ist. Material und Werkzeug liegen bereit."
     ]
   },
   "sports": {
@@ -415,7 +415,7 @@ window.FESTIVAL = {
     ],
     "text": [
       "The river is a few steps from the halls. Bring something warm for the morning.",
-      "Vom Fluss zu den Hallen sind es nur ein paar Schritte. Bringen Sie für den Morgen etwas Warmes mit."
+      "Vom Fluss zu den Hallen sind es nur ein paar Schritte. Bringen Sie für den Morgen etwas Warmes zum Anziehen mit."
     ]
   }
 },
@@ -440,7 +440,7 @@ window.FESTIVAL = {
       ],
       [
         "The hour suits everybody, whether you practise every day or start today. Wear something warm over something light. Mats are there.",
-        "Die Stunde ist für alle, ob Sie täglich üben oder heute anfangen. Ziehen Sie etwas Warmes über etwas Leichtes. Matten liegen bereit."
+        "Die Stunde ist für alle, ob Sie täglich üben oder heute anfangen. Ziehen Sie etwas Leichtes an und etwas Warmes darüber. Matten liegen bereit."
       ]
     ],
     "length": ["60 minutes", "60 Minuten"],
@@ -493,7 +493,7 @@ window.FESTIVAL = {
       ],
       [
         "Children from eight work on their own, younger ones together with a grown-up. All the material is there.",
-        "Kinder ab acht arbeiten allein, jüngere zusammen mit einem Erwachsenen. Das Material liegt bereit."
+        "Kinder ab acht Jahren arbeiten allein, jüngere zusammen mit einem Erwachsenen. Das Material liegt bereit."
       ]
     ],
     "length": ["75 minutes, from 8 years", "75 Minuten, ab 8 Jahren"],
@@ -516,7 +516,7 @@ window.FESTIVAL = {
     "text": [
       [
         "An author reads from a new book, on a chair in the middle of the hall. You sit all around, close enough to hear the pages turn.",
-        "Gelesen wird aus einem neuen Buch, auf einem Stuhl mitten in der Halle. Sie sitzen ringsum, so nah, dass man die Seiten hört."
+        "Gelesen wird aus einem neuen Buch, auf einem Stuhl mitten in der Halle. Sie sitzen ringsum, so nah, dass Sie das Umblättern hören."
       ],
       [
         "Afterwards there is time for questions, and the books lie on the table by the door.",
@@ -542,11 +542,11 @@ window.FESTIVAL = {
     "text": [
       [
         "The courtyard becomes a gym under the open sky. One person shows, everybody follows, each at their own speed.",
-        "Der Hof wird zur Turnhalle unter freiem Himmel. Eine Person macht vor, alle machen mit, in ihrem eigenen Tempo."
+        "Der Hof wird zur Turnhalle unter freiem Himmel. Eine Person macht es vor, und alle machen mit, in ihrem eigenen Tempo."
       ],
       [
         "Bring sports shoes and water, and join in for five minutes or for all forty-five.",
-        "Bringen Sie Turnschuhe und Wasser mit und machen Sie fünf Minuten mit oder alle fünfundvierzig."
+        "Bringen Sie Turnschuhe und Wasser mit, und bleiben Sie fünf Minuten oder alle fünfundvierzig."
       ]
     ],
     "length": ["45 minutes", "45 Minuten"],
@@ -572,7 +572,7 @@ window.FESTIVAL = {
     "text": [
       [
         "At six the doors of Building 4 open, and the photographs of the first summer hang for the first time. The photographers are there, so ask them.",
-        "Um sechs öffnen sich die Türen von Gebäude 4, und die Fotografien des ersten Sommers hängen zum ersten Mal. Wer sie gemacht hat, ist da. Fragen Sie nach."
+        "Um sechs öffnen sich die Türen von Gebäude 4, und die Fotografien des ersten Sommers sind zum ersten Mal zu sehen. Wer sie gemacht hat, ist da. Fragen Sie nach."
       ],
       [
         "Come when you like and stay as long as you want. Towards nine the evening light moves across the pictures.",
@@ -707,7 +707,7 @@ window.FESTIVAL = {
       ],
       [
         "The music is played live from the middle of the room. For the last half hour the floor belongs to everybody.",
-        "Die Musik spielt live in der Mitte des Raums. In der letzten halben Stunde gehört der Boden allen."
+        "Die Musik wird live in der Mitte des Raums gespielt. In der letzten halben Stunde gehört die Tanzfläche allen."
       ]
     ],
     "length": ["90 minutes, live music", "90 Minuten, Livemusik"],
@@ -797,7 +797,7 @@ window.FESTIVAL = {
       ["Come twice on the same day, if you can. The entry is free.", "Kommen Sie zweimal am selben Tag, wenn Sie können. Der Eintritt ist frei."]
     ],
     "pics": [
-      ["long", ["The hall from its far end", "Die Halle von ihrem Ende aus"]],
+      ["long", ["The hall from its far end", "Die Halle, vom anderen Ende aus gesehen"]],
       ["wood", ["The next room, with its old floor", "Der Raum daneben, mit seinem alten Boden"]]
     ]
   },
@@ -815,11 +815,11 @@ window.FESTIVAL = {
     "text": [
       [
         "Curtains divide the steel hall into twelve rooms, one behind the other. You walk through them and find a different light in each.",
-        "Vorhänge teilen die Stahlhalle in zwölf Räume, einer hinter dem anderen. Sie gehen hindurch und finden in jedem ein anderes Licht."
+        "Vorhänge teilen die Stahlhalle in zwölf Räume, die hintereinander liegen. Sie gehen hindurch und finden in jedem ein anderes Licht."
       ],
       [
         "We let in thirty people at a time, so that it stays quiet inside.",
-        "Wir lassen dreißig Menschen gleichzeitig hinein, damit es innen ruhig bleibt."
+        "Wir lassen höchstens dreißig Menschen gleichzeitig hinein, damit es drinnen ruhig bleibt."
       ]
     ],
     "pics": [["steel", ["The steel hall, still empty", "Die Stahlhalle, noch leer"]]]
@@ -988,7 +988,7 @@ window.FESTIVAL = {
     "set": ["The/Labels", "Die/Labels"],
     "text": [
       "The labels are small, and they cut and sew everything themselves. Some of them still work on a VERITAS machine.",
-      "Es sind kleine Labels, die alles selbst zuschneiden und nähen. Manche arbeiten bis heute auf einer VERITAS."
+      "Es sind kleine Labels, die alles selbst zuschneiden und nähen. Manche nähen bis heute auf einer VERITAS."
     ]
   },
   "the-author": {
@@ -1035,7 +1035,7 @@ window.FESTIVAL = {
     "n": 4,
     "name": ["Building 4", "Gebäude 4"],
     "what": ["The house for art and culture", "Das Haus für Kunst und Kultur"],
-    "to": ["to Building 4", "in Gebäude 4"],
+    "to": ["to Building 4", "zu Gebäude 4"],
     "in": ["in the house for art and culture", "im Haus für Kunst und Kultur"],
     "pic": "four",
     "lead": ["The main house of VERITAS Arts & Culture stands right beside the water.", "Das Haupthaus von VERITAS Arts & Culture steht direkt am Wasser."],
@@ -1062,10 +1062,10 @@ window.FESTIVAL = {
       "In jeder Halle stehen zwei Säulenreihen, mit Fenstern auf beiden Seiten. Im vierten Stock liegt die Morgensonne in Quadraten auf dem Boden."
     ],
     "pics": [
-      ["long", ["The white hall, seen from its end", "Die weiße Halle, von ihrem Ende gesehen"]],
+      ["long", ["The white hall, seen from its end", "Die weiße Halle, vom anderen Ende aus gesehen"]],
       ["wood", ["The wooden floor", "Der Holzboden"]],
       ["sun", ["The fourth floor", "Der vierte Stock"]],
-      ["window", ["The clock tower from a window", "Der Uhrenturm aus dem Fenster"]]
+      ["window", ["The clock tower from a window", "Der Uhrenturm, vom Fenster aus gesehen"]]
     ],
     "spaces": ["exhibition-spaces", "workshop-spaces", "art-studios"]
   },
@@ -1186,7 +1186,7 @@ window.FESTIVAL = {
     "lead": ["Daylight, a wall of your own, and a door you can close", "Tageslicht, eine eigene Wand und eine Tür, die Sie schließen können"],
     "text": [
       "The rooms suit everybody who paints, photographs or shapes things and needs some quiet for it. Your neighbours are working on something too.",
-      "Die Räume sind für alle, die malen, fotografieren oder formen und dafür etwas Ruhe brauchen. In der Nachbarschaft wird auch gerade an etwas gearbeitet."
+      "Die Räume sind für alle, die malen, fotografieren oder formen und dafür etwas Ruhe brauchen. Nebenan wird auch gerade an etwas gearbeitet."
     ],
     "uses": ["Painting, photography, sculpture, sound and design", "Malerei, Fotografie, Skulptur, Ton und Gestaltung"],
     "eg": ["paint for a season", "eine Saison lang malen"]
@@ -1201,7 +1201,7 @@ window.FESTIVAL = {
     "lead": ["Long walls between two rows of white columns", "Lange Wände zwischen zwei Reihen weißer Säulen"],
     "text": [
       "There are windows on both sides. A picture gets the distance it needs here, and so does the person in front of it.",
-      "Auf beiden Seiten stehen Fenster. Hier bekommt ein Bild den Abstand, den es braucht, und der Mensch davor auch."
+      "Auf beiden Seiten sind Fenster. Hier bekommt ein Bild den Abstand, den es braucht, und der Mensch davor auch."
     ],
     "uses": ["Exhibitions, installations, art fairs and showrooms", "Ausstellungen, Installationen, Kunstmessen und Showrooms"],
     "eg": ["show forty photographs", "vierzig Fotografien zeigen"]
@@ -1231,7 +1231,7 @@ window.FESTIVAL = {
     "lead": ["Your set is already built", "Ihr Set steht schon"],
     "text": [
       "We have steel halls, brick walls, an overgrown yard and a clock tower. Send us your scene, and we show you where it could play.",
-      "Wir haben Stahlhallen, Backsteinmauern, einen verwachsenen Hof und einen Uhrenturm. Schicken Sie uns Ihre Szene, und wir zeigen Ihnen, wo sie spielen könnte."
+      "Wir haben Stahlhallen, Backsteinmauern, einen verwilderten Hof und einen Uhrenturm. Schicken Sie uns Ihre Szene, und wir zeigen Ihnen, wo sie spielen könnte."
     ],
     "uses": ["Feature films, series, fashion pictures and music videos", "Spielfilme, Serien, Modestrecken und Musikvideos"],
     "eg": ["shoot a music video", "ein Musikvideo drehen"]
@@ -1261,7 +1261,7 @@ window.FESTIVAL = {
     "lead": ["A roof over everything loud", "Ein Dach für alles Laute"],
     "text": [
       "The halls come without a stage, so that yours fits in. The columns set the rhythm.",
-      "Die Hallen kommen ohne Bühne, damit Ihre hineinpasst. Die Säulen geben den Takt vor."
+      "In den Hallen steht keine Bühne, damit Ihre hineinpasst. Die Säulen geben den Takt vor."
     ],
     "uses": ["Concerts, festivals, markets and fairs", "Konzerte, Festivals, Märkte und Messen"],
     "eg": ["put on two nights of music", "zwei Nächte Musik veranstalten"]
@@ -1307,4 +1307,4 @@ window.FESTIVAL = {
   "wood": [1600, 1068]
 }
 };
-;window.VACV&&VACV('280158',document.currentScript);
+;window.VACV&&VACV('280436',document.currentScript);

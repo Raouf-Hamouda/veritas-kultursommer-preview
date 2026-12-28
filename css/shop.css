@@ -1016,6 +1016,7 @@ main > .next3:last-child {
   }
   .cart1 .num {
     width: 120px;
+    grid-template-columns: 40px 1fr 40px;
     align-self: center;
   }
   .cart1 .eu,

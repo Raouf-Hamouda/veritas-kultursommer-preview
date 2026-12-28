@@ -360,8 +360,13 @@
     overflow: visible;
     background: none;
   }
-  .rent1.nr .hold > * {
+  .rent1.nr .hold > :not(.g1),
+  .rent1.nr .g1 > *,
+  .gift1.nr .two3 > * {
     will-change: transform;
+  }
+  .rent1.nr .fr {
+    z-index: 4;
   }
   .rent1 .hold::after {
     content: '';
@@ -402,6 +407,9 @@
   }
   .rent1 .lf {
     display: contents;
+  }
+  .rent1.nr .lf > * {
+    will-change: transform;
   }
   .rent1 h2 {
     order: 0;
@@ -556,7 +564,7 @@
   }
 }
 /* a phone held sideways: the photograph takes the left half of the window from edge to edge, the words stand on the right */
-@media (orientation: landscape) and (max-height: 520px) {
+@media (orientation: landscape) and (min-width: 480px) and (max-height: 520px) {
   .rent1 .run,
   .rent1.leaf .run {
     height: auto;
