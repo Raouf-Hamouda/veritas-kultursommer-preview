@@ -6290,7 +6290,7 @@
       low: W
     }
   ];
-  V.shed = (s, box, l, t, n, see) => {
+  V.shed = (s, box, l, t, n, see, o) => {
     const [x, y, w, h] = box;
     if (l.k) {
       const [a, b, c] = l.k(t);
@@ -6309,7 +6309,7 @@
       );
       return;
     }
-    V.field(s, box, l.f(t), l.r, { n: n || l.q, see });
+    V.field(s, box, l.f(t), l.r, { n: n || l.q, see, hold: o && o.hold, beat: o && o.beat });
     if (l.on) l.on(s, box, l.r, t);
     if (!see) s.flush();
   };
@@ -8253,4 +8253,4 @@
     esc = s => s.replace(/&/g, '&amp;');
   /* every page prepares only its own pictures, see light.js */
 })();
-;window.VACV&&VACV('281922',document.currentScript);
+;window.VACV&&VACV('282001',document.currentScript);

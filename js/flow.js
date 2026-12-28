@@ -1703,7 +1703,13 @@ VAC.part(
           d.className = 'choice';
           d.setAttribute('aria-label', 'Cookies');
           d.innerHTML = `<p>${two('May we count visits?', 'Dürfen wir Besuche zählen?')} <a href="${V.site.HERE}${two('privacy.html', 'de/datenschutz.html')}">${two('Privacy', 'Datenschutz')}</a></p><div><button type="button" class="btn" data-c="no">${two('No', 'Nein')}</button><button type="button" class="btn" data-c="yes">${two('Yes', 'Ja')}</button></div>`;
+          /* the ticket at the foot waits until this is answered: the page knows it from here (asks9: the question stands there, asked9: it comes or goes) */
+          const says = here => {
+            document.body.classList.toggle('asks9', here === true);
+            document.body.classList.toggle('asked9', here === false);
+          };
           document.body.append(d);
+          says(false);
           d.addEventListener('click', e => {
             const b = e.target.closest('[data-c]');
             if (!b) return;
@@ -1714,14 +1720,23 @@ VAC.part(
             go = () => {
               removeEventListener('scroll', by);
               d.classList.remove('here');
-              setTimeout(() => d.remove(), 600);
+              says(false);
+              setTimeout(() => {
+                d.remove();
+                says();
+              }, 600);
             },
             by = () => {
               /* it never lies over the last lines of a page, unless somebody has called it from there */
               if ((Math.abs(scrollY - y0) > innerHeight * 1.1 || (own === true && atEnd())) && !d.matches(':focus-within')) go();
             };
           addEventListener('scroll', by, { passive: true });
-          requestAnimationFrame(() => requestAnimationFrame(() => d.classList.add('here')));
+          requestAnimationFrame(() =>
+            requestAnimationFrame(() => {
+              d.classList.add('here');
+              says(true);
+            })
+          );
         };
       if (legal) {
         const b = document.createElement('button');
@@ -1760,4 +1775,4 @@ VAC.part(
     };
   }
 );
-;window.VACV&&VACV('281922',document.currentScript);
+;window.VACV&&VACV('282001',document.currentScript);

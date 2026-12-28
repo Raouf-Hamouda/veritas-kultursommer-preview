@@ -1024,7 +1024,7 @@ VAC.part(
             n = String(am ? i : 12 + i),
             y = top - P.num * 0.5 - (P.small ? 6 : 11),
             q = `translate(${a.m.toFixed(1)}px,${y.toFixed(1)}px)`;
-          if (b.textContent !== n) b.textContent = n;
+          if (b.textContent !== n) V.setText(b, n);
           if (b._f !== q) {
             b._f = q;
             b.style.transform = q;
@@ -1082,27 +1082,32 @@ VAC.part(
       const e = n.e,
         w = pname(e.place),
         eu = e.free || !F.prices[e.id] ? '' : V.eur(F.prices[e.id]);
-      $('time', el).textContent = t;
+      V.setText($('time', el), t);
       const nm = two(e.name);
       const b1 = $('b', el);
-      b1.textContent = nm;
+      V.setText(b1, nm);
       el.classList.toggle('long', nm.length > 10);
-      $('p span', el).textContent = q
+      const under9 = q
         ? mine
           ? two('On now: ', 'Jetzt: ') + w
           : `${w}, ${until(e)}`
         : `${n.day === today ? two('Next: ', 'Als Nächstes: ') : date(n.day) + ', '}${e.from}, ${w}`;
       $('.at', el).href = to('event', e.id, n.day);
+      V.setText($('p span', el), under9);
       const b = $('.go3', el);
-      $('.eu', b).textContent = eu;
+      V.setText($('.eu', b), eu);
       const wd = $('.wd', b);
-      wd.textContent = wd.dataset.w = e.free ? two('More', 'Mehr') : 'Ticket';
+      V.setText(wd, (wd.dataset.w = e.free ? two('More', 'Mehr') : 'Ticket'));
       b.href = e.free ? to('event', e.id, n.day) : to('tickets', e.id, n.day, 'reserve');
       b.setAttribute(
         'aria-label',
         `${e.free ? two('More', 'Mehr') : 'Ticket'}: ${two(e.name)}, ${date(n.day)}, ${e.from}${eu ? ', ' + eu : ''}`
       );
-      /* on a phone the longest word stands beside the button, never under it */ b1.style.fontSize = '';
+      /* on a phone the longest word stands beside the button, never under it. Only a new word is measured, not every minute of the clock */
+      const fit9 = nm + eu + innerWidth + document.fonts.status;
+      if (b1._fit9 === fit9) return;
+      b1._fit9 = fit9;
+      b1.style.fontSize = '';
       if (innerWidth < 861) {
         const k = b1.closest('p').clientWidth / b1.scrollWidth;
         if (k < 1) b1.style.fontSize = (parseFloat(getComputedStyle(b1).fontSize) * k * 0.985).toFixed(1) + 'px';
@@ -1224,4 +1229,4 @@ VAC.part(
     };
   }
 );
-;window.VACV&&VACV('281922',document.currentScript);
+;window.VACV&&VACV('282001',document.currentScript);

@@ -408,59 +408,84 @@ VAC.part(
         }
       };
     };
-    /* one edge of a ribbon as a soft curve; a real corner stays a corner */
+    /* one edge of a ribbon as a soft curve; a real corner stays a corner. It runs for every ribbon of every picture, so it works in sheets of its own and leaves nothing behind to clear away */
+    const eX = new Float64Array(N + 4),
+      eY = new Float64Array(N + 4),
+      eU = new Float64Array(N + 4),
+      eV = new Float64Array(N + 4),
+      eQ = new Float64Array(N + 4),
+      /* 0: there is no such piece, 1: too short for a direction, 2: it has one */ eK = new Uint8Array(N + 4),
+      eT = [0, 0],
+      tan = (k, out) => {
+        const p = k > 0 && eK[k - 1] === 2,
+          q = eK[k] === 2;
+        if (!p || !q) {
+          if (q || p) {
+            const i = q ? k : k - 1;
+            eT[0] = eU[i];
+            eT[1] = eV[i];
+          } else eT[0] = eT[1] = 0;
+          return;
+        }
+        const a = eU[k - 1],
+          b = eV[k - 1],
+          c = eU[k],
+          d = eV[k];
+        if (a * c + b * d < 0.7) {
+          eT[0] = out ? c : a;
+          eT[1] = out ? d : b;
+          return;
+        }
+        const A = eQ[k - 1],
+          B = eQ[k],
+          x = a * A + c * B,
+          y = b * A + d * B,
+          l = hyp(x, y) || 1;
+        eT[0] = x / l;
+        eT[1] = y / l;
+      };
     const edge = (P, a, sg, i0, i1, move) => {
       const st = i1 > i0 ? 1 : -1,
-        n = Math.abs(i1 - i0),
-        X = [],
-        Y = [],
-        at = i => [a[i * 4] + sg * a[i * 4 + 2], a[i * 4 + 1] + sg * a[i * 4 + 3]];
-      for (let k = -1; k <= n + 1; k++) {
-        const i = i0 + k * st;
-        if (i < 0 || i > G) {
-          X.push(null);
-          Y.push(null);
-        } else {
-          const q = at(i);
-          X.push(q[0]);
-          Y.push(q[1]);
+        n = Math.abs(i1 - i0);
+      for (let k = 0; k <= n + 2; k++) {
+        const i = i0 + (k - 1) * st;
+        if (i < 0 || i > G) eX[k] = NaN;
+        else {
+          eX[k] = a[i * 4] + sg * a[i * 4 + 2];
+          eY[k] = a[i * 4 + 1] + sg * a[i * 4 + 3];
         }
       }
-      const U = [],
-        Q = [];
-      for (let k = 0; k < X.length - 1; k++) {
-        if (X[k] === null || X[k + 1] === null) {
-          U.push(null);
-          Q.push(0);
+      for (let k = 0; k < n + 2; k++) {
+        const dx = eX[k + 1] - eX[k],
+          dy = eY[k + 1] - eY[k];
+        if (dx !== dx) {
+          eK[k] = 0;
+          eQ[k] = 0;
           continue;
         }
-        const dx = X[k + 1] - X[k],
-          dy = Y[k + 1] - Y[k],
-          l = hyp(dx, dy);
-        Q.push(l);
-        U.push(l > 0.01 ? [dx / l, dy / l] : null);
+        const l = hyp(dx, dy);
+        eQ[k] = l;
+        if (l > 0.01) {
+          eK[k] = 2;
+          eU[k] = dx / l;
+          eV[k] = dy / l;
+        } else eK[k] = 1;
       }
-      const tan = (k, out) => {
-        const p = U[k - 1],
-          q = U[k];
-        if (!p || !q) return q && out ? q : p && !out ? p : p || q || [0, 0];
-        if (p[0] * q[0] + p[1] * q[1] < 0.7) return out ? q : p;
-        const A = Q[k - 1],
-          B = Q[k],
-          x = p[0] * A + q[0] * B,
-          y = p[1] * A + q[1] * B,
-          l = hyp(x, y) || 1;
-        return [x / l, y / l];
-      };
-      if (move) P.M(X[1], Y[1]);
-      else P.L(X[1], Y[1]);
+      eK[n + 2] = 0;
+      if (move) P.M(eX[1], eY[1]);
+      else P.L(eX[1], eY[1]);
       for (let k = 1; k <= n; k++) {
-        const l = Q[k] / 3;
+        const l = eQ[k] / 3;
         if (l < 0.004) continue;
-        const p = tan(k, true),
-          q = tan(k + 1, false);
-        if (U[k - 1] === null && U[k + 1] === null) P.L(X[k + 1], Y[k + 1]);
-        else P.C(X[k] + p[0] * l, Y[k] + p[1] * l, X[k + 1] - q[0] * l, Y[k + 1] - q[1] * l, X[k + 1], Y[k + 1]);
+        if (eK[k - 1] !== 2 && eK[k + 1] !== 2) {
+          P.L(eX[k + 1], eY[k + 1]);
+          continue;
+        }
+        tan(k, true);
+        const x = eX[k] + eT[0] * l,
+          y = eY[k] + eT[1] * l;
+        tan(k + 1, false);
+        P.C(x, y, eX[k + 1] - eT[0] * l, eY[k + 1] - eT[1] * l, eX[k + 1], eY[k + 1]);
       }
     };
     const soft = (s, a, i0 = 0, i1 = G) => {
@@ -1338,4 +1363,4 @@ VAC.part(
     };
   }
 );
-;window.VACV&&VACV('281922',document.currentScript);
+;window.VACV&&VACV('282001',document.currentScript);

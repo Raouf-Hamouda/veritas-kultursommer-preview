@@ -122,9 +122,11 @@ VAC.part(
             )
           : [word],
       texts = l => l.map((q, i) => `<text x="193.6" y="${l.length < 2 ? 26 : i ? 35 : 17}">${esc(q)}</text>`).join(''),
+      LONG = new Map(),
       wide1 = svg => {
-        const L = $$('text', svg);
-        let m = Math.max(...L.map(t => t.getComputedTextLength()));
+        const L = $$('text', svg),
+          k = L.map(t => t.textContent).join('|');
+        let m = LONG.get(k) || Math.max(...L.map(t => t.getComputedTextLength()));
         /* while the bar is away nothing can be measured in it: the word is measured beside it, or it would be cut off when the bar comes back */
         if (!(m > 0)) {
           const q = document.createElement('canvas').getContext('2d'),
@@ -136,6 +138,7 @@ VAC.part(
               ...L.map(t => q.measureText(t.textContent).width + (parseFloat(s.letterSpacing) || 0) * t.textContent.length)
             );
         }
+        else LONG.set(k, m);
         const w = 194 + m;
         svg.setAttribute('viewBox', `0 0 ${w.toFixed(1)} 40`);
         svg.style.aspectRatio = w / 40;
@@ -154,10 +157,13 @@ VAC.part(
         });
     let lp = 0,
       run0 = 0;
-    const setMarks = p => {
+    const setMarks = (p, run) => {
         lp = p;
         const d = marks(p);
-        logos.forEach(e => e.setAttribute('d', d));
+        /* while the hand runs only the logo turns that one sees; the others take its place at the end */
+        logos.forEach(e => {
+          if (!run || e._see9 !== false) e.setAttribute('d', d);
+        });
       },
       runMarks = (from, goal, ms) => {
         cancelAnimationFrame(run0);
@@ -165,7 +171,7 @@ VAC.part(
         const t0 = now(),
           f = () => {
             const k = clamp((now() - t0) / ms);
-            setMarks(lerp(from, goal, io(k)));
+            setMarks(lerp(from, goal, io(k)), k < 1);
             if (k < 1) run0 = requestAnimationFrame(f);
           };
         f();
@@ -183,6 +189,7 @@ VAC.part(
       }
     }[page]?.();
     setLogos(named ? two(named.name) : '');
+    logos.forEach(e => seen(e.ownerSVGElement, on => (e._see9 = on)));
     setMarks(0);
     setTimeout(() => runMarks(hour() - 6, hour(), 1.5), 200);
     setInterval(() => {
@@ -229,6 +236,25 @@ VAC.part(
         }
         SAY.busy = false;
       };
+    /* the names of the disciplines are measured before anybody scrolls to them, all in one go */
+    const measured = () => {
+      const svg = $('.head .logo svg');
+      if (!svg || !$('.scene.figs')) return;
+      const g = document.createElementNS('http://www.w3.org/2000/svg', 'g'),
+        W9 = [HOME1, ...Object.values(F.disciplines).map(d => two(d.name))].map(split2);
+      g.setAttribute('class', 'said');
+      g.setAttribute('opacity', '0');
+      g.innerHTML = W9.map(texts).join('');
+      svg.append(g);
+      const T9 = $$('text', g).map(t => t.getComputedTextLength());
+      g.remove();
+      let i = 0;
+      for (const l of W9) {
+        const m = Math.max(...l.map(() => T9[i++]));
+        if (m > 0) LONG.set(l.join('|'), m);
+      }
+    };
+    if (!calm) V.fontsIn([['500 16.67px Sans']]).then(() => (window.requestIdleCallback || setTimeout)(measured));
     V.sayLogo = (word, quick) => {
       SAY.quick = !!quick;
       SAY.want = word || '';
@@ -1847,4 +1873,4 @@ VAC.part(
     );
   }
 );
-;window.VACV&&VACV('281922',document.currentScript);
+;window.VACV&&VACV('282001',document.currentScript);

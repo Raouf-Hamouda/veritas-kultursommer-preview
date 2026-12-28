@@ -339,6 +339,8 @@ strong {
 .logo svg {
   height: 36px;
   width: auto;
+  /* the last letter of the word may stand a hair over the measured width: it is never cut */
+  overflow: visible;
   fill: currentColor;
   aspect-ratio: 249.94/40;
 }
@@ -1594,10 +1596,10 @@ main .inside + section {
 .list p {
   display: none;
 }
-.list:has(.on) li:not(.on) :is(a, button) {
+.list.has9 li:not(.on) :is(a, button) {
   color: #a39eb6;
 }
-.black .list:has(.on) li:not(.on) a {
+.black .list.has9 li:not(.on) a {
   color: #5e5976;
 }
 
@@ -1883,7 +1885,7 @@ main .inside + section {
   font-size: clamp(18px, 1.4vw, 23px);
   letter-spacing: -0.016em;
 }
-.names:has(.on) li:not(.on) button {
+.names.has9 li:not(.on) button {
   color: #77718f;
 }
 .pair.about {
@@ -1932,10 +1934,10 @@ main .inside + section {
 .names.tight li:last-child {
   border-bottom: 1px solid var(--rule);
 }
-.names:has(.on) li:not(.on) a {
+.names.has9 li:not(.on) a {
   color: #77718f;
 }
-.names:has(.on) li:not(.on) span {
+.names.has9 li:not(.on) span {
   color: inherit;
 }
 .frame {

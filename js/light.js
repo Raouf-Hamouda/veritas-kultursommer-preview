@@ -6913,13 +6913,20 @@ void main(){ ivec2 px=ivec2(gl_FragCoord.xy); px.y=H-1-px.y; vec4 m=texelFetch(M
       const row = i * 4 + 2,
         last = pads.get(nx + 'x' + ny),
         again = o.again && last && last.s === s;
-      let p;
-      if (again && last.row === row) p = last;
-      else {
-        p = pad(s, nx, ny);
+      const work = () => {
+        const p = pad(s, nx, ny);
         const d = p.im.data,
           a0 = o.see ? Math.max(0, Math.floor(o.see[0] * nx) - 3) : 0,
           a1 = o.see ? Math.min(nx, Math.ceil(o.see[1] * nx) + 3) : nx;
+        const H9 = o.hold,
+          k9 = H9 && `${nx}|${ny}|${row}|${as.toFixed(4)}`;
+        if (H9 && H9.k === k9 && H9.beat === o.beat) {
+          d.set(H9.d);
+          p.row = row;
+          p.wet = true;
+          p.sg = H9.sg;
+          return p;
+        }
         if (again) {
           d.set(last.im.data);
           for (let q = 1; q < d.length; q += 4) d[q] = row;
@@ -6949,7 +6956,18 @@ void main(){ ivec2 px=ivec2(gl_FragCoord.xy); px.y=H-1-px.y; vec4 m=texelFetch(M
           v ^= v >>> 13;
         }
         p.sg = (u >>> 0) * 1048576 + (v >>> 12);
-      }
+        if (H9) {
+          if (!H9.d || H9.d.length !== d.length) H9.d = new Uint8ClampedArray(d.length);
+          H9.d.set(d);
+          H9.k = k9;
+          H9.beat = o.beat;
+          H9.sg = p.sg;
+        }
+        return p;
+      };
+      let p;
+      if (again && last.row === row) p = last;
+      else p = work();
       const dry = () => {
         if (p.wet) {
           p.wet = false;
@@ -7488,4 +7506,4 @@ void main(){ ivec2 px=ivec2(gl_FragCoord.xy); px.y=H-1-px.y; vec4 m=texelFetch(M
     s.flush();
   };
 })();
-;window.VACV&&VACV('281922',document.currentScript);
+;window.VACV&&VACV('282001',document.currentScript);

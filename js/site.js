@@ -1552,6 +1552,37 @@ VAC.part(
       });
     };
 
+    /* a number or a word that changes while one scrolls: the letters change, the piece of text stays the same. A new piece of text makes the browser look through the whole page again */
+    V.setText = (e, v) => {
+      const t = e.firstChild;
+      if (t && t.nodeType === 3 && !t.nextSibling && v) {
+        if (t.data !== v) t.data = v;
+      } else e.textContent = v;
+    };
+    /* an open box is told to the page from here, for the same reason (box9) */
+    const boxes = () => {
+      const o = !!$('dialog[open]');
+      if (root.classList.contains('box9') !== o) root.classList.toggle('box9', o);
+    };
+    new MutationObserver(boxes).observe(document.body, { subtree: true, attributes: true, attributeFilter: ['open'] });
+    boxes();
+    /* one line of a list is lit, the others step back. The list carries that itself (has9): asked in the style sheet, with :has(), the browser looked through the whole page again at every small change anywhere on it */
+    const litLists = () => {
+      const mark = e => {
+        const on = !!e.querySelector('.on');
+        if (e.classList.contains('has9') !== on) e.classList.toggle('has9', on);
+      };
+      $$('.list,.names').forEach(e => {
+        mark(e);
+        new MutationObserver(() => mark(e)).observe(e, {
+          subtree: true,
+          childList: true,
+          attributes: true,
+          attributeFilter: ['class']
+        });
+      });
+    };
+
     /* ---- the bar takes the colour of what is under it ---- */
     /* the innermost ground that lies under the middle of the bar. Over the sky of a page, and in a scene that stays, the bar only stands there; elsewhere it goes away on the way down and comes back on the way up */
     let q0 = 0,
@@ -1627,9 +1658,24 @@ VAC.part(
         if (LETS.length) letsGo();
         reading();
       },
-      roll = () => {
-        if (!q0) q0 = requestAnimationFrame(under);
-      };
+      /* the page tells of a step before anything of this picture is changed: whoever measures now gets the places as they are. A moment later the browser would have to work out the whole page once more for it */
+      first1 = f => {
+        let t = -1,
+          q = 0;
+        return () => {
+          const n = document.timeline ? document.timeline.currentTime : null;
+          if (n !== null && n !== t) {
+            t = n;
+            f();
+          } else if (!q)
+            q = requestAnimationFrame(() => {
+              q = 0;
+              f();
+            });
+        };
+      },
+      roll = first1(under);
+    V.firstThing = first1;
     V.under =
       under; /* a finger that goes sideways. As soon as its way is clear it belongs to the thing it lies on, and the page holds still until it goes; up and down stays the page. A finger never goes quite straight, so a little up and down is allowed. o: from (may it begin here), down, start, move, drop (it was the page), end (with the speed in points a thousandth of a second) */
     V.wipe = (el, o) => {
@@ -1944,6 +1990,7 @@ VAC.part(
       peek();
       lamps();
       rises();
+      litLists();
       V.lets($$('.tools,.sift,.hd7,.held>.win,.cast1>canvas'));
       /* what is far away needs no sheet of its own on the graphics card: only the parts of the page near the window have the mark .nr, and only with it will-change (in the css) */
       const nearby = new IntersectionObserver(
@@ -2148,4 +2195,4 @@ VAC.part(
     }
   }
 );
-;window.VACV&&VACV('281922',document.currentScript);
+;window.VACV&&VACV('282001',document.currentScript);

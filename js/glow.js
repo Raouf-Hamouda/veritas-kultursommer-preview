@@ -1097,7 +1097,7 @@ void main(){ vec2 g=vec2(gl_FragCoord.x,G.y-gl_FragCoord.y)+vec2(org); uint s=ui
   };
   /* every light of the site comes this way when the card can do it, and the old way when it cannot */
   V.shed = (s, box, l, t, n, see, o) => {
-    if (s.mode === 'svg' || !V.canGlow(l, t)) return shed(s, box, l, t, n, see);
+    if (s.mode === 'svg' || !V.canGlow(l, t)) return shed(s, box, l, t, n, see, o);
     const [x, y, w, h] = box;
     V.glows(s, [{ box, l, t, see: see ? [x + see[0] * w, y, (see[1] - see[0]) * w, h] : null }], o);
   };
@@ -1119,4 +1119,4 @@ void main(){ vec2 g=vec2(gl_FragCoord.x,G.y-gl_FragCoord.y)+vec2(org); uint s=ui
       begin();
     } catch (e) {}
 })();
-;window.VACV&&VACV('281922',document.currentScript);
+;window.VACV&&VACV('282001',document.currentScript);

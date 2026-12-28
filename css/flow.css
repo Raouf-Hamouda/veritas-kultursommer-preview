@@ -12,7 +12,7 @@
 .head {
   view-transition-name: head;
 }
-:root:has(dialog[open]) .head {
+:root.box9 .head {
   view-transition-name: none;
 }
 ::view-transition-old(root) {
@@ -402,7 +402,7 @@ main:focus {
   .cart2.here ~ .choice.here {
     transform: translateY(-76px);
   } /* one question at a time: the ticket waits until this one is answered */
-  body:has(.choice.here) .stick:not(.cart2) {
+  body.asks9 .stick:not(.cart2) {
     transform: scale(0.93);
     opacity: 0;
     visibility: hidden;
@@ -413,7 +413,7 @@ main:focus {
       transform 0.5s var(--out),
       opacity 0.24s;
   }
-  body:has(.choice:not(.here)) .stick.here:not(.cart2) {
+  body.asked9 .stick.here:not(.cart2) {
     transition:
       transform 0.6s var(--out) 0.26s,
       opacity 0.35s 0.26s;

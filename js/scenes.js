@@ -627,9 +627,11 @@ VAC.part(
     let pq = 0;
     const pins = () => {
         pq = 0;
-        const top = 0;
-        for (const p of PINS) {
-          const r = p.el.getBoundingClientRect();
+        const top = 0,
+          /* first everything is measured, then the scenes change: otherwise the page is worked out again for every one of them */
+          R = PINS.map(p => p.el.getBoundingClientRect());
+        for (const [i, p] of [...PINS].entries()) {
+          const r = R[i];
           if (r.bottom < -400 || r.top > innerHeight + 400) {
             if (!p.off) {
               p.off = true;
@@ -648,10 +650,12 @@ VAC.part(
       },
       roll = () => {
         if (!pq) pq = requestAnimationFrame(pins);
-      };
+      },
+      /* in a scroll it runs first of all, before anything of this picture is changed */
+      rollF = V.firstThing ? V.firstThing(pins) : roll;
     const pin = p => {
       if (!PINS.length) {
-        addEventListener('scroll', roll, { passive: true });
+        addEventListener('scroll', rollF, { passive: true });
         addEventListener('resize', roll);
       }
       PINS.push(p);
@@ -972,7 +976,7 @@ VAC.part(
         const v = V.hhmm(Math.min(h, 23.98));
         if (v !== said) {
           said = v;
-          hr.textContent = v;
+          V.setText(hr, v);
         }
         H1.forEach((e, i) => e.setAttribute('transform', `rotate(${(i % 2 ? (h % 1) * 360 : (h % 12) * 30).toFixed(1)})`));
         const sk = X.nightSky(h);
@@ -1268,4 +1272,4 @@ VAC.part(
     PAGE.lab = () => V.scenes();
   }
 );
-;window.VACV&&VACV('281922',document.currentScript);
+;window.VACV&&VACV('282001',document.currentScript);

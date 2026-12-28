@@ -730,13 +730,9 @@ VAC.part(
         else if (M) openLine(L, L.rest);
         else if (hit) openLine(L, -1);
     };
-    addEventListener(
-      'scroll',
-      () => {
-        if (!fq) fq = requestAnimationFrame(follow);
-      },
-      { passive: true }
-    );
+    addEventListener('scroll', V.firstThing ? V.firstThing(follow) : () => (fq ||= requestAnimationFrame(follow)), {
+      passive: true
+    });
     V.dayLines = (box, Q, o = {}) => {
       const id = 'n' + ++nth,
         L = {
@@ -1183,7 +1179,16 @@ VAC.part(
             h1 = high(L, l),
             y = clamp(a + h / 2 - lineY(L, l) * h1, a + h - h1, a);
           V.maskClip(s, cut(s, a, h, edge), () =>
-            V.shed(s, [0, y, edge, h1], lineLamp(L, l, e, edge), t * 0.7 + i * 1.7)
+            V.shed(
+              s,
+              [0, y, edge, h1],
+              lineLamp(L, l, e, edge),
+              t * 0.7 + i * 1.7,
+              undefined,
+              undefined,
+              /* the light of a line that rests goes on so slowly that fifteen steps a second are the same picture. The lines take turns, so no single picture has to carry all of them */
+              e > 0 || calm ? undefined : { hold: (L.E[i].hold ||= {}), beat: Math.floor(performance.now() / 66 + i * 0.37) }
+            )
           );
         }
         s.flush();
@@ -1993,4 +1998,4 @@ VAC.part(
     };
   }
 );
-;window.VACV&&VACV('281922',document.currentScript);
+;window.VACV&&VACV('282001',document.currentScript);

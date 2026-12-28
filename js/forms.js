@@ -449,10 +449,15 @@ VAC.part(
       let held = null;
       /* it stands upright, as wide as the light allows. Pulled in, it turns and grows until it is as it lies in the next step */
       fl.seat = (x, y) => {
-        const f = host.clientWidth - x;
+        /* the same place once more is no work */
+        const f = host.clientWidth - x,
+          tall = t9.offsetHeight || 122,
+          k = `${x.toFixed(1)}|${y.toFixed(1)}|${f}|${tall}`;
+        if (pull._k9 === k) return;
+        pull._k9 = k;
         pull.style.setProperty('--px', (x + f * 0.57).toFixed(1) + 'px');
         pull.style.setProperty('--py', y.toFixed(1) + 'px');
-        pull.style.setProperty('--s', Math.min(0.92, (f * 0.74) / (t9.offsetHeight || 122)).toFixed(3));
+        pull.style.setProperty('--s', Math.min(0.92, (f * 0.74) / tall).toFixed(3));
       };
       const tug = d => {
         fl.tug = clamp(-d / (host.clientWidth * 0.42));
@@ -547,7 +552,7 @@ VAC.part(
           i = clamp(Math.floor((B.lit - r.top) / L.c), 0, L.E.length - 1);
         if (r.bottom > 0) L.to(i);
       };
-      (dlg || window).addEventListener('scroll', () => (runs ||= requestAnimationFrame(follow)), {
+      (dlg || window).addEventListener('scroll', V.firstThing ? V.firstThing(follow) : () => (runs ||= requestAnimationFrame(follow)), {
         passive: true,
         signal: life9.signal
       });
@@ -1278,13 +1283,16 @@ VAC.part(
         const roll = () => {
           q = 0;
           if (!one1.matches || calm) return;
-          const H = innerHeight;
-          for (const li of bars) {
-            const r = li.getBoundingClientRect();
-            if (r.top < H * 1.3 && r.bottom > -H)
-              li.style.setProperty('--s', clamp((H - r.top) / (H * 0.46)).toFixed(3));
-          }
-          const r = d7.getBoundingClientRect();
+          /* first everything is measured, then written: otherwise the page is worked out again for every line */
+          const H = innerHeight,
+            R = bars.map(li => li.getBoundingClientRect()),
+            r = d7.getBoundingClientRect();
+          bars.forEach((li, i) => {
+            if (R[i].top < H * 1.3 && R[i].bottom > -H) {
+              const v = clamp((H - R[i].top) / (H * 0.46)).toFixed(3);
+              if (li._s9 !== v) li.style.setProperty('--s', (li._s9 = v));
+            }
+          });
           if (r.top > H * 1.4 || r.bottom < -H * 0.3) return;
           const X7 = c7._x7;
           if (!X7) return;
@@ -1521,4 +1529,4 @@ VAC.part(
     stick();
   }
 );
-;window.VACV&&VACV('281922',document.currentScript);
+;window.VACV&&VACV('282001',document.currentScript);
