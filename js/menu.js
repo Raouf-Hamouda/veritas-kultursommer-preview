@@ -35,6 +35,18 @@ VAC.part(
         here = u => u.pathname === location.pathname && !u.hash;
       /* a small layer of its own, like all the other words in the sheet: otherwise Safari keeps two as large as the window only for this one */
       if (V.apple) off.style.willChange = 'transform';
+      /* An iPhone cuts everything that is stuck to the screen at the edge of Safari's bar, and the page looks out under it. What belongs to the page itself goes on behind the clock and under the bar. So the light lies in the page, over everything, higher than the window, and only the words lie in the sheet */
+      document.body.append(cv);
+      const TOP = V.mem.touch ? 64 : 0,
+        tallest = () => {
+          if (!V.mem.touch) return innerHeight;
+          const e = document.createElement('i');
+          e.style.cssText = 'position:absolute;top:0;width:1px;visibility:hidden;height:100vh;height:100lvh';
+          document.body.append(e);
+          const h = e.offsetHeight;
+          e.remove();
+          return Math.max(innerHeight, h) + 80;
+        };
 
       /* ==== the twelve strokes of the button ==== */
       const X6 = i => (-10.5 + (i % 6) * 4.2).toFixed(2),
@@ -110,6 +122,7 @@ VAC.part(
         far: 1,
         w: 0,
         h: 0,
+        H: 0,
         sx: 0,
         sy: 0,
         px: 0,
@@ -126,7 +139,7 @@ VAC.part(
           return S.w;
         },
         get h() {
-          return S.h;
+          return S.H;
         },
         dur: 3600,
         draw(s, t) {
@@ -137,15 +150,17 @@ VAC.part(
             soft = softOf(),
             r = S.k * (S.far + soft),
             x = S.x / W,
-            y = S.y / H;
+            /* the picture in the window is the one of the window alone: what the light has more, above and below, only goes on from there */
+            z = S.h / H,
+            y = (S.y + TOP) / H;
           const l = {
               r: R,
               q: 160,
               f: q =>
                 V.LAMP.sun(q, {
                   x: x + S.sx * 0.1 - 0.1 * k,
-                  y: y + S.sy * 0.06 + 0.1 * k,
-                  r: lerp(0.2, 1.62, Math.pow(k, 0.85)),
+                  y: y + (S.sy * 0.06 + 0.1 * k) * z,
+                  r: lerp(0.2, 1.62, Math.pow(k, 0.85)) * z,
                   p: 0.82
                 })
             },
@@ -155,7 +170,7 @@ VAC.part(
               push: 0.085 + 0.1 * e,
               shade: 0.15,
               x: S.x,
-              y: S.y,
+              y: S.y + TOP,
               size: TAU / 48,
               from: (calm ? 0 : t * 0.01) + e * 1.6,
               c0: 6,
@@ -166,7 +181,7 @@ VAC.part(
           /* where the light has not come yet, the page is there as it was */
           if (k < 1 || S.k < 1)
             s.raw([0, 0, W, H], c => {
-              const g = c.createRadialGradient(S.x, S.y, 0, S.x, S.y, Math.max(1, r)),
+              const g = c.createRadialGradient(S.x, S.y + TOP, 0, S.x, S.y + TOP, Math.max(1, r)),
                 a = clamp(1 - soft / Math.max(1, r));
               for (let i = 0; i <= 8; i++) {
                 const q = i / 8;
@@ -184,18 +199,23 @@ VAC.part(
       const size = () => {
         const w = innerWidth,
           h = innerHeight,
+          H = tallest() + TOP,
           d = Math.min(2, devicePixelRatio || 1),
           i = $('.st12', off).getBoundingClientRect();
         S.soft = !(V.canGlass && V.canGlass());
         const q = d;
-        if (cv.width !== Math.round(w * q) || cv.height !== Math.round(h * q)) {
+        if (cv.width !== Math.round(w * q) || cv.height !== Math.round(H * q)) {
           cv.width = Math.round(w * q);
-          cv.height = Math.round(h * q);
+          cv.height = Math.round(H * q);
           S.shot = 0;
           S.lit = false;
         }
         S.w = w;
         S.h = h;
+        S.H = H;
+        cv.style.height = H + 'px';
+        cv.style.top = '0px';
+        cv.style.top = -TOP - cv.getBoundingClientRect().top + 'px';
         if (i.width) {
           S.x = i.left + i.width / 2;
           S.y = i.top + i.height / 2;
@@ -203,7 +223,7 @@ VAC.part(
           S.x = w - 40;
           S.y = 32;
         }
-        S.far = Math.hypot(Math.max(S.x, w - S.x), Math.max(S.y, h - S.y));
+        S.far = Math.hypot(Math.max(S.x, w - S.x), Math.max(S.y + TOP, H - TOP - S.y));
       };
       /* a phone keeps the sheet of light only while the menu is open. Without a graphics card it stays, because it takes long to paint */
       const empty = () => {
@@ -221,7 +241,7 @@ VAC.part(
             S.shot = 1;
           }
           cv.style.clipPath =
-            S.k >= 1 ? '' : `circle(${(S.k * S.far * 1.02).toFixed(1)}px at ${S.x.toFixed(1)}px ${S.y.toFixed(1)}px)`;
+            S.k >= 1 ? '' : `circle(${(S.k * S.far * 1.02).toFixed(1)}px at ${S.x.toFixed(1)}px ${(S.y + TOP).toFixed(1)}px)`;
           return;
         }
         if (cv.style.clipPath) cv.style.clipPath = '';
@@ -305,7 +325,7 @@ VAC.part(
           bare = S.k >= 1 && !S.lit;
         if (bare !== S.bare) {
           S.bare = bare;
-          sheet.classList.toggle('full', bare);
+          cv.classList.toggle('full', bare);
         }
         /* and when the light covers the whole window, nothing of the page behind it is kept (js/light.js, cover) */
         if (whole && !S.whole) V.cover(sheet, true);
@@ -329,7 +349,10 @@ VAC.part(
         if (on) {
           if (!sheet.open) {
             say();
+            /* Safari gives the strip behind the clock one colour as soon as a sheet comes, and takes it from the strip of light above the opening of the home page: that one steps back first (css/flow.css) */
+            root.classList.add('menu9');
             sheet.showModal();
+            cv.classList.add('on');
             sheet.scrollTop = 0;
             sheet.focus({ preventScroll: true });
             root.style.overflow = 'hidden';
@@ -410,7 +433,9 @@ VAC.part(
       sheet.addEventListener('close', () => {
         empty();
         S.bare = S.whole = false;
-        sheet.classList.remove('in', 'full');
+        sheet.classList.remove('in');
+        root.classList.remove('menu9');
+        cv.classList.remove('on', 'full');
         off.classList.remove('x');
         strokes[1].forEach((e, i) => {
           if (e._a) e._a.cancel();

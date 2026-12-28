@@ -621,13 +621,18 @@ strong {
 .sheet::backdrop {
   background: none;
 }
+/* the light lies in the page itself (js/menu.js), so that it goes on behind the clock of a phone and under Safari's bar */
 .sky4 {
-  position: fixed;
-  inset: 0;
-  z-index: -1;
+  display: none;
+  position: absolute;
+  left: 0;
+  top: 0;
+  z-index: 100000;
   width: 100%;
-  height: 100%;
   pointer-events: none;
+}
+.sky4.on {
+  display: block;
 }
 .sheet .bar {
   display: flex;
@@ -644,7 +649,7 @@ strong {
 .sheet .open-menu {
   transition: color 0.16s linear;
 }
-.sheet.full {
+.sky4.full {
   background: linear-gradient(205deg, #ff7a50, #ffcdbb 34%, #ebe7f7 60%, #a094fd);
 }
 .sheet .open-menu {

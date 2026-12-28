@@ -303,9 +303,7 @@ VAC.part(
     /* all twelve signs are there */
     V.sealed = () => {
       if (!seal.on || !ring) return true;
-      const a = $('svg:last-child', ring)
-        .getAnimations?.()
-        .find(a => a.animationName === 'sign1');
+      const a = $('b:last-child svg', ring).getAnimations?.()[0];
       return !a || a.playState === 'finished';
     };
     /* waits: the first light still stands, and under it the drawing already has the same seal ready */
