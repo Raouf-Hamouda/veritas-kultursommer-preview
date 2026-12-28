@@ -83,7 +83,8 @@ VAC.part(
           }
         }),
       opt = k => (Q.find(q => q.startsWith(k + '=')) || '').slice(k.length + 1),
-      slug = Q.find(q => !q.includes('=') && !/^\d{4}-/.test(q)) || '',
+      /* the name of a thing: letters, digits and - . Words like "constructor" are names of nothing here */
+      slug = Q.find(q => /^[a-z0-9-]+$/i.test(q) && !/^\d{4}-/.test(q) && !(q in {})) || '',
       asked = Q.find(q => /^\d{4}-\d\d-\d\d$/.test(q));
 
     /* ---- days and hours, as the clock tower shows them ---- */
