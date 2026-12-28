@@ -299,6 +299,25 @@ main:focus {
   }
 }
 
+/* on a tablet and on a phone held sideways the seal stands over the form, not beside it */
+@media (min-width: 720px) and (max-width: 860px), (orientation: landscape) and (max-height: 520px) {
+  .last2 {
+    padding-top: 70px;
+  }
+  .last2 .fest {
+    position: relative;
+    right: auto;
+    top: auto;
+    width: min(84%, 120svh);
+    margin: 0 0 14px calc(var(--m) - min(84%, 120svh) * 0.15);
+    transform: none;
+  }
+  .last2 .form {
+    width: auto;
+    margin: 0 var(--m);
+  }
+}
+
 /* what lies over the foot of the window never hides the last lines of the page */
 @media (max-width: 860px) {
   :root.asks .end {
@@ -579,12 +598,21 @@ main:focus {
 .uses .ph {
   position: absolute;
   inset: 0;
-  --e: linear-gradient(transparent, rgb(0 0 0/0.42) 8%, #000 24%, #000 72%, rgb(0 0 0/0.42) 90%, transparent);
-  -webkit-mask-image: var(--e);
-  mask-image: var(--e);
+  --e: linear-gradient(#000, rgb(0 0 0/0.58) 8%, rgb(0 0 0/0) 24%, rgb(0 0 0/0) 72%, rgb(0 0 0/0.58) 90%, #000);
 }
 .uses:has(.foot) .ph {
-  --e: linear-gradient(#000 70%, rgb(0 0 0/0.42) 90%, transparent);
+  --e: linear-gradient(rgb(0 0 0/0) 70%, rgb(0 0 0/0.58) 90%, #000);
+}
+/* the photographs go over into the black ground, and are darker at the top and at the foot: one sheet for all of it */
+.uses .ph::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background:
+    linear-gradient(rgb(5 4 14/0), rgb(5 4 14/0.82)) 0 100%/100% 56% no-repeat,
+    linear-gradient(rgb(0 0 0/0.62), rgb(0 0 0/0)) 0 0/100% 170px no-repeat,
+    var(--e);
 }
 .uses .ph img {
   position: absolute;
@@ -599,25 +627,6 @@ main:focus {
   position: absolute;
   inset: 0;
   background: linear-gradient(90deg, rgb(5 4 14/0.95), rgb(5 4 14/0.82) 24%, rgb(5 4 14/0.36) 46%, transparent 64%);
-}
-.uses .hold::before,
-.uses .hold::after {
-  content: '';
-  position: absolute;
-  left: 0;
-  right: 0;
-  z-index: 1;
-  pointer-events: none;
-}
-.uses .hold::before {
-  top: 0;
-  height: 170px;
-  background: linear-gradient(rgb(0 0 0/0.62), transparent);
-}
-.uses .hold::after {
-  bottom: 0;
-  height: 56%;
-  background: linear-gradient(transparent, rgb(5 4 14/0.82));
 }
 .uses .veil {
   z-index: 1;
@@ -1488,7 +1497,6 @@ main > .scene.folk1:last-child {
 .lay9 {
   position: absolute;
   inset: 0;
-  will-change: opacity;
   cursor: pointer;
 }
 .says1 > .lay9 {
@@ -1687,25 +1695,22 @@ main > .scene.folk1:last-child {
   }
   :is(.first, .house1, .figs, .uses, .hall1) > .hold {
     box-sizing: content-box;
-    border: 0 solid var(--low9, #000);
+    border: 0 solid transparent;
     border-bottom-width: 280px;
     margin-bottom: -280px;
-    background-clip: padding-box;
-    box-shadow: 0 -64px 0 var(--top9, #000);
+    background: none;
+  }
+  /* what stays in place is painted anew, as a whole, for every step of the scroll. So the frame that stays paints nothing at all: the ground belongs to its scene, and each of its parts lies on a sheet of its own that only moves along */
+  :is(.first, .house1, .figs, .uses, .hall1).nr > .hold > *,
+  :is(.first, .house1).nr > .hold::before {
+    will-change: transform;
   }
   .first > .hold {
-    --low9: #fff;
     --top9: #8e7ffd;
     touch-action: pan-y;
     -webkit-user-select: none;
     user-select: none;
     -webkit-touch-callout: none;
-  }
-  :root {
-    transition: background-color 0.3s linear;
-  }
-  :is(.first, .house1) > .hold {
-    box-shadow: none;
   }
   :is(.first, .house1) > .hold::before {
     content: '';
@@ -1718,7 +1723,6 @@ main > .scene.folk1:last-child {
     height: 122px;
     background: linear-gradient(var(--top9) 64px, transparent);
     transition: --top9 0.3s linear;
-    will-change: transform;
     pointer-events: none;
   }
   .house1 > .hold::before {
@@ -1726,9 +1730,6 @@ main > .scene.folk1:last-child {
   }
   [data-page='home'] .house1 > .hold {
     height: calc(100lvh + 64px);
-  }
-  .run > .hold {
-    position: relative !important;
   }
   .choice {
     transform: scale(0.95);
@@ -1784,5 +1785,87 @@ main > .scene.folk1:last-child {
   .head .open-menu {
     margin: 0 calc(var(--m) * -1) 0 0;
     padding: 14px var(--m) 14px 10px;
+  }
+}
+/* ---- a window that is less high than a scene ----
+   The scene rests on its foot: its upper part goes by first, then it stays with its words in the window */
+.uses .hold {
+  top: min(0px, calc(100svh - 500px));
+}
+.hall1 .hold {
+  top: min(0px, calc(100svh - 480px));
+}
+@media (max-width: 719px) {
+  .uses .hold {
+    top: min(0px, calc(100svh - 460px));
+  }
+}
+/* a phone held sideways: the figure stands on the left, its words on the right */
+@media (orientation: landscape) and (max-height: 520px) {
+  .uses > .hold,
+  .hall1 > .hold {
+    top: 0;
+    min-height: 230px;
+  }
+  .uses .veil {
+    background: linear-gradient(transparent, rgb(5 4 14/0.6) 50%, rgb(5 4 14/0.92));
+  }
+  .scene.figs > .hold,
+  :root.has-stick .scene.figs > .hold {
+    display: block;
+    height: 100svh;
+    min-height: 230px;
+  }
+  .scene.figs .fig {
+    position: absolute;
+    inset: 64px calc(50% + 12px) 22px var(--m);
+    margin: 0;
+  }
+  .scene.figs ul {
+    display: none;
+  }
+  .scene.figs .told {
+    position: absolute;
+    inset: auto 0 0 50%;
+    padding: 0 var(--m) 50px 12px;
+  }
+  .scene.figs .told .nm {
+    line-height: 0.86;
+  }
+  .scene.figs .told .more {
+    display: block;
+    padding-top: 10px;
+  }
+  .scene.figs .told .more p {
+    font-size: 17px;
+    line-height: 1.28;
+  }
+  .scene.figs .told .more .btn {
+    width: 100%;
+    height: 52px;
+    margin-top: 12px;
+    padding: 0 20px;
+    font-size: 26px;
+  }
+  .scene.figs .dots {
+    position: absolute;
+    left: calc(50% + 12px);
+    right: var(--m);
+    bottom: 22px;
+    display: flex;
+    justify-content: space-between;
+  }
+  .scene.figs .dots i {
+    width: 3px;
+    height: 13px;
+    background: #fff;
+    opacity: 0.3;
+    transition:
+      opacity 0.3s,
+      transform 0.4s var(--out);
+  }
+  .scene.figs .dots i.on {
+    opacity: 1;
+    transform: scaleY(1.7);
   }
 }

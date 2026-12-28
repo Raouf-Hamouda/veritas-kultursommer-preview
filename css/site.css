@@ -62,10 +62,16 @@
 html {
   background: var(--paper);
   color: var(--ink);
+  /* the site has its own colours for day and night: an Android phone that darkens websites by itself leaves it alone */
+  color-scheme: only light;
   -webkit-text-size-adjust: 100%;
   text-size-adjust: 100%;
   scroll-behavior: smooth;
   scroll-padding-top: var(--bar);
+}
+/* the ground under every part of a page. On a phone the colour of the page itself follows the bar (js/site.js, tint) and may be black: where a light flows out from one part under the next, that next part has no ground of its own */
+main {
+  background: #fff;
 }
 /* the page ends where it ends: nothing is pulled out beyond its first and its last line */
 html,
@@ -78,6 +84,7 @@ body {
     system-ui,
     sans-serif;
   letter-spacing: -0.01em;
+  overflow-x: hidden;
   overflow-x: clip;
   -webkit-font-smoothing: antialiased;
   text-rendering: optimizeLegibility;
@@ -4882,13 +4889,8 @@ dialog.buy.going::backdrop {
     }
   }
 }
-/* two parts of a page overlap by one point on a phone: no thin line of the colour behind them shows between them */
+/* two parts of a page meet exactly and never overlap: when one part lies over another by a single point, Safari keeps every part that follows as a sheet of its own, down to the foot of the page */
 @media (max-width: 860px) {
-  body main > .scene + .scene,
-  body main ~ .end,
-  body .end.end {
-    margin-top: -1px;
-  }
   body .end .band {
     top: -1px;
   }

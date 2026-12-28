@@ -26,6 +26,9 @@
 .first .hold {
   position: sticky;
   overflow: hidden;
+}
+/* what one sees until the light has been drawn */
+.first .hold > .sky {
   background: linear-gradient(
     #8e7ffd,
     #8e7ffd 18%,
@@ -484,6 +487,9 @@
     serif;
   text-transform: uppercase;
 }
+.things4 i {
+  white-space: nowrap;
+}
 .things4 i,
 .cards4 i {
   font-style: normal;
@@ -512,6 +518,16 @@
   gap: 18px;
   margin-top: clamp(-74px, -3.9vw, -14px);
   padding: 0 var(--m);
+}
+/* four things in a narrow row: the price stands under the name */
+@media (min-width: 720px) and (max-width: 1119px) {
+  .things4 a {
+    grid-template: auto auto auto/minmax(0, 1fr);
+    row-gap: 9px;
+  }
+  .things4 b {
+    font-size: clamp(20px, 2.9vw, 24px);
+  }
 }
 @media (hover: hover) {
   .things4 a:hover img {
@@ -548,6 +564,8 @@
   }
   .first .hold {
     min-height: 460px;
+  }
+  .first .hold > .sky {
     background: linear-gradient(
       #8e7ffd,
       #8e7ffd 10%,
@@ -793,6 +811,33 @@
   .cards4 canvas {
     width: 230%;
     margin: 10px 0 0;
+  }
+  .nr .cards4 canvas,
+  .nr.cards4 canvas {
     will-change: transform;
+  }
+}
+/* ---- a phone held sideways ----
+   The opening fits the low window: the tower stands between the two words, like on a computer, and what is on now lies in one line under them */
+@media (orientation: landscape) and (max-height: 520px) {
+  .first .hold {
+    min-height: 230px;
+  }
+  .first .now {
+    height: 66px;
+    padding: 0 var(--m) 4px;
+  }
+  .first .now time {
+    font-size: 34px;
+  }
+  .first .now b,
+  .first .now.long b {
+    font-size: 22px;
+  }
+  .house1 .hr {
+    font-size: 72px;
+  }
+  .house1 .tells p {
+    font-size: 21px;
   }
 }

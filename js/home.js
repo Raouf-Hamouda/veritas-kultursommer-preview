@@ -145,6 +145,7 @@ VAC.part(
         N = Y.S[1 - Y.top];
       Y.at = i ?? (Y.at + 1) % Y.L.length;
       N.i = Y.at;
+      N.e.style.visibility = '';
       seatWord(N);
       cancelAnimationFrame(N.hand._r9);
       V.redraw(N.c);
@@ -159,6 +160,7 @@ VAC.part(
           const over = () => {
             N.e.style.opacity = 1;
             A.e.style.opacity = 0;
+            A.e.style.visibility = 'hidden';
             stay(N.c, false);
             Y.top = 1 - Y.top;
             Y.f = 0;
@@ -207,7 +209,7 @@ VAC.part(
           c = n ? c0.cloneNode() : c0,
           hand = document.createElement('canvas');
         e.className = 'lay9';
-        e.style.cssText = `z-index:${1 - n};opacity:${1 - n}`;
+        e.style.cssText = `z-index:${1 - n};opacity:${1 - n}${n ? ';visibility:hidden' : ''}`;
         c.dataset.o = `{"n":${n}}`;
         hand.className = 'hand9';
         hand.setAttribute('aria-hidden', 'true');
@@ -238,7 +240,7 @@ VAC.part(
           if (wrote || calm) V.pen9(S.hand, 0);
         }
       };
-      LIFE.after(document.fonts.ready, () => {
+      LIFE.after(V.fontsIn(), () => {
         lay();
         const o = new ResizeObserver(lay);
         o.observe(sec);
@@ -246,7 +248,7 @@ VAC.part(
       });
       new IntersectionObserver(
         es => {
-          const r = es.at(-1);
+          const r = es[es.length - 1];
           Y.seen = r.isIntersecting;
           if (Y.seen && !wrote && r.intersectionRatio > 0.3) {
             wrote = true;
@@ -332,7 +334,8 @@ VAC.part(
           WAYS.k = 0;
           if (WAYS.on >= 0) WAYS.i = WAYS.on;
         }
-        if (c) c._fps = WAYS.k > 0 || WAYS.on >= 0 ? 60 : 12;
+        /* on a phone one of the four is always lit: as soon as its light stands, it only flows slowly on */
+        if (c) c._fps = V.mem.phone && same && WAYS.k > 0.996 ? 30 : WAYS.k > 0 || WAYS.on >= 0 ? 60 : 12;
         if (WAYS.k < 0.004) return;
         const a = A[WAYS.i],
           right = WAYS.i % 2 === 1,
@@ -406,4 +409,4 @@ VAC.part(
     };
   }
 );
-;window.VACV&&VACV('251602',document.currentScript);
+;window.VACV&&VACV('280129',document.currentScript);

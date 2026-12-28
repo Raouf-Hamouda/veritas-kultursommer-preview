@@ -836,14 +836,12 @@ VAC.part(
           }
         });
       LIFE.after(
-        Promise.all(
-          [
-            ['400 40px VAC', 'AZ09'],
-            ['400 16px Sans', 'Az0,'],
-            ['500 16px Sans', 'Az0,'],
-            ['600 16px Sans', 'Az0,']
-          ].map(f => document.fonts.load(...f))
-        ),
+        V.fontsIn([
+          ['400 40px VAC', 'AZ09'],
+          ['400 16px Sans', 'Az0,'],
+          ['500 16px Sans', 'Az0,'],
+          ['600 16px Sans', 'Az0,']
+        ]),
         () => {
           lay(L);
           new ResizeObserver(() => lay(L)).observe(box);
@@ -1988,4 +1986,4 @@ VAC.part(
     };
   }
 );
-;window.VACV&&VACV('251602',document.currentScript);
+;window.VACV&&VACV('280129',document.currentScript);

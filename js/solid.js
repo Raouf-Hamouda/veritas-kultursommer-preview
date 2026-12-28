@@ -58,8 +58,28 @@ precision mediump float; in vec2 U; uniform sampler2D tx; uniform vec3 c; unifor
     PR = {},
     quad = null,
     fb = null,
-    state = 0;
-  const things = new Map();
+    state = 0,
+    stage = null,
+    losses = 0;
+  const things = new Map(),
+    /* a thing gives its room back: its points, its prints */
+    forget = t => {
+      const g = G;
+      things.delete(t.name);
+      if (!g || g.isContextLost()) return;
+      if (t.vao) {
+        for (const b of t.vao.bufs) g.deleteBuffer(b);
+        g.deleteVertexArray(t.vao);
+      }
+      if (t.tex) g.deleteTexture(t.tex);
+      if (t.tx) Object.values(t.tx).forEach(x => g.deleteTexture(x));
+      t.vao = t.tex = t.tx = t.print = null;
+    };
+  /* nobody looks, or another page has come: only the thing on the stage stays */
+  V.mem.free('things', () => {
+    for (const t of [...things.values()]) if (t !== stage && t.vao) forget(t);
+    if (cv && (!stage || document.hidden)) cv.width = cv.height = 2;
+  });
   const link = (vs, fs) => {
     const g = G,
       p = g.createProgram();
@@ -114,10 +134,17 @@ precision mediump float; in vec2 U; uniform sampler2D tx; uniform vec3 c; unifor
       });
       if (!G) return false;
       const g = G;
-      cv.addEventListener('webglcontextlost', e => {
-        e.preventDefault();
+      /* the card can be taken away at any time. Then the picture comes back to its place, and the next thing begins with a new card */
+      cv.addEventListener('webglcontextlost', () => {
+        if (G !== g) return;
         V.solid.lost = true;
         V.solid.onlost?.();
+        things.clear();
+        G = cv = quad = fb = stage = null;
+        PR = {};
+        state = ++losses > 3 ? Promise.resolve(false) : 0;
+        V.solid.lost = false;
+        V.mem.shock();
       });
       PR = { main: link(VS, FS), flat: link(VG, FG), blur: link(VF, FB), lay: link(VF, FC) };
       g.flush();
@@ -131,6 +158,7 @@ precision mediump float; in vec2 U; uniform sampler2D tx; uniform vec3 c; unifor
       )
         await sleep(70);
       while (V.rolls?.()) await sleep(120);
+      if (G !== g) return false;
       for (const k in PR) if (!locs(PR[k])) return false;
       quad = g.createVertexArray();
       g.bindVertexArray(quad);
@@ -165,9 +193,11 @@ precision mediump float; in vec2 U; uniform sampler2D tx; uniform vec3 c; unifor
   const mesh = d => {
     const g = G,
       a = g.createVertexArray();
+    a.bufs = [];
     g.bindVertexArray(a);
     const buf = (x, l) => {
       const b = g.createBuffer();
+      a.bufs.push(b);
       g.bindBuffer(g.ARRAY_BUFFER, b);
       g.bufferData(g.ARRAY_BUFFER, x, g.STATIC_DRAW);
       for (const [i, n, ty, st, off] of l) {
@@ -184,6 +214,7 @@ precision mediump float; in vec2 U; uniform sampler2D tx; uniform vec3 c; unifor
       [4, 4, g.BYTE, 8, 4]
     ]);
     const e = g.createBuffer();
+    a.bufs.push(e);
     g.bindBuffer(g.ELEMENT_ARRAY_BUFFER, e);
     g.bufferData(g.ELEMENT_ARRAY_BUFFER, d.i, g.STATIC_DRAW);
     g.bindVertexArray(null);
@@ -615,6 +646,14 @@ precision mediump float; in vec2 U; uniform sampler2D tx; uniform vec3 c; unifor
     async load(name, o) {
       if (!(await open())) return null;
       let t = things.get(name);
+      if (t) {
+        things.delete(name);
+        things.set(name, t);
+      }
+      /* a phone keeps the thing on the stage and the one before it. The others are made again when they are wanted */ if (V.mem.phone) {
+        const L = [...things.values()].filter(q => q !== t && q !== stage && q.vao);
+        while (L.length > 1) forget(L.shift());
+      }
       if (!t) {
         t = { name };
         things.set(name, t);
@@ -632,6 +671,9 @@ precision mediump float; in vec2 U; uniform sampler2D tx; uniform vec3 c; unifor
           await sleep(0);
           return t;
         })();
+        /* a file that did not come is asked for again the next time */ t.p.catch(() => {
+          if (things.get(name) === t) things.delete(name);
+        });
       }
       await t.p;
       if (o.print && t.print !== o.print) {
@@ -970,7 +1012,17 @@ precision mediump float; in vec2 U; uniform sampler2D tx; uniform vec3 c; unifor
           s.classList.toggle('solid', on);
         }
       };
-    const C0 = () => SHOW[T.id];
+    const C0 = () => SHOW[T.id],
+      /* while a thing turns on a slow card it has fewer points. As soon as it stands still it has all of them */ few = () =>
+        [1, 0.9, 0.75, 0.62, 0.5][V.Q?.lv || 0] * (T.slow || 1),
+      still1 = () => {
+        if (T.full) return;
+        T.full = true;
+        if (few() < 1) {
+          fit();
+          paint();
+        }
+      };
     /* how large the canvas is, and which part of the picture it shows */
     const fit = () => {
       if (!T.e || !T.th) return;
@@ -983,7 +1035,7 @@ precision mediump float; in vec2 U; uniform sampler2D tx; uniform vec3 c; unifor
         c = C.cut,
         cw = c[2] - c[0],
         ch = c[3] - c[1],
-        q = [1, 0.9, 0.75, 0.62, 0.5][V.Q?.lv || 0] * (T.slow || 1),
+        q = T.full ? 1 : few(),
         D = Math.min(2, devicePixelRatio || 1) * q;
       T.r = [c[0] - l * cw, c[1] - t * ch, c[2] + r * cw, c[3] + b * ch];
       T.w = Math.min(2600, R.w * (1 + l + r) * D);
@@ -1126,6 +1178,10 @@ precision mediump float; in vec2 U; uniform sampler2D tx; uniform vec3 c; unifor
     };
     const go = () => {
       if (!T.run && T.e && T.th && !document.hidden) {
+        if (T.full) {
+          T.full = false;
+          if (few() < 1) fit();
+        }
         T.last = performance.now();
         T.run = requestAnimationFrame(tick);
       }
@@ -1189,14 +1245,24 @@ precision mediump float; in vec2 U; uniform sampler2D tx; uniform vec3 c; unifor
           show(false);
           return;
         }
-        if (!T.th.live || T.th.once) return;
+        if (!T.th.live || T.th.once) return still1();
       }
-      /* a slow card gets fewer points, never fewer pictures */
-      if (gap > 24 && gap < 200) {
-        if (++T.late > 9 && (T.slow || 1) > 0.45) {
-          T.slow = (T.slow || 1) * 0.8;
-          T.late = 0;
-          fit();
+      /* a slow card gets fewer points, never fewer pictures. Where that changes nothing the screen itself gives only thirty pictures a second, as a phone does that saves its battery: then the points come back */
+      if (gap > Math.max(T.beat || 24, V.Q && V.Q.slow > 40 ? V.Q.slow : 0) && gap < 200) {
+        T.sum = (T.sum || 0) + gap;
+        T.many = (T.many || 0) + 1;
+        if (++T.late > 9) {
+          const mean = T.sum / T.many;
+          T.late = T.sum = T.many = 0;
+          if (T.mean && mean > 29 && mean < 38 && Math.abs(mean - T.mean) < 4) {
+            T.beat = 52;
+            T.slow = 1;
+            fit();
+          } else if ((T.slow || 1) > 0.45) {
+            T.mean = mean;
+            T.slow = (T.slow || 1) * 0.8;
+            fit();
+          }
         }
       } else T.late = Math.max(0, (T.late || 0) - 0.25);
       T.run = requestAnimationFrame(tick);
@@ -1226,7 +1292,11 @@ precision mediump float; in vec2 U; uniform sampler2D tx; uniform vec3 c; unifor
       printOf = (k, f) => {
         let p = prints.get(k);
         if (!p) {
-          if (prints.size > 3) prints.delete(prints.keys().next().value);
+          if (prints.size > (V.mem.phone ? 1 : 3)) {
+            const k0 = prints.keys().next().value;
+            V.mem.dropSoon([prints.get(k0)]);
+            prints.delete(k0);
+          }
           prints.set(k, (p = f()));
         }
         return p;
@@ -1243,8 +1313,10 @@ precision mediump float; in vec2 U; uniform sampler2D tx; uniform vec3 c; unifor
         const t = await V.solid.load(id, m);
         if (!t || T.want !== n) return;
         await textures(t, m);
-        if (T.want !== n || !e.isConnected) return;
-        T.th = t;
+        if (T.want !== n || !e.isConnected || !V.solid.cv) return;
+        T.th = stage = t;
+        T.full = true;
+        T.slow = Math.min(1, (T.slow || 1) * 1.25);
         Object.assign(T, { yaw: 0, vy: 0, to: 0, pit: 0, vp: 0, lag: 0, vl: 0, home: false, late: 0, swap: null });
         sw().append(V.solid.cv);
         fit();
@@ -1304,8 +1376,11 @@ precision mediump float; in vec2 U; uniform sampler2D tx; uniform vec3 c; unifor
       show(false);
       T.on = false;
       T.e?.classList.remove('can3');
-      V.solid.cv?.remove();
-      T.e = T.th = null;
+      if (V.solid.cv) {
+        V.solid.cv.remove();
+        if (V.mem.phone) V.solid.cv.width = V.solid.cv.height = 2;
+      }
+      T.e = T.th = stage = null;
       T.id = '';
       T.home = false;
       T.left = null;
@@ -1430,7 +1505,14 @@ precision mediump float; in vec2 U; uniform sampler2D tx; uniform vec3 c; unifor
       { signal: X.signal }
     );
     V.solid.onlost = () => {
-      if (T.e) free();
+      const { id, e } = T;
+      T.want = null;
+      if (e) free();
+      /* a little later the thing that still stands there becomes a shape again */
+      if (e)
+        setTimeout(() => {
+          if (!T.e && e.isConnected && !e._go && !X.signal.aborted && X.now?.() === e) take(id, e);
+        }, 3000);
     };
     return {
       take,
@@ -1463,4 +1545,4 @@ precision mediump float; in vec2 U; uniform sampler2D tx; uniform vec3 c; unifor
     };
   };
 })();
-;window.VACV&&VACV('251602',document.currentScript);
+;window.VACV&&VACV('280129',document.currentScript);

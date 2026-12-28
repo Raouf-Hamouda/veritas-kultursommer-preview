@@ -205,7 +205,7 @@ VAC.part(
             max = e.clientWidth - 2;
           if (w * px > max) e.style.fontSize = (max / w).toFixed(1) + 'px';
         });
-      LIFE.after(document.fonts.ready, () => {
+      LIFE.after(V.fontsIn(), () => {
         fit3();
         let w = innerWidth;
         addEventListener('resize', () => {
@@ -218,4 +218,4 @@ VAC.part(
     };
   }
 );
-;window.VACV&&VACV('251602',document.currentScript);
+;window.VACV&&VACV('280129',document.currentScript);

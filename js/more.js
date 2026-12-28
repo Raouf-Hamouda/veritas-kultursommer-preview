@@ -136,7 +136,7 @@ VAC.part(
           logos.push($('.m', svg));
           if (word && !big) {
             svg.insertAdjacentHTML('beforeend', `<g class="said" fill="currentColor">${texts(split2(word))}</g>`);
-            document.fonts.load('500 16.67px Sans').then(() => wide1(svg));
+            V.fontsIn([['500 16.67px Sans']]).then(() => wide1(svg));
           }
         });
     let lp = 0,
@@ -188,7 +188,7 @@ VAC.part(
             'beforeend',
             `<clipPath id="line-r"><rect x="178.4" y="-8" width="420" height="56"/></clipPath><g clip-path="url(#line-r)"><g class="said" fill="currentColor">${texts(split2(HOME1))}</g></g>`
           );
-          await document.fonts.load('500 16.67px Sans');
+          await V.fontsIn([['500 16.67px Sans']]);
         }
         const g = $('.said', svg),
           go = (a, b, ms, e) =>
@@ -871,7 +871,7 @@ VAC.part(
         const n = now();
         s.ground(K);
         const im = V.img(V.IMG + 'aerial-soft.webp');
-        if (!im.complete || !im.naturalWidth) return;
+        if (!V.there(im)) return;
         s.image(im, 0, 0, 1800, 986);
         s.flat(S.rect(0, 0, 1800, 986), '#0d0a1c', null, null, 0.22);
         s.flush();
@@ -1796,4 +1796,4 @@ VAC.part(
     );
   }
 );
-;window.VACV&&VACV('251602',document.currentScript);
+;window.VACV&&VACV('280129',document.currentScript);

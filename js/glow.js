@@ -261,16 +261,26 @@ void main(){ vec2 g=vec2(gl_FragCoord.x,G.y-gl_FragCoord.y)+vec2(org); uint s=ui
  float k=smoothstep(.02,.34,c.x)*(1.-.62*smoothstep(.72,1.,c.x))*(1.-smoothstep(.985,.999,c.x)); c.x+=m*amp*k*fine; o=vec4(rgb(c),1.); }`;
   let card = null,
     pre = null,
-    fails = 0;
+    fails = 0,
+    lost9 = -1e9;
+  /* nobody looks, or the phone needs the room: the sheet becomes small, the programs stay */
+  V.mem.free('card', () => {
+    const C = card;
+    if (!C || C.gl.isContextLost()) return;
+    C.cv.width = C.cv.height = 64;
+    C.ft = undefined;
+    C.fw = C.fh = 0;
+  });
   const SLOTS = 40,
     VERT = '#version 300 es\nlayout(location=0) in vec2 p;void main(){gl_Position=vec4(p*2.-1.,0,1);}';
   /* The card is asked early and answers later: its programs are written while the page stands still, and nobody has to wait for them when the light comes into view */
   const NEED = new Set([FRAG]),
     begin = () => {
       if (card || pre) return card || pre;
-      if (V.soft || fails > 4) return null;
+      if (V.soft || fails > 4 || performance.now() - lost9 < 150) return null;
       const cv = document.createElement('canvas');
-      cv.width = 1024;
+      /* the whole sheet comes back each time, so on a phone it is no wider than what is drawn there */
+      cv.width = V.mem.phone ? 512 : 1024;
       cv.height = 512;
       let gl = null;
       try {
@@ -278,6 +288,7 @@ void main(){ vec2 g=vec2(gl_FragCoord.x,G.y-gl_FragCoord.y)+vec2(org); uint s=ui
           alpha: false,
           antialias: false,
           depth: false,
+          stencil: false,
           powerPreference: 'high-performance',
           failIfMajorPerformanceCaveat: true
         });
@@ -304,12 +315,12 @@ void main(){ vec2 g=vec2(gl_FragCoord.x,G.y-gl_FragCoord.y)+vec2(org); uint s=ui
           got.set(frag, p);
           return p;
         };
-      cv.addEventListener('webglcontextlost', e => {
-        e.preventDefault();
+      cv.addEventListener('webglcontextlost', () => {
         if (pre && pre.cv === cv) pre = null;
         if (card && card.cv === cv) card = null;
         fails++;
-        setTimeout(() => V.redrawAll(), 80);
+        lost9 = performance.now();
+        V.mem.shock();
       });
       pre = { cv, gl, write, t0: performance.now() };
       for (const f of NEED) V.isWritten(gl, write(f));
@@ -1055,4 +1066,4 @@ void main(){ vec2 g=vec2(gl_FragCoord.x,G.y-gl_FragCoord.y)+vec2(org); uint s=ui
       begin();
     } catch (e) {}
 })();
-;window.VACV&&VACV('251602',document.currentScript);
+;window.VACV&&VACV('280129',document.currentScript);

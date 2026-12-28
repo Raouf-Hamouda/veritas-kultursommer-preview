@@ -397,7 +397,7 @@ VAC.part(
       };
       new ResizeObserver(again).observe(host);
       addEventListener('resize', again);
-      LIFE.after(document.fonts.ready, () => setTimeout(fresh, 60));
+      LIFE.after(V.fontsIn(), () => setTimeout(fresh, 60));
       if (X.isReady()) V.mount(host);
       return {
         sift(q) {
@@ -413,4 +413,4 @@ VAC.part(
     };
   }
 );
-;window.VACV&&VACV('251602',document.currentScript);
+;window.VACV&&VACV('280129',document.currentScript);

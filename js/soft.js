@@ -677,6 +677,7 @@
     cx.setTransform(1, 0, 0, 1, 0, 0);
     cx.drawImage(c, 0, 0, W, H, x0, y0, W, H);
     cx.restore();
+    V.landed(cx);
   };
   /* a colour with its grain goes into the net. to2: the ground it goes over into, wh: how far, fine: how much grain is left */
   let I = 0;
@@ -1198,4 +1199,4 @@
     setTimeout(learn, 500);
   }
 })();
-;window.VACV&&VACV('251602',document.currentScript);
+;window.VACV&&VACV('280129',document.currentScript);

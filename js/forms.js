@@ -698,7 +698,7 @@ VAC.part(
           };
           B.runsOn = false;
           peek(Q[near]);
-          LIFE.after(document.fonts.ready, () => {
+          LIFE.after(V.fontsIn(), () => {
             const e = fl.src?.L?.els?.[near];
             if (e?.isConnected)
               B.lit = clamp(
@@ -1004,7 +1004,10 @@ VAC.part(
           });
           sheet1.addEventListener('close', () => {
             root.style.overflow = '';
-            $$('canvas', sheet1).forEach(c => c.remove());
+            $$('canvas', sheet1).forEach(c => {
+              V.mem.drop(c);
+              c.remove();
+            });
           });
         }
         sheet1.innerHTML = `<div class="bar"><h2 class="big" tabindex="-1" autofocus>Tickets</h2><button type="button" class="shut">${two('Close', 'Schließen')}</button></div><div class="bx"></div>`;
@@ -1506,4 +1509,4 @@ VAC.part(
     stick();
   }
 );
-;window.VACV&&VACV('251602',document.currentScript);
+;window.VACV&&VACV('280129',document.currentScript);

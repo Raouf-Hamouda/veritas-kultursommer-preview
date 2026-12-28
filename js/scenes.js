@@ -678,6 +678,7 @@ VAC.part(
         c = $('canvas', box),
         I = $$('.roofs img', box),
         roofs = $('.roofs', box),
+        hands = $('.hands', box),
         H1 = $$('.hands line', box),
         hr = $('.hr', box),
         T1 = $$('.tells p', box),
@@ -701,9 +702,15 @@ VAC.part(
           y = H * 0.985 - hh * 0.691,
           x = clamp(W * 0.5 - 0.545 * w, W - w, 0);
         HO.plan = { x, y, w, hh };
-        roofs.style.cssText = `width:${w.toFixed(1)}px;height:${hh.toFixed(1)}px;transform:translate(${x.toFixed(1)}px,${y.toFixed(1)}px)`;
-        tx.style.setProperty('--x', (narrow.matches ? mar(W) : Math.max(mar(W), x + w * 0.405)).toFixed(0) + 'px');
-        tx.style.setProperty('--room', (y + hh * (narrow.matches ? 0.2 : 0.415)).toFixed(0) + 'px');
+        /* the pictures are wider than a narrow window: only what one sees of them is ever drawn. The hands have a small sheet of their own over the clock */
+        roofs.style.cssText = `height:${hh.toFixed(1)}px;transform:translate(0,${y.toFixed(1)}px)`;
+        for (const e of I) e.style.objectPosition = `${x.toFixed(1)}px 0`;
+        const z = w / 1800;
+        hands.style.cssText = `left:${(x + 1243.6 * z).toFixed(2)}px;top:${(535.6 * z).toFixed(2)}px;width:${(48 * z).toFixed(2)}px;height:${(48 * z).toFixed(2)}px`;
+        /* in an upright window the words stand over the roofs, in a wide one beside the chimneys */
+        const up = narrow.matches && W < H * 1.1;
+        tx.style.setProperty('--x', (up ? mar(W) : Math.max(mar(W), x + w * 0.405)).toFixed(0) + 'px');
+        tx.style.setProperty('--room', (y + hh * (up ? 0.2 : 0.415)).toFixed(0) + 'px');
         const t = box.getBoundingClientRect().top,
           f = Math.min(H, y + hh * 0.56);
         W3.forEach((e, i) => {
@@ -721,12 +728,42 @@ VAC.part(
         }
         return (lo + 0.05) / 0.05 >= 1.05 / (hi + 0.05) ? K : W0;
       };
+      /* what cannot be seen is not kept ready either: a picture that has not come yet, and one that lies wholly under the next. The one below goes a moment later, when the next is surely there */
+      const veil = (e, a) => {
+          const q = a.toFixed(3);
+          if (e._a === q) return;
+          e._a = q;
+          e.style.opacity = q;
+          seen1(e);
+        },
+        under1 = (e, on) => {
+          if (e._low === on) return;
+          e._low = on;
+          clearTimeout(e._t);
+          if (on)
+            e._t = setTimeout(() => {
+              e._gone = true;
+              seen1(e);
+            }, 500);
+          else {
+            e._gone = false;
+            seen1(e);
+          }
+        },
+        seen1 = e => {
+          const v = e._gone || +e._a === 0 ? 'hidden' : '';
+          if (e.style.visibility !== v) e.style.visibility = v;
+        };
       const show = () => {
         const h = HO.h,
           k = (a, b) => io(seg(h, a, b));
-        I[1].style.opacity = k(16.2, 18.7).toFixed(3);
-        I[2].style.opacity = k(19.7, 21.9).toFixed(3);
-        fall.style.opacity = k(22.3, 23.5).toFixed(3);
+        const a1 = k(16.2, 18.7),
+          a2 = k(19.7, 21.9);
+        veil(I[1], a1);
+        veil(I[2], a2);
+        veil(fall, k(22.3, 23.5));
+        under1(I[0], a1 > 0.9995);
+        under1(I[1], a2 > 0.9995);
         const v = V.hhmm(Math.min(h, 23.98));
         if (v !== said) {
           said = v;
@@ -1012,4 +1049,4 @@ VAC.part(
     PAGE.lab = () => V.scenes();
   }
 );
-;window.VACV&&VACV('251602',document.currentScript);
+;window.VACV&&VACV('280129',document.currentScript);

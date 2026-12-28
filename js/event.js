@@ -355,7 +355,7 @@ VAC.part(
         },
         { passive: true }
       );
-      LIFE.after(document.fonts.load('400 40px VAC', 'AZ'), () => {
+      LIFE.after(V.fontsIn([['400 40px VAC', 'AZ']]), () => {
         size();
         new ResizeObserver(size).observe(box);
       });
@@ -491,4 +491,4 @@ VAC.part(
     };
   }
 );
-;window.VACV&&VACV('251602',document.currentScript);
+;window.VACV&&VACV('280129',document.currentScript);

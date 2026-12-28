@@ -102,7 +102,7 @@ VAC.part(
         lt = l ? l.offsetTop : H * 0.82;
       if (PL.W === W && PL.H === H && PL.nh === nh && PL.lt === lt) return PL;
       const M = mar(W),
-        small = W < 720,
+        small = W < 720 && W < H * 1.1,
         hd = HEAD(),
         A = word('KULTUR'),
         B = word('SOMMER'),
@@ -635,6 +635,10 @@ VAC.part(
     V.piece('site.home', {
       few: 0.84,
       fluid: true,
+      free: () => {
+        V.mem.drop(pad);
+        pad = null;
+      },
       w: 1440,
       h: 700,
       dur: 3600,
@@ -1045,4 +1049,4 @@ VAC.part(
     };
   }
 );
-;window.VACV&&VACV('251602',document.currentScript);
+;window.VACV&&VACV('280129',document.currentScript);

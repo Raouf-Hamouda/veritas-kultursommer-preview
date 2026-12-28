@@ -182,19 +182,22 @@
   /* a short address is read from where one is now, so the full one is written down once */ for (const l of D.head.querySelectorAll(
     'link[rel=stylesheet]'
   ))
-    l._u = l.href;
+    l._u = l._u || l.href;
   const sheets = () => [...D.head.querySelectorAll('link[rel=stylesheet]')].filter(l => l._u && l._u.startsWith(HOME));
+  const reader = t => () => new DOMParser().parseFromString(t, 'text/html');
   const read = path =>
     once(PAGES, path, async () => {
       const u = new URL(path, HOME),
         r = await fetch(u);
       if (!r.ok || r.redirected || !/html/.test(r.headers.get('content-type') || '')) throw new Error(path);
-      const doc = new DOMParser().parseFromString(await r.text(), 'text/html'),
+      const open = reader(await r.text()),
+        doc = open(),
         at = (q, k) => [...doc.querySelectorAll(q)].map(e => new URL(e.getAttribute(k), u).href),
         js = at('script[src]', 'src');
       if (!js.length) throw new Error(path);
       return {
-        doc,
+        /* a phone keeps the text of a page and reads it again when one goes there */
+        open: V.mem.phone ? open : () => doc,
         css: at('link[rel=stylesheet]', 'href'),
         parts: js.filter(h => nameOf(h) && !BASIS.has(nameOf(h))),
         pics: at('link[rel=preload][as=image]', 'href'),
@@ -219,8 +222,12 @@
                 l.remove();
                 no(new Error(u));
               };
-              l.href = l._u = u;
-              next ? next.before(l) : D.head.append(l);
+              l._u = u;
+              const put = h => {
+                l.href = h;
+                next && next.isConnected ? next.before(l) : D.head.append(l);
+              };
+              V.oldCss ? V.oldCss(u).then(put, no) : put(u);
             })
         );
   const script = u =>
@@ -242,11 +249,12 @@
               D.head.append(s);
             })
         );
-  const bring = async path => {
+  const bring = async (path, idle) => {
     const p = await read(path);
     if (p.v !== STAMP) throw new Error('newer');
     await Promise.all([...p.css.map(style), ...p.parts.map(script)]);
-    if (!p.seen) {
+    /* on a phone the pictures of another page are only fetched when the finger is on the way to it */
+    if (!p.seen && !(idle && V.mem.phone)) {
       p.seen = true;
       for (const u of p.pics) new Image().src = u;
     }
@@ -290,23 +298,24 @@
   /* ==== the change ==== */
   const HEADS = 'meta[name=description],meta[name=theme-color],meta[property],link[rel=canonical],link[rel=alternate]';
   const swap = (p, u, o) => {
+    const doc = p.open();
     now1.stop();
     V.leave();
     for (const k of Object.keys(V)) if (!OWN.has(k) && !KEEP.has(k)) delete V[k];
     if (!o.back) H.pushState({}, '', u.href);
     V.went++;
     here = idOf(location);
-    D.title = p.doc.title;
-    root.lang = p.doc.documentElement.lang;
+    D.title = doc.title;
+    root.lang = doc.documentElement.lang;
     root.className = 'cut9';
     root.removeAttribute('style');
     D.head.querySelectorAll(HEADS).forEach(e => e.remove());
-    D.head.append(...[...p.doc.querySelectorAll(HEADS)].map(e => D.importNode(e, true)));
+    D.head.append(...[...doc.querySelectorAll(HEADS)].map(e => D.importNode(e, true)));
     for (const l of sheets()) {
       const m = p.css.includes(l._u) ? 'all' : 'not all';
       if ((l.media || 'all') !== m) l.media = m;
     }
-    root.replaceChild(D.importNode(p.doc.body, true), D.body);
+    root.replaceChild(D.importNode(doc.body, true), D.body);
     scrollTo({ top: 0, left: 0, behavior: 'instant' });
     V.began = null;
     now1 = life();
@@ -401,7 +410,7 @@
   });
 
   /* a page is fetched while the hand is still on its way to it. The others follow when nothing else is going on */
-  if (!navigator.connection?.saveData) {
+  if (!navigator.connection?.saveData && !/2g/.test(navigator.connection?.effectiveType || '')) {
     const soon = e => {
       const u = ours(e.target.closest?.('a[href]'));
       if (u) bring(u.pathname).catch(() => {});
@@ -426,7 +435,7 @@
         for (const p of L) {
           await quiet();
           try {
-            await bring(p);
+            await bring(p, true);
           } catch (e) {
             if (e.message === 'newer') return;
           }
@@ -439,4 +448,4 @@
     );
   }
 })();
-;window.VACV&&VACV('251602',document.currentScript);
+;window.VACV&&VACV('280129',document.currentScript);

@@ -78,6 +78,9 @@
   top: 0;
   overflow: hidden;
   contain: strict;
+}
+.nr .day li,
+.nr.day li {
   will-change: transform, width, height;
 }
 .day a {
@@ -343,14 +346,19 @@
   position: absolute;
   left: 0;
   top: 0;
+  width: 100%;
   transform-origin: 0 0;
 }
-.house1 .roofs img,
-.house1 .hands {
+.house1 .roofs img {
   position: absolute;
   inset: 0;
   width: 100%;
   height: 100%;
+  object-fit: cover;
+}
+.house1 .hands {
+  position: absolute;
+  overflow: visible;
 }
 .house1 .roofs img + img {
   will-change: opacity;
@@ -509,11 +517,15 @@
   width: min(83.6%, calc(var(--scr) * 1.9));
   height: 100%;
   opacity: 0;
-  transition: opacity 1.6s;
-  will-change: opacity;
+  visibility: hidden;
+  transition:
+    opacity 1.6s,
+    visibility 0s 1.6s;
 }
 .rooms .glows img.on {
   opacity: 1;
+  visibility: visible;
+  transition: opacity 1.6s;
 }
 .rooms .ph {
   position: absolute;
@@ -530,17 +542,21 @@
   height: 100%;
   max-width: none;
   opacity: 0;
+  visibility: hidden;
   z-index: 0;
-  transition: opacity 1.2s;
+  transition:
+    opacity 1.2s,
+    visibility 0s 1.2s;
   -webkit-mask-image: linear-gradient(90deg, transparent, rgb(0 0 0/0.5) 14%, #000 32%);
   mask-image: linear-gradient(90deg, transparent, rgb(0 0 0/0.5) 14%, #000 32%);
 }
-.rooms .ph img.was {
+.rooms .ph img:is(.was, .on) {
   opacity: 1;
+  visibility: visible;
+  transition: opacity 1.2s;
   z-index: 1;
 }
 .rooms .ph img.on {
-  opacity: 1;
   z-index: 2;
 }
 .rooms .tx .link {

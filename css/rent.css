@@ -345,6 +345,33 @@
   grid-column: 1 / span 5;
 }
 
+/* on a phone the scene stays the way the others do (css/flow.css, the edges of an iPhone): it paints nothing itself, it is longer than the window at its foot, and what lies in it only moves along. The last rule is a measure for the script: as high as the tallest window and what shows behind the bar at its foot, and the height of the smallest window beside it */
+@media (max-width: 860px) {
+  .scene.rent1 {
+    overflow: clip;
+  }
+  .rent1 .run > .hold,
+  [data-page='home'] .rent1 .run > .hold {
+    box-sizing: content-box;
+    border: 0 solid transparent;
+    border-bottom-width: 280px;
+    margin-bottom: -280px;
+    overflow: visible;
+    background: none;
+  }
+  .rent1.nr .hold > * {
+    will-change: transform;
+  }
+  .rent1 .hold::after {
+    content: '';
+    position: absolute;
+    top: 0;
+    width: 0;
+    height: calc(100lvh + 64px);
+    text-indent: 100svh;
+    visibility: hidden;
+  }
+}
 @media (max-width: 719px) {
   .rent1 .run,
   .rent1.leaf .run {
@@ -393,7 +420,7 @@
     padding-top: 20px;
   }
   .sa4 .ld {
-    font-size: 20px;
+    font-size: min(20px, 5.75vw);
     min-height: 2.4em;
   }
   .sa4 .do4 {
@@ -414,6 +441,19 @@
   }
   .leaf .sa4 .do4 {
     align-items: stretch;
+  }
+  /* a small phone is less high than the whole picture: the distances and the photograph give way, together up to 80 points */
+  .rent1.leaf .g1 {
+    --less: clamp(0px, 716px + (100vw - 320px) * 0.55 - 100svh, 80px);
+    padding-top: calc(var(--bar) + 26px - var(--less) * 0.15);
+    padding-bottom: calc(40px - var(--less) * 0.3);
+  }
+  .rent1.leaf h2 {
+    padding-bottom: calc(26px - var(--less) * 0.13);
+  }
+  .rent1.leaf .fr {
+    aspect-ratio: auto;
+    height: calc(100vw / 1.5 - var(--less) * 0.42);
   }
   .leaf .names4 {
     display: none;
@@ -487,5 +527,136 @@
   .gift1.rent4 .give,
   .gift1.rent4 .form {
     grid-column: 1/-1;
+  }
+}
+@media (min-width: 720px) and (max-width: 1119px) {
+  .rent1 h2 {
+    font-size: min(48px, 4.3vw);
+  }
+}
+/* between a phone and a computer the words and the buttons lie under one another: beside each other there is no room for them */
+@media (min-width: 720px) and (max-width: 1000px) {
+  .leaf .sa4 {
+    flex-direction: column;
+    min-height: 196px;
+  }
+  .leaf .sa4 .do4 {
+    flex-direction: row-reverse;
+    align-items: center;
+    gap: 22px;
+    white-space: nowrap;
+  }
+  .leaf .sa4 .do4 .btn {
+    padding: 0 22px;
+    font-size: 18px;
+  }
+  .names4 a {
+    font-size: min(24px, 3.05vw);
+  }
+}
+/* a phone held sideways: the photograph takes the left half of the window from edge to edge, the words stand on the right */
+@media (orientation: landscape) and (max-height: 520px) {
+  .rent1 .run,
+  .rent1.leaf .run {
+    height: auto;
+  }
+  .rent1 .run::after {
+    content: '';
+    display: block;
+    height: 90svh;
+  }
+  .rent1.leaf .run::after {
+    height: calc(90svh + 7 * 34svh);
+  }
+  .rent1 .run > .hold,
+  [data-page='home'] .rent1 .run > .hold {
+    height: 100svh;
+    min-height: 0;
+  }
+  .rent1 .g1,
+  .rent1.leaf .g1 {
+    position: absolute;
+    inset: 0;
+    display: grid;
+    grid-template: minmax(0, 1fr) auto / 50% minmax(0, 1fr);
+    gap: 0;
+    padding: 0;
+  }
+  .rent1 .fr,
+  .rent1.leaf .fr {
+    grid-area: 1/1/3/2;
+    height: auto;
+    aspect-ratio: auto;
+    margin: 0;
+  }
+  .rent1 .lf {
+    grid-area: 1/2;
+    display: block;
+    height: auto;
+    padding: 62px var(--m) 0 22px;
+  }
+  .rent1 h2 {
+    font-size: 30px;
+    padding-bottom: min(3svh, 12px);
+  }
+  .rent1 .names4 {
+    padding: 0;
+    margin: 0;
+  }
+  .rent1 .names4 a {
+    font-size: min(22px, 5.7svh);
+    line-height: 1.14;
+  }
+  .rent1 .sa4 {
+    grid-area: 2/2;
+    display: block;
+    min-height: 0;
+    padding: 8px var(--m) 16px 22px;
+  }
+  .rent1:not(.leaf) .sa4 .ld,
+  .rent1.leaf .lf {
+    display: none;
+  }
+  .rent1.leaf .sa4 {
+    grid-row: 1/3;
+    align-self: end;
+    padding-bottom: 20px;
+  }
+  .rent1.leaf .sa4 .nm {
+    display: block;
+    font:
+      400 28px/0.9 VAC,
+      serif;
+    text-transform: uppercase;
+    padding-bottom: 9px;
+  }
+  .rent1 .sa4 .ld,
+  .rent1.leaf .sa4 .ld {
+    font-size: 18px;
+    min-height: 0;
+  }
+  .rent1.leaf .sa4 .wh {
+    font-size: 15px;
+    padding-top: 4px;
+    min-height: 0;
+  }
+  .rent1 .sa4 .do4,
+  .rent1.leaf .sa4 .do4 {
+    display: flex;
+    flex-flow: row wrap;
+    align-items: center;
+    justify-content: flex-start;
+    gap: 4px 22px;
+    padding-top: 12px;
+  }
+  .rent1.leaf .sa4 .link {
+    order: 2;
+  }
+  .rent1 .sa4 .btn {
+    width: auto;
+    height: 48px;
+    min-height: 0;
+    padding: 0 20px;
+    font-size: 17px;
   }
 }

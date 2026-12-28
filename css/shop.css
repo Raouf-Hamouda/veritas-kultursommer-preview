@@ -47,6 +47,11 @@
   will-change: transform;
   pointer-events: none;
 }
+@supports not (color: color-mix(in srgb, #000 50%, transparent)) {
+  .shelf1::before {
+    background: linear-gradient(var(--top9) 30%, transparent);
+  }
+}
 @media (min-width: 861px) {
   .shelf1:not(.hung9)::before {
     opacity: 0;

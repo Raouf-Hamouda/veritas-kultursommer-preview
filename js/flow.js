@@ -466,7 +466,7 @@ VAC.part(
         };
       if (intro) show(0);
       turn(intro ? -1 : 0);
-      LIFE.after(document.fonts.ready, () => {
+      LIFE.after(V.fontsIn(), () => {
         lay();
         new ResizeObserver(lay).observe(box);
       });
@@ -688,6 +688,7 @@ VAC.part(
       }); /* the page itself leafs through them while it goes by, and two fingers on the pad do it sideways. Without a hand they lie still */
       let y1 = -1,
         near1 = false,
+        run9 = 0,
         q1 = 0;
       const by = () => {
         q1 = 0;
@@ -713,6 +714,7 @@ VAC.part(
         q => {
           near1 = q[q.length - 1].isIntersecting;
           by();
+          if (near1 && !run9 && matchMedia('(max-width:900px)').matches) along();
         },
         { rootMargin: '120px 0px' }
       ).observe(c);
@@ -749,7 +751,7 @@ VAC.part(
           link.setAttribute('href', j < 0 ? href : href + '-' + j);
         });
       const along = () => {
-        requestAnimationFrame(along);
+        run9 = near1 ? requestAnimationFrame(along) : 0;
         if (!c._vis || H.p === undefined || !phone.matches) {
           if (dx && !phone.matches) {
             dx = 0;
@@ -766,7 +768,6 @@ VAC.part(
         dx = dx ? lerp(dx, to1, 0.12) : to1;
         c.style.transform = `translateX(${dx.toFixed(1)}px)`;
       };
-      if (matchMedia('(max-width:900px)').matches) along();
     });
 
     /* ==== out of the dark foot of a photograph comes the white of the page: dark purple, purple, the two pale ones ==== */
@@ -1638,4 +1639,4 @@ VAC.part(
     };
   }
 );
-;window.VACV&&VACV('251602',document.currentScript);
+;window.VACV&&VACV('280129',document.currentScript);

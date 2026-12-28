@@ -1,6 +1,117 @@
 /* VERITAS Arts & Culture: the drawing engine.
    One drawing function per piece. The same function gives the screen, the animation, the SVG and the large PNG.
    Light = a ramp of colours mixed in OKLab. Grain = one fine monochrome noise, computed at the size it is shown or printed. */
+/* ==== older phones ==== What they do not know yet is put in its place here, before anything else runs. A phone that knows everything passes by at once */
+(() => {
+  const V = (window.VAC = window.VAC || {}),
+    D = document;
+  for (const C of [Array, String, Object.getPrototypeOf(Int8Array)])
+    if (!C.prototype.at)
+      Object.defineProperty(C.prototype, 'at', {
+        configurable: true,
+        writable: true,
+        value(i) {
+          i = Math.trunc(i) || 0;
+          return this[i < 0 ? this.length + i : i];
+        }
+      });
+  /* the narrowest screens, a folded phone with 280 points: the page is laid out for 320 and shown a little smaller, so nothing runs over the edge. Unfolded, it is as wide as the screen again */
+  const vp = D.querySelector('meta[name="viewport"]'),
+    vp0 = vp && vp.content,
+    fold = () => {
+      const w = screen.width,
+        q = w < 320 ? `width=320,initial-scale=${(w / 320).toFixed(4)},viewport-fit=cover` : vp0;
+      if (vp.content !== q) vp.content = q;
+    };
+  if (vp) {
+    fold();
+    addEventListener('resize', fold);
+  }
+  if (!Element.prototype.replaceChildren)
+    Element.prototype.replaceChildren = function (...L) {
+      this.textContent = '';
+      this.append(...L);
+    };
+  if (!String.prototype.replaceAll)
+    String.prototype.replaceAll = function (a, b) {
+      return a instanceof RegExp ? this.replace(a, b) : this.split(a).join(b);
+    };
+  /* a window over the page: the menu, the search, the tickets, the basket */
+  const d0 = D.createElement('dialog');
+  if (!d0.showModal) {
+    const P = Object.getPrototypeOf(d0),
+      up = [];
+    if (!window.HTMLDialogElement) {
+      window.HTMLDialogElement = function () {};
+      window.HTMLDialogElement.prototype = P;
+    }
+    Object.defineProperty(P, 'open', {
+      configurable: true,
+      get() {
+        return this.hasAttribute('open');
+      }
+    });
+    P.showModal = function () {
+      if (this.open) return;
+      this._b0 = D.activeElement;
+      this.setAttribute('open', '');
+      up.push(this);
+      const e = this.querySelector('[autofocus]');
+      if (e) e.focus({ preventScroll: true });
+    };
+    P.close = function () {
+      if (!this.open) return;
+      this.removeAttribute('open');
+      up.splice(up.indexOf(this), 1);
+      if (this._b0 && this._b0.focus) this._b0.focus({ preventScroll: true });
+      this.dispatchEvent(new Event('close'));
+    };
+    addEventListener('keydown', e => {
+      const d = up[up.length - 1];
+      if (e.key === 'Escape' && d && d.dispatchEvent(new Event('cancel', { cancelable: true }))) d.close();
+    });
+    const s = D.createElement('style');
+    s.textContent =
+      'dialog:not([open]){display:none!important}dialog[open]{display:block;position:fixed!important;left:0;right:0;top:0;z-index:2147480000}dialog.finder[open]{box-shadow:0 0 0 200vmax rgba(12,6,32,.62)}';
+    D.head.append(s);
+  }
+  /* the height of the window as a measure (svh) came later than these phones: their styles are read once more and get it in points. V.oldCss is asked by stay.js as well */
+  if (!(window.CSS && CSS.supports && CSS.supports('height: 1svh'))) {
+    const root = D.documentElement,
+      s = D.createElement('style');
+    let w0 = 0;
+    const say = () => {
+      if (innerWidth === w0) return;
+      w0 = innerWidth;
+      s.textContent = `:root{--vh1:${(innerHeight / 100).toFixed(3)}px}`;
+    };
+    say();
+    D.head.append(s);
+    addEventListener('resize', say);
+    V.oldCss = async u => {
+      const r = await fetch(u);
+      if (!r.ok) throw new Error(u);
+      const t = (await r.text())
+        .replace(/(\d*\.?\d+)[sdl]vh\b/g, 'calc(var(--vh1)*$1)')
+        .replace(/url\((['"]?)(?!data:|https?:|\/)/g, (_, q) => `url(${q}${new URL('.', u).href}`);
+      return URL.createObjectURL(new Blob([t], { type: 'text/css' }));
+    };
+    root.classList.add('old9');
+    for (const l of D.head.querySelectorAll('link[rel=stylesheet]')) {
+      const u = (l._u = l.href);
+      V.oldCss(u).then(
+        b => {
+          const n = l.cloneNode();
+          n._u = u;
+          n.href = b;
+          n.onload = () => l.remove();
+          l.after(n);
+        },
+        () => {}
+      );
+    }
+  }
+})();
 (() => {
   const V = (window.VAC = window.VAC || {});
   const TAU = Math.PI * 2,
@@ -278,10 +389,80 @@
   V.css = (r, dir = 'to bottom', n = 20) =>
     `linear-gradient(${dir},${Array.from({ length: n + 1 }, (_, i) => lab2hex(sample(r, i / n)) + ' ' + ((i / n) * 100).toFixed(1) + '%').join(',')})`;
 
+  /* ==== the room a phone gives ====
+   A phone stops a page that takes too much of its graphics memory: the page goes white and is loaded again. So on a phone nothing is kept that nobody sees, and what goes, goes at once.
+   phone = a small screen that is touched. drop = a sheet is given back now, not when the browser finds the time. free = a file says what else it can give back. trim = all of that is given back */
+  const TOUCH = matchMedia('(pointer: coarse)').matches,
+    PHONE = TOUCH && Math.min(screen.width, screen.height) <= 600,
+    FREE = new Map(),
+    AGAIN = new Map(),
+    TIDY = new Map(),
+    drop = c => {
+      if (c && c.width) c.width = c.height = 0;
+    },
+    /* for sheets that may still be in use for the drawing that is being made */ dropSoon = L => {
+      L = [...L];
+      if (L.length) setTimeout(() => L.forEach(drop), 0);
+    },
+    trim = () => {
+      for (const f of [...FREE.values()])
+        try {
+          f();
+        } catch (e) {}
+    };
+  V.mem = {
+    phone: PHONE,
+    touch: TOUCH,
+    drop,
+    dropSoon,
+    trim,
+    top: 8192,
+    free: (name, f) => FREE.set(name, f),
+    again: (name, f) => AGAIN.set(name, f),
+    tidy: (name, f) => TIDY.set(name, f)
+  };
+  /* every few seconds, while nobody scrolls, a phone gives back what was not used for a while */
+  if (PHONE)
+    setInterval(() => {
+      if (document.hidden || (V.rolls && V.rolls())) return;
+      for (const f of [...TIDY.values()])
+        try {
+          f(8000);
+        } catch (e) {}
+    }, 4000);
+  /* letters that do not come, or come late, never hold the page up: after a few seconds it goes on without them */
+  V.fontsIn = (L, ms = 3000) =>
+    Promise.race([
+      (L ? Promise.all(L.map(f => document.fonts.load(...f))) : document.fonts.ready).catch(() => {}),
+      new Promise(ok => setTimeout(ok, ms))
+    ]);
+  /* The phone has taken the card away. It does that when there is too little room, so everything is given back first, and a new card is only asked for after a moment, each time a longer one. What stands on the page stays there meanwhile */
+  let shock0 = -1e9,
+    shocks = 0,
+    restTill = 0;
+  V.mem.shock = () => {
+    const n = performance.now();
+    if (n - shock0 < 600) return;
+    shocks = n - shock0 > 60000 ? 1 : shocks + 1;
+    shock0 = n;
+    const wait = shocks < 2 ? 160 : shocks < 3 ? 1200 : 4000;
+    restTill = n + wait;
+    if (shocks > 4) goSoft('card lost');
+    setTimeout(() => {
+      trim();
+      if (V.lost) V.lost();
+    }, 0);
+    setTimeout(() => {
+      for (const f of [...AGAIN.values()])
+        try {
+          f();
+        } catch (e) {}
+      V.redrawAll();
+    }, wait);
+  };
   /* ---- the light on the graphics card ---- */
-  /* three boards, small, middle and large: a small drawing never pays for the size of a large one */
+  /* three boards, small, middle and large: a small drawing never pays for the size of a large one. A phone has two of them */
   const boards = [];
-  let losses = 0;
   /* What comes back from the card is always a whole sheet, so a sheet follows the size of what is drawn on it: it grows at once, and when for a while nothing large was asked for, it becomes smaller again */
   V.fitSheet = (C, w, h) => {
     /* in Safari and Firefox every row of the sheet costs time and another size costs none, in Chrome it is the other way round */ const cv =
@@ -347,7 +528,7 @@
       if (!c) {
         c = this.cv = document.createElement('canvas');
         c.width = c.height = 64;
-        this.x = c.getContext('2d');
+        this.x = c.getContext('2d', { willReadFrequently: true });
       }
       if (c.width < w || c.height < h) {
         c.width = Math.max(c.width, w);
@@ -429,15 +610,27 @@
         document.head.append(e);
       }
     },
+    /* Without a card every sheet lies in the memory of the page. Safari otherwise takes a sheet over a moment too late, when the next piece already stands on it, and the pieces of a picture end up in the wrong places. A sheet that was begun with a card is asked for one point after each piece: then the piece is really there */
+    here = () => {
+      const P = HTMLCanvasElement.prototype,
+        g = P.getContext;
+      document.querySelectorAll('canvas').forEach(c => (c._card9 = true));
+      P.getContext = function (k, o) {
+        return g.call(this, k, k === '2d' ? { willReadFrequently: true, ...o } : o);
+      };
+    },
     goSoft = why => {
       if (!V.soft) {
         V.soft = why || true;
-        pool.clear();
-        held = 0;
+        here();
+        noPool();
         fetch2();
       }
       return SOFT;
     };
+  V.landed = x => {
+    if (V.soft && x.canvas._card9) x.getImageData(0, 0, 1, 1);
+  };
   /* a card that is only a program on the processor is no card */
   const noCard = gl => {
     try {
@@ -469,7 +662,7 @@
   const begun = [],
     GLR = (w = 1e9, h = 1e9, forms = 0) => {
       if (V.soft) return SOFT;
-      const n = w <= 720 && h <= 1300 ? 0 : w <= 1420 && h <= 2400 ? 1 : 2,
+      const n = w <= 720 && h <= 1300 ? 0 : PHONE || (w <= 1420 && h <= 2400) ? 1 : 2,
         ok = k =>
           boards[k] &&
           !boards[k].gl.isContextLost() &&
@@ -480,6 +673,7 @@
       )
         return boards[[n, 1, 2, 0].find(ok)] || SOFT;
       if (ok(n)) return boards[n];
+      if (performance.now() < restTill) return ok(1) ? boards[1] : ok(0) ? boards[0] : ok(2) ? boards[2] : SOFT;
       const b = begun[n] || (begun[n] = board(n));
       if (V.soft) return SOFT;
       if (b.written()) {
@@ -995,6 +1189,8 @@ void main(){ vec2 p=(gl_FragCoord.xy-T.zw)/T.xy; float g[5]; vec2 d[5]; g[0]=(C.
         premultipliedAlpha: true,
         preserveDrawingBuffer: false,
         antialias: false,
+        depth: false,
+        stencil: false,
         powerPreference: 'high-performance',
         failIfMajorPerformanceCaveat: true
       });
@@ -1003,16 +1199,13 @@ void main(){ vec2 p=(gl_FragCoord.xy-T.zw)/T.xy; float g[5]; vec2 d[5]; g[0]=(C.
       goSoft('no card');
       return null;
     }
-    /* the card can go away for a moment: another program, sleep, a second screen. Then a new one is asked for */ cv.addEventListener(
-      'webglcontextlost',
-      e => {
-        e.preventDefault();
-        if (boards[n] && boards[n].cv === cv) boards[n] = null;
-        if (++losses > 6) goSoft('card lost');
-        if (V.lost) V.lost();
-        setTimeout(() => V.redrawAll(), 60);
-      }
-    );
+    /* the card can go away for a moment: another program, sleep, a second screen. Then a new one is asked for. The old one is not asked back, or both would be there */
+    let mine = null;
+    cv.addEventListener('webglcontextlost', () => {
+      if (boards[n] && boards[n].cv === cv) boards[n] = null;
+      if (begun[n] && begun[n] === mine) begun[n] = null;
+      V.mem.shock();
+    });
     const sh = (t, s) => {
       const o = gl.createShader(t);
       gl.shaderSource(o, s);
@@ -1043,13 +1236,14 @@ void main(){ ivec2 px=ivec2(gl_FragCoord.xy); px.y=H-1-px.y; vec4 m=texelFetch(M
     gl.linkProgram(p);
     gl.flush();
     V.isWritten(gl, p);
-    return {
+    return (mine = {
       written: () => V.isWritten(gl, p),
       end: () => {
         if (!gl.getProgramParameter(p, gl.LINK_STATUS) && !gl.isContextLost()) {
           console.log(gl.getProgramInfoLog(p));
           return null;
         }
+        V.mem.top = Math.max(2048, Math.min(V.mem.top, gl.getParameter(gl.MAX_TEXTURE_SIZE) || 4096));
         gl.useProgram(p);
         gl.bindVertexArray(gl.createVertexArray());
         gl.bindBuffer(gl.ARRAY_BUFFER, gl.createBuffer());
@@ -1105,10 +1299,11 @@ void main(){ ivec2 px=ivec2(gl_FragCoord.xy); px.y=H-1-px.y; vec4 m=texelFetch(M
                 gl.clear(gl.COLOR_BUFFER_BIT);
               }
             };
-          return (w, h) => {
-            if (q.w < w || q.h < h) {
-              q.w = Math.max(q.w, w);
-              q.h = Math.max(q.h, h);
+          return (w, h, less) => {
+            if (less && !q.w) return q;
+            if (less || q.w < w || q.h < h) {
+              q.w = less ? 1 : Math.max(q.w, w);
+              q.h = less ? 1 : Math.max(q.h, h);
               gl.activeTexture(gl.TEXTURE2);
               gl.bindTexture(gl.TEXTURE_2D, t);
               if (!q.on1) {
@@ -1193,10 +1388,22 @@ void main(){ ivec2 px=ivec2(gl_FragCoord.xy); px.y=H-1-px.y; vec4 m=texelFetch(M
             this.load(mask, w, h, rows);
             this.shine(0, 0, w, h, o, 0, rows.length);
             return cv;
+          },
+          /* nobody looks: the sheet, the mask and the sheet of the forms become as small as they can be, the programs stay */
+          rest() {
+            if (gl.isContextLost()) return;
+            cv.width = cv.height = 64;
+            this.ft = undefined;
+            this.fw = this.fh = 0;
+            gl.activeTexture(gl.TEXTURE0);
+            gl.bindTexture(gl.TEXTURE_2D, tm);
+            gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, 1, 1, 0, gl.RGBA, gl.UNSIGNED_BYTE, null);
+            light(0, 0, true);
+            gl.flush();
           }
         });
       }
-    };
+    });
   };
   V.pics = 0;
   V.glr = GLR;
@@ -2759,7 +2966,16 @@ void main(){ ivec2 px=ivec2(gl_FragCoord.xy); px.y=H-1-px.y; vec4 m=texelFetch(M
       return p;
     };
   /* a picture worked out point by point is made once and kept for a while. A sheet is only used again when the drawing that took it is done */
-  const trays = new Map();
+  const trays = new Map(),
+    noTray = (but = 0) => {
+      for (const [k, q] of trays)
+        if ((!q._s || q._s.done) && !(but && performance.now() - q._u < but)) {
+          trays.delete(k);
+          drop(q);
+        }
+    };
+  FREE.set('trays', () => noTray());
+  TIDY.set('trays', noTray);
   V.hasTray = key => trays.has(key);
   V.tray = (s, key, w, h, make) => {
     let c = trays.get(key);
@@ -2767,9 +2983,12 @@ void main(){ ivec2 px=ivec2(gl_FragCoord.xy); px.y=H-1-px.y; vec4 m=texelFetch(M
       trays.delete(key);
       trays.set(key, c);
       c._s = s;
+      c._u = performance.now();
       return c;
     }
     let old = null;
+    /* on a phone a large picture that was not needed for some seconds makes room for the next one */
+    if (PHONE && w * h > 6e5) noTray(4000);
     if (trays.size >= 7)
       for (const [k, q] of trays)
         if (!q._s || q._s.done) {
@@ -2782,12 +3001,13 @@ void main(){ ivec2 px=ivec2(gl_FragCoord.xy); px.y=H-1-px.y; vec4 m=texelFetch(M
     c.height = h;
     c._n = ++V.pics;
     c._s = s;
+    c._u = performance.now();
     make(c.getContext('2d'), c);
     trays.set(key, c);
     return c;
   };
   /* what is kept of the drawings in view, and how much room it may take */
-  const KEPT = { b: 0, max: matchMedia('(pointer: coarse)').matches ? 28e6 : 96e6 },
+  const KEPT = { b: 0, max: PHONE ? 20e6 : TOUCH ? 28e6 : 96e6 },
     dropImg = K => {
       if (K && K.img) {
         KEPT.b -= K.img.cv.width * K.img.cv.height * 4;
@@ -2864,14 +3084,18 @@ void main(){ ivec2 px=ivec2(gl_FragCoord.xy); px.y=H-1-px.y; vec4 m=texelFetch(M
     }
     if (run && run.length < 2) run[0].run = null;
   };
-  /* forms that stand near one another, in at most `most` heaps. A form joins the heap that grows least by it */
-  const heaps = (E, k, plus, most) => {
+  /* forms that stand near one another, in at most `most` heaps. A form joins the heap that grows least by it. The heaps are painted one after the other: with `order` a form never joins a heap that is painted before something it lies on */
+  const heaps = (E, k, plus, most, order) => {
     const G = [];
     for (const e of E) {
       let best = null,
-        cost = 1e18;
-      for (const g of G) {
-        const u = growB([...g.b], e.b),
+        cost = 1e18,
+        from = 0;
+      if (order)
+        for (let i = G.length - 1; i > 0 && !from; i--) if (over(G[i].b, e.b) && G[i].e.some(q => over(q.b, e.b))) from = i;
+      for (let i = from; i < G.length; i++) {
+        const g = G[i],
+          u = growB([...g.b], e.b),
           d = (u[2] - u[0]) * (u[3] - u[1]) - (g.b[2] - g.b[0]) * (g.b[3] - g.b[1]);
         if (d < cost) {
           cost = d;
@@ -2937,6 +3161,10 @@ void main(){ ivec2 px=ivec2(gl_FragCoord.xy); px.y=H-1-px.y; vec4 m=texelFetch(M
   /* a small picture stretched over a box, seen through one form: the form is filled with the picture, which costs far less than cutting it out */
   /* a small picture grows in two steps: finely to a middle size, then simply to the full size. It looks the same and takes a fraction of the time */
   const MID = new Map();
+  FREE.set('middle sheets', () => {
+    for (const q of MID.values()) drop(q.c);
+    MID.clear();
+  });
   V.grown = (c, kx, ky) => {
     const fx = Math.max(1, Math.min(16, Math.ceil(kx / 4))),
       fy = Math.max(1, Math.min(16, Math.ceil(ky / 4)));
@@ -2947,7 +3175,7 @@ void main(){ ivec2 px=ivec2(gl_FragCoord.xy); px.y=H-1-px.y; vec4 m=texelFetch(M
     let p = MID.get(id);
     if (p) MID.delete(id);
     else {
-      if (MID.size > 11) {
+      if (MID.size > (PHONE ? 5 : 11)) {
         const old = MID.keys().next().value,
           o = MID.get(old);
         o.c.width = o.c.height = 0;
@@ -2985,6 +3213,40 @@ void main(){ ivec2 px=ivec2(gl_FragCoord.xy); px.y=H-1-px.y; vec4 m=texelFetch(M
     m.imageSmoothingQuality = z.q;
     m.fillStyle = q;
     m.fill(n.q);
+  };
+  /* a browser from before 2022 cannot run a colour around a point. It gets the same light from a small sheet that is painted in narrow sectors */
+  const roundOf = (x, p, L, f, i, s) => {
+    const c = document.createElement('canvas'),
+      q = c.getContext('2d'),
+      Z = 256,
+      N = 144,
+      R = 1600,
+      at = u => {
+        for (let j = 1; j < L.length; j++)
+          if (u <= L[j][0]) return lerp(L[j - 1][1], L[j][1], clamp((u - L[j - 1][0]) / Math.max(1e-6, L[j][0] - L[j - 1][0])));
+        return L[L.length - 1][1];
+      };
+    c.width = c.height = Z;
+    q.translate(Z / 2, Z / 2);
+    for (let j = 0; j < N; j++) {
+      const u = (j + 0.5) / N,
+        v = u <= f ? at(u / f) : u < (1 + f) / 2 ? L[L.length - 1][1] : L[0][1],
+        a = p.k[2] + (j / N) * TAU;
+      q.fillStyle = `rgb(${Math.round(clamp(v) * 255)},${i * 4 + 2},${s})`;
+      q.beginPath();
+      q.moveTo(0, 0);
+      q.arc(0, 0, Z, a, a + (TAU / N) * (j < N - 1 ? 1.5 : 1));
+      q.fill();
+    }
+    if (p.a !== undefined && p.a < 1) {
+      q.globalCompositeOperation = 'destination-in';
+      q.fillStyle = `rgba(0,0,0,${p.a})`;
+      q.fillRect(-Z, -Z, 2 * Z, 2 * Z);
+    }
+    const P = x.createPattern(c, 'no-repeat'),
+      k = (2 * R) / Z;
+    if (P.setTransform) P.setTransform(new DOMMatrix([k, 0, 0, k, p.k[0] - R, p.k[1] - R]));
+    return P;
   };
   class Scene {
     constructor(o) {
@@ -3227,6 +3489,7 @@ void main(){ ivec2 px=ivec2(gl_FragCoord.xy); px.y=H-1-px.y; vec4 m=texelFetch(M
             [0, t[0]],
             [1, t[1]]
           ];
+        if (!x.createConicGradient) return roundOf(x, p, V1, f, i, s);
         g = x.createConicGradient(p.k[2], p.k[0], p.k[1]);
         V1.forEach(([o, v]) => g.addColorStop(clamp(o * f), col(v)));
         if (f < 0.99) {
@@ -3528,7 +3791,7 @@ void main(){ ivec2 px=ivec2(gl_FragCoord.xy); px.y=H-1-px.y; vec4 m=texelFetch(M
         [x, y, x + w, y + h],
         c => {
           if (a !== undefined) c.globalAlpha *= clamp(a);
-          const I = cv._b || cv,
+          const I = V.pic(cv),
             T = V.soft ? c.getTransform() : null;
           /* without a card: a picture that is already in its size is laid down point for point */ if (
             T &&
@@ -3667,7 +3930,7 @@ void main(){ ivec2 px=ivec2(gl_FragCoord.xy); px.y=H-1-px.y; vec4 m=texelFetch(M
               (iw - sw) * (o.x ?? 0.5)
             ),
             sy = Math.max(0, (ih - sh) * (o.y ?? 0.5));
-          c.drawImage(img._b || img, sx, sy, Math.min(sw, iw - sx), Math.min(sh, ih - sy), x, y, w, h);
+          c.drawImage(V.pic(img), sx, sy, Math.min(sw, iw - sx), Math.min(sh, ih - sy), x, y, w, h);
         },
         img.src
           ? new Sig()
@@ -3893,6 +4156,7 @@ void main(){ ivec2 px=ivec2(gl_FragCoord.xy); px.y=H-1-px.y; vec4 m=texelFetch(M
           c.setTransform(1, 0, 0, 1, 0, 0);
           c.globalAlpha = a;
           c.drawImage(cv, sx, sy, w, h, x0, y0, w, h);
+          V.landed(c);
         },
         out = [];
       let E = q.lit;
@@ -4206,7 +4470,7 @@ void main(){ ivec2 px=ivec2(gl_FragCoord.xy); px.y=H-1-px.y; vec4 m=texelFetch(M
     /* one pass by itself: without a card, where every point costs, forms that stand far apart are lit apart */
     run(E, rows, sink, one, all) {
       if (V.soft && !one && E.length > 1) {
-        const G = heaps(E, 1.4, 9000, 10);
+        const G = heaps(E, 1.4, 9000, 10, true);
         if (G.length > 1) {
           for (const g of G) this.run(g, rows, sink, true);
           return;
@@ -4300,6 +4564,7 @@ void main(){ ivec2 px=ivec2(gl_FragCoord.xy); px.y=H-1-px.y; vec4 m=texelFetch(M
         c.globalAlpha = 1;
         c.drawImage(cv, 0, cv.height - h, w, h, x0, y0, w, h);
         c.restore();
+        V.landed(c);
       }
       m.save();
       m.setTransform(1, 0, 0, 1, 0, 0);
@@ -4465,11 +4730,21 @@ void main(){ ivec2 px=ivec2(gl_FragCoord.xy); px.y=H-1-px.y; vec4 m=texelFetch(M
   V.piece = (id, o) => {
     V.pieces[id] = Object.assign({ id, w: 1000, h: 1414, dur: 12, still: 0 }, o);
   };
-  const TOUCH = matchMedia('(pointer: coarse)').matches,
-    pool = new Map(),
+  const pool = new Map(),
     busy = new Set(),
-    ROOM = TOUCH ? 36e6 : 96e6;
+    ROOM = PHONE ? 24e6 : TOUCH ? 36e6 : 96e6;
   let held = 0;
+  const noPool = () => {
+    const L = [];
+    for (const [k, q] of pool)
+      if (!busy.has(k)) {
+        pool.delete(k);
+        held -= q.b;
+        L.push(q.c);
+      }
+    dropSoon(L);
+  };
+  FREE.set('masks', noPool);
   /* near = a small sheet that is only painted on and then goes to the card: Safari hands it over at once when it lies in the memory of the page, and waits for the card otherwise */
   const maskFor = (w, h, near) => {
     near = near && V.apple && !V.soft && w * h < SMALL;
@@ -4877,6 +5152,7 @@ void main(){ ivec2 px=ivec2(gl_FragCoord.xy); px.y=H-1-px.y; vec4 m=texelFetch(M
         stood = y;
       }
       rolled = n;
+      if (PHONE && cold.length && !warming) later(500);
     },
     { passive: true, capture: true }
   );
@@ -4926,8 +5202,7 @@ void main(){ ivec2 px=ivec2(gl_FragCoord.xy); px.y=H-1-px.y; vec4 m=texelFetch(M
     if (quiet) {
       V.soft = 0;
       if (written()) {
-        pool.clear();
-        held = 0;
+        noPool();
         Q.lv = 0;
         Q.slow = 27;
         from = null;
@@ -5005,7 +5280,7 @@ void main(){ ivec2 px=ivec2(gl_FragCoord.xy); px.y=H-1-px.y; vec4 m=texelFetch(M
   };
   const first = now => {
     queued = 0;
-    if (now >= free && !behind()) {
+    if (now >= free && now >= restTill && !behind()) {
       const t0 = performance.now(),
         mid = innerHeight / 2;
       while (line.size) {
@@ -5050,15 +5325,16 @@ void main(){ ivec2 px=ivec2(gl_FragCoord.xy); px.y=H-1-px.y; vec4 m=texelFetch(M
       for (const e of es) {
         const c = e.target;
         if (!e.isIntersecting && !c._vis && c._ver) {
-          c._ver = 0;
+          c._ver = c._up = 0;
           c._rest = false;
           line.delete(c);
           letGo(c);
           c.width = c.height = 1;
+          /* and what this drawing alone keeps ready beside itself */ if (PHONE && c._p.free) c._p.free(c);
         }
       }
     },
-    { rootMargin: (TOUCH ? 2000 : 3400) + 'px 0px' }
+    { rootMargin: (PHONE ? 1450 : TOUCH ? 2000 : 3400) + 'px 0px' }
   );
   /* when the page is open and nobody scrolls, what lies further down is drawn once on a small sheet of its own. Its letters, lines and photographs are ready then, and the first real drawing is as quick as the second */
   const cold = [],
@@ -5075,7 +5351,21 @@ void main(){ ivec2 px=ivec2(gl_FragCoord.xy); px.y=H-1-px.y; vec4 m=texelFetch(M
     warming = 0;
     if (document.hidden || V.rolls() || line.size || document.documentElement.classList.contains('opening'))
       return later(350);
-    const c = cold.shift();
+    let c = cold[0];
+    /* a phone only makes ready what comes next: the nearest one, not further away than three windows. The others follow when one has scrolled on */
+    if (PHONE) {
+      let d0 = 1e9;
+      for (const q of cold) {
+        const b = q.isConnected ? q.getBoundingClientRect() : { top: 0, bottom: 0 },
+          d = b.top > innerHeight ? b.top - innerHeight : b.bottom < 0 ? -b.bottom * 2 : 0;
+        if (d < d0) {
+          d0 = d;
+          c = q;
+        }
+      }
+      if (d0 > innerHeight * 3) return;
+    }
+    cold.splice(cold.indexOf(c), 1);
     if (c && c.isConnected && c._ver !== V.ver && c.clientWidth) {
       const p = { ...c._p },
         g = document.createElement('canvas'),
@@ -5106,7 +5396,7 @@ void main(){ ivec2 px=ivec2(gl_FragCoord.xy); px.y=H-1-px.y; vec4 m=texelFetch(M
         });
       }
     }
-    if (cold.length) later();
+    if (cold.length) later(PHONE ? 240 : 60);
     else if (sheet0) sheet0.width = sheet0.height = 1;
   };
   /* a photograph has come: only the drawings that asked for it are drawn again */
@@ -5167,6 +5457,11 @@ void main(){ ivec2 px=ivec2(gl_FragCoord.xy); px.y=H-1-px.y; vec4 m=texelFetch(M
       letGo(c);
       c.width = c.height = 1;
     }
+    /* on a phone nothing of the last page is kept: its hand-written words, its menu, its photographs in their light */
+    if (TOUCH) {
+      for (const c of document.body.querySelectorAll('canvas')) drop(c);
+      trim();
+    }
     live.clear();
     close.clear();
     line.clear();
@@ -5220,8 +5515,14 @@ void main(){ ivec2 px=ivec2(gl_FragCoord.xy); px.y=H-1-px.y; vec4 m=texelFetch(M
     const D = Math.min(devicePixelRatio || 1, 2),
       /* the picture keeps all its points on every computer. What is slow draws it less often */ d =
         full || !moves(c) ? 2 : V.soft ? Math.min(D, 1, p.few || 9) : D,
-      W = Math.max(2, Math.round(Math.min(c.clientWidth * d, +c.dataset.max || 1800))),
+      top = V.mem.top;
+    let W = Math.max(2, Math.round(Math.min(c.clientWidth * d, +c.dataset.max || 1800))),
       H = Math.max(2, Math.round((W * p.h) / p.w));
+    /* no taller than the card of this device can draw in one go */
+    if (H > top) {
+      W = Math.max(2, Math.round((W * top) / H));
+      H = top;
+    }
     if (c.width !== W || c.height !== H) {
       letGo(c);
       c.width = W;
@@ -5297,7 +5598,7 @@ void main(){ ivec2 px=ivec2(gl_FragCoord.xy); px.y=H-1-px.y; vec4 m=texelFetch(M
   for (const f of ['C', 'c'])
     if (V.fonts && V.fonts[f]) Object.assign(V.fonts[f].k, { TT: 50, FT: 34, TY: 40, TV: 40, TW: 40, 'ÜT': 0 });
   V.redraw = c => {
-    if (V.holds()) {
+    if (V.holds() || performance.now() < restTill) {
       c._ver = 0;
       return ask(c);
     }
@@ -5310,7 +5611,10 @@ void main(){ ivec2 px=ivec2(gl_FragCoord.xy); px.y=H-1-px.y; vec4 m=texelFetch(M
   let again = 0;
   V.lost = () => {
     for (const c of new Set([...live, ...close])) letGo(c);
-    if (V.carried) V.carried.clear();
+    if (V.carried) {
+      dropSoon(V.carried.values());
+      V.carried.clear();
+    }
   };
   V.redrawAll = () => {
     V.ver++;
@@ -5402,7 +5706,7 @@ void main(){ ivec2 px=ivec2(gl_FragCoord.xy); px.y=H-1-px.y; vec4 m=texelFetch(M
     raf = 0;
     watch(now);
     const rest = rests(now);
-    if (now >= free && !V.holds() && !behind()) {
+    if (now >= free && now >= restTill && !V.holds() && !behind()) {
       const due = [],
         v = now - rolled < 120 ? Math.max(-9, Math.min(9, speed)) : 0;
       for (const c of live)
@@ -5458,39 +5762,48 @@ void main(){ ivec2 px=ivec2(gl_FragCoord.xy); px.y=H-1-px.y; vec4 m=texelFetch(M
   /* a tab that has been in the background for half a minute gives its memory back. When one returns, everything in sight is drawn before it is shown */
   let nap = 0,
     asleep = false;
-  V.NAP = 30000;
+  V.NAP = TOUCH ? 1500 : 30000;
+  const sleep = () => {
+      if (asleep) return;
+      asleep = true;
+      line.clear();
+      for (const c of document.querySelectorAll('canvas[data-on]'))
+        if (c._ver) {
+          c._rest = false;
+          letGo(c);
+          /* a phone sleeps soon, and shows the page as it was in the list of its programs: what one saw last stays on it */
+          if (TOUCH && c._vis) continue;
+          c._ver = c._up = 0;
+          c.width = c.height = 1;
+          if (PHONE && c._p.free) c._p.free(c);
+        }
+      trim();
+      for (const b of boards) if (b) b.rest();
+    },
+    awake = () => {
+      if (!asleep) return;
+      asleep = false;
+      for (const c of live)
+        if (c._ver !== V.ver) make(c);
+        else c._last = 0;
+      for (const c of close) if (c._ver !== V.ver) ask(c);
+      wake();
+    };
   document.addEventListener('visibilitychange', () => {
     clearTimeout(nap);
     if (document.hidden)
       nap = setTimeout(() => {
-        if (!document.hidden) return;
-        asleep = true;
-        line.clear();
-        for (const c of document.querySelectorAll('canvas[data-on]'))
-          if (c._ver) {
-            c._ver = 0;
-            c._rest = false;
-            letGo(c);
-            c.width = c.height = 1;
-          }
-        for (const [k, q] of pool)
-          if (!busy.has(k)) {
-            pool.delete(k);
-            held -= q.b;
-            q.c.width = q.c.height = 0;
-          }
-        for (const [k, q] of trays)
-          if (!q._s || q._s.done) {
-            trays.delete(k);
-            q.width = q.height = 0;
-          }
+        if (document.hidden) sleep();
       }, V.NAP);
-    else if (asleep) {
-      asleep = false;
-      for (const c of live) make(c);
-      for (const c of close) if (c._ver !== V.ver) ask(c);
-    }
+    else awake();
   });
+  /* another page takes this one's place: a phone may keep this one asleep behind it, but not with everything in its hands */
+  if (TOUCH) {
+    addEventListener('pagehide', sleep);
+    document.addEventListener('freeze', sleep);
+    addEventListener('pageshow', awake);
+    document.addEventListener('resume', awake);
+  }
   /* the first board is begun while the other scripts are still being read */ if (!/[?&]soft=1/.test(location.search))
     GLR(1, 1);
   /* the window moves to another screen */ const screen1 = () => {
@@ -6908,4 +7221,4 @@ void main(){ ivec2 px=ivec2(gl_FragCoord.xy); px.y=H-1-px.y; vec4 m=texelFetch(M
     s.flush();
   };
 })();
-;window.VACV&&VACV('251602',document.currentScript);
+;window.VACV&&VACV('280129',document.currentScript);

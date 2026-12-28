@@ -202,6 +202,10 @@ VAC.part(
         }
         S.far = Math.hypot(Math.max(S.x, w - S.x), Math.max(S.y, h - S.y));
       };
+      /* a phone keeps the sheet of light only while the menu is open. Without a graphics card it stays, because it takes long to paint */
+      const empty = () => {
+        if (V.mem.touch && !S.soft) V.mem.drop(cv);
+      };
       /* without a graphics card the light is painted once and only its edge moves */
       const paint = t => {
         if (S.soft) {
@@ -388,6 +392,7 @@ VAC.part(
         set(false);
       });
       sheet.addEventListener('close', () => {
+        empty();
         S.full = false;
         sheet.classList.remove('in', 'full');
         off.classList.remove('x');
@@ -451,6 +456,7 @@ VAC.part(
             S.k = 0.02;
             paint(0);
             S.k = 0;
+            empty();
             say();
           },
           { timeout: 2500 }
@@ -550,4 +556,4 @@ VAC.part(
     })();
   }
 );
-;window.VACV&&VACV('251602',document.currentScript);
+;window.VACV&&VACV('280129',document.currentScript);

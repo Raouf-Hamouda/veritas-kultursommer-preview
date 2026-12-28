@@ -19,7 +19,7 @@ VAC.part(
       X = V.site,
       SC = V.SC,
       { clamp, lerp, seg } = V,
-      { $, $$, two, T, to, calm, phone, PAGE, HERE, now } = X,
+      { $, $$, two, T, to, calm, phone, narrow, PAGE, HERE, now } = X,
       io = X.smooth;
     const KEYS = Object.keys(F.spaces);
     V.rentScene = sec => {
@@ -41,7 +41,9 @@ VAC.part(
         leaf = !!foot,
         n = A.length,
         nt = $('.nt', ph),
-        S = { i: 0, z: 2, hand: false, k: -1, G: null, was: -1, on: false, clock: 0 };
+        S = { i: 0, z: 2, hand: false, k: -1, G: null, was: -1, on: false, clock: 0, over: 0, sv: 0, vw: 0 },
+        /* how far the page is scrolled while the scene stays */
+        long = () => run.offsetHeight - hold.clientHeight;
       if (A.length !== ul.children.length || A.some((l, i) => l !== ul.children[i])) {
         ul.replaceChildren(...A);
         A.forEach((l, i) => l.classList.toggle('on', !i));
@@ -59,9 +61,10 @@ VAC.part(
       const IM = A.map((a, i) => (i ? null : im0)),
         at = `${HERE}img/`,
         size = 'sizes="(max-width:719px) 100vw,56vw" decoding="async" alt=""';
-      const load = () =>
+      /* a computer has all of them ready. A phone only takes the one that is asked for and the one after it */
+      const load = (k = 0) =>
         A.forEach((a, i) => {
-          if (IM[i]) return;
+          if (IM[i] || (phone.matches && i !== k && i !== (k + 1) % n)) return;
           const q = F.spaces[KEYS[i]],
             e = document.createElement('span');
           e.className = 'im';
@@ -104,7 +107,7 @@ VAC.part(
         if (i === S.i && S.on) return;
         const first = !S.on;
         S.on = true;
-        load();
+        load(i);
         const old = IM[S.i],
           e = IM[i],
           a = A[i];
@@ -125,35 +128,46 @@ VAC.part(
               easing: 'ease'
             });
         }
-        if (old !== e)
-          setTimeout(() => {
-            if (IM[S.i] !== old) old.style.visibility = 'hidden';
-          }, 1000);
+        /* the one before stays until the new one is there and has opened */
+        if (old !== e) {
+          const g = $('img', e),
+            away = () => {
+              if (IM[S.i] !== old) old.style.visibility = 'hidden';
+            };
+          setTimeout(() => (g.complete ? away() : g.addEventListener('load', away, { once: true })), 1000);
+        }
         say(i);
       };
       /* where the photograph lies in the end, and how large it must be to fill the window */
       const measure = () => {
         const h = hold.getBoundingClientRect(),
           r = fr.getBoundingClientRect(),
+          m = narrow.matches && getComputedStyle(hold, '::after'),
           W = h.width,
-          H = Math.min(h.height, innerHeight),
+          /* a phone changes the height of its window while one scrolls. There the photograph is as high as the window ever gets, so it never jumps */
+          H = m ? parseFloat(m.height) || innerHeight : Math.min(h.height, innerHeight),
           w = r.width,
           q = r.height,
           x = r.left - h.left,
           y = r.top - h.top;
         S.G = { s: Math.max(W / w, H / q) * 1.004, dx: W / 2 - (x + w / 2), dy: H / 2 - (y + q / 2) };
+        S.vw = innerWidth;
+        S.sv = (m && parseFloat(m.textIndent)) || innerHeight;
+        /* where the uses follow one another on a small phone the scene rests on its foot: the button is always in the window */
+        S.over = m && leaf ? Math.max(0, hold.clientHeight - S.sv) : 0;
+        hold.style.top = S.over ? `${-S.over}px` : '';
         S.k = -1;
       };
-      const paint = p => {
+      const paint = (p, r) => {
         if (!S.G) measure();
-        const way = run.offsetHeight - hold.offsetHeight,
-          leafs = leaf ? n * 0.34 * innerHeight : 0,
+        const way = long(),
+          leafs = leaf ? n * 0.34 * S.sv : 0,
           q = calm ? 1 : clamp((p * way) / Math.max(1, way - leafs)),
           y = p * way - (way - leafs),
           k = io(clamp((q - 0.16) / 0.6)),
           G = S.G;
         if (leaf && y > 0) {
-          const i = Math.min(n - 1, Math.floor(y / (0.34 * innerHeight)));
+          const i = Math.min(n - 1, Math.floor(y / (0.34 * S.sv)));
           if (!S.hand || S.at !== i) {
             S.at = i;
             S.hand = false;
@@ -167,7 +181,7 @@ VAC.part(
         ph.style.transform =
           k >= 1
             ? 'none'
-            : `translate(${(G.dx * (1 - k)).toFixed(2)}px,${(G.dy * (1 - k)).toFixed(2)}px) scale(${Math.exp(Math.log(G.s) * (1 - k)).toFixed(5)})`;
+            : `translate(${(G.dx * (1 - k)).toFixed(2)}px,${((G.dy + clamp(-r.top, 0, S.over)) * (1 - k)).toFixed(2)}px) scale(${Math.exp(Math.log(G.s) * (1 - k)).toFixed(5)})`;
         ph.style.willChange = k > 0 && k < 1 ? 'transform' : '';
         ph.classList.toggle('big', k < 1);
         nt.style.opacity = (io(1 - clamp(q / 0.42)) * (leaf ? 0.3 : 0.8)).toFixed(3);
@@ -195,11 +209,13 @@ VAC.part(
         }
       });
       addEventListener('resize', () => {
+        /* the bars of a phone come and go: nothing has changed for the scene */
+        if (narrow.matches && innerWidth === S.vw) return;
         S.G = null;
         S.q = -1;
       });
       if (document.fonts)
-        LIFE.after(document.fonts.ready, () => {
+        LIFE.after(V.fontsIn(), () => {
           S.G = null;
           S.q = -1;
           dispatchEvent(new Event('scroll'));
@@ -213,7 +229,7 @@ VAC.part(
             if (S.seen) load();
           },
           { threshold: 0.4 }
-        ).observe(hold);
+        ).observe(narrow.matches ? $('.g1', hold) : hold);
         if (!calm)
           setInterval(() => {
             if (S.seen && !S.hand && S.k >= 1 && !document.hidden && ++S.clock % 2 === 0) show((S.i + 1) % n);
@@ -231,7 +247,7 @@ VAC.part(
           if (S.k < 1)
             scrollTo({
               top:
-                scrollY + run.getBoundingClientRect().top + (run.offsetHeight - hold.offsetHeight) * (leaf ? 0.4 : 0.9),
+                scrollY + run.getBoundingClientRect().top + long() * (leaf ? 0.4 : 0.9),
               behavior: 'instant'
             });
           S.hand = true;
@@ -273,4 +289,4 @@ VAC.part(
       };
   }
 );
-;window.VACV&&VACV('251602',document.currentScript);
+;window.VACV&&VACV('280129',document.currentScript);

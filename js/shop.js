@@ -947,7 +947,12 @@ VAC.part(
           }
           c.className = 'hi ok';
           ready9.set(k, c);
-          if (ready9.size > 5) ready9.delete(ready9.keys().next().value);
+          if (ready9.size > (V.mem.phone ? 3 : 5)) {
+            const k0 = ready9.keys().next().value,
+              q = ready9.get(k0);
+            ready9.delete(k0);
+            if (!q.isConnected && q !== c) V.mem.dropSoon([q]);
+          }
           return c;
         };
       const pose = c => {
@@ -1340,6 +1345,7 @@ VAC.part(
                 return s ? [5, h + 2, W - 5, top + 2] : [W * 0.4, h + 8, W - 14, top + 6];
               },
               small: sm,
+              now: () => things.get(at),
               still: () => calm,
               ready: () => sec.classList.add('can3')
             });
@@ -1509,7 +1515,10 @@ VAC.part(
           });
           dlg.addEventListener('close', () => {
             root.style.overflow = '';
-            $$('canvas', dlg).forEach(c => c.remove());
+            $$('canvas', dlg).forEach(c => {
+              V.mem.drop(c);
+              c.remove();
+            });
             nums();
           });
         }
@@ -1523,7 +1532,14 @@ VAC.part(
       const WAYS = (F.ways || []).filter(w => !w.off),
         PICK = WAYS.filter(w => !w.lands),
         POST = WAYS.filter(w => w.lands),
-        LAND = new Intl.DisplayNames([V.LANG], { type: 'region' }),
+        /* a phone from before 2020 does not know the names of the countries: then their letters stand there */
+        LAND = (() => {
+          try {
+            return new Intl.DisplayNames([V.LANG], { type: 'region' });
+          } catch (e) {
+            return { of: c => (c === 'DE' ? two('Germany', 'Deutschland') : c) };
+          }
+        })(),
         zone = c => POST.find(w => w.lands.includes(c)) || POST.find(w => w.lands[0] === '*'),
         LANDS = [
           ...new Set([
@@ -1747,7 +1763,7 @@ VAC.part(
         }
       };
       start();
-      LIFE.after(document.fonts.ready, () => {
+      LIFE.after(V.fontsIn(), () => {
         plan();
         let w = 0,
           W = sec.clientWidth,
@@ -1809,4 +1825,4 @@ VAC.part(
     });
   }
 );
-;window.VACV&&VACV('251602',document.currentScript);
+;window.VACV&&VACV('280129',document.currentScript);

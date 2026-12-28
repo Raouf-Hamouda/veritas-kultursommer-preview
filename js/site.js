@@ -362,14 +362,26 @@ VAC.part(
       });
     const bar = $('.head'),
       meta = $('meta[name=theme-color]'),
+      far = (a, b) =>
+        [1, 3, 5].reduce((n, i) => n + Math.abs(parseInt(a.slice(i, i + 2), 16) - parseInt(b.slice(i, i + 2), 16)), 0);
+    /* newer iPhones take the colour of the page itself for the strip with the clock and for the edge below. Every part of the page paints its own ground, so nothing else changes.
+       But a browser paints the whole page anew each time this colour changes. So a small step waits until the page stands still, and only a great one is made on the way */
+    let tint0 = '',
+      tint1 = '',
+      tintT = 0;
+    const tintNow = () => {
+        tintT = 0;
+        if (tint1 === tint0) return;
+        if (V.rolls() && far(tint0, tint1) < 110) return void (tintT = setTimeout(tintNow, 160));
+        tint0 = tint1;
+        if (meta && meta.content !== tint0) meta.content = tint0;
+        if (narrow.matches) root.style.backgroundColor = tint0;
+      },
       tint = c => {
         if (!c) return;
-        if (meta && meta.content !== c) meta.content = c;
-        /* newer iPhones take the colour of the page itself for the strip with the clock and for the edge below. Every part of the page paints its own ground, so nothing else changes */ if (
-          root.style.backgroundColor !== c &&
-          narrow.matches
-        )
-          root.style.backgroundColor = c;
+        tint1 = c;
+        if (!tint0) tintNow();
+        else if (c !== tint0 && !tintT) tintT = setTimeout(tintNow, 120);
       };
     let top = '',
       topInk = '',
@@ -1415,18 +1427,31 @@ VAC.part(
           off1 = true;
           run1 = 0;
         }
-        bar.classList.toggle('away', off1);
-        root.classList.toggle('away', off1);
-        if (off1) root.classList.add('went');
-        bar.classList.toggle('veil', !sky && !held && y >= 30 && !(el && el.hasAttribute('data-bare')));
-        bar.classList.toggle('solid', !!el && el.hasAttribute('data-solid'));
-        bar.classList.toggle('on', !sky);
-        bar.classList.toggle('dark', p === 'black');
+        /* only what is really different is written: a class that is written again makes the browser look at the whole page again */
+        const is = (e, n, on) => {
+          if (e.classList.contains(n) !== !!on) e.classList.toggle(n, !!on);
+        };
+        is(bar, 'away', off1);
+        is(root, 'away', off1);
+        if (off1) is(root, 'went', true);
+        const veil = !sky && !held && y >= 30 && !(el && el.hasAttribute('data-bare')),
+          solid = !!el && el.hasAttribute('data-solid');
+        is(bar, 'veil', veil);
+        is(bar, 'solid', solid);
+        is(bar, 'on', !sky);
+        is(bar, 'dark', p === 'black');
         const tn = el && (el._tint ? el._tint() : el.dataset.tint);
+        /* the ground of the bar is only mixed while one sees it */
+        let gr = '';
         if (tn && !sky) {
           const v = parseInt(tn.slice(1), 16);
-          bar.style.setProperty('--gr', `${v >> 16} ${(v >> 8) & 255} ${v & 255}`);
-        } else bar.style.removeProperty('--gr');
+          gr = `${v >> 16} ${(v >> 8) & 255} ${v & 255}`;
+        }
+        if (bar._gr !== gr && (veil || solid || !gr || !narrow.matches)) {
+          bar._gr = gr;
+          if (gr) bar.style.setProperty('--gr', gr);
+          else bar.style.removeProperty('--gr');
+        }
         const tc = sky ? top : tn || (p === 'black' ? '#000000' : '#ffffff');
         if (held && hold._c9 !== tc) {
           hold._c9 = tc;
@@ -1716,12 +1741,43 @@ VAC.part(
       lamps();
       rises();
       V.lets($$('.tools,.sift,.hd7,.held>.win,.cast1>canvas'));
-      V.began = LIFE.after(document.fonts.load('200px VAC', 'KULTRSOMEÄÖÜ'), () => {
-        $$('h1.title').forEach(setTitle);
-        W1 = VW();
-        flush();
-        fit();
-        cut();
+      /* what is far away needs no sheet of its own on the graphics card: only the parts of the page near the window have the mark .nr, and only with it will-change (in the css) */
+      const nearby = new IntersectionObserver(
+        es => es.forEach(e => e.target.classList.toggle('nr', e.isIntersecting)),
+        { rootMargin: '80% 0px' }
+      );
+      $$('main > *').forEach(e => nearby.observe(e));
+      const inked = () => {
+          $$('h1.title').forEach(setTitle);
+          W1 = VW();
+          flush();
+          fit();
+          cut();
+        },
+        VACF = ['200px VAC', 'KULTRSOMEÄÖÜ'];
+      V.began = LIFE.after(V.fontsIn([VACF]), () => {
+        inked();
+        /* the letters are still on their way, or got lost: when they are there, what was measured without them is measured again */
+        if (!document.fonts.check(...VACF)) {
+          const again = () => {
+              for (const k of Object.keys(size)) size[k] = undefined;
+              inked();
+              V.redrawAll();
+            },
+            ask = n =>
+              document.fonts
+                .load(...VACF)
+                .then(L => {
+                  if (!L.length || !document.fonts.check(...VACF)) throw 0;
+                })
+                .catch(async () => {
+                  const f = new FontFace('VAC', `url(${V.HERE}fonts/VACCapitals-Bold.woff2)`);
+                  await f.load();
+                  document.fonts.add(f);
+                })
+                .then(again, () => n < 5 && setTimeout(ask, 2500 * n, n + 1));
+          LIFE.after(null, () => ask(1));
+        }
         if (V.begin) V.begin();
         V.mount($('main'));
         V.mount($('footer') || document.body);
@@ -1888,4 +1944,4 @@ VAC.part(
     }
   }
 );
-;window.VACV&&VACV('251602',document.currentScript);
+;window.VACV&&VACV('280129',document.currentScript);

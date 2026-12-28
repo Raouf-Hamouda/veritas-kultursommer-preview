@@ -593,10 +593,20 @@
         .replace(/\.\w+$/, '');
     i.decoding = 'async';
     i._for = new Set(V.onto ? [V.onto] : []);
+    let miss = 0;
+    /* on the way with a weak signal a picture can get lost: it is asked for again, a few times and always a little later */
+    i.onerror = () => {
+      if (miss++ < 5) setTimeout(() => (i.src = i.src), 1500 * miss * miss);
+    };
     i.onload = () => {
       const f = () => {
           i._dec = true;
+          i._used = performance.now();
           V.came(i);
+          if (miss) {
+            V.mem.trim();
+            V.redrawAll();
+          }
         },
         g = () => {
           i.decode ? i.decode().then(f, f) : f();
@@ -629,20 +639,58 @@
     i.src = (V.PHOTOS && V.PHOTOS[n]) || src;
     return (imgs[src] = i);
   };
+  /* a picture is there when it is unpacked. Painted a moment earlier, while it is being unpacked, it comes out empty in Safari, and a sheet that is kept would stay empty */
+  V.there = i => !!(i.complete && i.naturalWidth && i._dec);
   /* what is painted of a picture: the decoded one, made beside the page, so that the first time it is painted holds nothing up. Where a browser cannot do that, the picture itself */
-  V.pic = i => (i && i._b) || i;
+  V.pic = i => {
+    if (!i || !i._b) return i;
+    i._used = performance.now();
+    return i._b;
+  };
+  /* on a phone the unpacked pictures that nobody paints any more are given back. The files stay, and are unpacked again when they are wanted */
+  const noPics = (but = 0) => {
+    const n = performance.now();
+    for (const i of Object.values(imgs))
+      if (i._b && n - (i._used || 0) >= but) {
+        if (i._b.close) i._b.close();
+        i._b = null;
+      }
+  };
+  V.mem.free('pictures', () => noPics());
+  V.mem.tidy('pictures', noPics);
   V.IMG = 'img/';
   let shots = 0;
-  const grey = new Map();
+  const grey = new Map(),
+    noGrey = () => {
+      V.mem.dropSoon(grey.values());
+      grey.clear();
+    },
+    /* the one that was not needed for the longest time goes first */
+    keepGrey = (key, c) => {
+      grey.set(key, c);
+      let b = 0;
+      for (const q of grey.values()) b += q.width * q.height * 4;
+      for (const [k, q] of grey) {
+        if (q === c || (grey.size <= 40 && !(V.mem.phone && b > 14e6))) break;
+        grey.delete(k);
+        b -= q.width * q.height * 4;
+        V.mem.dropSoon([q]);
+      }
+    };
+  V.mem.free('photographs', noGrey);
   V.photoLight = (s, src, x, y, w, h, ramp, o = {}) => {
     const im = V.img(V.IMG + src + (o.map ? '-map.webp' : '.jpg'));
-    if (!im.complete || !im.naturalWidth || (o.map && !im._dec)) return false;
+    if (!im.complete || !im.naturalWidth || (s.mode !== 'svg' && !im._dec)) return false;
     if (s.mode === 'svg') {
       s.image(im, x, y, w, h, o);
       return true;
     }
     const key = [src, w | 0, h | 0, o.x ?? 0.5, o.y ?? 0.5, o.zoom || 1, o.g || 1, o.lift || 0].join('|');
     let c = grey.get(key);
+    if (c) {
+      grey.delete(key);
+      grey.set(key, c);
+    }
     /* a photograph that is already kept as a light map: nothing has to be read back, so nothing waits */
     if (!c && o.map) {
       const W1 = Math.min(1600, Math.round(w * 1.4)),
@@ -660,8 +708,7 @@
         g.fillStyle = f;
         g.fillRect(0, 0, W1, H1);
       }
-      if (grey.size > 40) grey.clear();
-      grey.set(key, c);
+      keepGrey(key, c);
     }
     /* while the page prepares itself: one photograph at a time */
     if (!c && V.prep) {
@@ -712,8 +759,7 @@
         e[i] = lum[(((v & 255) * 77 + ((v >> 8) & 255) * 151 + ((v >> 16) & 255) * 28) >> 6) & 1023];
       }
       g.putImageData(d, 0, 0);
-      if (grey.size > 40) grey.clear();
-      grey.set(key, c);
+      keepGrey(key, c);
     }
     s.flush();
     s.own(
@@ -750,7 +796,7 @@
   };
   V.towerSky = (s, h, x, base, height, o = {}) => {
     const im = V.img(V.IMG + 'tower-cut.webp');
-    if (!im.complete || !im.naturalWidth) return false;
+    if (!im.complete || !im.naturalWidth || (s.mode !== 'svg' && !im._dec)) return false;
     const w = (height * im.naturalWidth) / im.naturalHeight;
     if (!V.tinted(s, im, x, base - height, w, height, h, { keep: 0.62 })) return false;
     const night = clamp(1 - (V.hex2lab(V.skyHex(h, 0.5, s.k))[0] - 0.2) / 0.55);
@@ -1884,16 +1930,47 @@
   V.cut = n => V.img(V.IMG + n + '.webp');
   /* before anybody sees a drawing, its photographs go to the card one after the other, each in a moment of its own; then the drawing is made once more, whole. True as long as they are on their way */
   V.upload = (c, L) => {
-    if (!c || V.soft || c._vis || (c._up || 0) >= L.length) return false;
+    if (!c || V.soft) return false;
+    /* one of them is being unpacked at this very moment, for another drawing: this one waits for it */
+    const busy = L.filter(q => q._busy);
+    if (busy.length) {
+      busy.forEach(q => q._busy.add(c));
+      return true;
+    }
+    if (c._vis || (c._up || 0) >= L.length) return false;
     if (!c._upq) {
       const go = () => {
         c._upq = 0;
         if (!c.isConnected || c._vis || c.width < 2) return;
-        const i = c._up || 0;
-        (V._drop ||= document.createElement('canvas')).getContext('2d').drawImage(L[i], 0, 0, 2, 2);
-        c._up = i + 1;
-        if (c._up < L.length) c._upq = requestAnimationFrame(go);
-        else V.redraw(c);
+        const i = c._up || 0,
+          q = L[i],
+          on = () => {
+            c._upq = 0;
+            c._up = i + 1;
+            if (c._up < L.length) c._upq = requestAnimationFrame(go);
+            else if (c.isConnected) V.redraw(c);
+          };
+        /* on a phone a picture that was given back is unpacked again beside the page */
+        if (V.mem.phone && q.decode && window.createImageBitmap) {
+          c._upq = 1;
+          q._busy = new Set();
+          q.decode()
+            .then(() => createImageBitmap(q))
+            .then(b => {
+              q._b = b;
+              q._used = performance.now();
+            })
+            .catch(() => {})
+            .then(() => {
+              const W = q._busy;
+              q._busy = null;
+              on();
+              W.forEach(w => w !== c && w.isConnected && V.redraw(w));
+            });
+          return;
+        }
+        (V._drop ||= document.createElement('canvas')).getContext('2d').drawImage(q, 0, 0, 2, 2);
+        on();
       };
       c._upq = requestAnimationFrame(go);
     }
@@ -1940,6 +2017,7 @@
       s.image(im, x, y, w, h);
       return true;
     }
+    if (!im._dec) return false;
     s.flush();
     hour = Math.round(hour * 100) / 100;
     const iw = im.naturalWidth,
@@ -2270,7 +2348,7 @@
     draw(s, t, o) {
       const im = V.cut('obj-clock');
       s.ground('#dcd9ea');
-      if (im.complete && im.naturalWidth) s.image(im, 0, 0, 1500, 1500);
+      if (s.mode === 'svg' ? im.naturalWidth : V.there(im)) s.image(im, 0, 0, 1500, 1500);
       const h = o.hour !== undefined ? o.hour : V.now();
       V.wallClock(s, V.CLOCK.x, V.CLOCK.y, V.CLOCK.r, h);
     }
@@ -4276,11 +4354,15 @@
     T = 24,
     RUN = N + 7;
   const sheets = new Map(),
+    noSheets = () => {
+      V.mem.dropSoon(sheets.values());
+      sheets.clear();
+    },
     sheet = (s, j, w) => {
       const id = j + ':' + w + ':' + s.k + V.LANG;
       let c = sheets.get(id);
       if (c) return c;
-      if (sheets.size > 72) sheets.clear();
+      if (sheets.size > (V.mem.phone ? 36 : 72)) noSheets();
       const h = Math.round((w * CH) / CW),
         q = document.createElement('canvas');
       q.width = w;
@@ -4290,9 +4372,11 @@
       c.width = w + 4;
       c.height = h + 4;
       c.getContext('2d').drawImage(q, 2, 2);
+      V.mem.drop(q);
       sheets.set(id, c);
       return c;
     };
+  V.mem.free('postcards', noSheets);
   /* which card lies under a point of the picture. The open card takes the room of fourteen: that is counted in, so the card under the hand stays the card under the hand */
   V.fanAt = (x, y) => clamp(((Math.atan2(x - PX, PY - y) + 0.024 + TH) / (2 * TH)) * (N - 1 + 13.65) - 6.8, 0, N - 1);
   /* one card alone, large: its paper, its hour, its logo and the light on its edge */
@@ -4363,6 +4447,7 @@
     h: 720,
     dur: T,
     still: 11.7,
+    free: noSheets,
     draw(s, t, o) {
       /* the thirty-six papers are made a few at a time, long before the cards come into view */
       const at0 = V.onto,
@@ -4371,7 +4456,7 @@
         const t0 = performance.now();
         let left = false;
         for (let j = 0; j < N && !left; j++)
-          if (!sheets.has(j + ':' + w0 + ':' + s.k)) {
+          if (!sheets.has(j + ':' + w0 + ':' + s.k + V.LANG)) {
             if (performance.now() - t0 > 4) left = true;
             else sheet(s, j, w0);
           }
@@ -5539,6 +5624,10 @@
   const io = V.io5,
     hyp = Math.hypot;
   const carried = (V.carried = new Map());
+  V.mem.free('carried', () => {
+    V.mem.dropSoon(carried.values());
+    carried.clear();
+  });
   let made = 0;
   V.carry = (s, key, box, draw) => {
     const [x, y, w, h] = box;
@@ -5549,8 +5638,19 @@
       H1 = Math.max(2, Math.round(h * k)),
       id = key + ':' + W1 + ':' + H1;
     let c = carried.get(id);
+    if (c && V.mem.phone) {
+      carried.delete(id);
+      carried.set(id, c);
+    }
     if (!c) {
-      if (carried.size > 24) carried.delete(carried.keys().next().value);
+      let b = W1 * H1 * 4;
+      for (const q of carried.values()) b += q.width * q.height * 4;
+      for (const [k1, q] of carried) {
+        if (carried.size <= 24 && !(V.mem.phone && b > 12e6)) break;
+        carried.delete(k1);
+        b -= q.width * q.height * 4;
+        V.mem.dropSoon([q]);
+      }
       c = document.createElement('canvas');
       c.width = W1;
       c.height = H1;
@@ -7679,9 +7779,14 @@
   const made = new Map(),
     ROOM = matchMedia('(pointer: coarse)').matches ? 14e6 : 40e6;
   let held = 0;
+  V.mem.free('tickets', () => {
+    V.mem.dropSoon(made.values());
+    made.clear();
+    held = 0;
+  });
   const quiet = () => {
     const ms = Object.values(V.imgs || {});
-    return ms.every(m => m.complete);
+    return ms.every(m => (m.naturalWidth ? m._dec : m.complete));
   };
   const sheet = (e, which, px, k) => {
     const id = [e.i, which, px, V.LANG, k | 0].join(':');
@@ -7713,6 +7818,7 @@
       if (held <= ROOM || b === c) break;
       made.delete(a);
       held -= b.width * b.height * 4;
+      V.mem.dropSoon([b]);
     }
     return c;
   };
@@ -7938,4 +8044,4 @@
     esc = s => s.replace(/&/g, '&amp;');
   /* every page prepares only its own pictures, see light.js */
 })();
-;window.VACV&&VACV('251602',document.currentScript);
+;window.VACV&&VACV('280129',document.currentScript);
