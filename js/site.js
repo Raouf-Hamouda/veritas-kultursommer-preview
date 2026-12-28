@@ -1158,6 +1158,33 @@ VAC.part(
       location.href = u;
     };
 
+    /* ---- photographs that lie one upon the other ----
+       Unpacked each of them weighs 7 MB, and Safari keeps every one it has shown. So a phone puts down those that were seen and are not next. The file stays with the browser and is unpacked again when it is their turn */
+    const picsIn = e => (e.localName === 'img' ? [e] : $$('img', e)),
+      putDown = e => {
+        for (const m of picsIn(e)) {
+          if (!m.hasAttribute('src')) continue;
+          m.dataset.set = m.getAttribute('srcset') || '';
+          m.dataset.src = m.getAttribute('src');
+          m.removeAttribute('srcset');
+          m.removeAttribute('src');
+          m._ok = m._asks = m._waits = false;
+        }
+        e._seen = false;
+      },
+      takeUp = e => {
+        for (const m of picsIn(e)) {
+          if (!m.dataset.src) continue;
+          if (m.dataset.set) m.srcset = m.dataset.set;
+          m.src = m.dataset.src;
+          delete m.dataset.set;
+          delete m.dataset.src;
+        }
+      },
+      few = (L, next) => {
+        if (V.mem.phone) L.forEach((e, j) => (next(j) ? takeUp(e) : e._seen && putDown(e)));
+      };
+
     /* ---- a list with its window: the line that is being read is the one in the window ---- */
     const lists = () => {
       const box = $('.fields .list');
@@ -1166,12 +1193,19 @@ VAC.part(
         said = $('.win p'),
         imgs = $$('.win .frame img');
       let hand = false,
-        at = -1;
+        at = -1,
+        t8 = 0;
       const turn = i => {
         if (i === at || !items[i]) return;
         items.forEach((l, j) => l.classList.toggle('on', j === i));
         if (said) said.innerHTML = $('p', items[i])?.innerHTML || '';
         if (imgs.length) {
+          if (imgs[i]) {
+            takeUp(imgs[i]);
+            imgs[i]._seen = true;
+          }
+          clearTimeout(t8);
+          t8 = setTimeout(() => few(imgs, j => Math.abs(j - at) < 2), 1200);
           imgs.forEach((e, j) => {
             e.classList.toggle('was', j === at);
             e.classList.toggle('on', j === i);
@@ -1293,7 +1327,18 @@ VAC.part(
             if (!e.isIntersecting) return;
             const l = e.target,
               i = $('img', l),
-              go = () => l.classList.add('day');
+              lit = $('.lit', l),
+              go = () => {
+                l.classList.add('day');
+                /* on a phone nobody points at it: once the evening light has come, the plain photograph under it is never seen again */
+                if (V.mem.phone && lit && lit !== i)
+                  setTimeout(() => {
+                    if (!lit.complete || !lit.naturalWidth) return;
+                    lit.alt = i.alt;
+                    i.alt = '';
+                    putDown(i);
+                  }, 2600);
+              };
             o.unobserve(l);
             if (i.complete) go();
             else i.addEventListener('load', go, { once: true });
@@ -1308,12 +1353,22 @@ VAC.part(
       const a = $$('.names li', box),
         p = $$('.frame>*', box);
       let i = -1,
+        want = -1,
         hand = false,
         vis = false,
-        t = 0;
-      const set = j => {
+        t = 0,
+        t8 = 0;
+      /* in a frame the photograph in its evening light covers the plain one from the start. A phone does not take the one that nobody ever sees */
+      if (V.mem.phone)
+        for (const e of p) {
+          const m = $('img:not(.lit)', e),
+            l = $('.lit', e);
+          if (!m || !l) continue;
+          l.alt = m.alt;
+          m.remove();
+        }
+      const show = j => {
           if (j === i) return;
-          a.forEach((e, n) => e.classList.toggle('on', n === j));
           p.forEach((e, n) => {
             e.classList.toggle('was', n === i);
             e.classList.toggle('on', n === j);
@@ -1323,6 +1378,23 @@ VAC.part(
             }
           });
           i = j;
+          if (!p[j]) return;
+          p[j]._seen = true;
+          clearTimeout(t8);
+          t8 = setTimeout(() => few(p, n => n === i || n === want || n === (i + 1) % p.length), 1200);
+        },
+        set = j => {
+          want = j;
+          a.forEach((e, n) => e.classList.toggle('on', n === j));
+          const m = V.mem.phone && i >= 0 && j !== i && p[j] && $('img', p[j]);
+          if (!m || !m.dataset.src || !m.decode) return show(j);
+          /* it was put down and is unpacked again: the one before stays until it is there */
+          takeUp(p[j]);
+          const go = () => {
+            if (want === j) show(j);
+          };
+          m.decode().then(go, go);
+          setTimeout(go, 2500);
         },
         next = () => {
           clearTimeout(t);
@@ -1671,6 +1743,9 @@ VAC.part(
       phone,
       VW,
       turns,
+      few,
+      takeUp,
+      putDown,
       names,
       $,
       $$,
@@ -1977,4 +2052,4 @@ VAC.part(
     }
   }
 );
-;window.VACV&&VACV('280954',document.currentScript);
+;window.VACV&&VACV('281024',document.currentScript);

@@ -815,16 +815,14 @@ VAC.part(
         P = [...ph.children],
         G = [...sa.children],
         /* a: the photograph that is there, b: the one that comes, f: how far it has come */
-        st = { a: 0, b: 0, f: 0, to: 0, hand: -1, veil: -1, last: 0, on: -1, raf: 0 },
-        load = () =>
-          P.forEach(e => {
-            if (e.dataset.src) {
-              e.srcset = e.dataset.set;
-              e.src = e.dataset.src;
-              delete e.dataset.src;
-            }
-          });
+        st = { a: 0, b: 0, f: 0, to: 0, hand: -1, veil: -1, last: 0, on: -1, raf: 0, got: false },
+        load = () => {
+          if (st.got) return;
+          st.got = true;
+          P.forEach(X.takeUp);
+        };
       const there = e => {
+        if (e.dataset.src) X.takeUp(e);
         if (e._ok || !e.decode) return true;
         if (e.complete && e.naturalWidth && !e._asks) {
           e._asks = true;
@@ -876,10 +874,14 @@ VAC.part(
           e._o = o;
           e.style.opacity = o.toFixed(3);
           e.style.visibility = o > 0.002 ? 'visible' : 'hidden';
+          if (o > 0.002) e._seen = true;
         });
         const on = st.f >= 0.5 ? st.b : st.a;
         if (on !== st.on) {
           st.on = on;
+          /* a phone keeps the one that is seen and its neighbours */
+          clearTimeout(st.t8);
+          st.t8 = setTimeout(() => X.few(P, k => Math.abs(k - st.on) < 2 || k === st.a || k === st.b), 1200);
           A.forEach((e, k) => e.classList.toggle('on', k === on));
           G.forEach((e, k) => e.classList.toggle('on', k === on));
         }
@@ -1148,6 +1150,11 @@ VAC.part(
         [984, 480, 1016, 684]
       ],
       LM = { a: LAMPS.map(() => 0), t: 0, last: 0, hand: null, bits: null };
+    /* the page goes: their pictures go with it, now and not when the browser finds the time */
+    LIFE.end(() => {
+      if (LM.bits) V.mem.dropSoon(LM.bits.L.map(b => b.q));
+      LM.bits = null;
+    });
     /* each lamp as a picture of its own with a soft edge, so that none of them ends in a line */
     const bitsOf = (c, k) => {
       let B = LM.bits;
@@ -1667,4 +1674,4 @@ VAC.part(
     };
   }
 );
-;window.VACV&&VACV('280954',document.currentScript);
+;window.VACV&&VACV('281024',document.currentScript);

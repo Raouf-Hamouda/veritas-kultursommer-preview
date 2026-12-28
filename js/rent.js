@@ -148,6 +148,10 @@ VAC.part(
               easing: 'ease'
             });
         }
+        /* its evening light is only seen while it opens, so a phone puts it down afterwards. The first one keeps it: there it comes and goes with the scroll */
+        X.takeUp(lt);
+        clearTimeout(S.t8);
+        if (i && phone.matches) S.t8 = setTimeout(() => X.putDown(lt), 2400);
         /* the one before stays until the new one is there and has opened */
         if (old !== e) {
           const g = $('img', e),
@@ -312,4 +316,4 @@ VAC.part(
       };
   }
 );
-;window.VACV&&VACV('280954',document.currentScript);
+;window.VACV&&VACV('281024',document.currentScript);

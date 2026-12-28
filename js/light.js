@@ -3215,10 +3215,16 @@ void main(){ ivec2 px=ivec2(gl_FragCoord.xy); px.y=H-1-px.y; vec4 m=texelFetch(M
   /* a small picture stretched over a box, seen through one form: the form is filled with the picture, which costs far less than cutting it out */
   /* a small picture grows in two steps: finely to a middle size, then simply to the full size. It looks the same and takes a fraction of the time */
   const MID = new Map();
-  FREE.set('middle sheets', () => {
-    for (const q of MID.values()) drop(q.c);
-    MID.clear();
-  });
+  const noMid = (but = 0) => {
+    const n = performance.now();
+    for (const [k, q] of MID)
+      if (!(but && n - q.u < but)) {
+        MID.delete(k);
+        drop(q.c);
+      }
+  };
+  FREE.set('middle sheets', () => noMid());
+  TIDY.set('middle sheets', noMid);
   V.grown = (c, kx, ky) => {
     const fx = Math.max(1, Math.min(16, Math.ceil(kx / 4))),
       fy = Math.max(1, Math.min(16, Math.ceil(ky / 4)));
@@ -3241,6 +3247,7 @@ void main(){ ivec2 px=ivec2(gl_FragCoord.xy); px.y=H-1-px.y; vec4 m=texelFetch(M
       p = { c: k, g: k.getContext('2d') };
     }
     MID.set(id, p);
+    p.u = performance.now();
     p.g.globalCompositeOperation = 'copy';
     p.g.imageSmoothingEnabled = true;
     p.g.imageSmoothingQuality = 'high';
@@ -4788,17 +4795,19 @@ void main(){ ivec2 px=ivec2(gl_FragCoord.xy); px.y=H-1-px.y; vec4 m=texelFetch(M
     busy = new Set(),
     ROOM = PHONE ? 24e6 : TOUCH ? 36e6 : 96e6;
   let held = 0;
-  const noPool = () => {
-    const L = [];
+  const noPool = (but = 0) => {
+    const L = [],
+      n = performance.now();
     for (const [k, q] of pool)
-      if (!busy.has(k)) {
+      if (!busy.has(k) && !(but && n - q.u < but)) {
         pool.delete(k);
         held -= q.b;
         L.push(q.c);
       }
     dropSoon(L);
   };
-  FREE.set('masks', noPool);
+  FREE.set('masks', () => noPool());
+  TIDY.set('masks', noPool);
   /* near = a small sheet that is only painted on and then goes to the card: Safari hands it over at once when it lies in the memory of the page, and waits for the card otherwise */
   const maskFor = (w, h, near, any) => {
     near = near && V.apple && !V.soft && w * h < SMALL;
@@ -4812,6 +4821,7 @@ void main(){ ivec2 px=ivec2(gl_FragCoord.xy); px.y=H-1-px.y; vec4 m=texelFetch(M
       if (b) {
         pool.delete(b.key);
         pool.set(b.key, b);
+        b.u = performance.now();
         return b;
       }
     }
@@ -4821,6 +4831,7 @@ void main(){ ivec2 px=ivec2(gl_FragCoord.xy); px.y=H-1-px.y; vec4 m=texelFetch(M
     if (m) {
       pool.delete(key);
       pool.set(key, m);
+      m.u = performance.now();
       return m;
     }
     const c = document.createElement('canvas');
@@ -4828,6 +4839,7 @@ void main(){ ivec2 px=ivec2(gl_FragCoord.xy); px.y=H-1-px.y; vec4 m=texelFetch(M
     c.height = h;
     m = {
       c,
+      u: performance.now(),
       x: c.getContext('2d', V.soft || near ? { willReadFrequently: true } : undefined),
       key,
       near,
@@ -7365,4 +7377,4 @@ void main(){ ivec2 px=ivec2(gl_FragCoord.xy); px.y=H-1-px.y; vec4 m=texelFetch(M
     s.flush();
   };
 })();
-;window.VACV&&VACV('280954',document.currentScript);
+;window.VACV&&VACV('281024',document.currentScript);
