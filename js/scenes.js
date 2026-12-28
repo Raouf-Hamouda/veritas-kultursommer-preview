@@ -760,7 +760,8 @@ VAC.part(
           if (M.J) {
             const J = M.J;
             if (can(J.b)) {
-              more = V.glide(J, 'f', 1, d, 0.16, 1e9, 0.004);
+              /* the finger is further already: this one is only passed */
+              more = V.glide(J, 'f', 1, d, Math.abs(to - J.b) > 0.6 ? 0.06 : 0.14, 1e9, 0.004);
               put(J.a, J.b, clamp(J.f));
               if (!more) {
                 M.q = J.b;
@@ -1115,6 +1116,100 @@ VAC.part(
           }
         }
       });
+    };
+
+    /* ==== the years of the factory: on a wide window the finger leads them. A photograph opens over the last one from its middle line, exactly as far as the finger goes, and the words change while it is half open. On a phone the years simply move along (js/site.js, the list with its window) ==== */
+    V.yearsScene = sec => {
+      if (!sec || narrow.matches) return;
+      const hold = $('.held', sec),
+        A = $$('.list li', sec),
+        B = A.map(l => $('button', l)),
+        P = $$('.win .frame img', sec),
+        said = $('.win p', sec),
+        n = A.length,
+        st = { on: -1 },
+        /* where the scene stays: under the bar */
+        lid = () => parseFloat(getComputedStyle(hold).top) || 0,
+        range = () => sec.offsetHeight - hold.offsetHeight,
+        /* the first year has been in sight all the way in, so the second one begins to come with the first steps. The last one stays until the scene goes */
+        share = n - 0.6;
+      const there = e => {
+          e.loading = 'eager';
+          if (e._ok || !e.decode) return true;
+          if (e.complete && e.naturalWidth && !e._asks) {
+            e._asks = true;
+            const ok = () => {
+              e._ok = true;
+              LEAD.wake();
+            };
+            e.decode().then(ok, ok);
+          } else if (!e._asks && !e._waits) {
+            e._waits = true;
+            e.addEventListener('load', () => LEAD.wake(), { once: true });
+          }
+          return false;
+        },
+        draw = (a, b, f) => {
+          const on = f >= 0.5 ? b : a,
+            open = a !== b && f > 0,
+            q = 50 * (1 - f),
+            lo = q.toFixed(2),
+            hi = (100 - q).toFixed(2);
+          P.forEach((e, k) => {
+            const see = k === a || k === b;
+            if (e._see !== see) {
+              e._see = see;
+              e.style.visibility = see ? 'visible' : 'hidden';
+            }
+            if (!see) return;
+            e.style.zIndex = open && k === b ? 1 : 0;
+            /* the old one goes just as far as the new one has come: nothing of it stands out beside a photograph of another shape */
+            e.style.clipPath = !open
+              ? 'none'
+              : k === b
+                ? `inset(${lo}% 0)`
+                : `polygon(0 0, 100% 0, 100% ${lo}%, 0 ${lo}%, 0 ${hi}%, 100% ${hi}%, 100% 100%, 0 100%)`;
+          });
+          said.style.opacity = (!open ? 1 : on === a ? 1 - seg(f, 0.04, 0.4) : seg(f, 0.58, 0.96)).toFixed(3);
+          if (on === st.on) return;
+          st.on = on;
+          A.forEach((e, k) => e.classList.toggle('on', k === on));
+          said.innerHTML = $('p', A[on]).innerHTML;
+        },
+        LEAD = lead({ n, lo: 0.16, draw, can: k => there(P[k]) }),
+        /* a tablet that is turned gets the narrow page: there the years move along, and the one that is being read is the one in the picture */
+        read = () => {
+          const y = $('.win', sec).getBoundingClientRect().bottom + 70,
+            D = A.map(l => Math.abs(l.getBoundingClientRect().top + 24 - y));
+          return D.indexOf(Math.min(...D));
+        };
+      sec.classList.add('led9');
+      draw(0, 0, 0);
+      pin({
+        el: sec,
+        hold,
+        f: (p, r) => {
+          for (const e of P) e.loading = 'eager';
+          LEAD.to(narrow.matches ? read() : clamp((lid() - r.top) / Math.max(1, range())) * share - 0.1);
+        }
+      });
+      B.forEach((e, k) => {
+        e.addEventListener('click', () => {
+          if (narrow.matches) return LEAD.hand(k);
+          scrollTo({
+            top: scrollY + sec.getBoundingClientRect().top - lid() + ((k + 0.1) / share) * range(),
+            behavior: calm ? 'auto' : 'smooth'
+          });
+        });
+        e.addEventListener('pointerenter', q => {
+          if (q.pointerType === 'mouse' && !V.rolls()) LEAD.hand(k);
+        });
+        e.addEventListener('focus', () => {
+          if (e.matches(':focus-visible')) LEAD.hand(k);
+        });
+        e.addEventListener('blur', () => LEAD.hand(-1));
+      });
+      $('.list', sec).addEventListener('pointerleave', () => LEAD.hand(-1));
     };
 
     /* the next time something is on, said the way one says it */

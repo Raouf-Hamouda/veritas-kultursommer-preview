@@ -1281,7 +1281,7 @@ VAC.part(
 
     /* ---- a list with its window: the line that is being read is the one in the window ---- */
     const lists = () => {
-      const box = $('.fields .list');
+      const box = $('.fields:not(.led9) .list');
       if (!box) return;
       const items = $$('li', box),
         said = $('.win p'),
