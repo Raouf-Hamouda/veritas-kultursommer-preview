@@ -219,19 +219,7 @@ VAC.part(
       /* on its own page the scroll opens the doors, exactly as far as the finger goes. b opens over a as far as f, first in the light of the festival, then it is day. The words change while the door is half open */
       const there = i => {
           if (!IM[i]) load(i);
-          const e = IM[i],
-            p = e && $('img', e);
-          if (!e) return false;
-          if (e._ok || !p.decode) return true;
-          if (!e._asks) {
-            e._asks = true;
-            const ok = () => {
-              e._ok = true;
-              LEAD.wake();
-            };
-            p.decode().then(ok, ok);
-          }
-          return false;
+          return !!IM[i] && SC.ready($('img', IM[i]), () => LEAD.wake());
         },
         doors = (a, b, f) => {
           const on = f >= 0.5 ? b : a;
@@ -411,4 +399,4 @@ VAC.part(
       };
   }
 );
-;window.VACV&&VACV('282203',document.currentScript);
+;window.VACV&&VACV('282236',document.currentScript);

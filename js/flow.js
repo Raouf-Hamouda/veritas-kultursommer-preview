@@ -431,7 +431,16 @@ VAC.part(
         D[i].append(m);
       });
       if (dots) dots.innerHTML = '<i></i>'.repeat(n);
+      /* where the page of a phone stops: at the introduction and in the middle of each one's way */
+      const STOPS = [...(intro ? [0] : []), ...L.map((_, i) => (i + 0.5 + lead) / (n + lead))].map(p => {
+        const e = document.createElement('i');
+        e.className = 'stop9';
+        e.setAttribute('aria-hidden', 'true');
+        sec.append(e);
+        return [e, p];
+      });
       const lay = () => {
+        for (const [e, p] of STOPS) e.style.top = `calc((100% - ${box.clientHeight}px) * ${p.toFixed(5)})`;
         const w =
             told.clientWidth -
             parseFloat(getComputedStyle(told).paddingLeft) -
@@ -480,8 +489,11 @@ VAC.part(
           }
           if (AC.in) V.sayLogo(i < 0 ? '' : name(i));
         },
-        /* ---- the finger leads. x: where the scroll stands (0: the first one, 1: the second), q: what is shown ---- */
-        LD = { x: 0, q: 0, qV: 0, off: 0, still: false, last: 0, moved: -9, dir: 1, run: 0 },
+        /* ---- the finger leads. x: where the scroll stands (0: the first one, 1: the second), a: the one that stands since t, b: the one that is coming (-1: none), k: how far it has come ---- */
+        LD = { x: 0, a: 0, b: -1, k: 0, kV: 0, t: -9, off: 0, still: false, last: 0, moved: -9, dir: 1, run: 0 },
+        /* everyone stands whole for so many seconds at least, and no change takes less than so many. A phone goes from one to the next sooner */
+        STAND = () => (phone.matches ? 0 : 0.8),
+        CHANGE = () => (phone.matches ? 0.4 : 0.85),
         go1 = V.bez1(0.5, 0, 0.6, 1),
         out1 = V.bez1(0.32, 0.72, 0, 1),
         /* does every one of them have a button, it stays where it is while the names change */
@@ -541,8 +553,11 @@ VAC.part(
               if (LD.see) LD.run = requestAnimationFrame(leads);
               return;
             }
-            LD.q = Q.at;
-            LD.qV = 0;
+            LD.a = Q.at;
+            LD.b = -1;
+            LD.k = LD.kV = 0;
+            /* Q.st: when it began to open. That takes 0.7 seconds */
+            LD.t = Q.st + 0.7;
             V.standLed(Q);
             told.classList.add('led');
           }
@@ -552,19 +567,39 @@ VAC.part(
             const i = clamp(Math.round(seatOf(x) + LD.dir * 0.32), 0, n - 1);
             LD.off = clamp(x, i - 0.26, i + 0.26) - LD.x;
           }
-          /* there is time to see each of them: a quick swipe does not chase them past. Only who is far ahead is caught up with sooner */
+          /* There is time to see each of them. Who scrolls on slowly leads every change with the finger; who is far ahead is caught up with in one change, and what lies between is left out */
           const goal = seatOf(clamp(LD.x + LD.off, 0, n - 1)),
-            more = V.glide(LD, 'q', goal, d, rests ? 0.22 : 0.12, Math.max(1.9, Math.abs(goal - LD.q) * 1.3), 0.002),
-            q = LD.q,
-            i = Math.min(n - 1, Math.floor(q + 0.002)),
-            k = q - i < 0.002 ? 0 : q - i,
-            main = k < 0.5 ? i : i + 1;
+            ahead = goal - LD.a;
+          if (LD.b < 0 && Math.abs(ahead) > 0.002 && t - LD.t > STAND()) {
+            LD.b = Math.abs(ahead) <= (phone.matches ? 3 : rests ? 1.02 : 2) ? LD.a + Math.sign(ahead) : clamp(Math.round(goal), 0, n - 1);
+            LD.k = LD.kV = 0;
+          }
+          if (LD.b >= 0) {
+            const way = LD.b - LD.a,
+              to = Math.abs(way) === 1 ? clamp(ahead * way) : Math.abs(goal - LD.b) < Math.abs(ahead) ? 1 : 0;
+            V.glide(LD, 'k', to, d, rests ? 0.2 : 0.1, 1 / CHANGE(), 0.003);
+            if (LD.k >= 0.997 || (!to && LD.k <= 0.003)) {
+              if (LD.k > 0.5) {
+                LD.a = LD.b;
+                LD.t = t;
+              }
+              LD.b = -1;
+              LD.k = LD.kV = 0;
+            }
+          }
+          /* back is the same change the other way round */
+          const goes = LD.b >= 0,
+            back = goes && LD.b < LD.a,
+            i = back ? LD.b : LD.a,
+            i1 = back ? LD.a : goes ? LD.b : i,
+            k = back ? 1 - LD.k : LD.k,
+            main = k < 0.5 ? i : i1;
           Q.at = i;
-          Q.next = k ? i + 1 : i;
+          Q.next = i1;
           Q.k = k;
           W9.forEach((w, j) => {
             if (j === i) put(j, -1.35 * go1(seg(k, 0, 0.42)), 1 - seg(k, 0.02, 0.26));
-            else if (k && j === i + 1) put(j, 1.35 * (1 - out1(seg(k, 0.3, 1))), seg(k, 0.52, 0.95));
+            else if (goes && j === i1) put(j, 1.35 * (1 - out1(seg(k, 0.3, 1))), seg(k, 0.52, 0.95));
             else bare(j);
           });
           if (main !== at) {
@@ -577,9 +612,11 @@ VAC.part(
             if (AC.in) V.sayLogo(name(main), true);
           }
           Q.to = main;
-          if (more || !rests) {
+          if (goes) {
             V.byHand(c, 250);
             c._fps = 60;
+          }
+          if (goes || !rests || Math.abs(goal - LD.a) > 0.002) {
             LD.run = requestAnimationFrame(leads);
           }
         },
@@ -769,15 +806,15 @@ VAC.part(
         if (c) c._fps = far > 0.001 || HL.k !== HL.to || (op > 0 && op < 1) ? 60 : 30;
       }
     });
+    /* how far one has walked at every tenth of the scroll. Far away a step changes little, near the end it changes much: so one starts at once and walks slower and slower, and every step of the finger changes the same */
+    const WALK = SC.path([0, 0.158, 0.278, 0.382, 0.478, 0.581, 0.679, 0.772, 0.863, 0.953, 1]);
     V.hallScene = (sec, d) => {
       HL.d = d;
       SC.pin({
         el: sec,
         hold: $('.hold', sec),
         f: p => {
-          /* the first step of the finger is answered at once */
-          const u = clamp(p / 0.95);
-          HL.to = 0.4 * u + 0.6 * io(u);
+          HL.to = WALK(p);
         }
       });
     };
@@ -945,7 +982,9 @@ VAC.part(
         foot = $('.foot', sec),
         veil = $('.veil', sec),
         n = R.length,
-        first = foot ? 1.5 : 0.15,
+        /* the first one has been in sight all the way in: the second one begins to come with the first steps. Where the title stands in front of them it waits until that has gone */
+        first = foot ? 2 : 0.15,
+        share = foot ? n + 1.5 : n - 0.5,
         im = (q, k) => `${X.HERE}img/${q}${k}.webp`,
         from = (r, later) => X.upright(r.pic + (own ? '' : '-soft'), later);
       sec.classList.toggle('own', !!own);
@@ -971,19 +1010,7 @@ VAC.part(
         };
       const there = e => {
         if (e.dataset.src) X.takeUp(e);
-        if (e._ok || !e.decode) return true;
-        if (e.complete && e.naturalWidth && !e._asks) {
-          e._asks = true;
-          const ok = () => {
-            e._ok = true;
-            LEAD.wake();
-          };
-          e.decode().then(ok, ok);
-        } else if (!e._asks && !e._waits) {
-          e._waits = true;
-          e.addEventListener('load', () => LEAD.wake(), { once: true });
-        }
-        return false;
+        return SC.ready(e, () => LEAD.wake());
       };
       /* b has come over a as far as f. The old words have gone before the new ones come, and both go with the finger */
       const draw = (a, b, f0) => {
@@ -1019,7 +1046,8 @@ VAC.part(
             const y = clamp((k - x) * 0.5, -0.5, 0.5) * 7;
             e.style.transform = phone.matches ? `translateX(${y.toFixed(3)}%)` : `translateY(${y.toFixed(3)}%)`;
           }),
-        LEAD = SC.lead({ n, draw, drift: calm ? null : drift, can: k => there(P[k]) }),
+        /* they go over into each other nearly all the way, so every step of the finger does something. Who stops gets a whole one */
+        LEAD = SC.lead({ n, lo: 0.12, draw, drift: calm ? null : drift, can: k => there(P[k]) }),
         range = () => sec.offsetHeight - hold.clientHeight;
       sa.classList.add('led');
       SC.pin({
@@ -1027,8 +1055,8 @@ VAC.part(
         hold,
         f: p => {
           load();
-          LEAD.to(p * (n + first) - first - 0.5);
-          const a = foot ? io(clamp((p * (n + first) - 0.1) / 1.05)) : 1;
+          LEAD.to(p * share - first);
+          const a = foot ? io(clamp((p * share - 0.1) / 1.05)) : 1;
           if (a !== st.veil) {
             st.veil = a;
             veil.style.opacity = a.toFixed(3);
@@ -1051,7 +1079,7 @@ VAC.part(
         });
         e.addEventListener('focusin', () => {
           if ($('a', e).matches(':focus-visible'))
-            scrollTo({ top: sec.offsetTop + (range() * (k + 0.5 + first)) / (n + first), behavior: 'instant' });
+            scrollTo({ top: sec.offsetTop + (range() * (k + first)) / share, behavior: 'instant' });
         });
       });
       ul.addEventListener('pointerleave', () => LEAD.hand(-1));
@@ -1790,4 +1818,4 @@ VAC.part(
     };
   }
 );
-;window.VACV&&VACV('282203',document.currentScript);
+;window.VACV&&VACV('282236',document.currentScript);

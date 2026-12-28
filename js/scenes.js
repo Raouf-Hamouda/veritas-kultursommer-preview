@@ -726,12 +726,38 @@ VAC.part(
       return f;
     };
 
+    /* Is this photograph there, unpacked and ready to be shown? If not it is asked for, and wake() is called as soon as it has come. One that never comes holds nobody up: after four seconds the scene goes on without it */
+    const ready = (e, wake) => {
+      if (e._ok || !e.decode) return true;
+      const here = e.complete && e.naturalWidth > 0;
+      if (here ? e._asks : e._waits) return false;
+      /* a phone puts photographs away and fetches them again: what was asked before that does not count any more */
+      const mark = (e._mark = {}),
+        ok = () => {
+          if (e._ok || e._mark !== mark || !e.getAttribute('src')) return;
+          e._ok = true;
+          wake();
+        };
+      if (here) {
+        e._asks = true;
+        e.decode().then(ok, ok);
+      } else {
+        e._waits = true;
+        e.addEventListener('load', wake, { once: true });
+        e.addEventListener('error', ok, { once: true });
+        /* one that was broken before anybody asked says nothing any more */
+        setTimeout(() => e.complete && !e.naturalWidth && ok(), 300);
+      }
+      setTimeout(ok, 4000);
+      return false;
+    };
+
     /* ==== n things, one after the other, led by the finger ====
    to(x): where the scroll stands, 0 is the first one, 1 the second. Each of them holds still round its place (lo to both sides), between two of them they go over into each other exactly as far as the finger goes, forwards and backwards.
    When the page rests on the way, the one that has begun to come arrives, and from there it goes on when the page goes on, never back. What lies further away comes at once, and nothing in between flashes up.
-   draw(a, b, f): b has come over a as far as f. drift(x): the way of the finger itself, for what moves on slowly while the rest holds still. can(i): is it there? If not everything waits, and it calls wake() as soon as it has come. hand(i): somebody points at one */
+   draw(a, b, f): b has come over a as far as f. drift(x): the way of the finger itself, for what moves on slowly while the rest holds still. can(i): is it there? If not everything waits, and it calls wake() as soon as it has come. hand(i): somebody points at one. go(i): somebody has chosen one and the page scrolls there */
     const lead = ({ n, lo = 0.2, draw, drift, can = () => true }) => {
-      const M = { x: 0, r: 0, rV: 0, q: 0, qV: 0, off: 0, dir: 1, moved: -9, last: 0, run: 0, still: true, hand: -1, hx: 0, J: null, key: '' },
+      const M = { x: 0, far: 0, r: 0, rV: 0, q: 0, qV: 0, off: 0, dir: 1, moved: -9, last: 0, run: 0, still: true, hand: -1, hx: 0, near: 0, J: null, key: '' },
         at = () => clamp(M.x + M.off, 0, n - 1),
         seat = x => {
           const i = Math.min(n - 1, Math.floor(x));
@@ -747,16 +773,32 @@ VAC.part(
           M.run = 0;
           const t = now(),
             d = Math.min(0.05, t - M.last),
-            rests = t - M.moved > 0.13;
+            /* it rests when nothing had moved at the last picture either: one picture that comes late is no rest */
+            rests = M.last - M.moved > 0.12;
           M.last = t;
+          /* the page has stopped on its way to the chosen one: somebody has taken it over */
+          if (M.near && t - M.moved > 1.2) {
+            M.near = 0;
+            M.hand = -1;
+          }
           if (rests && !M.still && M.hand < 0) {
             M.still = true;
             const i = clamp(Math.round(seat(at()) + M.dir * 0.32), 0, n - 1);
             M.off = clamp(at(), i - lo + 0.01, i + lo - 0.01) - M.x;
           }
-          const to = M.hand >= 0 ? M.hand : seat(at());
+          const to = M.hand >= 0 ? M.hand : seat(at()),
+            soft = rests || M.hand >= 0,
+            time = soft ? 0.17 : 0.07;
           let more = false;
-          if (!M.J && Math.abs(to - M.q) > 1.5) M.J = { a: Math.round(M.q), b: Math.round(to), f: 0 };
+          /* once it rests it comes in more softly: what is left of its speed must not carry it past its place and back */
+          if (soft && !M.soft) {
+            const top = (2 / time) * Math.abs(to - M.q);
+            M.qV = clamp(M.qV, -top, top);
+          }
+          M.soft = soft;
+          /* it still waits for a photograph, and the finger has gone on in the meantime: that one is not meant any more */
+          if (M.J && !M.J.f && t - M.J.t > 0.4 && Math.round(to) !== M.J.b) M.J = null;
+          if (!M.J && Math.abs(to - M.q) > 1.5) M.J = { a: Math.round(M.q), b: Math.round(to), f: 0, t };
           if (M.J) {
             const J = M.J;
             if (can(J.b)) {
@@ -771,13 +813,15 @@ VAC.part(
               }
             }
           } else {
-            let g = Math.floor(M.q + 0.001),
-              l = Math.ceil(M.q - 0.001);
-            while (g < to && can(g + 1)) g++;
+            /* what one sees is there, nobody has to ask for it. Beyond it the next one must have come first */
+            let l = Math.floor(M.q + 0.001),
+              g = Math.ceil(M.q - 0.001);
             while (l > to && can(l - 1)) l--;
-            more = V.glide(M, 'q', clamp(to, l > to ? l : to, g < to ? g : to), d, rests || M.hand >= 0 ? 0.17 : 0.07, 20, 0.002);
-            const a = clamp(Math.floor(M.q + 0.002), 0, n - 1),
-              f = M.q - a < 0.002 ? 0 : M.q - a;
+            while (g < to && can(g + 1)) g++;
+            more = V.glide(M, 'q', clamp(to, l, g), d, time, 20, 0.002);
+            const q = clamp(M.q, 0, n - 1),
+              a = Math.min(n - 1, Math.floor(q + 0.002)),
+              f = q - a < 0.002 ? 0 : q - a;
             put(a, f ? a + 1 : a, f);
           }
           if (drift) {
@@ -785,9 +829,15 @@ VAC.part(
             if (V.glide(M, 'r', M.x, d, 0.1, 1e9, 0.002)) more = true;
             drift(M.r);
           }
-          if (more || !rests) M.run = requestAnimationFrame(step);
+          if (more || !rests || M.near) M.run = requestAnimationFrame(step);
+        },
+        /* the quiet mode shows the one that is meant, whole, as soon as it is there */
+        quiet = () => {
+          const i = M.hand >= 0 ? M.hand : Math.round(M.x);
+          if (can(i)) put(i, i, 0);
         },
         wake = () => {
+          if (calm) return quiet();
           if (M.run) return;
           M.last = now() - 0.016;
           M.run = requestAnimationFrame(step);
@@ -795,18 +845,41 @@ VAC.part(
       return {
         wake,
         hand: i => {
+          if (M.near) return;
           M.hand = i;
           M.hx = M.x;
-          if (calm && i >= 0) return can(i) && put(i, i, 0);
+          wake();
+        },
+        go: i => {
+          const q = Math.abs(M.x - i);
+          M.hand = i;
+          M.hx = M.x;
+          M.near = calm || q < 0.1 ? 0 : q;
+          M.moved = now();
           wake();
         },
         to: x => {
           x = clamp(x, 0, n - 1);
-          if (calm) return can(Math.round(x)) && put(Math.round(x), Math.round(x), 0);
-          if (x === M.x) return;
+          if (x === M.x && !calm) return;
           const d = x - M.x;
-          if (M.hand >= 0 && Math.abs(x - M.hx) > 0.2) M.hand = -1;
-          M.dir = d > 0 ? 1 : -1;
+          if (M.near) {
+            const q = Math.abs(x - M.hand);
+            if (q < 0.1) M.off = clamp(x + M.off, M.hand - lo + 0.01, M.hand + lo - 0.01) - x;
+            if (q < 0.1 || q > M.near + 0.1) {
+              M.near = 0;
+              M.hand = -1;
+            } else M.near = Math.min(M.near, q);
+          } else if (M.hand >= 0 && Math.abs(x - M.hx) > 0.2) M.hand = -1;
+          if (calm) {
+            M.x = x;
+            return quiet();
+          }
+          /* a finger that slips back by a hair while it lifts does not go the other way */
+          if ((x - M.far) * M.dir > 0) M.far = x;
+          else if (Math.abs(x - M.far) > 0.04) {
+            M.dir = -M.dir;
+            M.far = x;
+          }
           M.off -= Math.sign(M.off) * Math.min(Math.abs(M.off), Math.abs(d) * 0.6);
           M.still = false;
           M.x = x;
@@ -1135,19 +1208,7 @@ VAC.part(
         share = n - 0.6;
       const there = e => {
           e.loading = 'eager';
-          if (e._ok || !e.decode) return true;
-          if (e.complete && e.naturalWidth && !e._asks) {
-            e._asks = true;
-            const ok = () => {
-              e._ok = true;
-              LEAD.wake();
-            };
-            e.decode().then(ok, ok);
-          } else if (!e._asks && !e._waits) {
-            e._waits = true;
-            e.addEventListener('load', () => LEAD.wake(), { once: true });
-          }
-          return false;
+          return ready(e, () => LEAD.wake());
         },
         draw = (a, b, f) => {
           const on = f >= 0.5 ? b : a,
@@ -1196,6 +1257,7 @@ VAC.part(
       B.forEach((e, k) => {
         e.addEventListener('click', () => {
           if (narrow.matches) return LEAD.hand(k);
+          LEAD.go(k);
           scrollTo({
             top: scrollY + sec.getBoundingClientRect().top - lid() + ((k + 0.1) / share) * range(),
             behavior: calm ? 'auto' : 'smooth'
@@ -1439,6 +1501,7 @@ VAC.part(
     V.SC = {
       pin,
       lead,
+      ready,
       run,
       taken,
       path,
@@ -1470,4 +1533,4 @@ VAC.part(
     PAGE.lab = () => V.scenes();
   }
 );
-;window.VACV&&VACV('282203',document.currentScript);
+;window.VACV&&VACV('282236',document.currentScript);
