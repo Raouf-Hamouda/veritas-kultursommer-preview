@@ -92,7 +92,7 @@ VAC.part(
           (a, b, i) => (Math.abs(b - h) < Math.abs(LH[a] - h) ? i : a),
           0
         )); /* the light that belongs to an hour */
-    const json = o => JSON.stringify(o).replace(/'/g, '&#39;'),
+    const json = o => JSON.stringify(o).replace(/&/g, '&amp;').replace(/'/g, '&#39;'),
       cv = (V.cv = (piece, o, cls = '', label = '') =>
         `<canvas data-piece="${piece}"${o ? ` data-o='${json(o)}'` : ''}${cls ? ` class="${cls}"` : ''}${label ? ` role="img" aria-label="${esc(label)}"` : ' aria-hidden="true"'}></canvas>`);
     const pointer = (box, f, out) => {

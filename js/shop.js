@@ -40,10 +40,13 @@ VAC.part(
       );
     /* the basket stays on the computer of the visitor until the order is finished */
     const basket = {
-      all: () =>
-        V.desk.store
-          .get('basket', [])
-          .filter(x => goods(x.id) && !goods(x.id).gift && (!goods(x.id).of || goods(x.id).of.includes(x.v))),
+      /* it may be old, or something else has written into it: only things there are, one to twenty of each */
+      all: () => {
+        const B = V.desk.store.get('basket', []);
+        return (Array.isArray(B) ? B : [])
+          .map(x => ({ id: x?.id, v: goods(x?.id)?.of ? x.v : '', n: clamp(Math.floor(+x?.n) || 0, 0, 20) }))
+          .filter(x => x.n && goods(x.id) && !goods(x.id).gift && (!goods(x.id).of || goods(x.id).of.includes(x.v)));
+      },
       of(id, v = '') {
         return basket.all().find(x => x.id === id && x.v === v)?.n || 0;
       },
@@ -1654,7 +1657,8 @@ VAC.part(
           B.busy = 1;
           e.hidden = true;
           const r = await order({ pay: 1, back: location.origin + location.pathname });
-          if (/^https:\/\//.test(r?.url || '')) {
+          /* one pays at Stripe and nowhere else, whatever comes back */
+          if (/^https:\/\/checkout\.stripe\.com\//.test(r?.url || '')) {
             V.desk.store.set('way', { way: B.way, land: B.land });
             V.go(r.url);
             return;
@@ -1720,7 +1724,10 @@ VAC.part(
             else done();
           }
         });
-        if (back) Object.assign(B, V.desk.store.get('way', {}));
+        if (back) {
+          const { way, land } = V.desk.store.get('way', {});
+          if (/^[\w-]+$/.test(way || '')) Object.assign(B, { way, land });
+        }
         if (back === 'paid') done(true);
         else draw();
       };
@@ -1728,7 +1735,7 @@ VAC.part(
       /* ---- a bag from another page comes with its drawing, a link to a thing brings the thing. Otherwise the shop begins with the bag ---- */
       let wish = -1;
       const asked = () => {
-        const h = decodeURIComponent(location.hash.slice(1)),
+        const h = location.hash.slice(1),
           m = h.match(/^cards-(\d+)$/);
         if (m && +m[1] < 36 && ROW.includes('cards')) {
           wish = +m[1];
