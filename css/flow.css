@@ -948,7 +948,7 @@ main > .scene.folk1:last-child {
 }
 /* ---- the disciplines ---- */
 .figs {
-  height: calc(100svh + 14 * 66svh);
+  height: calc(100svh + 14 * 42svh);
 }
 .figs > .stop9 {
   position: absolute;
@@ -1101,7 +1101,7 @@ main > .scene.folk1:last-child {
 }
 
 .figs.with1 {
-  height: calc(100svh + 15.4 * 66svh);
+  height: calc(100svh + 15.4 * 42svh);
 }
 .figs.with1 .fig {
   bottom: clamp(236px, 39svh, 380px);

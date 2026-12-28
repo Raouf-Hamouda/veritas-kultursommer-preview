@@ -820,10 +820,14 @@ VAC.part(
           } else go(old, false);
         }
         const e = make(id);
-        if (!calm) {
+        /* somebody has pressed this very thing on another page: it stands in its place at once, and nothing moves a second time */
+        ST.sent = first && location.hash.length > 1 ? id : '';
+        /* an own picture stays flat: there is no shape for it */
+        if (calm) T3?.take(goods(id).img ? '' : id, e);
+        else if (!ST.sent) {
           go(id, true);
           swing(e, id === 'bag');
-        } else T3?.take(goods(id).img ? '' : id, e); /* an own picture stays flat: there is no shape for it */
+        }
         if (id === 'camera' && !calm && !first) {
           clearTimeout(ST.fl);
           ST.fl = setTimeout(() => {
@@ -1354,7 +1358,7 @@ VAC.part(
             });
             V.T3 = T3;
             const e = things.get(at);
-            if (e && !e._go) T3.take(at, e);
+            if (e && !e._go) T3.take(at, e, ST.sent === at);
           });
         if (V.solid) return go9();
         let s = document.querySelector('script[data-solid]');
@@ -1834,4 +1838,4 @@ VAC.part(
     });
   }
 );
-;window.VACV&&VACV('282236',document.currentScript);
+;window.VACV&&VACV('282326',document.currentScript);

@@ -489,11 +489,8 @@ VAC.part(
           }
           if (AC.in) V.sayLogo(i < 0 ? '' : name(i));
         },
-        /* ---- the finger leads. x: where the scroll stands (0: the first one, 1: the second), a: the one that stands since t, b: the one that is coming (-1: none), k: how far it has come ---- */
-        LD = { x: 0, a: 0, b: -1, k: 0, kV: 0, t: -9, off: 0, still: false, last: 0, moved: -9, dir: 1, run: 0 },
-        /* everyone stands whole for so many seconds at least, and no change takes less than so many. A phone goes from one to the next sooner */
-        STAND = () => (phone.matches ? 0 : 0.8),
-        CHANGE = () => (phone.matches ? 0.4 : 0.85),
+        /* ---- the finger leads. x: where the scroll stands (0: the first one, 1: the second), q: what is shown ---- */
+        LD = { x: 0, q: 0, qV: 0, off: 0, still: false, last: 0, moved: -9, dir: 1, run: 0 },
         go1 = V.bez1(0.5, 0, 0.6, 1),
         out1 = V.bez1(0.32, 0.72, 0, 1),
         /* does every one of them have a button, it stays where it is while the names change */
@@ -553,11 +550,8 @@ VAC.part(
               if (LD.see) LD.run = requestAnimationFrame(leads);
               return;
             }
-            LD.a = Q.at;
-            LD.b = -1;
-            LD.k = LD.kV = 0;
-            /* Q.st: when it began to open. That takes 0.7 seconds */
-            LD.t = Q.st + 0.7;
+            LD.q = Q.at;
+            LD.qV = 0;
             V.standLed(Q);
             told.classList.add('led');
           }
@@ -567,39 +561,19 @@ VAC.part(
             const i = clamp(Math.round(seatOf(x) + LD.dir * 0.32), 0, n - 1);
             LD.off = clamp(x, i - 0.26, i + 0.26) - LD.x;
           }
-          /* There is time to see each of them. Who scrolls on slowly leads every change with the finger; who is far ahead is caught up with in one change, and what lies between is left out */
+          /* there is time to see each of them: a quick swipe does not chase them past. Only who is far ahead is caught up with sooner */
           const goal = seatOf(clamp(LD.x + LD.off, 0, n - 1)),
-            ahead = goal - LD.a;
-          if (LD.b < 0 && Math.abs(ahead) > 0.002 && t - LD.t > STAND()) {
-            LD.b = Math.abs(ahead) <= (phone.matches ? 3 : rests ? 1.02 : 2) ? LD.a + Math.sign(ahead) : clamp(Math.round(goal), 0, n - 1);
-            LD.k = LD.kV = 0;
-          }
-          if (LD.b >= 0) {
-            const way = LD.b - LD.a,
-              to = Math.abs(way) === 1 ? clamp(ahead * way) : Math.abs(goal - LD.b) < Math.abs(ahead) ? 1 : 0;
-            V.glide(LD, 'k', to, d, rests ? 0.2 : 0.1, 1 / CHANGE(), 0.003);
-            if (LD.k >= 0.997 || (!to && LD.k <= 0.003)) {
-              if (LD.k > 0.5) {
-                LD.a = LD.b;
-                LD.t = t;
-              }
-              LD.b = -1;
-              LD.k = LD.kV = 0;
-            }
-          }
-          /* back is the same change the other way round */
-          const goes = LD.b >= 0,
-            back = goes && LD.b < LD.a,
-            i = back ? LD.b : LD.a,
-            i1 = back ? LD.a : goes ? LD.b : i,
-            k = back ? 1 - LD.k : LD.k,
-            main = k < 0.5 ? i : i1;
+            more = LD.step ? ((LD.q = LD.step.q), (LD.qV = 0), true) : V.glide(LD, 'q', goal, d, rests ? 0.22 : 0.12, Math.max(1.9, Math.abs(goal - LD.q) * 1.3), 0.002),
+            q = LD.q,
+            i = Math.min(n - 1, Math.floor(q + 0.002)),
+            k = q - i < 0.002 ? 0 : q - i,
+            main = k < 0.5 ? i : i + 1;
           Q.at = i;
-          Q.next = i1;
+          Q.next = k ? i + 1 : i;
           Q.k = k;
           W9.forEach((w, j) => {
             if (j === i) put(j, -1.35 * go1(seg(k, 0, 0.42)), 1 - seg(k, 0.02, 0.26));
-            else if (goes && j === i1) put(j, 1.35 * (1 - out1(seg(k, 0.3, 1))), seg(k, 0.52, 0.95));
+            else if (k && j === i + 1) put(j, 1.35 * (1 - out1(seg(k, 0.3, 1))), seg(k, 0.52, 0.95));
             else bare(j);
           });
           if (main !== at) {
@@ -612,11 +586,9 @@ VAC.part(
             if (AC.in) V.sayLogo(name(main), true);
           }
           Q.to = main;
-          if (goes) {
+          if (more || !rests) {
             V.byHand(c, 250);
             c._fps = 60;
-          }
-          if (goes || !rests || Math.abs(goal - LD.a) > 0.002) {
             LD.run = requestAnimationFrame(leads);
           }
         },
@@ -641,6 +613,7 @@ VAC.part(
           free();
         },
         f: (p, r) => {
+          if (WH.past) return;
           const x = p * (n + lead) - lead,
             x1 = clamp(x - 0.5, 0, n - 1);
           far = x < 0 ? -1 : Math.min(n - 1, Math.floor(x));
@@ -662,6 +635,179 @@ VAC.part(
           }
           inside(r.top <= 60 && r.bottom > box.clientHeight * 0.55);
         }
+      });
+      /* ==== one turn of the wheel, one activity ====
+         While the scene stands, the page does not run with the wheel: it goes to the next stop, softly, and the picture with it. What a trackpad still sends after the swipe belongs to that swipe. Before the first stop and after the last one the page scrolls as everywhere */
+      const WH = { last: -1e4, was: [], at: -1e4, wait: 0, run: 0 },
+        WAY = 1.2,
+        /* a swipe that began above the scene can no longer be taken over by the browser's own way: the page is held until it is over. Where the bar for scrolling takes room this is left out, the page would jump sideways */
+        page9 = document.documentElement,
+        grip = on => {
+          clearTimeout(WH.free);
+          if (on) {
+            if (innerWidth !== page9.clientWidth || (!WH.grip && page9.style.overflow)) return;
+            WH.grip = true;
+            page9.style.overflow = 'hidden';
+            WH.free = setTimeout(() => (WH.run ? grip(true) : grip(false)), 220);
+          } else if (WH.grip) {
+            WH.grip = false;
+            page9.style.overflow = '';
+          }
+        },
+        placeOf = k => sec.getBoundingClientRect().top + scrollY + (sec.offsetHeight - box.clientHeight) * STOPS[k][1],
+        walk = k => {
+          const y0 = scrollY,
+            y1 = placeOf(k),
+            i = k - (intro ? 1 : 0),
+            q0 = LD.q,
+            t0 = now();
+          hand = -1;
+          WH.k = k;
+          const f = () => {
+            const u = clamp((now() - t0) / WAY),
+              e = u * u * u * (u * (6 * u - 15) + 10);
+            LD.step = i >= 0 && AC.q.k !== undefined ? { q: q0 + (i - q0) * e } : null;
+            scrollTo({ top: y0 + (y1 - y0) * e, behavior: 'instant' });
+            if (u < 1) {
+              WH.run = requestAnimationFrame(f);
+              return;
+            }
+            WH.run = 0;
+            LD.step = null;
+            LD.off = 0;
+            if (i >= 0 && AC.q.k !== undefined) LD.q = i;
+            const w = WH.wait;
+            WH.wait = 0;
+            if (w && STOPS[k + w]) walk(k + w);
+          };
+          WH.run = requestAnimationFrame(f);
+        };
+      /* Four quick swipes the same way, each within a second of the one before: somebody wants to get past. Then the picture stays as it is and the page glides on to the next part, or back to the one above. What lies between is left out, nobody sees that: the scene stands still meanwhile */
+      const QUICK = { n: 0, at: -1e4, dir: 0 },
+        quick = (t, dir) => {
+          QUICK.n = dir === QUICK.dir && t - QUICK.at < 1050 ? QUICK.n + 1 : 1;
+          QUICK.at = t;
+          QUICK.dir = dir;
+          return QUICK.n >= 4;
+        },
+        past = dir => {
+          cancelAnimationFrame(WH.run);
+          QUICK.n = WH.wait = 0;
+          hand = -1;
+          const top = sec.getBoundingClientRect().top + scrollY,
+            y0 = dir > 0 ? top + sec.offsetHeight - box.clientHeight : top,
+            y1 = dir > 0 ? top + sec.offsetHeight : Math.max(0, top - innerHeight),
+            t0 = now();
+          LD.step = { q: Math.round(LD.q) };
+          WH.past = true;
+          page9.style.scrollSnapType = 'none';
+          const f = () => {
+            const u = clamp((now() - t0) / 1.15),
+              e = u * u * u * (u * (6 * u - 15) + 10);
+            scrollTo({ top: y0 + (y1 - y0) * e, behavior: 'instant' });
+            if (u < 1) {
+              WH.run = requestAnimationFrame(f);
+              return;
+            }
+            WH.run = 0;
+            WH.past = false;
+            LD.step = null;
+            page9.style.scrollSnapType = '';
+          };
+          f();
+        };
+      LIFE.signal.addEventListener('abort', () => {
+        cancelAnimationFrame(WH.run);
+        if (WH.past) page9.style.scrollSnapType = '';
+        grip(false);
+      });
+      /* own: it began here and can be stopped */
+      const wheel = (e, own) => {
+          const stop = () => (own && e.cancelable ? e.preventDefault() : grip(true));
+          if (calm || phone.matches || e.ctrlKey || Math.abs(e.deltaX) > Math.abs(e.deltaY) || !e.deltaY) return;
+          const r = sec.getBoundingClientRect(),
+            way = sec.offsetHeight - box.clientHeight,
+            p = -r.top / way,
+            dir = e.deltaY > 0 ? 1 : -1,
+            /* when it was made, not when the page came round to it */
+            t = e.timeStamp,
+            size = Math.abs(e.deltaY) * (e.deltaMode ? 30 : 1),
+            /* a new swipe: there was a pause, it turned round, or it grows again after it had become weak */
+            anew = t - WH.last > 160 || dir !== WH.dir || (size > Math.min(...WH.was) * 1.7 + 6 && t - WH.at > 420),
+            first = STOPS[0][1],
+            last = STOPS.at(-1)[1];
+          WH.last = t;
+          WH.dir = dir;
+          /* only the last few count: a swipe is quick to grow at its beginning, and that is no second one */
+          WH.was = anew ? [size] : [...WH.was.slice(-5), size];
+          if (!WH.run) {
+            /* on the way in or out */
+            if (p < 0 || p > 1 || (dir < 0 && p <= first + 0.002) || (dir > 0 && p >= last - 0.002)) {
+              if (WH.held && !anew) stop();
+              else WH.held = false;
+              return;
+            }
+          }
+          stop();
+          /* who turns the wheel on and on goes on as well, one after the other */
+          const on = !anew && size > 24 && size >= WH.top * 0.92 && t - WH.at > 1250;
+          WH.top = anew ? size : Math.max(size, (WH.top || 0) * 0.995);
+          const came = !WH.held;
+          WH.held = true;
+          if (!anew && !on && !came) return;
+          WH.at = t;
+          if (WH.past) return;
+          if (anew && quick(t, dir)) return past(dir);
+          if (WH.run) {
+            WH.wait = dir;
+            return;
+          }
+          const k = dir > 0 ? STOPS.findIndex(q => q[1] > p + 0.002) : STOPS.findLastIndex(q => q[1] < p - 0.002);
+          if (k >= 0) walk(k);
+        };
+      sec.addEventListener('wheel', e => wheel(e, true), { passive: false, signal: LIFE.signal });
+      /* the same with the finger. Only the fourth one is taken from the browser, all others scroll as everywhere */
+      const TT = { y: 0, t: 0, ready: false },
+        inIt = () => {
+          const q = sec.getBoundingClientRect();
+          return q.top <= 2 && q.bottom >= innerHeight - 2;
+        },
+        fourth = e => {
+          if (!TT.ready || e.touches.length !== 1) return;
+          const d = TT.y - e.touches[0].clientY;
+          if (e.cancelable) e.preventDefault();
+          if (Math.abs(d) < 8) return;
+          TT.ready = false;
+          if (Math.sign(d) === QUICK.dir) past(QUICK.dir);
+        };
+      sec.addEventListener(
+        'touchstart',
+        e => {
+          TT.y = e.touches[0].clientY;
+          TT.t = e.timeStamp;
+          TT.ready = !calm && !WH.past && e.touches.length === 1 && QUICK.n >= 3 && TT.t - QUICK.at < 1050 && inIt();
+        },
+        { passive: true, signal: LIFE.signal }
+      );
+      sec.addEventListener(
+        'touchend',
+        e => {
+          sec.removeEventListener('touchmove', fourth);
+          TT.ready = false;
+          const d = TT.y - e.changedTouches[0].clientY;
+          if (WH.past || calm) return;
+          if (Math.abs(d) < 24 || !inIt()) QUICK.n = 0;
+          else {
+            quick(TT.t, Math.sign(d));
+            if (QUICK.n >= 3) sec.addEventListener('touchmove', fourth, { passive: false, signal: LIFE.signal });
+          }
+        },
+        { passive: true, signal: LIFE.signal }
+      );
+      /* the browser tells a swipe to the part of the page in which it began, also when that has long gone */
+      addEventListener('wheel', e => LD.see && !sec.contains(e.target) && !e.target.closest?.('dialog') && wheel(e, false), {
+        passive: true,
+        signal: LIFE.signal
       });
       L.forEach((l, i) => {
         l.addEventListener('pointermove', e => {
@@ -1818,4 +1964,4 @@ VAC.part(
     };
   }
 );
-;window.VACV&&VACV('282236',document.currentScript);
+;window.VACV&&VACV('282326',document.currentScript);

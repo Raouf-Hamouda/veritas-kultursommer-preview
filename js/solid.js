@@ -1302,7 +1302,7 @@ precision mediump float; in vec2 U; uniform sampler2D tx; uniform vec3 c; unifor
         return p;
       };
     /* the thing that has just come up from the shelf becomes a shape */
-    const take = async (id, e, first) => {
+    const take = async (id, e, quiet) => {
       if (!SHOW[id]) return;
       const n = (T.want = {});
       T.e = e;
@@ -1330,7 +1330,7 @@ precision mediump float; in vec2 U; uniform sampler2D tx; uniform vec3 c; unifor
           if (!X.still()) await sleep(270);
           if (T.want !== n || T.e !== e || T.grip || T.to) return;
         }
-        if (!X.still() && !e._go) hint();
+        if (!X.still() && !e._go && !quiet) hint();
       } catch (x) {
         console.warn('solid', x);
         T.th = null;
@@ -1545,4 +1545,4 @@ precision mediump float; in vec2 U; uniform sampler2D tx; uniform vec3 c; unifor
     };
   };
 })();
-;window.VACV&&VACV('282236',document.currentScript);
+;window.VACV&&VACV('282326',document.currentScript);
