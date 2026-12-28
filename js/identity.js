@@ -610,9 +610,33 @@
       c.getContext('2d').drawImage(q, 0, 0, c.width, c.height);
       return c;
     };
+  /* a picture whose packed file is at hand can be given back at any time */
+  const again9 = i => i._file || i._pack,
+    /* Chrome unpacks a packed file aside, without holding the page up */
+    open9 = i => {
+      const w = i.naturalWidth,
+        W = i._w1;
+      return !W || !w || W * 1.25 >= w
+        ? createImageBitmap(i._pack)
+        : createImageBitmap(i._pack, { resizeWidth: W, resizeHeight: Math.round((W * i.naturalHeight) / w), resizeQuality: 'low' });
+    };
   /* unpacked beside the page, then copied. A picture that has let go of its file has a helper for this, and the helper is emptied at once */
   V.unpack = i => {
     if (i._comes) return i._comes;
+    if (i._pack)
+      return (i._comes = open9(i).then(
+        b => {
+          i._comes = null;
+          shut(i);
+          i._b = b;
+          i._dec = true;
+          i._used = performance.now();
+        },
+        e => {
+          i._comes = null;
+          throw e;
+        }
+      ));
     const q = i._file ? new Image() : i;
     if (q !== i) {
       q.decoding = 'async';
@@ -653,7 +677,7 @@
         i0._at.add(V.onto._warm || V.onto);
         if (!i0._dec) i0._for.add(V.onto);
       }
-      if (!i0._dec && i0._file) recall(i0);
+      if (!i0._dec && again9(i0)) recall(i0);
       return i0;
     }
     const i = new Image(),
@@ -693,7 +717,7 @@
           if (!r.ok) throw 0;
           return r.blob();
         })
-        .then(b => createImageBitmap(b))
+        .then(q => createImageBitmap(q).then(b => ((i._pack = q), b)))
         .then(b => {
           i._b = b;
           f();
@@ -718,7 +742,7 @@
       c.isConnected &&
       (c._first ??= (c.closest('main > *') || c).getBoundingClientRect().top + scrollY < innerHeight / 2);
   V.looks = id => {
-    const L = Object.values(imgs).filter(i => i._file),
+    const L = Object.values(imgs).filter(again9),
       by = f => L.filter(i => [...i._at].some(f));
     LOOKS.set(id, [by(opens), by(c => c.isConnected && V.nears(c))]);
   };
@@ -732,7 +756,7 @@
     }
     return W.length ? Promise.race([Promise.all(W), new Promise(f => setTimeout(f, 400))]) : null;
   };
-  /* on a phone the unpacked pictures that nobody paints any more are given back. The files stay, and are unpacked again when they are wanted */
+  /* the unpacked pictures that nobody paints any more are given back. The files stay, and are unpacked again when they are wanted */
   const noPics = (but = 0) => {
     const n = performance.now();
     for (const i of Object.values(imgs)) {
@@ -740,16 +764,16 @@
       const near = [...i._at].some(c => c.isConnected && V.nears(c)),
         idle = n - (i._used || 0);
       /* a picture without its file stays as long as one of its drawings is near the screen: it may be asked for at any moment */
-      if (near ? i._file || idle < 2 * but : idle < but) continue;
-      if (i._file && (n < (i._hold || 0) || [...i._at].some(opens))) continue;
+      if (near ? again9(i) || idle < 2 * but : idle < but) continue;
+      if (again9(i) && (n < (i._hold || 0) || [...i._at].some(opens))) continue;
       shut(i);
       i._at.clear();
-      if (i._file) i._dec = false;
+      if (again9(i)) i._dec = false;
     }
   };
   /* a drawing says how many points wide it needs these pictures. On a phone the copy is then kept in that size: the power house weighs a fourth */
   V.fit = (L, want) => {
-    if (!V.mem.phone || V.cold) return;
+    if (V.cold) return;
     const n = performance.now();
     for (const i of L) {
       const b = i._b,
@@ -762,7 +786,7 @@
       if (!b) continue;
       if (b.width < W - 1 && b.width < w) {
         /* the drawing has grown: once more from the file */
-        if (i._file) {
+        if (again9(i)) {
           i._dec = false;
           recall(i);
         } else shut(i);
@@ -2060,7 +2084,9 @@
     if (!c._upq) {
       const go = () => {
         c._upq = 0;
-        if (!c.isConnected || c._vis || c.width < 2) return;
+        if (!c.isConnected || c.width < 2) return;
+        /* it has come into view meanwhile: then it is drawn whole at once */
+        if (c._vis) return V.redraw(c);
         const i = c._up || 0,
           q = L[i],
           on = () => {
@@ -2083,6 +2109,8 @@
             });
           return;
         }
+        /* it was replaced meanwhile: then the drawing is made with the new one */
+        if (q.width === 0) return V.redraw(c);
         (V._drop ||= document.createElement('canvas')).getContext('2d').drawImage(q, 0, 0, 2, 2);
         on();
       };
@@ -8225,4 +8253,4 @@
     esc = s => s.replace(/&/g, '&amp;');
   /* every page prepares only its own pictures, see light.js */
 })();
-;window.VACV&&VACV('281603',document.currentScript);
+;window.VACV&&VACV('281833',document.currentScript);

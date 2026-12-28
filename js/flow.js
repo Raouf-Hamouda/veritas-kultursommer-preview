@@ -110,7 +110,24 @@ VAC.part(
         );
       });
 
-    /* ==== the word lies on a small sheet of its own over the light: while it is written, only this sheet is drawn, and it is written on while the page moves ==== */
+    /* ==== the word lies on a small sheet of its own over the light: while it is written, only this sheet is drawn, and it is written on while the page moves. Far away it gives the sheet back, and is there again long before one returns ==== */
+    const rest9 = new IntersectionObserver(
+      es => {
+        for (const e of es) {
+          const cv = e.target;
+          if (e.isIntersecting && cv._nap9) {
+            [cv.width, cv.height] = cv._nap9;
+            cv._nap9 = null;
+            penTo(cv, cv._p9 ?? 0);
+          } else if (!e.isIntersecting && !cv._nap9 && cv.width > 1) {
+            cv._nap9 = [cv.width, cv.height];
+            cv.width = cv.height = 1;
+          }
+        }
+      },
+      { rootMargin: '1300px 0px' }
+    );
+    LIFE.end(() => rest9.disconnect());
     const sheetOf = (V.sheet9 = (cv, str, box, o = {}) => {
       const [x, y, w, h] = box,
         q = o.lines === 2 ? [w, h] : ONE,
@@ -129,8 +146,10 @@ VAC.part(
         width: W1 + 'px',
         height: H1 + 'px'
       });
-      cv.width = Math.round(W1 * D);
-      cv.height = Math.round(H1 * D);
+      const px = [Math.round(W1 * D), Math.round(H1 * D)];
+      if (cv._nap9) cv._nap9 = px;
+      else [cv.width, cv.height] = px;
+      rest9.observe(cv);
       cv._w9 = {
         w: W1,
         h: H1,
@@ -147,7 +166,7 @@ VAC.part(
     });
     const penTo = (cv, p) => {
       cv._p9 = p;
-      if (!cv._w9) return;
+      if (!cv._w9 || cv._nap9) return;
       cv.getContext('2d').clearRect(0, 0, cv.width, cv.height);
       if (p > 0) {
         const was = V.onto;
@@ -1652,4 +1671,4 @@ VAC.part(
     };
   }
 );
-;window.VACV&&VACV('281603',document.currentScript);
+;window.VACV&&VACV('281833',document.currentScript);

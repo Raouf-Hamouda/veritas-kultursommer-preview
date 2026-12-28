@@ -448,18 +448,18 @@
     again: (name, f) => AGAIN.set(name, f),
     tidy: (name, f) => TIDY.set(name, f)
   };
-  /* every few seconds a phone gives back what was not used for a while. As long as somebody scrolls, only the large things: pictures whose drawings are far away, and what was worked out from them */
-  const LARGE = ['pictures', 'trays'];
-  if (PHONE)
-    setInterval(() => {
-      if (document.hidden) return;
-      const on = V.rolls && V.rolls();
-      for (const [k, f] of [...TIDY])
-        if (!on || LARGE.includes(k))
-          try {
-            f(LARGE.includes(k) ? 4000 : 8000);
-          } catch (e) {}
-    }, 2000);
+  /* every few seconds what was not used for a while is given back, on a phone soon, on a computer later. As long as somebody scrolls, only the large things: pictures whose drawings are far away, and what was worked out from them */
+  const LARGE = ['pictures', 'trays'],
+    AFTER = PHONE ? [4000, 8000] : [7000, 20000];
+  setInterval(() => {
+    if (document.hidden) return;
+    const on = V.rolls && V.rolls();
+    for (const [k, f] of [...TIDY])
+      if (!on || LARGE.includes(k))
+        try {
+          f(AFTER[LARGE.includes(k) ? 0 : 1]);
+        } catch (e) {}
+  }, 2000);
   /* Safari says that letters are there a little before it writes with them, and a title measured in that moment came out too small. So a word is measured twice, each time with other letters behind the ones it asks for: as long as the two widths differ, they are not there */
   const inkpen = document.createElement('canvas').getContext('2d');
   V.wrote = ([font, text = 'KULTRSOMEÄÖÜ']) => {
@@ -3026,8 +3026,8 @@ void main(){ ivec2 px=ivec2(gl_FragCoord.xy); px.y=H-1-px.y; vec4 m=texelFetch(M
       const n = performance.now();
       for (const [k, q] of trays) {
         if (q._s && !q._s.done) continue;
-        /* what belongs to a drawing near the screen stays twice as long */
-        if (but && n - q._u < (q._on && q._on.isConnected && V.nears(q._on) ? 2 * but : but)) continue;
+        /* what belongs to a drawing near the screen stays twice as long, on a computer as long as it is near */
+        if (but && n - q._u < (q._on && q._on.isConnected && V.nears(q._on) ? (PHONE ? 2 * but : 1e12) : but)) continue;
         trays.delete(k);
         drop(q);
       }
@@ -5251,7 +5251,8 @@ void main(){ ivec2 px=ivec2(gl_FragCoord.xy); px.y=H-1-px.y; vec4 m=texelFetch(M
     stood = 0;
   /* how many windows go by in a second */
   V.pace = () => (performance.now() - rolled < 140 ? (Math.abs(speed) * 1000) / innerHeight : 0);
-  let mute1 = 0;
+  let mute1 = 0,
+    was9 = scrollY;
   addEventListener(
     'scroll',
     () => {
@@ -5259,9 +5260,12 @@ void main(){ ivec2 px=ivec2(gl_FragCoord.xy); px.y=H-1-px.y; vec4 m=texelFetch(M
         d = n - rolled,
         y = scrollY;
       if (n < mute1) {
-        stood = y;
+        stood = was9 = y;
         return;
       }
+      /* a jump over more than a window: what one lands on is drawn before it is shown, not one picture later */
+      if (Math.abs(y - was9) > innerHeight) land();
+      was9 = y;
       if (d > 3) {
         speed = d < 150 ? (y - stood) / d : 0;
         stood = y;
@@ -5375,6 +5379,7 @@ void main(){ ivec2 px=ivec2(gl_FragCoord.xy); px.y=H-1-px.y; vec4 m=texelFetch(M
     draw(c);
     c._ver = V.ver;
     /* how long this phone needs for it */ c._took = performance.now() - t0;
+    c._n9 = 0;
   };
   V.ver = 1;
   const step = es => {
@@ -5394,6 +5399,8 @@ void main(){ ivec2 px=ivec2(gl_FragCoord.xy); px.y=H-1-px.y; vec4 m=texelFetch(M
         live.delete(c);
         if (c._k) letGo(c);
         if (c._mv) V.lift(c, (c._mv = false));
+        c._left = performance.now();
+        if (c._n9 > 2) pass();
       }
     });
     wake();
@@ -5444,6 +5451,7 @@ void main(){ ivec2 px=ivec2(gl_FragCoord.xy); px.y=H-1-px.y; vec4 m=texelFetch(M
     es => {
       for (const e of es) {
         const c = e.target;
+        c._far = !e.isIntersecting;
         if (e.isIntersecting) {
           close.add(c);
           if (c._ver !== V.ver) ask(c);
@@ -5454,23 +5462,49 @@ void main(){ ivec2 px=ivec2(gl_FragCoord.xy); px.y=H-1-px.y; vec4 m=texelFetch(M
   );
   V.nears = c => !!c._vis || live.has(c) || close.has(c);
   /* a drawing gives its memory back, and is drawn again when it is needed */
-  const layDown = c => {
+  const layDown = (c, soon) => {
+    c._gone = !!soon;
     c._ver = c._up = 0;
     c._rest = false;
     line.delete(c);
     letGo(c);
     c.width = c.height = 1;
-    /* and what this drawing alone keeps ready beside itself */ if (PHONE && c._p.free) c._p.free(c);
+    /* and what this drawing alone keeps ready beside itself, unless another one of its kind is near */
+    if (!soon && c._p.free && ![...close, ...live].some(q => q !== c && q._p.free === c._p.free)) c._p.free(c);
   };
+  /* Chrome keeps up to four sheets for a drawing that has moved, also when nobody sees it any more. So a drawing that has left the window gives all of them back, and is drawn once more, on a single sheet, as soon as the page rests or turns round */
+  let passing = 0;
+  const pass = () => {
+      if (!V.aside && !passing) passing = setTimeout(passed, 260);
+    },
+    passed = () => {
+      passing = 0;
+      const n = performance.now(),
+        on = V.rolls(),
+        back = on && speed < -0.1;
+      let more = false;
+      for (const c of close) {
+        if (c._vis || lid || !c.isConnected) continue;
+        if (c._ver && c._n9 > 2) {
+          const r = c.getBoundingClientRect();
+          more = true;
+          if (n - c._left > 240 && !back && (r.top > innerHeight + 240 || r.bottom < -240)) layDown(c, true);
+        } else if (!c._ver && c._gone) {
+          if (!on || back) ask(c);
+          else more = true;
+        }
+      }
+      if (more) pass();
+    };
   /* what lies far away gives its memory back, and is drawn again when one comes near */
   const away = new IntersectionObserver(
     es => {
       for (const e of es) {
         const c = e.target;
-        if (!e.isIntersecting && !c._vis && c._ver) layDown(c);
+        if (!e.isIntersecting && !c._vis && (c._ver || c._gone)) layDown(c);
       }
     },
-    { rootMargin: (PHONE ? 1450 : TOUCH ? 2000 : 3400) + 'px 0px' }
+    { rootMargin: (PHONE ? 1450 : Math.max(1450, Math.round(innerHeight * 1.6))) + 'px 0px' }
   );
   /* A sheet lies over the page and the page stands still under it: the menu, a ticket, the basket. What is outside the window cannot come into view as long as it is open, so on a phone it gives its memory back. When the sheet has gone it is drawn again, the nearest first.
    all = the sheet hides the whole window: then what is behind it goes as well, as long as this phone draws all of it again in the time of one step. Asked once more without it, what one sees is drawn again before the sheet goes */
@@ -5625,6 +5659,20 @@ void main(){ ivec2 px=ivec2(gl_FragCoord.xy); px.y=H-1-px.y; vec4 m=texelFetch(M
     rolled = -1e9;
     mute1 = performance.now() + 160;
   };
+  const land = () => {
+    if (V.holds() || lid) return;
+    const t0 = performance.now();
+    for (const c of document.querySelectorAll('canvas[data-on]')) {
+      if (!c._p || c._vis || c._ver === V.ver || c._hold || !c.clientWidth) continue;
+      const r = c.getBoundingClientRect();
+      if (r.bottom <= 0 || r.top >= innerHeight) continue;
+      c._vis = true;
+      live.add(c);
+      if (performance.now() - t0 < 60) make(c);
+      else ask(c);
+    }
+    wake();
+  };
   V.firstLook = () => {
     if (V.holds()) return;
     mute1 = performance.now() + 120;
@@ -5776,7 +5824,10 @@ void main(){ ivec2 px=ivec2(gl_FragCoord.xy); px.y=H-1-px.y; vec4 m=texelFetch(M
           c._area = S.area || 0;
           c._calm = !!S.calm;
           if (!c._part) c._whole = true;
-          if (!S.same) lift1(c);
+          if (!S.same) {
+            lift1(c);
+            c._n9 = (c._n9 || 0) + 1;
+          }
         }
       } finally {
         V.onto = null;
@@ -5792,7 +5843,13 @@ void main(){ ivec2 px=ivec2(gl_FragCoord.xy); px.y=H-1-px.y; vec4 m=texelFetch(M
   /* two T, or F and T, never touch */
   for (const f of ['C', 'c'])
     if (V.fonts && V.fonts[f]) Object.assign(V.fonts[f].k, { TT: 50, FT: 34, TY: 40, TV: 40, TW: 40, 'ÜT': 0 });
+  const farOff = c => {
+    const r = c.getBoundingClientRect();
+    return !!r.width && (r.top > innerHeight + 1100 || r.bottom < -1100);
+  };
   V.redraw = c => {
+    /* a scene that runs on far away does not take a sheet for it: the drawing is made when one comes near */
+    if (!c._vis && c.dataset.on && (c._far ??= farOff(c))) return void (c.width > 1 && c._ver && layDown(c));
     if (V.holds() || performance.now() < restTill) {
       c._ver = 0;
       return ask(c);
@@ -5947,7 +6004,8 @@ void main(){ ivec2 px=ivec2(gl_FragCoord.xy); px.y=H-1-px.y; vec4 m=texelFetch(M
           size(c);
         }
         const w = c._want;
-        c._part = w && c._whole && !V.soft && !rest && w[1] - w[0] < c.height * 0.94 ? w : null;
+        /* where nothing moves a drawing is always drawn whole: nobody comes back later for the rest */
+        c._part = w && c._whole && !calm && !V.soft && !rest && w[1] - w[0] < c.height * 0.94 ? w : null;
         draw(c);
         if (performance.now() - t0 > room) break;
       }
@@ -5982,7 +6040,7 @@ void main(){ ivec2 px=ivec2(gl_FragCoord.xy); px.y=H-1-px.y; vec4 m=texelFetch(M
           if (TOUCH && c._vis) continue;
           c._ver = c._up = 0;
           c.width = c.height = 1;
-          if (PHONE && c._p.free) c._p.free(c);
+          if (c._p.free) c._p.free(c);
         }
       trim();
       for (const b of boards) if (b) b.rest();
@@ -7428,4 +7486,4 @@ void main(){ ivec2 px=ivec2(gl_FragCoord.xy); px.y=H-1-px.y; vec4 m=texelFetch(M
     s.flush();
   };
 })();
-;window.VACV&&VACV('281603',document.currentScript);
+;window.VACV&&VACV('281833',document.currentScript);

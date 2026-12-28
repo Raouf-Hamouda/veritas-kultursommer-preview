@@ -465,11 +465,16 @@ VAC.part(
         }
       });
       /* the light is made ready while nobody waits for it, so that the first opening is as smooth as every other one */
+      let wait9 = 0;
       const early = () =>
         (requestIdleCallback || (f => setTimeout(f, 200)))(
           () => {
             if (sheet.open || getComputedStyle(btn).display === 'none') return;
             size();
+            if (S.soft && (!V.soft || V.soft === 'starting') && wait9++ < 30) {
+              V.mem.drop(cv);
+              return void setTimeout(early, 700);
+            }
             S.k = 0.02;
             paint(0);
             S.k = 0;
@@ -573,4 +578,4 @@ VAC.part(
     })();
   }
 );
-;window.VACV&&VACV('281603',document.currentScript);
+;window.VACV&&VACV('281833',document.currentScript);

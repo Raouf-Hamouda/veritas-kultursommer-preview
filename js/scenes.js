@@ -791,15 +791,14 @@ VAC.part(
         e.style.objectPosition = `${(+x.toFixed(1) + (cut * w) / 1800).toFixed(cut ? 3 : 1)}px 0`;
       };
       for (const e of [...I, lamp]) e.addEventListener('load', () => HO.plan && seat1(e));
-      /* unpacked, the three pictures of the roofs weigh 12 MB. A phone puts them down when the scene is far away, and has them back three windows before one returns */
-      if (V.mem.phone)
-        new IntersectionObserver(
-          es => {
-            const here = es.at(-1).isIntersecting;
-            for (const e of [...I, lamp]) here ? X.takeUp(e) : e.complete && e.naturalWidth && X.putDown(e);
-          },
-          { rootMargin: '300% 0px' }
-        ).observe(sec);
+      /* unpacked, the three pictures of the roofs weigh 12 MB on a phone and 26 on a computer. They are put down when the scene is far away, and are back three windows before one returns */
+      new IntersectionObserver(
+        es => {
+          const here = es.at(-1).isIntersecting;
+          for (const e of [...I, lamp]) here ? X.takeUp(e) : e.complete && e.naturalWidth && X.putDown(e);
+        },
+        { rootMargin: V.mem.phone ? '300% 0px' : '350% 0px' }
+      ).observe(sec);
       const lay = () => {
         const W = box.clientWidth,
           H = box.clientHeight,
@@ -1179,4 +1178,4 @@ VAC.part(
     PAGE.lab = () => V.scenes();
   }
 );
-;window.VACV&&VACV('281603',document.currentScript);
+;window.VACV&&VACV('281833',document.currentScript);
