@@ -562,9 +562,11 @@
   display: flex;
   flex-direction: column;
 }
+/* only a breath of it: the photograph has its own colours */
 .rooms .glows {
   position: absolute;
   inset: 0;
+  opacity: 0.3;
 }
 .rooms .glows img {
   position: absolute;

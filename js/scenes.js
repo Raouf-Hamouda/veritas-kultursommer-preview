@@ -1228,7 +1228,7 @@ VAC.part(
       ).join('');
       ph.innerHTML = R.map(
         (r, i) =>
-          `<img src="${im(r.pic, '-soft-800')}" srcset="${V.widths(`${X.HERE}img/${r.pic}-soft`)}" sizes="(max-width:719px) 100vw,64vw" width="${r.size[0]}" height="${r.size[1]}" style="aspect-ratio:${r.size.join('/')};object-fit:cover" alt="${T(r.alt)}" ${i ? 'loading="lazy"' : V.opens() ? 'loading="lazy" fetchpriority="low"' : 'loading="eager"'} decoding="async">`
+          `<img src="${im(r.pic, '-800')}" srcset="${V.widths(`${X.HERE}img/${r.pic}`)}" sizes="(max-width:719px) 100vw,64vw" width="${r.size[0]}" height="${r.size[1]}" style="aspect-ratio:${r.size.join('/')};object-fit:cover" alt="${T(r.alt)}" ${i ? 'loading="lazy"' : V.opens() ? 'loading="lazy" fetchpriority="low"' : 'loading="eager"'} decoding="async">`
       ).join('');
       ul.innerHTML = R.map(r => `<li><a href="${r.href}"><b>${T(r.name)}</b><span>${r.text}</span></a></li>`).join('');
       const A = $$('li', ul),
@@ -1433,4 +1433,4 @@ VAC.part(
     PAGE.lab = () => V.scenes();
   }
 );
-;window.VACV&&VACV('282103',document.currentScript);
+;window.VACV&&VACV('282119',document.currentScript);

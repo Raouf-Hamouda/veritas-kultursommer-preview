@@ -303,6 +303,7 @@ VAC.part(
     /* all twelve signs are there */
     V.sealed = () => {
       if (!seal.on || !ring) return true;
+      if (!ring.classList.contains('go')) return !ring.isConnected;
       const a = $('b:last-child svg', ring).getAnimations?.()[0];
       return !a || a.playState === 'finished';
     };
@@ -1877,4 +1878,4 @@ VAC.part(
     );
   }
 );
-;window.VACV&&VACV('282103',document.currentScript);
+;window.VACV&&VACV('282119',document.currentScript);

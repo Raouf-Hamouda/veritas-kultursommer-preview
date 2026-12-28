@@ -948,7 +948,7 @@ main > .scene.folk1:last-child {
 }
 /* ---- the disciplines ---- */
 .figs {
-  height: calc(100svh + 14 * 18svh);
+  height: calc(100svh + 14 * 42svh);
 }
 .figs .fig {
   inset: clamp(88px, 12.5svh, 136px) calc(33% + clamp(20px, 2.4vw, 44px)) clamp(206px, 33svh, 320px) var(--m);
@@ -1098,7 +1098,7 @@ main > .scene.folk1:last-child {
 }
 
 .figs.with1 {
-  height: calc(100svh + 15.4 * 18svh);
+  height: calc(100svh + 15.4 * 42svh);
 }
 .figs.with1 .fig {
   bottom: clamp(236px, 39svh, 380px);
@@ -1206,7 +1206,7 @@ main > .scene.folk1:last-child {
 }
 @media (max-width: 719px) {
   .figs {
-    height: calc(100svh + 14 * 21svh);
+    height: calc(100svh + 14 * 38svh);
   }
   .figs .hold {
     display: grid;
@@ -1264,7 +1264,7 @@ main > .scene.folk1:last-child {
   }
 
   .figs.with1 {
-    height: calc(100svh + 15.4 * 21svh);
+    height: calc(100svh + 15.4 * 38svh);
   }
   .figs.with1 .fig {
     bottom: auto;

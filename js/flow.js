@@ -491,10 +491,10 @@ VAC.part(
           I: $$('.nm i', e),
           fade: $$(FADE, e)
         })),
-        /* a name holds still for a good third of its way, then it makes room */
+        /* a name holds still for a good half of its way, then it makes room */
         seatOf = x => {
           const i = Math.min(n - 1, Math.floor(x));
-          return i + io(seg(x - i, 0.18, 0.82));
+          return i + io(seg(x - i, 0.27, 0.73));
         },
         put = (j, y, a) => {
           const w = W9[j],
@@ -550,9 +550,11 @@ VAC.part(
           if (rests && !LD.still) {
             LD.still = true;
             const i = clamp(Math.round(seatOf(x) + LD.dir * 0.32), 0, n - 1);
-            LD.off = clamp(x, i - 0.17, i + 0.17) - LD.x;
+            LD.off = clamp(x, i - 0.26, i + 0.26) - LD.x;
           }
-          const more = V.glide(LD, 'q', seatOf(clamp(LD.x + LD.off, 0, n - 1)), d, rests ? 0.17 : 0.07, 10, 0.002),
+          /* there is time to see each of them: a quick swipe does not chase them past. Only who is far ahead is caught up with sooner */
+          const goal = seatOf(clamp(LD.x + LD.off, 0, n - 1)),
+            more = V.glide(LD, 'q', goal, d, rests ? 0.22 : 0.12, Math.max(1.9, Math.abs(goal - LD.q) * 1.3), 0.002),
             q = LD.q,
             i = Math.min(n - 1, Math.floor(q + 0.002)),
             k = q - i < 0.002 ? 0 : q - i,
@@ -1788,4 +1790,4 @@ VAC.part(
     };
   }
 );
-;window.VACV&&VACV('282103',document.currentScript);
+;window.VACV&&VACV('282119',document.currentScript);

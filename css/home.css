@@ -228,6 +228,8 @@
 [data-page='home'] .rooms {
   height: var(--win);
   min-height: 0;
+  /* no hair of white between the two black grounds */
+  margin-top: -1px;
 }
 /* the frame is soft and not each photograph: on the side of the light the one before it would show through. The photograph is exactly as wide as the frame, otherwise its soft side lies outside and is cut off */
 [data-page='home'] .rooms .ph {
@@ -664,8 +666,10 @@
   .first .now .go3:active {
     opacity: 0.7;
   }
+  /* they stand on the lower edge: on a narrow phone they have a line more, and that one goes up, not out of the picture */
   .left1 {
-    top: calc(100% - clamp(112px, 20svh, 170px));
+    top: auto;
+    bottom: clamp(18px, 3.6svh, 34px);
   }
   .left1 p {
     font-size: 24px;
