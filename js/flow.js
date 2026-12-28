@@ -878,7 +878,14 @@ VAC.part(
           return;
         }
         const w = c.clientWidth,
-          box = c.parentElement.clientWidth,
+          box = c.parentElement.clientWidth;
+        /* the whole fan is in the window: nothing has to move along */
+        if (w <= box) {
+          if (dx) c.style.transform = '';
+          dx = 0;
+          return;
+        }
+        const
           q = (clamp(H.p, 0, 35) / 35) * 2 - 1,
           x = w / 2 + ((Math.sin(q * 22 * V.RAD) * 1400 * 1.09) / P.w) * w,
           side = 12,
@@ -1775,4 +1782,4 @@ VAC.part(
     };
   }
 );
-;window.VACV&&VACV('282001',document.currentScript);
+;window.VACV&&VACV('282014',document.currentScript);

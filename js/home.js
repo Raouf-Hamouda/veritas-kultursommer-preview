@@ -320,6 +320,49 @@ VAC.part(
           [1, '#8e7ffd']
         ]
       ].map(q => V.ramp([[0, '#ffffff']].concat(q)));
+    /* the postcards stand in the light they have in the shop: rays that run out of the point round which the fan is laid. It lies still, so it is drawn once and costs nothing while one scrolls */
+    V.piece('site.rays', {
+      fluid: true,
+      w: 1288,
+      h: 760,
+      dur: 1,
+      still: 0,
+      rest: () => true,
+      draw(s) {
+        const W = s.w,
+          H = s.h,
+          c = V.onto,
+          f = c && c.parentElement && $('canvas:not(.rays4)', c.parentElement);
+        if (!f || !V.glass) {
+          s.ground('#ffffff');
+          return;
+        }
+        const x = f.offsetLeft - c.offsetLeft,
+          y = f.offsetTop - c.offsetTop,
+          w = f.offsetWidth,
+          h = f.offsetHeight;
+        V.glass(
+          s,
+          {
+            l: { r: V.EVE, q: 128, f: t => V.LAMP.horizon(t, { y: 0.6, r: 1.9, up: 0.95 }) },
+            t: 0,
+            g: {
+              k: 3,
+              n: 18,
+              push: 0.105,
+              shade: 0.16,
+              x: x + w / 2,
+              y: y + (h * (104 + 352.4 + 1400)) / 720,
+              size: (44 * V.RAD) / 17.5,
+              c0: 7,
+              c1: 300
+            }
+          },
+          null,
+          { top: [0, H * 0.24, 'white'], foot: [H * 0.74, H, 'white'], bow: W * 0.01, soft: 0.62, flare: 0.3 }
+        );
+      }
+    });
     V.piece('site.ways', {
       fluid: true,
       w: 1288,
@@ -565,7 +608,7 @@ VAC.part(
       saysScene($('.scene.says1'));
       waysScene($('.offers'));
       V.signsScene($('.signs3'));
-      V.fanScene($('.fan1 canvas'), true);
+      V.fanScene($('.cards4 canvas:not(.rays4)'), true);
       $$('[data-price]').forEach(e => {
         const q = F.shop.find(g => g.id === e.dataset.price);
         if (!q) return (e.closest('a') || e).remove(); /* hidden, or not sold any more */
@@ -580,4 +623,4 @@ VAC.part(
     };
   }
 );
-;window.VACV&&VACV('282001',document.currentScript);
+;window.VACV&&VACV('282014',document.currentScript);

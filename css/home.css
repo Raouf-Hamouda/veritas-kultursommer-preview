@@ -514,9 +514,22 @@
 }
 .cards4 {
   display: block;
+  position: relative;
   text-decoration: none;
+  padding: clamp(40px, 7vw, 120px) 0 clamp(90px, 10vw, 170px);
 }
-.cards4 canvas {
+/* the rays of the shop behind the fan, from white into white */
+.cards4 .rays4 {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+.cards4 span {
+  position: relative;
+}
+.cards4 canvas:not(.rays4) {
+  position: relative;
   display: block;
   aspect-ratio: 1600/720;
   width: min(100%, 176svh);
@@ -845,16 +858,15 @@
   .things4 i {
     font-size: 17px;
   }
+  /* the whole fan at once, as in the shop */
   .cards4 {
-    overflow: hidden;
+    padding: 44vw 0 40vw;
   }
-  .cards4 canvas {
-    width: 230%;
-    margin: 10px 0 0;
+  .cards4 canvas:not(.rays4) {
+    width: 93%;
   }
-  .nr .cards4 canvas,
-  .nr.cards4 canvas {
-    will-change: transform;
+  .cards4 span {
+    margin-top: 5vw;
   }
 }
 /* ---- a phone held sideways ----
