@@ -1074,7 +1074,10 @@ VAC.part(
         el: sec,
         hold,
         f: (q, r) => {
-          Z.to = q;
+          /* the flight ends before the scene does: what is left of the way, the dial stands still and can be read */
+          const way = r.height - hold.clientHeight,
+            stay = parseFloat(getComputedStyle(sec).scrollMarginBottom) || 0;
+          Z.to = clamp((q * way) / Math.max(1, way - stay));
           Z.top = r.bottom < innerHeight - 4 ? 2.4 : 1;
           wake();
         }
@@ -1082,4 +1085,4 @@ VAC.part(
     };
   }
 );
-;window.VACV&&VACV('280912',document.currentScript);
+;window.VACV&&VACV('280919',document.currentScript);

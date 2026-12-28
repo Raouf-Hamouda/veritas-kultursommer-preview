@@ -11,11 +11,14 @@
   font-size: clamp(48px, 4.6vw, 84px);
 }
 
-/* ---- the opening and the flight into the clock (js/opening.js). .hold stays while the page is scrolled; how high .first is says how long the flight takes ---- */
+/* ---- the opening and the flight into the clock (js/opening.js). .hold stays while the page is scrolled; how high .first is says how long the flight takes ----
+   --stay: after the flight the dial stands still for about one second of scrolling, on every screen. The margin does nothing here, the script reads the length from it */
 .first {
+  --stay: clamp(700px, 120svh, 900px);
   position: relative;
   display: block;
-  height: calc(100svh + 190svh);
+  height: calc(100svh + 190svh + var(--stay));
+  scroll-margin-bottom: var(--stay);
   min-height: 0;
   max-height: none;
   background: #fff;
@@ -560,7 +563,7 @@
   }
   /* the opening: the tower stands whole on the horizon and as large as the window allows, the name of the summer in one line under it */
   .first {
-    height: calc(100svh + 170svh);
+    height: calc(100svh + 170svh + var(--stay));
   }
   .first .hold {
     min-height: 460px;
