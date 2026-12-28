@@ -800,12 +800,12 @@ VAC.part(
         n = R.length,
         first = foot ? 1.5 : 0.15,
         im = (q, k) => `${X.HERE}img/${q}${k}.webp`,
-        from = r => `srcset="${im(r.pic, '-soft-800')} 800w,${im(r.pic, '-soft')} 1600w" src="${im(r.pic, '-soft')}"`;
+        from = (r, later) => X.upright(r.pic + '-soft', later);
       sec.style.setProperty('--n', n);
       sec.style.setProperty('--first', foot ? 1 : 0);
       ph.innerHTML = R.map(
         (r, i) =>
-          `<img ${i ? from(r).replace('srcset', 'data-set').replace(' src=', ' data-src=') : from(r)} sizes="100vw" alt="${esc(r.alt || '')}" decoding="async">`
+          `<img ${from(r, i > 0)} sizes="100vw" alt="${esc(r.alt || '')}" decoding="async">`
       ).join('');
       ul.innerHTML = R.map(r => `<li><a href="${r.href}"><b>${r.name}</b></a></li>`).join('');
       sa.innerHTML = R.map(
@@ -1040,12 +1040,13 @@ VAC.part(
     /* the house as it stands there at night: dark purple bricks, pale light in the windows. With on = 0 nobody is in it yet */
     const powerNight = (s, x, y, w, o) => {
       const I = ['night', 'win', 'glow'].map(n => V.cut('power-' + n)),
-        hh = (w * 1201) / 1800;
+        hh = (w * 1201) / 1800,
+        W1 = Math.max(2, Math.min(1800, Math.round((o.w1 || w) * (s.px || 1))));
+      V.fit(I, W1);
       if (!I.every(i => i._dec && i.naturalWidth)) return false;
       if (V.cold) return true;
       s.flush();
-      const W1 = Math.max(2, Math.min(1800, Math.round((o.w1 || w) * (s.px || 1)))),
-        H1 = Math.round((W1 * 1201) / 1800),
+      const H1 = Math.round((W1 * 1201) / 1800),
         key = ['n', W1, H1, o.key].join();
       if (!V.hasTray(key) && V.upload(V.onto, I.map(V.pic))) return true;
       const c = V.tray(s, key, W1, H1, g => {
@@ -1674,4 +1675,4 @@ VAC.part(
     };
   }
 );
-;window.VACV&&VACV('281024',document.currentScript);
+;window.VACV&&VACV('281145',document.currentScript);

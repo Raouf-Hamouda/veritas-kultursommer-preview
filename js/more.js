@@ -884,6 +884,7 @@ VAC.part(
         const n = now();
         s.ground(K);
         const im = V.img(V.IMG + 'aerial-soft.webp');
+        V.fit([im], Math.round(1800 * (s.px || 1)));
         if (!V.there(im)) return;
         s.image(im, 0, 0, 1800, 986);
         s.flat(S.rect(0, 0, 1800, 986), '#0d0a1c', null, null, 0.22);
@@ -1273,15 +1274,29 @@ VAC.part(
       const v = $('video', box),
         b = $('button', box),
         tall = phone.matches,
+        name = `${HERE}film/${tall ? 'tall' : 'wide'}`,
+        /* the newer form of the film is lighter and its light has finer steps. Who cannot play it gets the other one */
+        fine = !!v.canPlayType('video/mp4; codecs="hvc1.2.4.L120.B0"'),
         say = on => {
           box.classList.toggle('plays', on);
           b.textContent = on ? two('Pause', 'Anhalten') : two('Play the film', 'Film abspielen');
         };
-      v.poster = `${HERE}film/${tall ? 'tall' : 'wide'}.jpg`;
+      v.poster = name + '.jpg';
       box.classList.toggle('tall', tall);
       let off = calm;
       const play = () => {
-        if (!v.src) v.src = `${HERE}film/${tall ? 'tall' : 'wide'}.mp4`;
+        if (!v.src) {
+          v.src = name + (fine ? '-h.mp4' : '.mp4');
+          if (fine)
+            v.addEventListener(
+              'error',
+              () => {
+                v.src = name + '.mp4';
+                if (!off) play();
+              },
+              { once: true }
+            );
+        }
         v.play().then(
           () => say(true),
           () => say(false)
@@ -1480,7 +1495,7 @@ VAC.part(
         $('.cap', w).innerHTML =
           `<span>${T(e.note)}</span><a class="link" href="${to('place', e.place)}">${T(F.places[e.place].name)}</a>`;
       } else {
-        $('.air', w).outerHTML = pic(F.places[e.place].pic, two(F.places[e.place].lead));
+        $('.air', w).outerHTML = pic(F.places[e.place].pic, two(F.places[e.place].lead), '100vw', '', V.files);
         $('.cap', w).innerHTML =
           `<span>${T(e.note)}</span><a class="link" href="${to('place', e.place)}">${T(F.places[e.place].name)}</a>`;
       }
@@ -1811,4 +1826,4 @@ VAC.part(
     );
   }
 );
-;window.VACV&&VACV('281024',document.currentScript);
+;window.VACV&&VACV('281145',document.currentScript);

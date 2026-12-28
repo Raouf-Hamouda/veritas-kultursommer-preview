@@ -1496,7 +1496,7 @@ VAC.part(
           if (p && p.dataset.n !== n + f.elements.place.value + f.elements.kind.value) {
             p.dataset.n = n + f.elements.place.value + f.elements.kind.value;
             p.innerHTML =
-              X.pic(n, '', '(max-width:860px) 100vw,42vw') +
+              X.pic(n, '', '(max-width:860px) 100vw,42vw', '', V.files) +
               `<p class="say">${T(F.places[f.elements.place.value]?.lead || s.lead)}</p>`;
             requestAnimationFrame(() => $('.lamp', p).classList.add('day'));
           }
@@ -1519,4 +1519,4 @@ VAC.part(
     stick();
   }
 );
-;window.VACV&&VACV('281024',document.currentScript);
+;window.VACV&&VACV('281145',document.currentScript);

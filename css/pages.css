@@ -1241,14 +1241,15 @@
   );
   box-shadow: 0 21px 40px rgb(12 4 40/0.5);
 }
+/* the outline keeps one point of air on every side. Cut off exactly at its border, a tilted sheet gets a border of small steps in Safari */
 .pull .t9 canvas,
 .stack canvas,
 .stack i {
   position: absolute;
   inset: 0;
   height: 100%;
-  -webkit-mask: var(--form) 0 0/100% 100% no-repeat;
-  mask: var(--form) 0 0/100% 100% no-repeat;
+  -webkit-mask: var(--form) 1px 1px / calc(100% - 2px) calc(100% - 2px) no-repeat;
+  mask: var(--form) 1px 1px / calc(100% - 2px) calc(100% - 2px) no-repeat;
 }
 .stack i {
   opacity: 0;
@@ -1660,8 +1661,8 @@ dialog.buy::backdrop {
   position: absolute;
   inset: 0;
   height: 100%;
-  -webkit-mask: var(--back) 0 0/100% 100% no-repeat;
-  mask: var(--back) 0 0/100% 100% no-repeat;
+  -webkit-mask: var(--back) 1px 1px / calc(100% - 2px) calc(100% - 2px) no-repeat;
+  mask: var(--back) 1px 1px / calc(100% - 2px) calc(100% - 2px) no-repeat;
 }
 .gift1 .form {
   grid-column: 8/-1;

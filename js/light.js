@@ -430,6 +430,13 @@
           f();
         } catch (e) {}
     };
+  /* a photograph that fills the width of a phone is there with exactly as many points as the common phones have. It is shown point for point then: sharper than the large file, which a phone has to shrink, and half as heavy once it is unpacked. A width in between would be softer than the large file, so the large one stands in the list again just before each of them: every other screen takes that. They are said to be one point wider than they are, because Safari reckons 430 by 3 as a little more than 1290 */
+  V.widths = (f, small = 800, large = 1600) =>
+    `${f}-${small}.webp ${small}w,${[960, 1080, 1125, 1170, 1179, 1206, 1290, 1320]
+      .map(w => (w - 2 > small ? `${f}.webp ${w - 2}w,` : '') + `${f}-${w}.webp ${w + 1}w`)
+      .join()},${f}.webp ${large}w`;
+  /* one that has a margin on a phone, or grows while the page moves: the small file or the large one */
+  V.files = f => `${f}-800.webp 800w,${f}.webp 1600w`;
   V.mem = {
     phone: PHONE,
     touch: TOUCH,
@@ -441,15 +448,18 @@
     again: (name, f) => AGAIN.set(name, f),
     tidy: (name, f) => TIDY.set(name, f)
   };
-  /* every few seconds, while nobody scrolls, a phone gives back what was not used for a while */
+  /* every few seconds a phone gives back what was not used for a while. As long as somebody scrolls, only the large things: pictures whose drawings are far away, and what was worked out from them */
+  const LARGE = ['pictures', 'trays'];
   if (PHONE)
     setInterval(() => {
-      if (document.hidden || (V.rolls && V.rolls())) return;
-      for (const f of [...TIDY.values()])
-        try {
-          f(8000);
-        } catch (e) {}
-    }, 4000);
+      if (document.hidden) return;
+      const on = V.rolls && V.rolls();
+      for (const [k, f] of [...TIDY])
+        if (!on || LARGE.includes(k))
+          try {
+            f(LARGE.includes(k) ? 4000 : 8000);
+          } catch (e) {}
+    }, 2000);
   /* Safari says that letters are there a little before it writes with them, and a title measured in that moment came out too small. So a word is measured twice, each time with other letters behind the ones it asks for: as long as the two widths differ, they are not there */
   const inkpen = document.createElement('canvas').getContext('2d');
   V.wrote = ([font, text = 'KULTRSOMEÄÖÜ']) => {
@@ -3013,11 +3023,14 @@ void main(){ ivec2 px=ivec2(gl_FragCoord.xy); px.y=H-1-px.y; vec4 m=texelFetch(M
   /* a picture worked out point by point is made once and kept for a while. A sheet is only used again when the drawing that took it is done */
   const trays = new Map(),
     noTray = (but = 0) => {
-      for (const [k, q] of trays)
-        if ((!q._s || q._s.done) && !(but && performance.now() - q._u < but)) {
-          trays.delete(k);
-          drop(q);
-        }
+      const n = performance.now();
+      for (const [k, q] of trays) {
+        if (q._s && !q._s.done) continue;
+        /* what belongs to a drawing near the screen stays twice as long */
+        if (but && n - q._u < (q._on && q._on.isConnected && V.nears(q._on) ? 2 * but : but)) continue;
+        trays.delete(k);
+        drop(q);
+      }
     };
   FREE.set('trays', () => noTray());
   TIDY.set('trays', noTray);
@@ -3028,6 +3041,7 @@ void main(){ ivec2 px=ivec2(gl_FragCoord.xy); px.y=H-1-px.y; vec4 m=texelFetch(M
       trays.delete(key);
       trays.set(key, c);
       c._s = s;
+      c._on = V.onto;
       c._u = performance.now();
       return c;
     }
@@ -3054,6 +3068,7 @@ void main(){ ivec2 px=ivec2(gl_FragCoord.xy); px.y=H-1-px.y; vec4 m=texelFetch(M
     c.height = h;
     c._n = ++V.pics;
     c._s = s;
+    c._on = V.onto;
     c._kin = kin;
     c._u = performance.now();
     make(c.getContext('2d'), c);
@@ -3991,7 +4006,10 @@ void main(){ ivec2 px=ivec2(gl_FragCoord.xy); px.y=H-1-px.y; vec4 m=texelFetch(M
               (iw - sw) * (o.x ?? 0.5)
             ),
             sy = Math.max(0, (ih - sh) * (o.y ?? 0.5));
-          c.drawImage(V.pic(img), sx, sy, Math.min(sw, iw - sx), Math.min(sh, ih - sy), x, y, w, h);
+          /* the copy that is kept on a phone can be smaller than the file */
+          const I = V.pic(img),
+            k = I !== img && I.width ? I.width / iw : 1;
+          c.drawImage(I, sx * k, sy * k, Math.min(sw, iw - sx) * k, Math.min(sh, ih - sy) * k, x, y, w, h);
         },
         img.src
           ? new Sig()
@@ -5427,6 +5445,7 @@ void main(){ ivec2 px=ivec2(gl_FragCoord.xy); px.y=H-1-px.y; vec4 m=texelFetch(M
     },
     { rootMargin: '1100px 0px' }
   );
+  V.nears = c => !!c._vis || live.has(c) || close.has(c);
   /* what lies far away gives its memory back, and is drawn again when one comes near */
   const away = new IntersectionObserver(
     es => {
@@ -5565,15 +5584,15 @@ void main(){ ivec2 px=ivec2(gl_FragCoord.xy); px.y=H-1-px.y; vec4 m=texelFetch(M
       letGo(c);
       c.width = c.height = 1;
     }
+    live.clear();
+    close.clear();
+    line.clear();
+    cold.length = 0;
     /* on a phone nothing of the last page is kept: its hand-written words, its menu, its photographs in their light */
     if (TOUCH) {
       for (const c of document.body.querySelectorAll('canvas')) drop(c);
       trim();
     }
-    live.clear();
-    close.clear();
-    line.clear();
-    cold.length = 0;
     speed = 0;
     rolled = -1e9;
     mute1 = performance.now() + 160;
@@ -7377,4 +7396,4 @@ void main(){ ivec2 px=ivec2(gl_FragCoord.xy); px.y=H-1-px.y; vec4 m=texelFetch(M
     s.flush();
   };
 })();
-;window.VACV&&VACV('281024',document.currentScript);
+;window.VACV&&VACV('281145',document.currentScript);

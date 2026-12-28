@@ -300,6 +300,7 @@
   const HEADS = 'meta[name=description],meta[name=theme-color],meta[property],link[rel=canonical],link[rel=alternate]';
   const swap = (p, u, o) => {
     const doc = p.open();
+    if (V.mem.phone) V.looks(here);
     now1.stop();
     V.leave();
     for (const k of Object.keys(V)) if (!OWN.has(k) && !KEEP.has(k)) delete V[k];
@@ -339,6 +340,7 @@
     } catch (e) {
       return lost();
     }
+    if (V.mem.phone) await V.ready(idOf(u), o.y);
     if (my !== count) return;
     const change = async () => {
       if (my !== count) return;
@@ -449,4 +451,4 @@
     );
   }
 })();
-;window.VACV&&VACV('281024',document.currentScript);
+;window.VACV&&VACV('281145',document.currentScript);

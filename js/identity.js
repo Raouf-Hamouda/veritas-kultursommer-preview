@@ -581,10 +581,80 @@
     }
   });
   const imgs = (V.imgs = {});
+  /* Safari keeps what it has unpacked for a picture as long as the picture holds its file. The drawings use a copy of their own, so on a phone everything lay there twice, all through a visit. Now the picture lets go of its file as soon as the copy is made. It still says how large it is */
+  const hollow = i => {
+      const L = { src: i.src, width: i.naturalWidth, height: i.naturalHeight, naturalWidth: i.naturalWidth, naturalHeight: i.naturalHeight, complete: true };
+      i._file = L.src;
+      i.onload = i.onerror = null;
+      i.removeAttribute('src');
+      for (const k in L) Object.defineProperty(i, k, { value: L[k] });
+      /* the packed file stays at hand, so that nothing has to come over the air again */
+      fetch(L.src, { cache: 'force-cache' })
+        .then(r => (r.ok ? r.blob() : 0))
+        .then(b => b && (i._file = URL.createObjectURL(b)))
+        .catch(() => {});
+    },
+    shut = i => {
+      const b = i._b;
+      i._b = null;
+      if (b) b.close ? b.close() : V.mem.drop(b);
+    },
+    /* the copy, W points wide when the drawing needs it smaller than the file is */
+    copy = (i, q) => {
+      const w = i.naturalWidth,
+        W = i._w1;
+      if (!W || W * 1.25 >= w) return createImageBitmap(q);
+      const c = document.createElement('canvas');
+      c.width = W;
+      c.height = Math.round((W * i.naturalHeight) / w);
+      c.getContext('2d').drawImage(q, 0, 0, c.width, c.height);
+      return c;
+    };
+  /* unpacked beside the page, then copied. A picture that has let go of its file has a helper for this, and the helper is emptied at once */
+  V.unpack = i => {
+    if (i._comes) return i._comes;
+    const q = i._file ? new Image() : i;
+    if (q !== i) {
+      q.decoding = 'async';
+      q.src = i._file;
+    }
+    return (i._comes = q
+      .decode()
+      .then(() => copy(i, q))
+      .then(
+        b => {
+          i._comes = null;
+          shut(i);
+          i._b = b;
+          i._dec = true;
+          i._used = performance.now();
+          if (q !== i) q.removeAttribute('src');
+          else if (V.mem.phone && V.aside) hollow(i);
+        },
+        e => {
+          i._comes = null;
+          throw e;
+        }
+      ));
+  };
+  /* it was given back and is wanted again. The drawing that asks is made once more when it has come */
+  const recall = i => {
+    if (V.onto) i._for.add(V.onto);
+    if (!i._comes)
+      V.unpack(i).then(
+        () => V.came(i),
+        () => setTimeout(() => !i._dec && i._for.size && recall(i), 1500)
+      );
+  };
   V.img = src => {
-    if (imgs[src]) {
-      if (V.onto && !imgs[src]._dec) imgs[src]._for.add(V.onto);
-      return imgs[src];
+    const i0 = imgs[src];
+    if (i0) {
+      if (V.onto) {
+        i0._at.add(V.onto._warm || V.onto);
+        if (!i0._dec) i0._for.add(V.onto);
+      }
+      if (!i0._dec && i0._file) recall(i0);
+      return i0;
     }
     const i = new Image(),
       n = src
@@ -593,6 +663,7 @@
         .replace(/\.\w+$/, '');
     i.decoding = 'async';
     i._for = new Set(V.onto ? [V.onto] : []);
+    i._at = new Set(V.onto ? [V.onto._warm || V.onto] : []);
     let miss = 0;
     /* on the way with a weak signal a picture can get lost: it is asked for again, a few times and always a little later */
     i.onerror = () => {
@@ -616,14 +687,7 @@
         V.aside &&
         i.decode
       )
-        return i
-          .decode()
-          .then(() => createImageBitmap(i))
-          .then(b => {
-            i._b = b;
-            f();
-          })
-          .catch(g);
+        return V.unpack(i).then(f).catch(g);
       fetch(i.src)
         .then(r => {
           if (!r.ok) throw 0;
@@ -647,14 +711,69 @@
     i._used = performance.now();
     return i._b;
   };
+  /* what one sees first of a page is always ready: its pictures stay as long as the page is open. When one comes back to the page later, they are unpacked before it is shown (stay.js), and those of the place where one was */
+  const LOOKS = new Map(),
+    /* the scene counts, not the drawing: a drawing that stays while one scrolls has moved along with it */
+    opens = c =>
+      c.isConnected &&
+      (c._first ??= (c.closest('main > *') || c).getBoundingClientRect().top + scrollY < innerHeight / 2);
+  V.looks = id => {
+    const L = Object.values(imgs).filter(i => i._file),
+      by = f => L.filter(i => [...i._at].some(f));
+    LOOKS.set(id, [by(opens), by(c => c.isConnected && V.nears(c))]);
+  };
+  V.ready = (id, there) => {
+    const [top, place] = LOOKS.get(id) || [[], []],
+      L = new Set(there ? [...top, ...place] : top),
+      W = [];
+    for (const i of L) {
+      i._hold = performance.now() + 3000;
+      if (!i._dec) W.push(V.unpack(i).catch(() => {}));
+    }
+    return W.length ? Promise.race([Promise.all(W), new Promise(f => setTimeout(f, 400))]) : null;
+  };
   /* on a phone the unpacked pictures that nobody paints any more are given back. The files stay, and are unpacked again when they are wanted */
   const noPics = (but = 0) => {
     const n = performance.now();
-    for (const i of Object.values(imgs))
-      if (i._b && n - (i._used || 0) >= but) {
-        if (i._b.close) i._b.close();
-        i._b = null;
+    for (const i of Object.values(imgs)) {
+      if (!i._b) continue;
+      const near = [...i._at].some(c => c.isConnected && V.nears(c)),
+        idle = n - (i._used || 0);
+      /* a picture without its file stays as long as one of its drawings is near the screen: it may be asked for at any moment */
+      if (near ? i._file || idle < 2 * but : idle < but) continue;
+      if (i._file && (n < (i._hold || 0) || [...i._at].some(opens))) continue;
+      shut(i);
+      i._at.clear();
+      if (i._file) i._dec = false;
+    }
+  };
+  /* a drawing says how many points wide it needs these pictures. On a phone the copy is then kept in that size: the power house weighs a fourth */
+  V.fit = (L, want) => {
+    if (!V.mem.phone || V.cold) return;
+    const n = performance.now();
+    for (const i of L) {
+      const b = i._b,
+        w = i.naturalWidth;
+      if (!w) continue;
+      /* two drawings may want the same picture in two sizes: the larger one counts as long as it is asked for */
+      const W = Math.min(w, n - (i._wide || -1e9) < 6000 ? Math.max(want, i._w1 || 0) : want);
+      if (want >= (i._w1 || 0) || W === Math.min(w, want)) i._wide = n;
+      i._w1 = W;
+      if (!b) continue;
+      if (b.width < W - 1 && b.width < w) {
+        /* the drawing has grown: once more from the file */
+        if (i._file) {
+          i._dec = false;
+          recall(i);
+        } else shut(i);
+      } else if (b.width > W * 1.25) {
+        const c = copy(i, b);
+        if (c.getContext) {
+          shut(i);
+          i._b = c;
+        }
       }
+    }
   };
   V.mem.free('pictures', () => noPics());
   V.mem.tidy('pictures', noPics);
@@ -1954,12 +2073,7 @@
         if (V.mem.phone && q.decode && window.createImageBitmap) {
           c._upq = 1;
           q._busy = new Set();
-          q.decode()
-            .then(() => createImageBitmap(q))
-            .then(b => {
-              q._b = b;
-              q._used = performance.now();
-            })
+          V.unpack(q)
             .catch(() => {})
             .then(() => {
               const W = q._busy;
@@ -2051,17 +2165,18 @@
   };
   V.power = (s, h, x, y, w, o = {}) => {
     const P3 = ['cut', 'win', 'glow'].map(n => V.cut('power-' + n)),
-      [A, B, G] = P3.map(V.pic),
       hh = (w * 1201) / 1800;
     if (s.mode === 'svg') {
       s.image(P3[0], x, y, w, hh);
       return;
     }
+    const W1 = Math.max(2, Math.min(1800, Math.round((o.w1 || w) * (s.px || 1))));
+    V.fit(P3, W1);
     if (!P3.every(i => i._dec && i.naturalWidth)) return false;
     if (V.cold) return true;
     s.flush();
     h = Math.round(h * 100) / 100;
-    const W1 = Math.max(2, Math.min(1800, Math.round((o.w1 || w) * (s.px || 1)))),
+    const [A, B, G] = P3.map(V.pic),
       H1 = Math.round((W1 * 1201) / 1800),
       mk = n => {
         const c = V[n] || (V[n] = document.createElement('canvas'));
@@ -7615,7 +7730,9 @@
       w = CUT - x - M - 14;
     s.ground(K);
     s.clip(S.rect(0, 0, TH, TH), () => {
-      F[e.d](s, TH, TH, t, o);
+      /* the threads of fashion end flush with the edge of the ticket. Slivers of the next ones stood there, and the ticket looked chipped */
+      const a = e.d === 'fashion' ? TH * 0.02265 : 0;
+      s.group([1, 0, 0, 1, -a, -a], () => F[e.d](s, TH + 2 * a, TH + 2 * a, t, o));
       s.flush();
     });
     /* the part to keep. The festival pass (e.all) has its own words: its name, what it opens, and all seven days in the place of the hour */
@@ -7788,7 +7905,7 @@
   });
   const quiet = () => {
     const ms = Object.values(V.imgs || {});
-    return ms.every(m => (m.naturalWidth ? m._dec : m.complete));
+    return ms.every(m => (m.naturalWidth ? m._dec || (m._file && !m._comes) : m.complete));
   };
   const sheet = (e, which, px, k) => {
     const id = [e.i, which, px, V.LANG, k | 0].join(':');
@@ -8046,4 +8163,4 @@
     esc = s => s.replace(/&/g, '&amp;');
   /* every page prepares only its own pictures, see light.js */
 })();
-;window.VACV&&VACV('281024',document.currentScript);
+;window.VACV&&VACV('281145',document.currentScript);

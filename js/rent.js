@@ -54,7 +54,7 @@ VAC.part(
       if (!$('img', im0).getAttribute('src').includes(`/${q0.pic}.webp`))
         [q0.pic, q0.pic + '-soft'].forEach((n, i) =>
           Object.assign($$('img', im0)[i], {
-            srcset: `${HERE}img/${n}-800.webp 800w,${HERE}img/${n}.webp 1600w`,
+            srcset: V.files(`${HERE}img/${n}`),
             src: `${HERE}img/${n}.webp`
           })
         );
@@ -68,7 +68,7 @@ VAC.part(
           const q = F.spaces[KEYS[i]],
             e = document.createElement('span');
           e.className = 'im';
-          e.innerHTML = `<img src="${at}${q.pic}.webp" srcset="${at}${q.pic}-800.webp 800w,${at}${q.pic}.webp 1600w" ${size}><img class="lt" src="${at}${q.pic}-soft.webp" srcset="${at}${q.pic}-soft-800.webp 800w,${at}${q.pic}-soft.webp 1600w" ${size}>`;
+          e.innerHTML = `<img src="${at}${q.pic}.webp" srcset="${V.files(at + q.pic)}" ${size}><img class="lt" src="${at}${q.pic}-soft.webp" srcset="${V.files(at + q.pic + '-soft')}" ${size}>`;
           e.style.visibility = 'hidden';
           ph.insertBefore(e, nt);
           IM[i] = e;
@@ -316,4 +316,4 @@ VAC.part(
       };
   }
 );
-;window.VACV&&VACV('281024',document.currentScript);
+;window.VACV&&VACV('281145',document.currentScript);

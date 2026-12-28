@@ -766,6 +766,15 @@ VAC.part(
         e.style.objectPosition = `${(+x.toFixed(1) + (cut * w) / 1800).toFixed(cut ? 3 : 1)}px 0`;
       };
       for (const e of I) e.addEventListener('load', () => HO.plan && seat1(e));
+      /* unpacked, the three pictures of the roofs weigh 12 MB. A phone puts them down when the scene is far away, and has them back three windows before one returns */
+      if (V.mem.phone)
+        new IntersectionObserver(
+          es => {
+            const here = es.at(-1).isIntersecting;
+            for (const e of I) here ? X.takeUp(e) : e.complete && e.naturalWidth && X.putDown(e);
+          },
+          { rootMargin: '300% 0px' }
+        ).observe(sec);
       const lay = () => {
         const W = box.clientWidth,
           H = box.clientHeight,
@@ -935,7 +944,7 @@ VAC.part(
       ).join('');
       ph.innerHTML = R.map(
         (r, i) =>
-          `<img src="${im(r.pic, '-soft-800')}" srcset="${im(r.pic, '-soft-800')} 800w,${im(r.pic, '-soft')} 1600w" sizes="(max-width:719px) 100vw,64vw" width="${r.size[0]}" height="${r.size[1]}" alt="${T(r.alt)}" loading="${i ? 'lazy' : 'eager'}" decoding="async">`
+          `<img src="${im(r.pic, '-soft-800')}" srcset="${V.widths(`${X.HERE}img/${r.pic}-soft`)}" sizes="(max-width:719px) 100vw,64vw" width="${r.size[0]}" height="${r.size[1]}" style="aspect-ratio:${r.size.join('/')};object-fit:cover" alt="${T(r.alt)}" loading="${i ? 'lazy' : 'eager'}" decoding="async">`
       ).join('');
       ul.innerHTML = R.map(r => `<li><a href="${r.href}"><b>${T(r.name)}</b><span>${r.text}</span></a></li>`).join('');
       const A = $$('li', ul),
@@ -1134,4 +1143,4 @@ VAC.part(
     PAGE.lab = () => V.scenes();
   }
 );
-;window.VACV&&VACV('281024',document.currentScript);
+;window.VACV&&VACV('281145',document.currentScript);

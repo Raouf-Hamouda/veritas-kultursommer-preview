@@ -243,8 +243,36 @@ VAC.part(
     const row = (q, o = {}) =>
       `<li class="row${gone(q) ? ' gone' : ''}" data-d="${q.e.d}" data-e="${q.e.id}" data-day="${q.day}"><a class="at" href="${to('event', q.e.id, q.day)}"><time datetime="${q.day}T${q.e.from}">${q.e.from}</time><span class="who"><b>${T(q.e.name)}</b><span>${q.e.acts?.[q.day] ? T(F.artists[q.e.acts[q.day]].name) + ', ' : ''}${esc(pname(q.e.place))}${o.date ? ', ' + nb(sday(q.day)) : ''}</span></span></a>${sign(q.e.d)}${deed(q)}</li>`;
     const SIZE = F.pictures; /* every photograph is shown whole: its own width and height */
-    const pic = (n, alt, sizes = '100vw', kind = '') =>
-      `<span class="lamp ${kind}" style="aspect-ratio:${(SIZE[n] || [3, 2]).join('/')}"><img src="${HERE}img/${n}-800.webp" srcset="${HERE}img/${n}-800.webp 800w,${HERE}img/${n}.webp 1600w" sizes="${sizes}" alt="${esc(alt || '')}" loading="lazy" decoding="async"><img class="lit" src="${HERE}img/${n}-soft-800.webp" srcset="${HERE}img/${n}-soft-800.webp 800w,${HERE}img/${n}-soft.webp 1600w" sizes="${sizes}" alt="" loading="lazy" decoding="async"></span>`;
+    const pic = (n, alt, sizes = '100vw', kind = '', files = V.widths) =>
+      `<span class="lamp ${kind}" style="aspect-ratio:${(SIZE[n] || [3, 2]).join('/')}"><img src="${HERE}img/${n}-800.webp" srcset="${files(`${HERE}img/${n}`)}" sizes="${sizes}" alt="${esc(alt || '')}" loading="lazy" decoding="async"><img class="lit" src="${HERE}img/${n}-soft-800.webp" srcset="${files(`${HERE}img/${n}-soft`)}" sizes="${sizes}" alt="" loading="lazy" decoding="async"></span>`;
+    /* a photograph that fills an upright phone shows less than half of its width there. Such a phone takes the upright cut of it: the same points, without the sides that nobody sees. When the phone is turned, the whole photograph comes */
+    const STANDS = matchMedia('(max-width:719px) and (max-aspect-ratio:7/10)'),
+      cutOf = n => {
+        const f = `${HERE}img/${n}`;
+        return STANDS.matches ? { src: f + '-up.webp', set: '' } : { src: f + '.webp', set: V.widths(f) };
+      },
+      /* what stands in the tag. later: the file is named, and only taken up when it is wanted */
+      upright = (n, later) => {
+        const q = cutOf(n);
+        return `data-up="${n}" ${later ? 'data-' : ''}src="${q.src}"${q.set ? ` ${later ? 'data-set' : 'srcset'}="${q.set}"` : ''}`;
+      };
+    STANDS.addEventListener(
+      'change',
+      () => {
+        for (const m of $$('img[data-up]')) {
+          const q = cutOf(m.dataset.up),
+            down = !!m.dataset.src;
+          m.dataset.src = q.src;
+          if (q.set) m.dataset.set = q.set;
+          else delete m.dataset.set;
+          if (down) continue;
+          m.removeAttribute('srcset');
+          m._ok = m._asks = m._waits = false;
+          takeUp(m);
+        }
+      },
+      { signal: LIFE.signal }
+    );
     const hint = () =>
       F.examples ? two('Examples, until the programme is fixed', 'Beispiele, bis das Programm steht') : '';
     const put = (q, h) => {
@@ -949,7 +977,7 @@ VAC.part(
           box.classList.toggle('tall1', h > w);
           box.insertAdjacentHTML(
             'beforeend',
-            `<figure class="see1">${pic(a.pic, two(a.name), '(max-width:860px) 100vw,50vw')}</figure>`
+            `<figure class="see1">${pic(a.pic, two(a.name), '(max-width:860px) 100vw,50vw', '', V.files)}</figure>`
           );
         }
         const l = all.filter(q => actOf(q.e, q.day) === slug),
@@ -1043,13 +1071,15 @@ VAC.part(
           [two('Where', 'Wo'), `<a href="${to('place', x.place)}">${esc(pname(x.place))}</a>`],
           [two('Discipline', 'Sparte'), T(F.disciplines[x.d].name)]
         ]
-      )}</dl><p class="low1"><a class="link" href="${u}">${two('About this exhibition', 'Mehr zur Ausstellung')}</a></p></div><a class="see1" href="${u}" tabindex="-1" aria-hidden="true">${pic(x.pic, '', '(max-width:860px) 100vw,66vw')}</a></section>`;
+      )}</dl><p class="low1"><a class="link" href="${u}">${two('About this exhibition', 'Mehr zur Ausstellung')}</a></p></div><a class="see1" href="${u}" tabindex="-1" aria-hidden="true">${pic(x.pic, '', '(max-width:860px) 100vw,66vw', '', V.files)}</a></section>`;
     };
     const shows = () => F.exhibitions.map(show1).join('');
     const duo = (n, alt) => {
         const e = $('.duo');
         e.style.setProperty('--r', (SIZE[n] || [3, 2]).reduce((a, b) => a / b).toFixed(4));
-        $('.pic', e).innerHTML = pic(n, alt, '100vw');
+        $('.pic', e).innerHTML = e.classList.contains('top1')
+          ? `<span class="lamp" style="aspect-ratio:${(SIZE[n] || [3, 2]).join('/')}"><img ${upright(n)} sizes="100vw" alt="${esc(alt || '')}" decoding="async"><img class="lit" ${upright(n + '-soft')} sizes="100vw" alt="" decoding="async"></span>`
+          : pic(n, alt, '100vw');
       },
       CAP = {
         red: ['The red windows', 'Die roten Fenster'],
@@ -1084,7 +1114,7 @@ VAC.part(
       whole = L =>
         L.map(
           ([n, c], i) =>
-            `<figure class="shot ${L.length === 1 ? 'w12' : L.length === 3 ? 'w4' : 'w6'}">${pic(n, two(c || ''), L.length === 3 ? '(max-width:860px) 100vw,33vw' : '(max-width:860px) 100vw,50vw')}${c ? `<figcaption class="cap">${T(c)}</figcaption>` : ''}</figure>`
+            `<figure class="shot ${L.length === 1 ? 'w12' : L.length === 3 ? 'w4' : 'w6'}">${pic(n, two(c || ''), L.length === 3 ? '(max-width:860px) 100vw,33vw' : '(max-width:860px) 100vw,50vw', '', V.files)}${c ? `<figcaption class="cap">${T(c)}</figcaption>` : ''}</figure>`
         ).join('');
     const head = (t, d) => {
         document.title = `${t}, VERITAS Arts & Culture`;
@@ -1161,9 +1191,14 @@ VAC.part(
     /* ---- photographs that lie one upon the other ----
        Unpacked each of them weighs 7 MB, and Safari keeps every one it has shown. So a phone puts down those that were seen and are not next. The file stays with the browser and is unpacked again when it is their turn */
     const picsIn = e => (e.localName === 'img' ? [e] : $$('img', e)),
+      sources = m => (m.parentNode?.localName === 'picture' ? $$('source', m.parentNode) : []),
       putDown = e => {
         for (const m of picsIn(e)) {
           if (!m.hasAttribute('src')) continue;
+          for (const q of sources(m)) {
+            q.dataset.set = q.srcset;
+            q.removeAttribute('srcset');
+          }
           m.dataset.set = m.getAttribute('srcset') || '';
           m.dataset.src = m.getAttribute('src');
           m.removeAttribute('srcset');
@@ -1175,6 +1210,11 @@ VAC.part(
       takeUp = e => {
         for (const m of picsIn(e)) {
           if (!m.dataset.src) continue;
+          for (const q of sources(m))
+            if (q.dataset.set) {
+              q.srcset = q.dataset.set;
+              delete q.dataset.set;
+            }
           if (m.dataset.set) m.srcset = m.dataset.set;
           m.src = m.dataset.src;
           delete m.dataset.set;
@@ -1746,6 +1786,7 @@ VAC.part(
       few,
       takeUp,
       putDown,
+      upright,
       names,
       $,
       $$,
@@ -2052,4 +2093,4 @@ VAC.part(
     }
   }
 );
-;window.VACV&&VACV('281024',document.currentScript);
+;window.VACV&&VACV('281145',document.currentScript);

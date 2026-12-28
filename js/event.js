@@ -388,8 +388,9 @@ VAC.part(
     const photo = (n, alt) => {
       const night = n === 'power-night',
         [w, h] = night ? [1800, 1201] : F.pictures[n] || [1600, 1067],
-        s = night ? 1000 : 800;
-      return `<img src="${HERE}img/${n}-${s}.webp" srcset="${HERE}img/${n}-${s}.webp ${s}w,${HERE}img/${n}.webp ${w}w" sizes="(max-width:860px) 100vw,58vw" width="${w}" height="${h}" alt="${esc(alt)}" loading="lazy" decoding="async">`;
+        s = night ? 1000 : 800,
+        f = `${HERE}img/${n}`;
+      return `<img src="${f}-${s}.webp" srcset="${night ? V.widths(f, 1000, 1800) : V.widths(f)}" sizes="(max-width:860px) 100vw,58vw" width="${w}" height="${h}" style="aspect-ratio:${w}/${h};object-fit:cover" alt="${esc(alt)}" loading="lazy" decoding="async">`;
     };
     PAGE.event = () => {
       const e = F.events.find(q => q.id === slug) || F.events[9] || F.events[0],
@@ -494,4 +495,4 @@ VAC.part(
     };
   }
 );
-;window.VACV&&VACV('281024',document.currentScript);
+;window.VACV&&VACV('281145',document.currentScript);

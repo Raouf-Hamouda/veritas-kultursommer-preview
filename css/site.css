@@ -2073,8 +2073,11 @@ main .inside + section {
   width: calc(86% - 6px);
   box-shadow: 0 18px 48px 2px rgb(10 0 40/0.28);
 }
+/* one point of air around it, so that the tilted edge is smooth in Safari too */
 .klass canvas {
   position: relative;
+  -webkit-mask: linear-gradient(#000 0 0) 1px 1px / calc(100% - 2px) calc(100% - 2px) no-repeat;
+  mask: linear-gradient(#000 0 0) 1px 1px / calc(100% - 2px) calc(100% - 2px) no-repeat;
 }
 .pair .form {
   gap: clamp(10px, min(1vw, 1.5svh), 18px);
