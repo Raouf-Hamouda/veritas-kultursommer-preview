@@ -279,11 +279,11 @@ VAC.part(
               : `translate(${(G.dx * (1 - k)).toFixed(2)}px,${((G.dy + clamp(-S.top, 0, S.over)) * (1 - k)).toFixed(2)}px) scale(${Math.exp(Math.log(G.s) * (1 - k)).toFixed(5)})`;
           ph.style.willChange = k > 0 && k < 1 ? 'transform' : '';
           ph.classList.toggle('big', k < 1);
-          nt.style.opacity = (io(1 - clamp(q / 0.52)) * (leaf ? 0.3 : 0.8)).toFixed(3);
+          nt.style.opacity = (io(1 - clamp(q / 0.52)) * (leaf ? 0.18 : 0.8)).toFixed(3);
           nt.style.visibility = q < 0.52 ? 'visible' : 'hidden';
           const l0 = $('.lt', IM[0]);
           /* the evening light in the room goes on turning into daylight while the words stand: they speak of daylight */
-          l0.style.opacity = (1 - clamp((x - 0.45) / 0.55)).toFixed(3);
+          l0.style.opacity = ((1 - clamp((x - 0.45) / 0.55)) * 0.94).toFixed(3);
           /* the words come in one go as soon as the photograph has left their place, first the title: whoever stops here never reads half a word */
           up.forEach((e, i) => {
             const at = i ? 0.78 : 0.71,
@@ -411,4 +411,4 @@ VAC.part(
       };
   }
 );
-;window.VACV&&VACV('282119',document.currentScript);
+;window.VACV&&VACV('282126',document.currentScript);
