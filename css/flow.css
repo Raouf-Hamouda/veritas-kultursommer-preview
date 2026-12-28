@@ -587,7 +587,7 @@ main:focus {
 
 /* ==== photographs one after another ==== */
 .uses {
-  height: calc(100svh + var(--n, 7) * 30svh + var(--first, 0) * 45svh);
+  height: calc(100svh + var(--n, 7) * 38svh + var(--first, 0) * 45svh);
 }
 .uses .hold {
   top: 0;
@@ -617,9 +617,10 @@ main:focus {
 }
 .uses .ph img {
   position: absolute;
-  inset: 0;
+  left: 0;
+  top: -4%;
   width: 100%;
-  height: 100%;
+  height: 108%;
   object-fit: cover;
   opacity: 0;
   visibility: hidden;
@@ -715,6 +716,11 @@ main:focus {
 .sa > .on > :not(.go2) {
   opacity: 1;
   transition: opacity 0.55s 0.24s;
+}
+/* the scroll leads them: nothing here has a time of its own */
+.sa.led > div,
+.sa.led > div > :not(.go2) {
+  transition: none;
 }
 .sa .nm {
   display: none;
@@ -841,10 +847,20 @@ main > .scene.folk1:last-child {
     display: inline-block;
   }
   .uses {
-    height: calc(100svh + var(--n, 7) * 34svh + var(--first, 0) * 40svh);
+    height: calc(100svh + var(--n, 7) * 40svh + var(--first, 0) * 40svh);
   }
   .uses .hold {
     min-height: 460px;
+  }
+  .uses .ph {
+    overflow: hidden;
+  }
+  .uses .ph img {
+    left: -4%;
+    top: 0;
+    max-width: none;
+    width: 108%;
+    height: 100%;
   }
   .uses .veil {
     background: linear-gradient(transparent 34%, rgb(5 4 14/0.72) 66%, rgb(5 4 14/0.94));

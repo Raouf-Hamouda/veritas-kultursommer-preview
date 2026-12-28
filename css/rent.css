@@ -1,9 +1,9 @@
 /* Renting a space (js/rent.js): the hall that fills the window and draws back to its place, the three steps, the form in the light */
 .rent1 .run {
-  height: 220svh;
+  height: 236svh;
 }
 .rent1.leaf .run {
-  height: calc(220svh + 7 * 34svh);
+  height: calc(210svh + 7 * 28svh);
 }
 .scene.rent1 > .dawn {
   height: 29svh;
@@ -166,6 +166,10 @@
 .sa4 > div,
 .sa4 .do4 {
   transition: opacity 0.55s;
+}
+/* the scroll leads the words */
+.sa4.led > div:first-child {
+  transition: none;
 }
 .sa4.out > div:first-child {
   opacity: 0;
@@ -386,10 +390,10 @@
   .rent1 .run::after {
     content: '';
     display: block;
-    height: 90svh;
+    height: 100svh;
   }
   .rent1.leaf .run::after {
-    height: calc(90svh + 7 * 34svh);
+    height: calc(86svh + 7 * 28svh);
   }
   .rent1 .hold,
   [data-page='home'] .rent1 .hold {
@@ -572,10 +576,10 @@
   .rent1 .run::after {
     content: '';
     display: block;
-    height: 90svh;
+    height: 100svh;
   }
   .rent1.leaf .run::after {
-    height: calc(90svh + 7 * 34svh);
+    height: calc(86svh + 7 * 28svh);
   }
   .rent1 .run > .hold,
   [data-page='home'] .rent1 .run > .hold {

@@ -263,6 +263,14 @@ void main(){ vec2 g=vec2(gl_FragCoord.x,G.y-gl_FragCoord.y)+vec2(org); uint s=ui
     pre = null,
     fails = 0,
     lost9 = -1e9;
+  /* This card cannot draw the lights of the site. Half with the card and half without it does not look right (grey in the fades, hard edges), so from now on everything is drawn without it, as on a phone that has none */
+  const never = why => {
+    fails = 9;
+    pre = null;
+    if (V.soft) return;
+    V.goSoft(why);
+    setTimeout(() => V.redrawAll(), 0);
+  };
   /* nobody looks, or the phone needs the room: the sheet becomes small, the programs stay */
   V.mem.free('card', () => {
     const C = card;
@@ -294,7 +302,7 @@ void main(){ vec2 g=vec2(gl_FragCoord.x,G.y-gl_FragCoord.y)+vec2(org); uint s=ui
         });
       } catch (e) {}
       if (!gl) {
-        fails = 9;
+        never('no light card');
         return null;
       }
       const got = new Map(),
@@ -318,7 +326,7 @@ void main(){ vec2 g=vec2(gl_FragCoord.x,G.y-gl_FragCoord.y)+vec2(org); uint s=ui
       cv.addEventListener('webglcontextlost', () => {
         if (pre && pre.cv === cv) pre = null;
         if (card && card.cv === cv) card = null;
-        fails++;
+        if (++fails > 4) never('card lost');
         lost9 = performance.now();
         V.mem.shock();
       });
@@ -348,8 +356,7 @@ void main(){ vec2 g=vec2(gl_FragCoord.x,G.y-gl_FragCoord.y)+vec2(org); uint s=ui
     const look = () => {
       if (pre && !card && !V.soft && !done(pre)) {
         if (performance.now() - pre.t0 > 40000) {
-          fails = 9;
-          pre = null;
+          never('lights never written');
           asked = 0;
         } else setTimeout(look, 60);
         return;
@@ -379,7 +386,7 @@ void main(){ vec2 g=vec2(gl_FragCoord.x,G.y-gl_FragCoord.y)+vec2(org); uint s=ui
       },
       p = link(FRAG);
     if (!p) {
-      fails = 9;
+      if (!gl.isContextLost()) never('lights refused');
       return null;
     }
     gl.useProgram(p);
@@ -1112,4 +1119,4 @@ void main(){ vec2 g=vec2(gl_FragCoord.x,G.y-gl_FragCoord.y)+vec2(org); uint s=ui
       begin();
     } catch (e) {}
 })();
-;window.VACV&&VACV('281856',document.currentScript);
+;window.VACV&&VACV('281922',document.currentScript);

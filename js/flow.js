@@ -710,7 +710,7 @@ VAC.part(
           u = calm ? 9 : came(c, 2);
         HL.last = n;
         if (calm) HL.k = HL.to;
-        else V.glide(HL, 'k', HL.to, dt, 0.2, 1.4, 0.0004);
+        else V.glide(HL, 'k', HL.to, dt, 0.09, 12, 0.0004);
         const far = 0.34 * Math.pow(1 - seg(u, 0, 2.8), 3),
           P = { ...(W < H * 1.25 ? HALLP : HALLQ) },
           walk = Math.min(1, lerp(-far, 1, HL.k)),
@@ -773,7 +773,9 @@ VAC.part(
         el: sec,
         hold: $('.hold', sec),
         f: p => {
-          HL.to = io(clamp(p / 0.92));
+          /* the first step of the finger is answered at once */
+          const u = clamp(p / 0.95);
+          HL.to = 0.4 * u + 0.6 * io(u);
         }
       });
     };
@@ -945,8 +947,8 @@ VAC.part(
       const A = $$('li', ul),
         P = [...ph.children],
         G = [...sa.children],
-        /* a: the photograph that is there, b: the one that comes, f: how far it has come */
-        st = { a: 0, b: 0, f: 0, to: 0, hand: -1, veil: -1, last: 0, on: -1, raf: 0, got: false },
+        TX = G.map(e => [...e.children].filter(q => !q.matches('.go2'))),
+        st = { veil: -1, on: -1, got: false },
         load = () => {
           if (st.got) return;
           st.got = true;
@@ -959,81 +961,58 @@ VAC.part(
           e._asks = true;
           const ok = () => {
             e._ok = true;
-            go();
+            LEAD.wake();
           };
           e.decode().then(ok, ok);
         } else if (!e._asks && !e._waits) {
           e._waits = true;
-          e.addEventListener('load', go, { once: true });
+          e.addEventListener('load', () => LEAD.wake(), { once: true });
         }
         return false;
       };
-      const paint = () => {
-        st.raf = 0;
-        const q = now(),
-          dt = Math.min(0.05, q - st.last),
-          goal = st.hand >= 0 ? st.hand : st.to;
-        st.last = q;
-        /* The next one follows the finger. What lies further away comes at once, and nothing in between flashes up on the way */
-        if (st.a === st.b && goal !== st.a) {
-          const way = goal > st.a ? 1 : -1;
-          st.b = Math.abs(goal - st.a) >= 1 ? Math.round(goal) : st.a + way;
-          st.f = st.fV = 0;
-        }
-        let run = false;
-        if (st.a !== st.b) {
-          const way = st.b > st.a ? 1 : -1,
-            far1 = (goal - st.a) * way,
-            to1 = Math.abs(st.b - st.a) > 1 ? (far1 > 0.5 ? 1 : 0) : clamp(far1);
-          if (!there(P[st.b])) st.f = 0;
-          else if (calm) st.f = to1;
-          else run = V.glide(st, 'f', to1, dt, 0.26, 1.75, 0.002);
-          st.f = clamp(st.f);
-          if (!run && (st.f === 1 || (st.f === 0 && !to1))) {
-            if (st.f === 1) st.a = st.b;
-            st.b = st.a;
-            st.f = st.fV = 0;
-            run = goal !== st.a;
-          }
-        }
-        const lo = Math.min(st.a, st.b),
-          hi = Math.max(st.a, st.b),
-          f = st.b >= st.a ? st.f : 1 - st.f;
-        P.forEach((e, k) => {
-          const o = k === lo ? 1 : k === hi ? f : 0;
-          if (e._o === o) return;
-          e._o = o;
-          e.style.opacity = o.toFixed(3);
-          e.style.visibility = o > 0.002 ? 'visible' : 'hidden';
-          if (o > 0.002) e._seen = true;
-        });
-        const on = st.f >= 0.5 ? st.b : st.a;
-        if (on !== st.on) {
-          st.on = on;
-          /* a phone keeps the one that is seen and its neighbours */
-          clearTimeout(st.t8);
-          st.t8 = setTimeout(() => X.few(P, k => Math.abs(k - st.on) < 2 || k === st.a || k === st.b), 1200);
-          A.forEach((e, k) => e.classList.toggle('on', k === on));
-          G.forEach((e, k) => e.classList.toggle('on', k === on));
-        }
-        if (run) st.raf = requestAnimationFrame(paint);
-      };
-      const go = () => {
-          if (!st.raf) {
-            st.last = now() - 0.016;
-            st.raf = requestAnimationFrame(paint);
+      /* b has come over a as far as f. The old words have gone before the new ones come, and both go with the finger */
+      const draw = (a, b, f0) => {
+          const lo = Math.min(a, b),
+            hi = Math.max(a, b),
+            f = b >= a ? f0 : 1 - f0,
+            on = f0 >= 0.5 ? b : a;
+          P.forEach((e, k) => {
+            const o = k === lo ? 1 : k === hi ? f : 0;
+            if (e._o === o) return;
+            e._o = o;
+            e.style.opacity = o.toFixed(3);
+            e.style.visibility = o > 0.002 ? 'visible' : 'hidden';
+            if (o > 0.002) e._seen = true;
+          });
+          TX.forEach((L, k) => {
+            const o = k !== on ? 0 : a === b ? 1 : k === a ? 1 - V.seg(f0, 0.04, 0.42) : V.seg(f0, 0.56, 0.96);
+            for (const e of L) e.style.opacity = o.toFixed(3);
+          });
+          if (on !== st.on) {
+            st.on = on;
+            /* a phone keeps the one that is seen and its neighbours */
+            clearTimeout(st.t8);
+            st.t8 = setTimeout(() => X.few(P, k => Math.abs(k - st.on) < 2 || P[k]._o > 0), 1200);
+            A.forEach((e, k) => e.classList.toggle('on', k === on));
+            G.forEach((e, k) => e.classList.toggle('on', k === on));
           }
         },
+        /* the photograph that is seen goes on by a little all the time. It is a little higher than the window for that (a phone: wider), and only shows more of itself */
+        drift = x =>
+          P.forEach((e, k) => {
+            if (!e._o) return;
+            const y = clamp((k - x) * 0.5, -0.5, 0.5) * 7;
+            e.style.transform = phone.matches ? `translateX(${y.toFixed(3)}%)` : `translateY(${y.toFixed(3)}%)`;
+          }),
+        LEAD = SC.lead({ n, draw, drift: calm ? null : drift, can: k => there(P[k]) }),
         range = () => sec.offsetHeight - hold.clientHeight;
+      sa.classList.add('led');
       SC.pin({
         el: sec,
         hold,
         f: p => {
           load();
-          const u = p * (n + first) - first,
-            i = Math.max(0, Math.min(n - 1, Math.floor(u)));
-          st.to = Math.min(n - 1, i + io(clamp((u - i - 0.3) / 0.7)));
-          go();
+          LEAD.to(p * (n + first) - first - 0.5);
           const a = foot ? io(clamp((p * (n + first) - 0.1) / 1.05)) : 1;
           if (a !== st.veil) {
             st.veil = a;
@@ -1053,23 +1032,17 @@ VAC.part(
       });
       A.forEach((e, k) => {
         e.addEventListener('pointerenter', q => {
-          if (q.pointerType === 'mouse' && !V.rolls()) {
-            st.hand = k;
-            go();
-          }
+          if (q.pointerType === 'mouse' && !V.rolls()) LEAD.hand(k);
         });
         e.addEventListener('focusin', () => {
           if ($('a', e).matches(':focus-visible'))
-            scrollTo({ top: sec.offsetTop + (range() * (k + 0.25 + first)) / (n + first), behavior: 'instant' });
+            scrollTo({ top: sec.offsetTop + (range() * (k + 0.5 + first)) / (n + first), behavior: 'instant' });
         });
       });
-      ul.addEventListener('pointerleave', () => {
-        st.hand = -1;
-        go();
-      });
+      ul.addEventListener('pointerleave', () => LEAD.hand(-1));
       if (document.readyState === 'complete') load();
       else addEventListener('load', () => setTimeout(load, 300));
-      paint();
+      draw(0, 0, 0);
     };
 
     /* ==== the light of the day, as the home page opens with it and every page ends with it. The nine colours always stand in the same order; for some hours is written down where each of them begins, and between two hours the colours travel. So nothing is ever mixed into grey ==== */
@@ -1787,4 +1760,4 @@ VAC.part(
     };
   }
 );
-;window.VACV&&VACV('281856',document.currentScript);
+;window.VACV&&VACV('281922',document.currentScript);

@@ -691,6 +691,95 @@ VAC.part(
       return f;
     };
 
+    /* ==== n things, one after the other, led by the finger ====
+   to(x): where the scroll stands, 0 is the first one, 1 the second. Each of them holds still round its place (lo to both sides), between two of them they go over into each other exactly as far as the finger goes, forwards and backwards.
+   When the page rests on the way, the one that has begun to come arrives, and from there it goes on when the page goes on, never back. What lies further away comes at once, and nothing in between flashes up.
+   draw(a, b, f): b has come over a as far as f. drift(x): the way of the finger itself, for what moves on slowly while the rest holds still. can(i): is it there? If not everything waits, and it calls wake() as soon as it has come. hand(i): somebody points at one */
+    const lead = ({ n, lo = 0.2, draw, drift, can = () => true }) => {
+      const M = { x: 0, r: 0, rV: 0, q: 0, qV: 0, off: 0, dir: 1, moved: -9, last: 0, run: 0, still: true, hand: -1, hx: 0, J: null, key: '' },
+        at = () => clamp(M.x + M.off, 0, n - 1),
+        seat = x => {
+          const i = Math.min(n - 1, Math.floor(x));
+          return i + io(seg(x - i, lo, 1 - lo));
+        },
+        put = (a, b, f) => {
+          const k = `${a}|${b}|${f.toFixed(4)}`;
+          if (k === M.key) return;
+          M.key = k;
+          draw(a, b, f);
+        },
+        step = () => {
+          M.run = 0;
+          const t = now(),
+            d = Math.min(0.05, t - M.last),
+            rests = t - M.moved > 0.13;
+          M.last = t;
+          if (rests && !M.still && M.hand < 0) {
+            M.still = true;
+            const i = clamp(Math.round(seat(at()) + M.dir * 0.32), 0, n - 1);
+            M.off = clamp(at(), i - lo + 0.01, i + lo - 0.01) - M.x;
+          }
+          const to = M.hand >= 0 ? M.hand : seat(at());
+          let more = false;
+          if (!M.J && Math.abs(to - M.q) > 1.5) M.J = { a: Math.round(M.q), b: Math.round(to), f: 0 };
+          if (M.J) {
+            const J = M.J;
+            if (can(J.b)) {
+              more = V.glide(J, 'f', 1, d, 0.16, 1e9, 0.004);
+              put(J.a, J.b, clamp(J.f));
+              if (!more) {
+                M.q = J.b;
+                M.qV = 0;
+                M.J = null;
+                more = true;
+              }
+            }
+          } else {
+            let g = Math.floor(M.q + 0.001),
+              l = Math.ceil(M.q - 0.001);
+            while (g < to && can(g + 1)) g++;
+            while (l > to && can(l - 1)) l--;
+            more = V.glide(M, 'q', clamp(to, l > to ? l : to, g < to ? g : to), d, rests || M.hand >= 0 ? 0.17 : 0.07, 20, 0.002);
+            const a = clamp(Math.floor(M.q + 0.002), 0, n - 1),
+              f = M.q - a < 0.002 ? 0 : M.q - a;
+            put(a, f ? a + 1 : a, f);
+          }
+          if (drift) {
+            if (Math.abs(M.x - M.r) > 1.5) M.r = M.x;
+            if (V.glide(M, 'r', M.x, d, 0.1, 1e9, 0.002)) more = true;
+            drift(M.r);
+          }
+          if (more || !rests) M.run = requestAnimationFrame(step);
+        },
+        wake = () => {
+          if (M.run) return;
+          M.last = now() - 0.016;
+          M.run = requestAnimationFrame(step);
+        };
+      return {
+        wake,
+        hand: i => {
+          M.hand = i;
+          M.hx = M.x;
+          if (calm && i >= 0) return can(i) && put(i, i, 0);
+          wake();
+        },
+        to: x => {
+          x = clamp(x, 0, n - 1);
+          if (calm) return can(Math.round(x)) && put(Math.round(x), Math.round(x), 0);
+          if (x === M.x) return;
+          const d = x - M.x;
+          if (M.hand >= 0 && Math.abs(x - M.hx) > 0.2) M.hand = -1;
+          M.dir = d > 0 ? 1 : -1;
+          M.off -= Math.sign(M.off) * Math.min(Math.abs(M.off), Math.abs(d) * 0.6);
+          M.still = false;
+          M.x = x;
+          M.moved = now();
+          wake();
+        }
+      };
+    };
+
     /* ==== the place: the roofs of the factory, from the afternoon into the night. The page is the clock: the hour, the light, the tower and the sentence follow it ==== */
     const HO = { h: 16.6, to: 16.6, a: 16.6, b: 23.6, last: 0, run: 0, plan: null };
     V.piece('site.dusk', {
@@ -1152,6 +1241,7 @@ VAC.part(
     };
     V.SC = {
       pin,
+      lead,
       paced,
       door,
       lamp,
@@ -1178,4 +1268,4 @@ VAC.part(
     PAGE.lab = () => V.scenes();
   }
 );
-;window.VACV&&VACV('281856',document.currentScript);
+;window.VACV&&VACV('281922',document.currentScript);

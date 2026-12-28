@@ -1159,11 +1159,16 @@ VAC.part(
           x.t = t * 0.8 + 2;
           x.from = seam + F0 * (side && x.l === 8 ? 0.05 : INROOM[x.l]?.from || 0);
         }
-        if (V.pourWaits()) {
+        /* some phones have a card that does everything but this one light: there the processor works it out, the same picture. Until that file has come the list stands without it */
+        const own9 = !V.pourWaits() && !V.canPour(),
+          pour = own9 ? V.softPour : V.pour;
+        if (own9 && !pour) V.softFile();
+        if (own9 && c && !c._own9) c._own9 = c._rs = true;
+        if (V.pourWaits() || !pour) {
           if (A) A.run = A.open = 0;
           if (at) rest.push(at);
-        } else if (V.canPour())
-          V.pour(
+        } else
+          pour(
             s,
             list.map(x => ({
               ...x,
@@ -1173,10 +1178,6 @@ VAC.part(
             })),
             O
           );
-        else {
-          if (A) V.shed(s, box, A.room, t * 0.8 + 2);
-          if (at) rest.push(at);
-        }
         for (const { L, i, a, h, e, edge } of rest) {
           const l = L.E[i].l,
             h1 = high(L, l),
@@ -1277,7 +1278,7 @@ VAC.part(
             X.under();
           }
         }
-        if (c) c._fps = moving ? 60 : 30;
+        if (c) c._fps = own9 ? (moving ? 30 : 8) : moving ? 60 : 30;
       }
     });
     /* some lights beside one another, each a strip */
@@ -1992,4 +1993,4 @@ VAC.part(
     };
   }
 );
-;window.VACV&&VACV('281856',document.currentScript);
+;window.VACV&&VACV('281922',document.currentScript);

@@ -41,7 +41,7 @@ VAC.part(
         leaf = !!foot,
         n = A.length,
         nt = $('.nt', ph),
-        S = { i: 0, z: 2, hand: false, k: -1, G: null, was: -1, on: false, clock: 0, over: 0, sv: 0, vw: 0 },
+        S = { i: 0, a: 0, b: 0, z: 2, hand: false, k: -1, G: null, was: -1, on: false, clock: 0, over: 0, sv: 0, vw: 0 },
         /* how far the page is scrolled while the scene stays */
         long = () => run.offsetHeight - hold.clientHeight;
       if (A.length !== ul.children.length || A.some((l, i) => l !== ul.children[i])) {
@@ -84,23 +84,39 @@ VAC.part(
         spare = i => {
           if (!phone.matches || S.i !== i) return;
           IM.forEach((e, j) => {
-            if (!e || !j || j === i || j === (i + 1) % n) return;
+            if (!e || !j || j === i || j === (i + 1) % n || j === S.a || j === S.b) return;
             e.remove();
             IM[j] = null;
           });
         };
       /* the words that belong to the photograph */
-      const say = i => {
+      const words = $(':scope > div', sa),
+        write = i => {
+          const q = F.spaces[KEYS[i]],
+            m = $('.nm', sa),
+            w = $('.wh', sa);
+          $('.ld', sa).innerHTML = T(q.lead) + '.';
+          if (m) m.textContent = $('a', A[i]).textContent;
+          if (w) w.innerHTML = T(q.uses) + '.';
+        },
+        /* their place is as high as the longest of them: nothing round them moves when they change */
+        room = () => {
+          words.style.minHeight = '';
+          let h = 0;
+          for (let i = 0; i < n; i++) {
+            write(i);
+            h = Math.max(h, words.offsetHeight);
+          }
+          write(S.i);
+          words.style.minHeight = h + 'px';
+        };
+      const say = (i, led) => {
         const k = KEYS[i],
           q = F.spaces[k],
           a = $('.see', sa),
           b = $('.btn', sa),
           put = () => {
-            $('.ld', sa).innerHTML = T(q.lead) + '.';
-            const m = $('.nm', sa),
-              w = $('.wh', sa);
-            if (m) m.textContent = $('a', A[i]).textContent;
-            if (w) w.innerHTML = T(q.uses) + '.';
+            write(i);
             sa.classList.remove('out');
           };
         if (a) a.href = to('space', k);
@@ -108,7 +124,7 @@ VAC.part(
         if (!leaf) b.href = to('spaces', k, '', 'rent');
         /* the old words go, then the new ones come. The button stays */
         clearTimeout(S.t9);
-        if (calm || !S.on) return put();
+        if (calm || led || !S.on) return put();
         sa.classList.add('out');
         S.t9 = setTimeout(put, 210);
       };
@@ -172,6 +188,7 @@ VAC.part(
       };
       /* where the photograph lies in the end, and how large it must be to fill the window */
       const measure = () => {
+        room();
         const h = hold.getBoundingClientRect(),
           r = fr.getBoundingClientRect(),
           m = narrow.matches && getComputedStyle(hold, '::after'),
@@ -192,23 +209,63 @@ VAC.part(
         hold.style.top = S.over ? `${-S.over}px` : '';
         S.k = -1;
       };
-      const next1 = SC.paced(i => show(i), 0.9);
+      /* on its own page the scroll opens the doors, exactly as far as the finger goes. b opens over a as far as f, first in the light of the festival, then it is day. The words change while the door is half open */
+      const there = i => {
+          if (!IM[i]) load(i);
+          const e = IM[i],
+            p = e && $('img', e);
+          if (!e) return false;
+          if (e._ok || !p.decode) return true;
+          if (!e._asks) {
+            e._asks = true;
+            const ok = () => {
+              e._ok = true;
+              LEAD.wake();
+            };
+            p.decode().then(ok, ok);
+          }
+          return false;
+        },
+        doors = (a, b, f) => {
+          const on = f >= 0.5 ? b : a;
+          S.a = a;
+          S.b = b;
+          IM.forEach((e, j) => {
+            if (!e) return;
+            const see = j === a || j === b,
+              lt = $('.lt', e);
+            e.style.visibility = see ? 'visible' : 'hidden';
+            if (!see) return;
+            e.style.zIndex = j === b && f ? 3 : 2;
+            e.style.clipPath = j === b && f ? `inset(0 ${(50 * (1 - f)).toFixed(2)}%)` : '';
+            if (j === b && f) X.takeUp(lt);
+            if (j || S.k >= 1) lt.style.opacity = j === b && f ? (1 - seg(f, 0.42, 1)).toFixed(3) : 0;
+          });
+          words.style.opacity = (a === b ? 1 : on === a ? 1 - seg(f, 0.04, 0.4) : seg(f, 0.58, 0.96)).toFixed(3);
+          if (on === S.i) return;
+          S.i = on;
+          A.forEach((x, j) => x.classList.toggle('on', j === on));
+          say(on, true);
+          clearTimeout(S.t8);
+          if (phone.matches)
+            S.t8 = setTimeout(() => {
+              spare(S.i);
+              if (S.a === S.b && S.i && IM[S.i]) X.putDown($('.lt', IM[S.i]));
+            }, 1500);
+        },
+        LEAD = leaf && SC.lead({ n, lo: 0.14, draw: doors, can: there });
+      if (leaf) sa.classList.add('led');
       const paint = (p, r) => {
         if (!S.G) measure();
         const way = long(),
-          leafs = leaf ? n * 0.34 * S.sv : 0,
+          leafs = leaf ? n * 0.28 * S.sv : 0,
           q = calm ? 1 : clamp((p * way) / Math.max(1, way - leafs)),
           y = p * way - (way - leafs),
-          k = io(clamp((q - 0.16) / 0.6)),
+          /* the photograph draws back over nearly the whole way, evenly: it answers the first step of the finger, and nothing stands still behind it */
+          k9 = clamp((q - 0.04) / 0.92),
+          k = 0.4 * k9 + 0.6 * io(k9),
           G = S.G;
-        if (leaf && y > 0) {
-          const i = Math.min(n - 1, Math.floor(y / (0.34 * S.sv)));
-          if (!S.hand || S.at !== i) {
-            S.at = i;
-            S.hand = false;
-            next1(i);
-          }
-        } else if (leaf && (q >= 1 || (S.i && S.on))) next1(0);
+        if (leaf) LEAD.to(y / (0.28 * S.sv) - 0.5);
         if (q === S.q && S.k >= 0) return;
         S.q = q;
         S.k = k;
@@ -218,13 +275,13 @@ VAC.part(
             : `translate(${(G.dx * (1 - k)).toFixed(2)}px,${((G.dy + clamp(-r.top, 0, S.over)) * (1 - k)).toFixed(2)}px) scale(${Math.exp(Math.log(G.s) * (1 - k)).toFixed(5)})`;
         ph.style.willChange = k > 0 && k < 1 ? 'transform' : '';
         ph.classList.toggle('big', k < 1);
-        nt.style.opacity = (io(1 - clamp(q / 0.42)) * (leaf ? 0.3 : 0.8)).toFixed(3);
-        nt.style.visibility = q < 0.42 ? 'visible' : 'hidden';
+        nt.style.opacity = (io(1 - clamp(q / 0.52)) * (leaf ? 0.3 : 0.8)).toFixed(3);
+        nt.style.visibility = q < 0.52 ? 'visible' : 'hidden';
         const l0 = $('.lt', IM[0]);
-        l0.style.opacity = io(1 - clamp((q - 0.34) / 0.44)).toFixed(3);
+        l0.style.opacity = io(1 - clamp((q - 0.36) / 0.56)).toFixed(3);
         /* the words come in one go once the hall is light enough: whoever stops here never reads half a word */ up.forEach(
           (e, i) => {
-            const at = 0.66 + i * 0.05,
+            const at = 0.78 + i * 0.04,
               on = e.classList.contains('in4');
             if (on ? q < at - 0.08 : q >= at) e.classList.toggle('in4', !on);
           }
@@ -272,10 +329,10 @@ VAC.part(
       A.forEach((e, i) => {
         e.addEventListener('pointerenter', p => {
           if (p.pointerType !== 'mouse' || V.rolls()) return;
+          if (leaf) return LEAD.hand(i);
           S.hand = true;
           S.on = true;
           show(i);
-          next1.at(i);
         });
         e.addEventListener('focusin', () => {
           if (!$('a', e).matches(':focus-visible')) return;
@@ -285,10 +342,10 @@ VAC.part(
                 scrollY + run.getBoundingClientRect().top + long() * (leaf ? 0.4 : 0.9),
               behavior: 'instant'
             });
+          if (leaf) return LEAD.hand(i);
           S.hand = true;
           S.on = true;
           show(i);
-          next1.at(i);
         });
       });
       /* the button takes the use along into the form */
@@ -325,4 +382,4 @@ VAC.part(
       };
   }
 );
-;window.VACV&&VACV('281856',document.currentScript);
+;window.VACV&&VACV('281922',document.currentScript);
