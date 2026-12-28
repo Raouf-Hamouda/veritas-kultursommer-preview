@@ -610,13 +610,20 @@
         document.head.append(e);
       }
     },
-    /* Without a card every sheet lies in the memory of the page. Safari otherwise takes a sheet over a moment too late, when the next piece already stands on it, and the pieces of a picture end up in the wrong places. A sheet that was begun with a card is asked for one point after each piece: then the piece is really there */
+    /* Without a card every sheet lies in the memory of the page. Safari otherwise takes a sheet over a moment too late, when the next piece already stands on it, and the pieces of a picture end up in the wrong places. A sheet that was begun with a card is asked for one point after each piece: then the piece is really there.
+   While the card is only being woken ('starting') the sheets stay the card's own: it takes over in a moment, and a sheet in the memory of the page would be slow for ever after */
     here = () => {
       const P = HTMLCanvasElement.prototype,
         g = P.getContext;
       document.querySelectorAll('canvas').forEach(c => (c._card9 = true));
+      if (P._here9) return;
+      P._here9 = true;
       P.getContext = function (k, o) {
-        return g.call(this, k, k === '2d' ? { willReadFrequently: true, ...o } : o);
+        if (k === '2d' && V.soft) {
+          if (V.soft === 'starting') this._card9 = true;
+          else o = { willReadFrequently: true, ...o };
+        }
+        return g.call(this, k, o);
       };
     },
     goSoft = why => {
@@ -7221,4 +7228,4 @@ void main(){ ivec2 px=ivec2(gl_FragCoord.xy); px.y=H-1-px.y; vec4 m=texelFetch(M
     s.flush();
   };
 })();
-;window.VACV&&VACV('280129',document.currentScript);
+;window.VACV&&VACV('280133',document.currentScript);
