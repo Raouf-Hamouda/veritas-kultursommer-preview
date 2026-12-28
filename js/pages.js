@@ -1564,6 +1564,12 @@ VAC.part(
         if (run < 1) WH.h = lerp(WH.from, WH.to, X.smooth(run));
         else WH.h = calm ? WH.to : WH.h + (WH.to - WH.h) * (1 - Math.exp(-dt * 5.2));
         if (Math.abs(WH.to - WH.h) < 0.004) WH.h = WH.to;
+        /* the strip above the window goes with the hour. Each new colour paints the ground of the whole page, so there are only a few on the way, and the last one when the wheel has arrived */
+        if (c._t9 !== WH.h && (WH.h === WH.to || n - (c._t8 || 0) > 0.5)) {
+          c._t9 = WH.h;
+          c._t8 = n;
+          X.under();
+        }
         const h = V.wrap(WH.h, 24),
           { cx, cy, r, z, H0 } = WH;
         V.glows(s, [{ box: [0, 0, W, H0], see: [0, 0, W, H], l: V.skyLight(h, 0, 1), t: 0 }], {
@@ -1985,4 +1991,4 @@ VAC.part(
     };
   }
 );
-;window.VACV&&VACV('281145',document.currentScript);
+;window.VACV&&VACV('281419',document.currentScript);

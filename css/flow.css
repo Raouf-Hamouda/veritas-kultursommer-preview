@@ -1733,6 +1733,10 @@ main > .scene.folk1:last-child {
     margin-bottom: -280px;
     background: none;
   }
+  /* the scene cuts what is too wide, its frame cuts nothing: the strip over it (::before, below) would be gone, and behind the clock of the phone one would see the ground of the scene */
+  main > :is(.first, .house1) > .hold {
+    overflow: visible;
+  }
   /* what stays in place is painted anew, as a whole, for every step of the scroll. So the frame that stays paints nothing at all: the ground belongs to its scene, and each of its parts lies on a sheet of its own that only moves along */
   :is(.first, .house1, .figs, .uses, .hall1).nr > .hold > *,
   :is(.first, .house1).nr > .hold::before {
@@ -1760,12 +1764,26 @@ main > .scene.folk1:last-child {
     right: 0;
     top: -64px;
     height: 122px;
+    /* its colour is written by the scene, picture by picture. No transition here: Safari leaves a fade of --top9 at its first picture for ever */
     background: linear-gradient(var(--top9) 64px, transparent);
-    transition: --top9 0.3s linear;
     pointer-events: none;
   }
   .house1 > .hold::before {
     height: 84px;
+  }
+  /* the light of the opening goes on behind the clock (js/opening.js). Of the strip under it only the lower half is left, which goes over into the scene */
+  .first > .hold.lit9::before {
+    top: 0;
+    height: 58px;
+    background: linear-gradient(var(--top9), transparent);
+  }
+  .first > .hold > .lid9 {
+    position: absolute;
+    left: 0;
+    top: -64px;
+    width: 100%;
+    height: 66px;
+    pointer-events: none;
   }
   [data-page='home'] .house1 > .hold {
     height: calc(100lvh + 64px);

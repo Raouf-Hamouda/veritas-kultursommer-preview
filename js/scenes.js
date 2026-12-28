@@ -722,30 +722,55 @@ VAC.part(
         hr = $('.hr', box),
         T1 = $$('.tells p', box),
         tx = $('.tx', box);
-      let fall = $('.fall', box);
-      /* on a phone the veil of the night is a strip one point wide that is stretched over the scene, instead of a sheet as large as the window */
-      if (V.mem.phone) {
+      /* two veils: the night (dusk) leaves a last light behind the roofs, it never gets quite dark. The black one (fall) only comes over someone who is quicker than the evening */
+      let fall = $('.fall', box),
+        dusk = document.createElement('div');
+      dusk.className = 'dusk';
+      fall.before(dusk);
+      /* on a phone a veil is a strip one point wide that is stretched over the scene, instead of a sheet as large as the window */
+      const slim = (e, stops) => {
         const s9 = document.createElement('canvas'),
           g9 = s9.getContext('2d'),
           l9 = g9.createLinearGradient(0, 0, 0, 512),
           e9 = new Image();
         s9.width = 1;
         s9.height = 512;
-        for (const [at9, a9] of [
+        for (const [at9, a9] of stops) l9.addColorStop(at9, `rgba(0,0,0,${a9})`);
+        g9.fillStyle = l9;
+        g9.fillRect(0, 0, 1, 512);
+        e9.className = e.className;
+        e9.alt = '';
+        e9.src = s9.toDataURL();
+        e.replaceWith(e9);
+        return e9;
+      };
+      if (V.mem.phone) {
+        fall = slim(fall, [
           [0, 1],
           [0.4, 0.72],
           [0.78, 0.9],
           [1, 1]
-        ])
-          l9.addColorStop(at9, `rgba(0,0,0,${a9})`);
-        g9.fillStyle = l9;
-        g9.fillRect(0, 0, 1, 512);
-        e9.className = 'fall';
-        e9.alt = '';
-        e9.src = s9.toDataURL();
-        fall.replaceWith(e9);
-        fall = e9;
+        ]);
+        dusk = slim(dusk, [
+          [0, 1],
+          [0.36, 0.7],
+          [0.58, 0.46],
+          [0.78, 0.4],
+          [0.9, 0.72],
+          [1, 1]
+        ]);
       }
+      /* the lights of the night: the marks and the hands of the clock and a few windows, on the windows of the photograph itself. They lie over the veils */
+      const lamps = document.createElement('div'),
+        im8 = `${X.HERE}img/skyline-lamps`;
+      lamps.className = 'lamps';
+      lamps.setAttribute('aria-hidden', 'true');
+      lamps.innerHTML = `<picture><source media="(max-width:719px) and (max-aspect-ratio:7/10)" srcset="${im8}-tall.webp"><img src="${im8}.webp" alt="" loading="lazy" decoding="async"></picture>`;
+      lamps.append(hands.cloneNode(true));
+      fall.after(lamps);
+      const lamp = $('img', lamps),
+        hand2 = $('.hands', lamps);
+      H1.push(...$$('line', hand2));
       let at = -1,
         said = '',
         gone = 0,
@@ -762,16 +787,16 @@ VAC.part(
       /* an upright phone gets a narrower cut of the same pictures, only what it shows of them: it begins 558 points further right */
       const seat1 = e => {
         const { x, w } = HO.plan,
-          cut = e.naturalWidth && e.naturalWidth < e.naturalHeight ? 558 : 0;
+          cut = e.naturalWidth && e.currentSrc.includes('-tall') ? 558 : 0;
         e.style.objectPosition = `${(+x.toFixed(1) + (cut * w) / 1800).toFixed(cut ? 3 : 1)}px 0`;
       };
-      for (const e of I) e.addEventListener('load', () => HO.plan && seat1(e));
+      for (const e of [...I, lamp]) e.addEventListener('load', () => HO.plan && seat1(e));
       /* unpacked, the three pictures of the roofs weigh 12 MB. A phone puts them down when the scene is far away, and has them back three windows before one returns */
       if (V.mem.phone)
         new IntersectionObserver(
           es => {
             const here = es.at(-1).isIntersecting;
-            for (const e of I) here ? X.takeUp(e) : e.complete && e.naturalWidth && X.putDown(e);
+            for (const e of [...I, lamp]) here ? X.takeUp(e) : e.complete && e.naturalWidth && X.putDown(e);
           },
           { rootMargin: '300% 0px' }
         ).observe(sec);
@@ -786,8 +811,15 @@ VAC.part(
         /* the pictures are wider than a narrow window: only what one sees of them is ever drawn. The hands have a small sheet of their own over the clock */
         roofs.style.cssText = `height:${hh.toFixed(1)}px;transform:translate(0,${y.toFixed(1)}px)`;
         const z = w / 1800;
-        I.forEach(seat1);
-        hands.style.cssText = `left:${(x + 1243.6 * z).toFixed(2)}px;top:${(535.6 * z).toFixed(2)}px;width:${(48 * z).toFixed(2)}px;height:${(48 * z).toFixed(2)}px`;
+        /* the lights are the part of the photograph from line 520 to line 800 */
+        lamps.style.height = `${(280 * z).toFixed(2)}px`;
+        lamps.style.transform = `translate(0,${(y + 520 * z).toFixed(1)}px)`;
+        [...I, lamp].forEach(seat1);
+        for (const [e, y0] of [
+          [hands, 535.6],
+          [hand2, 15.6]
+        ])
+          e.style.cssText = `left:${(x + 1243.6 * z).toFixed(2)}px;top:${(y0 * z).toFixed(2)}px;width:${(48 * z).toFixed(2)}px;height:${(48 * z).toFixed(2)}px`;
         /* in an upright window the words stand over the roofs, in a wide one beside the chimneys */
         const up = narrow.matches && (W < 480 || W < H * 1.1);
         tx.style.setProperty('--x', (up ? mar(W) : Math.max(mar(W), x + w * 0.405)).toFixed(0) + 'px');
@@ -842,8 +874,11 @@ VAC.part(
           a2 = k(19.7, 21.9);
         veil(I[1], a1);
         veil(I[2], a2);
+        const n1 = k(22.3, 23.5);
+        veil(dusk, n1);
+        veil(lamps, k(21.3, 22.6));
         /* whoever is quicker than the evening leaves in the dark all the same: the next scene begins black */
-        veil(fall, Math.max(k(22.3, 23.5), gone));
+        veil(fall, gone * (1 - n1));
         under1(I[0], a1 > 0.9995);
         under1(I[1], a2 > 0.9995);
         const v = V.hhmm(Math.min(h, 23.98));
@@ -851,14 +886,13 @@ VAC.part(
           said = v;
           hr.textContent = v;
         }
-        H1[0].setAttribute('transform', `rotate(${((h % 12) * 30).toFixed(1)})`);
-        H1[1].setAttribute('transform', `rotate(${((h % 1) * 360).toFixed(1)})`);
+        H1.forEach((e, i) => e.setAttribute('transform', `rotate(${(i % 2 ? (h % 1) * 360 : (h % 12) * 30).toFixed(1)})`));
         const sk = X.nightSky(h);
         if (narrow.matches) {
           const t9 = V.skyHex(sk, 0);
           if (sec._t9 !== t9) {
             sec._t9 = t9;
-            box.style.setProperty('--top9', t9);
+            X.strip(box, t9);
           }
         }
         const pp = h > 22 || inkOf(sk, [0, 76 / Math.max(1, box.clientHeight)]) === W0 ? 'black' : 'white';
@@ -894,6 +928,8 @@ VAC.part(
         else V.glide(HO, 'h', HO.to, d, 0.26, 5.6, 0.004);
         show();
         HO.run = HO.h === HO.to ? 0 : requestAnimationFrame(step);
+        /* the hour has arrived after the page stood still: the ground of the page takes its last colour */
+        if (!HO.run) X.under();
       };
       if (narrow.matches) sec._tint = () => (HO.top > 0.004 ? '#ffffff' : sec._t9 || '#ffffff');
       lay();
@@ -1143,4 +1179,4 @@ VAC.part(
     PAGE.lab = () => V.scenes();
   }
 );
-;window.VACV&&VACV('281145',document.currentScript);
+;window.VACV&&VACV('281419',document.currentScript);

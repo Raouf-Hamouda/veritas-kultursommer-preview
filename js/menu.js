@@ -33,6 +33,8 @@ VAC.part(
         rows = [...nav.children],
         logo = $('.bar .logo', sheet),
         here = u => u.pathname === location.pathname && !u.hash;
+      /* a small layer of its own, like all the other words in the sheet: otherwise Safari keeps two as large as the window only for this one */
+      if (V.apple) off.style.willChange = 'transform';
 
       /* ==== the twelve strokes of the button ==== */
       const X6 = i => (-10.5 + (i % 6) * 4.2).toFixed(2),
@@ -190,6 +192,7 @@ VAC.part(
           cv.width = Math.round(w * q);
           cv.height = Math.round(h * q);
           S.shot = 0;
+          S.lit = false;
         }
         S.w = w;
         S.h = h;
@@ -206,8 +209,9 @@ VAC.part(
       const empty = () => {
         if (V.mem.touch && !S.soft) V.mem.drop(cv);
       };
-      /* without a graphics card the light is painted once and only its edge moves */
+      /* without a graphics card the light is painted once and only its edge moves. lit = what lies on the sheet now really is the light */
       const paint = t => {
+        if (!S.soft || !S.shot) S.lit = !!(V.canGlass && V.canGlass());
         if (S.soft) {
           if (!S.shot) {
             const k = S.k;
@@ -296,11 +300,16 @@ VAC.part(
         skip = !moving && !skip;
         if (!skip) paint(n);
         words();
-        /* when it is open, there is a ground under the light in any case */ const full = S.k >= 1;
-        if (full !== S.full) {
-          S.full = full;
-          sheet.classList.toggle('full', full);
+        /* where nothing moves, and while the phone has taken the graphics card away, there is no light: then a ground stands in for it. It takes two more sheets as large as the window, so it is not there otherwise */
+        const whole = S.to && S.k >= 1,
+          bare = S.k >= 1 && !S.lit;
+        if (bare !== S.bare) {
+          S.bare = bare;
+          sheet.classList.toggle('full', bare);
         }
+        /* and when the light covers the whole window, nothing of the page behind it is kept (js/light.js, cover) */
+        if (whole && !S.whole) V.cover(sheet, true);
+        S.whole = whole;
         S.run = calm && !moving ? 0 : requestAnimationFrame(step);
       };
       const go = () => {
@@ -324,6 +333,7 @@ VAC.part(
             sheet.scrollTop = 0;
             sheet.focus({ preventScroll: true });
             root.style.overflow = 'hidden';
+            V.cover(sheet);
             was = V.only;
             V.only = cv;
             ink = getComputedStyle(btn).color;
@@ -336,7 +346,11 @@ VAC.part(
           }
           sheet.classList.add('in');
           if (meta) meta.content = '#ff8a64';
-        } else sheet.classList.remove('in');
+        } else {
+          /* what one sees when the light goes is there before it goes */ S.whole = false;
+          V.cover(sheet);
+          sheet.classList.remove('in');
+        }
         S.to = on ? 1 : 0;
         S.px = S.py = 0;
         turn(on);
@@ -387,13 +401,15 @@ VAC.part(
       });
       btn.addEventListener('click', () => set(true));
       off.addEventListener('click', () => set(!S.to));
+      /* the page behind is drawn again as soon as the finger is on the button, a moment before the light goes */
+      off.addEventListener('pointerdown', () => S.whole && V.cover(sheet), { passive: true });
       sheet.addEventListener('cancel', e => {
         e.preventDefault();
         set(false);
       });
       sheet.addEventListener('close', () => {
         empty();
-        S.full = false;
+        S.bare = S.whole = false;
         sheet.classList.remove('in', 'full');
         off.classList.remove('x');
         strokes[1].forEach((e, i) => {
@@ -407,6 +423,7 @@ VAC.part(
         root.style.overflow = '';
         btn.style.visibility = '';
         V.only = was;
+        V.cover();
         S.k = S.v = S.to = 0;
         btn.setAttribute('aria-expanded', 'false');
         V.under();
@@ -556,4 +573,4 @@ VAC.part(
     })();
   }
 );
-;window.VACV&&VACV('281145',document.currentScript);
+;window.VACV&&VACV('281419',document.currentScript);

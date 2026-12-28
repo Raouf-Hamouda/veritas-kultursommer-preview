@@ -194,7 +194,7 @@ VAC.part(
     };
 
     /* ==== how far somebody has flown: 0 before the tower, 1 when the dial stands ==== */
-    const Z = { to: 0, p: 0, last: 0, u0: 0, began: false },
+    const Z = { to: 0, p: 0, last: 0, u0: 0, began: false, go: 0, at: 0, dir: 1, moved: 0, own: 0, goes: 0, mix: 0, way: -1 },
       FLY = 0.64,
       OPEN = [0.47, 0.82],
       ARR = 0.86;
@@ -213,6 +213,25 @@ VAC.part(
       }
       if (Z.p >= ARR) Z.u0 ||= n;
       else if (Z.p < ARR - 0.06) Z.u0 = 0;
+      /* the dial shows one number after the other. The finger turns it: every bit of the way takes the next number and its light further, and when the finger rests, the number that has begun to come arrives. Whoever only looks sees it go on by itself */
+      if (Z.p < 0.69) Z.go = Z.at = Z.atV = Z.own = Z.goes = Z.mix = 0;
+      const rests = n - Z.moved > 0.16,
+        whole = Math.round(Z.go + Z.dir * 0.34),
+        aim = rests ? whole : Z.go;
+      if (rests) Z.go = whole;
+      if (Z.u0) V.glide(Z, 'at', aim, d, 0.13, 3.4, 0.002);
+      if (!rests) Z.mix *= Math.exp(-d * 9);
+      if (Z.own) {
+        Z.own = n - Z.goes < TURN ? clamp((n - Z.goes) / TURN, 1e-6, 1) : 0;
+        if (!Z.own) {
+          Z.go++;
+          Z.at++;
+        }
+      } else if (Z.u0 && !calm && Z.at === aim && rests && n - Math.max(Z.u0, Z.moved, Z.goes + TURN) > LAST - TURN) {
+        Z.goes = n;
+        Z.own = 1e-6;
+        Z.mix = 1;
+      }
       return Z.p;
     };
 
@@ -538,13 +557,14 @@ VAC.part(
           H;
       return {
         sec,
-        lit: r => ({
+        /* up: the light as it is seen from so many points above the window. Its formula ends at the upper edge */
+        lit: (r, up = 0) => ({
           r,
           q: 240,
           f: () =>
             LP.beat({
               x: P.c1[0] / P.W,
-              y: P.c1[1] / H,
+              y: (P.c1[1] + up) / H,
               z,
               dir: [sin(th), -cos(th)],
               lean: calm ? 0 : 0.3,
@@ -560,12 +580,17 @@ VAC.part(
         })
       };
     };
-    /* the phase the count is in: which number stands, which comes, how far the light between them has gone */
+    /* the phase the count is in: which number stands, which comes, how far it has come, and how far the light between them has gone */
     const phase = n => {
-      const b = Z.u0 ? now() - Z.u0 : 0,
-        i = calm ? Math.min(2, n - 1) : Math.floor(b / LAST) % n,
-        f = b - Math.floor(b / LAST) * LAST;
-      return { i, j: (i + 1) % n, k: calm || n < 2 ? 0 : seg(f, LAST - TURN, LAST) };
+      if (calm || n < 2) {
+        const i = calm ? Math.min(2, n - 1) : 0;
+        return { i, j: i, k: 0, w: 0 };
+      }
+      const at = Z.at + Z.own,
+        i = Math.floor(at + 1e-4),
+        k = clamp(at - i);
+      /* by itself the light starts slowly and lands slowly, under the finger it goes exactly as far as the finger */
+      return { i: wrap(i, n), j: wrap(i + 1, n), k, w: lerp(k, io(k), Z.mix) };
     };
     const marks = (s, P, p, k, x, y, q, sec, kk) => {
       const R = P.R,
@@ -697,7 +722,7 @@ VAC.part(
                 l,
                 t: tt,
                 next:
-                  ko > 0 ? { l: B.lit(halo(0)), t: 0, box: all1, at: P.c1, k: ko, soft: SOFT, flare: 0.8 } : undefined
+                  ko > 0 ? { l: B.lit(halo(ph.i)), t: 0, box: all1, at: P.c1, k: ko, soft: SOFT, flare: 0.8 } : undefined
               }
             ],
             F1 =
@@ -714,7 +739,7 @@ VAC.part(
             tower(s, P, l, h, h + 12 * e * e, 1, k, x, y, ko, true) === true;
           V.glows(s, G, done ? { ...F1, under: true } : F1);
         } else {
-          const kk = io(ph.k);
+          const kk = ph.w;
           V.glows(
             s,
             [
@@ -733,13 +758,13 @@ VAC.part(
           );
         }
         if (P.small) {
-          const kk = ko < 1 ? 0 : io(ph.k);
+          const kk = ko < 1 ? 0 : ph.w;
           Z.two =
             !B || ko <= 0
               ? null
               : ko < 1
-                ? [l, B.lit(halo(0)), ko]
-                : [B.lit(halo(ph.i)), kk > 0 ? B.lit(halo(ph.j)) : null, kk];
+                ? [l, B.lit(halo(ph.i), LID.high), ko]
+                : [B.lit(halo(ph.i), LID.high), kk > 0 ? B.lit(halo(ph.j), LID.high) : null, kk];
         }
         P.inkAt = v =>
           inkOn(P, l, tt, [
@@ -751,7 +776,7 @@ VAC.part(
         const op = V.opening ? V.opening(s, h, P) : 1;
         if (op > 0 && ko < 1 && !done) tower(s, P, l, h, h + 12 * e * e, op, k, x, y, ko);
         if (q) {
-          marks(s, P, p, k, x, y, q, B.sec, ko >= 1 ? io(ph.k) : 0);
+          marks(s, P, p, k, x, y, q, B.sec, ko >= 1 ? ph.w : 0);
           count(s, P, p, q, ph);
           s.flush();
         }
@@ -761,7 +786,7 @@ VAC.part(
             Math.abs(Z.to - Z.p) > 0.0004 ||
             Math.abs((sun.hand ?? hour()) - h) > 0.004 ||
             now() - sun.t0 < 3.5 ||
-            (ph && Z.u0 && ph.k > 0)
+            (ph && Z.u0 && (ph.k > 0 || Z.at !== Z.go))
               ? 60
               : p > 0.4
                 ? 30
@@ -772,31 +797,72 @@ VAC.part(
     /* ==== the letters, the hours over them, the line about now, and the bar at the top ==== */
     const colAt = (P, l, t, u, v) => V.sample(l.r, clamp(l.f(t)(u, v, P.W / P.H))),
       inkOn = (P, l, t, L) => V.oneInk(L.map(([u, v]) => colAt(P, l, t, u, v)));
-    /* the colour at the upper edge of the window, as the card mixes it there: the light that stands, the one that comes over it, and the bright ring between them */
-    const topAt = (P, l, t, grow, C) => {
+    const LID = { w: 9, h: 5, high: 64 };
+    /* the colour of the light at a place in the window (u across, y in points from the upper edge, above it too), as the card mixes it there: the light that stands, the one that comes over it, and the bright ring between them */
+    const lightIn = (P, l, t, grow, C) => {
       const f = Math.pow(grow, 0.52),
-        v1 = Math.max(0, (P.c0[1] * f - C[1]) / (P.H * f)),
         [La, Lb, k] = Z.two || [l, null, 0],
         day = La === l,
         at = P.c1,
         far = Math.max(hypot(at[0], P.H - at[1]), hypot(P.W - at[0], P.H - at[1]), hypot(at[0], at[1])) / P.H,
         rgb = x => [1, 3, 5].map(i => parseInt(x.slice(i, i + 2), 16)),
-        pl = (L, u, v, q) => clamp(L.f(q)(u, v, P.W / P.H));
-      const five = [0.1, 0.3, 0.5, 0.7, 0.9].map(u => {
-        const p = day ? pl(l, clamp((u * P.W - C[0] + P.c0[0] * f) / (P.W * f)), v1, t) : pl(La, u, 0, 0);
+        as = P.W / P.H,
+        fa = La.f(day ? t : 0),
+        fb = Lb && Lb.f(0);
+      return (u, y) => {
+        const p = clamp(
+          day
+            ? fa(clamp((u * P.W - C[0] + P.c0[0] * f) / (P.W * f)), Math.max(-0.12, (P.c0[1] * f - C[1] + y) / (P.H * f)), as)
+            : fa(u, (y + LID.high) / P.H, as)
+        );
         if (!Lb) return rgb(V.sample(La.r, p));
-        const d = (k * (far + SOFT) - hypot(u * P.W - at[0], at[1]) / P.H) / SOFT,
+        const d = (k * (far + SOFT) - hypot(u * P.W - at[0], y - at[1]) / P.H) / SOFT,
           m = smooth(clamp(d)),
           g = 0.8 * Math.exp(-(((d - 0.5) * 1.9) ** 2)),
           a = rgb(V.sample(La.r, lerp(p, 1, g))),
-          b = rgb(V.sample(Lb.r, lerp(pl(Lb, u, 0, 0), 1, g)));
+          b = rgb(V.sample(Lb.r, lerp(clamp(fb(u, (y + LID.high) / P.H, as)), 1, g)));
         return a.map((x, i) => lerp(x, b[i], m));
-      });
+      };
+    };
+    /* a phone that is turned on its side has no strip for it */
+    const noLid = () => {
+      if (!LID.g) return;
+      LID.g.canvas.remove();
+      LID.on.classList.remove('lit9');
+      LID.g = null;
+    };
+    /* the light goes on behind the clock of a phone, where the canvas of the scene ends: a few points of it, stretched softly over the strip above the window. Gives back the colour of the upper edge */
+    const lid = (P, l, t, grow, C) => {
+      const at = lightIn(P, l, t, grow, C),
+        n = [0, 0, 0];
+      if (!LID.g) {
+        const e = document.createElement('canvas');
+        e.className = 'lid9';
+        e.width = LID.w;
+        e.height = LID.h;
+        e.setAttribute('aria-hidden', 'true');
+        LID.on = $('.first > .hold');
+        LID.on.prepend(e);
+        /* the strip of one colour is not needed under it (css/flow.css) */ LID.on.classList.add('lit9');
+        LID.g = e.getContext('2d');
+        LID.d = LID.g.createImageData(LID.w, LID.h);
+      }
+      for (let j = 0; j < LID.h; j++)
+        for (let i = 0; i < LID.w; i++) {
+          const c = at((i + 0.5) / LID.w, (j / (LID.h - 1) - 1) * (LID.high - 1) + 1),
+            q = (j * LID.w + i) * 4;
+          c.forEach((x, m) => {
+            LID.d.data[q + m] = x;
+            if (j === LID.h - 1) n[m] += x / LID.w;
+          });
+          LID.d.data[q + 3] = 255;
+        }
+      LID.g.putImageData(LID.d, 0, 0);
       return (
         '#' +
-        [0, 1, 2]
-          .map(i =>
-            Math.round(five.reduce((n, a) => n + a[i], 0) / 5)
+        n
+          .map(x =>
+            Math.round(x)
               .toString(16)
               .padStart(2, '0')
           )
@@ -924,19 +990,15 @@ VAC.part(
         sec.dataset.paper = pp;
         X.under();
       }
-      const tn = P.small
-        ? now() - (D.tn || 0) > 0.3
-          ? topAt(P, l, t, grow, C)
-          : D.tint
-        : over
-          ? HALO.top(halo(ph.i), P)
-          : colAt(P, l, t, 0.5, 0);
-      if (D.tint !== tn && (P.small ? apart(D.tint, tn) > 6 : now() - (D.tn || 0) > 0.7)) {
+      /* the strip behind the clock of a phone goes with every picture of the light. The ground of the page only follows now and then: a new one lets the browser paint the whole page */
+      if (!P.small) noLid();
+      const tn = P.small ? lid(P, l, t, grow, C) : over ? HALO.top(halo(ph.i), P) : colAt(P, l, t, 0.5, 0);
+      if (D.edge !== tn) X.strip(sec.firstElementChild, (D.edge = tn));
+      if (now() - (D.tn || 0) > (P.small ? 0.3 : 0.7) && (P.small ? apart(D.tint, tn) > 6 : D.tint !== tn)) {
         D.tint = tn;
         D.tn = now();
         sec.dataset.tint = tn;
-        sec.firstElementChild.style.setProperty('--top9', tn);
-        if (scrollY < sec.offsetHeight - P.H) X.tint(tn);
+        if (scrollY < sec.offsetTop + sec.offsetHeight - P.hd * 0.5) X.tint(tn);
       }
       sayNow(h);
     };
@@ -1074,10 +1136,19 @@ VAC.part(
         el: sec,
         hold,
         f: (q, r) => {
-          /* the flight ends before the scene does: what is left of the way, the dial stands still and can be read */
+          /* the flight ends before the scene does. On the rest of the way the finger turns the dial: one push, one number. It begins as soon as the first number stands, so that no bit of the way does nothing */
           const way = r.height - hold.clientHeight,
-            stay = parseFloat(getComputedStyle(sec).scrollMarginBottom) || 0;
-          Z.to = clamp((q * way) / Math.max(1, way - stay));
+            stay = parseFloat(getComputedStyle(sec).scrollMarginBottom) || 0,
+            fly = Math.max(1, way - stay),
+            from = fly * 0.9,
+            u = clamp((q * way - from) / Math.max(1, way - from)) * 2;
+          Z.to = clamp((q * way) / fly);
+          if (Z.way >= 0 && u !== Z.way && stay) {
+            Z.dir = u > Z.way ? 1 : -1;
+            Z.go += u - Z.way;
+            Z.moved = now();
+          }
+          Z.way = u;
           Z.top = r.bottom < innerHeight - 4 ? 2.4 : 1;
           wake();
         }
@@ -1085,4 +1156,4 @@ VAC.part(
     };
   }
 );
-;window.VACV&&VACV('281145',document.currentScript);
+;window.VACV&&VACV('281419',document.currentScript);

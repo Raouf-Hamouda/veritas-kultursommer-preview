@@ -58,6 +58,13 @@ VAC.part(
             src: `${HERE}img/${n}.webp`
           })
         );
+      /* on its own page the hall stands at the very top: the strip behind the clock of a phone goes with its ceiling, which lies under two veils (.nt and the one behind the title) */
+      const dawn = leaf && $('.dawn', sec);
+      if (dawn)
+        X.firstLine($('.lt', im0), 0.52, c => {
+          dawn._tint = () => (scrollY < 30 ? c : '');
+          X.under();
+        });
       const IM = A.map((a, i) => (i ? null : im0)),
         at = `${HERE}img/`,
         size = 'sizes="(max-width:719px) 100vw,56vw" decoding="async" alt=""';
@@ -171,11 +178,13 @@ VAC.part(
           W = h.width,
           /* a phone changes the height of its window while one scrolls. There the photograph is as high as the window ever gets, so it never jumps */
           H = m ? parseFloat(m.height) || innerHeight : Math.min(h.height, innerHeight),
+          /* and it goes on behind the clock, over the upper edge of the window */
+          lid = m ? 64 : 0,
           w = r.width,
           q = r.height,
           x = r.left - h.left,
           y = r.top - h.top;
-        S.G = { s: Math.max(W / w, H / q) * 1.004, dx: W / 2 - (x + w / 2), dy: H / 2 - (y + q / 2) };
+        S.G = { s: Math.max(W / w, (H + lid) / q) * 1.004, dx: W / 2 - (x + w / 2), dy: (H - lid) / 2 - (y + q / 2) };
         S.vw = innerWidth;
         S.sv = (m && parseFloat(m.textIndent)) || innerHeight;
         /* where the uses follow one another on a small phone the scene rests on its foot: the button is always in the window */
@@ -316,4 +325,4 @@ VAC.part(
       };
   }
 );
-;window.VACV&&VACV('281145',document.currentScript);
+;window.VACV&&VACV('281419',document.currentScript);

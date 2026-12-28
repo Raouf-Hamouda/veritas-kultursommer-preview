@@ -12,7 +12,7 @@
 }
 
 /* ---- the opening and the flight into the clock (js/opening.js). .hold stays while the page is scrolled; how high .first is says how long the flight takes ----
-   --stay: after the flight the dial stands still for about one second of scrolling, on every screen. The margin does nothing here, the script reads the length from it */
+   --stay: how much further one scrolls while the finger turns the dial, one push for each number. The margin does nothing here, the script reads the length from it */
 .first {
   --stay: clamp(700px, 120svh, 900px);
   position: relative;
@@ -229,11 +229,21 @@
   height: var(--win);
   min-height: 0;
 }
+/* the frame is soft and not each photograph: on the side of the light the one before it would show through. The photograph is exactly as wide as the frame, otherwise its soft side lies outside and is cut off */
 [data-page='home'] .rooms .ph {
   --e: linear-gradient(transparent, rgb(0 0 0/0.35) 7%, #000 20%, #000 80%, rgb(0 0 0/0.35) 93%, transparent);
-  -webkit-mask-image: var(--e);
-  mask-image: var(--e);
+  --s: linear-gradient(90deg, transparent, rgb(0 0 0/0.5) 14%, #000 32%);
+  -webkit-mask-image: var(--e), var(--s);
+  mask-image: var(--e), var(--s);
+  -webkit-mask-composite: source-in;
+  mask-composite: intersect;
   width: min(66%, 150svh);
+}
+[data-page='home'] .rooms .ph img {
+  width: 100%;
+  object-position: right;
+  -webkit-mask-image: none;
+  mask-image: none;
 }
 [data-page='home'] .rooms .glows {
   -webkit-mask-image: linear-gradient(
@@ -679,12 +689,32 @@
     order: -2;
     padding-bottom: 18px;
   }
+  /* the photograph melts into its light. The light begins behind it, where nothing shows through yet, and ends in black: it needs no soft edge of its own */
   [data-page='home'] .rooms .ph {
+    --e: linear-gradient(
+      transparent,
+      rgb(0 0 0/0.35) 7%,
+      #000 20%,
+      #000 52%,
+      rgb(0 0 0/0.9) 62%,
+      rgb(0 0 0/0.65) 71%,
+      rgb(0 0 0/0.35) 81%,
+      rgb(0 0 0/0.1) 90%,
+      transparent
+    );
+    -webkit-mask-image: var(--e);
+    mask-image: var(--e);
     width: 100%;
     z-index: 1;
   }
+  [data-page='home'] .rooms .glows,
   [data-page='home'] .rooms .glows img {
-    top: calc(52vw + 130px);
+    -webkit-mask-image: none;
+    mask-image: none;
+  }
+  [data-page='home'] .rooms .glows img {
+    top: calc(132px + 33vw);
+    height: 113.1vw;
   }
   [data-page='home'] .rooms .tx {
     width: auto;

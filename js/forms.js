@@ -1014,6 +1014,7 @@ VAC.part(
           });
           sheet1.addEventListener('close', () => {
             root.style.overflow = '';
+            V.cover();
             $$('canvas', sheet1).forEach(c => {
               V.mem.drop(c);
               c.remove();
@@ -1024,6 +1025,7 @@ VAC.part(
         $('.shut', sheet1).onclick = () => sheet1.close();
         if (!sheet1.open) sheet1.showModal();
         root.style.overflow = 'hidden';
+        V.cover(sheet1);
         V.box($('.bx', sheet1), { id, day });
         mountIn(sheet1);
       }),
@@ -1519,4 +1521,4 @@ VAC.part(
     stick();
   }
 );
-;window.VACV&&VACV('281145',document.currentScript);
+;window.VACV&&VACV('281419',document.currentScript);

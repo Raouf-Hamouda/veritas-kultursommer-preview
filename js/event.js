@@ -109,6 +109,7 @@ VAC.part(
       R.setProperty('--sky', head);
       R.setProperty('--sky-off', head === K ? '#fff' : '#000');
       sec.dataset.then = head === K ? 'white' : 'black';
+      X.topIs(DUSK[o.l] ? K : V.sample(l.r, clamp(l.f(2)(0.5, 0.012, as))));
       X.under();
       return { h0, h1, word, say };
     };
@@ -495,4 +496,4 @@ VAC.part(
     };
   }
 );
-;window.VACV&&VACV('281145',document.currentScript);
+;window.VACV&&VACV('281419',document.currentScript);

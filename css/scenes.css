@@ -384,15 +384,36 @@
   stroke: #fff4ec;
   stroke-linecap: round;
 }
-.house1 .fall {
+.house1 .fall,
+.house1 .dusk {
   position: absolute;
   inset: 0;
   background: linear-gradient(#000 0, rgb(0 0 0/0.72) 40%, rgb(0 0 0/0.9) 78%, #000);
   opacity: 0;
   will-change: opacity;
 }
+/* the veil of the night leaves a last light behind the roofs */
+.house1 .dusk {
+  background: linear-gradient(#000, rgb(0 0 0/0.62) 38%, rgb(0 0 0/0.42) 60%, rgb(0 0 0/0.42) 78%, rgb(0 0 0/0.76) 90%, #000);
+}
+/* the lights of the night: one picture over the part of the photograph where the windows are (js/scenes.js) */
+.house1 .lamps {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 100%;
+  opacity: 0;
+  pointer-events: none;
+}
+.house1 .lamps img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
 /* on a phone (js/scenes.js) the veil is one narrow strip that the card stretches over the scene: a sheet of its own as large as the window for a soft shadow would be a waste */
-.house1 img.fall {
+.house1 img:is(.fall, .dusk) {
   inset: 0 auto auto 0;
   width: 4px;
   height: calc(25% + 2px);

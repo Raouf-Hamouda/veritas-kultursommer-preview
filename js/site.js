@@ -413,6 +413,19 @@ VAC.part(
         if (!tint0) tintNow();
         else if (c !== tint0 && !tintT) tintT = setTimeout(tintNow, 120);
       };
+    /* the strip over a light, behind the clock of a phone or behind the menu of the shop, takes its colour from here, at once or in dur seconds. It cannot fade by itself: Safari leaves a fade of --top9 at its first picture */
+    const strip = (e, c, dur = 0, wait = 0) => {
+      const a = e._c9,
+        t0 = now() + wait,
+        go = () => {
+          const k = a && dur && !calm ? clamp((now() - t0) / dur) : 1;
+          e._c9 = k < 1 ? V.mixHex(a, c, k) : c;
+          e.style.setProperty('--top9', e._c9);
+          e._r9 = k < 1 ? requestAnimationFrame(go) : 0;
+        };
+      if (e._r9) cancelAnimationFrame(e._r9);
+      go();
+    };
     let top = '',
       topInk = '',
       late = 0;
@@ -423,6 +436,12 @@ VAC.part(
           if (!bar.classList.contains('on')) tint(top);
         }, 260);
     };
+    /* what stands at the upper edge of a page that begins with a light */
+    const topIs = c => {
+      if (!c || c === top) return;
+      top = c;
+      soon();
+    };
     const skyHead = (V.skyHead = (h, H) => {
       const c = ink(h, 38 / H);
       if (c !== topInk) {
@@ -430,12 +449,40 @@ VAC.part(
         root.style.setProperty('--sky', c);
         root.style.setProperty('--sky-off', c === K ? '#fff' : '#000');
       }
-      const t = V.skyHex(h, 0);
-      if (t !== top) {
-        top = t;
-        soon();
-      }
+      topIs(V.skyHex(h, 0));
     });
+    /* the colour of the first line of a photograph as it stands under a veil of black: the strip above it takes it on. Only what one sees of it counts: it is wider and higher than the window. Safari draws a photograph a little differently once a script has looked into it, so there it is a copy; Chrome would load the next size of it for a copy, so there it is the photograph itself */
+    const firstLine = (m, veil, tell) => {
+      if (!m) return;
+      const look = async () => {
+        try {
+          const i = V.apple ? await createImageBitmap(await (await fetch(m.currentSrc)).blob()) : m,
+            w = i.naturalWidth || i.width,
+            h = i.naturalHeight || i.height,
+            g = Object.assign(document.createElement('canvas'), { width: 24, height: 2 }).getContext('2d'),
+            n = [0, 0, 0],
+            r = m.getBoundingClientRect(),
+            k = Math.max(r.width / w, r.height / h);
+          if (!m.isConnected || !(k > 0)) return;
+          g.drawImage(
+            i,
+            (w - r.width / k) / 2 + Math.max(0, -r.left) / k,
+            (h - r.height / k) / 2 + Math.max(0, -r.top - scrollY) / k,
+            Math.min(innerWidth, r.width) / k,
+            8 / k,
+            0,
+            0,
+            24,
+            2
+          );
+          i.close?.();
+          g.getImageData(0, 0, 24, 2).data.forEach((v, j) => j % 4 < 3 && (n[j % 4] += v / 48));
+          tell('#' + n.map(v => Math.round(v * (1 - veil)).toString(16).padStart(2, '0')).join(''));
+        } catch (e) {}
+      };
+      if (m.complete && m.naturalWidth) look();
+      else m.addEventListener('load', look, { once: true });
+    };
 
     /* ---- the hour the opening of the home page shows. The opening itself is in js/opening.js ---- */
     const sun = { h: 12, hand: null, t0: 0, last: 0, from: 12 };
@@ -1080,6 +1127,11 @@ VAC.part(
         $('.pic', e).innerHTML = e.classList.contains('top1')
           ? `<span class="lamp" style="aspect-ratio:${(SIZE[n] || [3, 2]).join('/')}"><img ${upright(n)} sizes="100vw" alt="${esc(alt || '')}" decoding="async"><img class="lit" ${upright(n + '-soft')} sizes="100vw" alt="" decoding="async"></span>`
           : pic(n, alt, '100vw');
+        /* under the bar lies a veil (css/flow.css) */
+        firstLine($('.top1 .lit', e.parentNode), 0.62, c => {
+          e._tint = () => (scrollY < 30 ? c : '');
+          under();
+        });
       },
       CAP = {
         red: ['The red windows', 'Die roten Fenster'],
@@ -1567,10 +1619,6 @@ VAC.part(
           else bar.style.removeProperty('--gr');
         }
         const tc = sky ? top : tn || (p === 'black' ? '#000000' : '#ffffff');
-        if (held && hold._c9 !== tc) {
-          hold._c9 = tc;
-          hold.style.setProperty('--top9', tc);
-        }
         tint(tc);
         if (LETS.length) letsGo();
         reading();
@@ -1855,6 +1903,9 @@ VAC.part(
       share,
       calendar,
       tint,
+      strip,
+      topIs,
+      firstLine,
       under,
       wall,
       isReady: () => ready
@@ -2093,4 +2144,4 @@ VAC.part(
     }
   }
 );
-;window.VACV&&VACV('281145',document.currentScript);
+;window.VACV&&VACV('281419',document.currentScript);

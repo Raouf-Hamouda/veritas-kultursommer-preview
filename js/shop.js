@@ -646,7 +646,7 @@ VAC.part(
         const c = top9(ST.want);
         if (sec._t9 === c) return;
         sec._t9 = c;
-        sec.style.setProperty('--top9', c);
+        X.strip(sec, c, 0.6, 0.25);
         X.under();
       };
       {
@@ -1515,6 +1515,7 @@ VAC.part(
           });
           dlg.addEventListener('close', () => {
             root.style.overflow = '';
+            V.cover();
             $$('canvas', dlg).forEach(c => {
               V.mem.drop(c);
               c.remove();
@@ -1526,6 +1527,7 @@ VAC.part(
         $('.shut', dlg).onclick = () => dlg.close();
         dlg.showModal();
         root.style.overflow = 'hidden';
+        V.cover(dlg);
         till($('.bx', dlg), back);
       };
       /* how the things get to somebody: collected at one of our places (PICK), or sent (POST). Every country has its price, "*" are all that are not named */
@@ -1825,4 +1827,4 @@ VAC.part(
     });
   }
 );
-;window.VACV&&VACV('281145',document.currentScript);
+;window.VACV&&VACV('281419',document.currentScript);

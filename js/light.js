@@ -5369,10 +5369,12 @@ void main(){ ivec2 px=ivec2(gl_FragCoord.xy); px.y=H-1-px.y; vec4 m=texelFetch(M
   };
   const make = c => {
     if (V.holds()) return ask(c);
+    const t0 = performance.now();
     size(c);
     c._part = null;
     draw(c);
     c._ver = V.ver;
+    /* how long this phone needs for it */ c._took = performance.now() - t0;
   };
   V.ver = 1;
   const step = es => {
@@ -5399,8 +5401,11 @@ void main(){ ivec2 px=ivec2(gl_FragCoord.xy); px.y=H-1-px.y; vec4 m=texelFetch(M
   /* the first image of a drawing is made before it comes into view, the nearest one first, so that scrolling never waits */
   const line = new Set(),
     close = new Set();
-  let queued = 0;
+  let queued = 0,
+    /* since when the line waits for the card */ kept = 0,
+    lid = null;
   const ask = c => {
+    /* under an open sheet only what one sees is drawn (V.cover) */ if (lid && !c._vis && !lid.contains(c)) return;
     line.add(c);
     if (!queued) queued = requestAnimationFrame(first);
   };
@@ -5428,10 +5433,12 @@ void main(){ ivec2 px=ivec2(gl_FragCoord.xy); px.y=H-1-px.y; vec4 m=texelFetch(M
         if (best.isConnected && best._ver !== V.ver) make(best);
         if (performance.now() - t0 > 4) break;
       }
+      kept = 0;
       handed();
       spent(t0, now);
-    }
-    if (line.size && !queued) queued = requestAnimationFrame(first);
+    } else kept ||= now;
+    if (!line.size) kept = 0;
+    else if (!queued) queued = requestAnimationFrame(first);
   };
   const near = new IntersectionObserver(
     es => {
@@ -5446,23 +5453,42 @@ void main(){ ivec2 px=ivec2(gl_FragCoord.xy); px.y=H-1-px.y; vec4 m=texelFetch(M
     { rootMargin: '1100px 0px' }
   );
   V.nears = c => !!c._vis || live.has(c) || close.has(c);
+  /* a drawing gives its memory back, and is drawn again when it is needed */
+  const layDown = c => {
+    c._ver = c._up = 0;
+    c._rest = false;
+    line.delete(c);
+    letGo(c);
+    c.width = c.height = 1;
+    /* and what this drawing alone keeps ready beside itself */ if (PHONE && c._p.free) c._p.free(c);
+  };
   /* what lies far away gives its memory back, and is drawn again when one comes near */
   const away = new IntersectionObserver(
     es => {
       for (const e of es) {
         const c = e.target;
-        if (!e.isIntersecting && !c._vis && c._ver) {
-          c._ver = c._up = 0;
-          c._rest = false;
-          line.delete(c);
-          letGo(c);
-          c.width = c.height = 1;
-          /* and what this drawing alone keeps ready beside itself */ if (PHONE && c._p.free) c._p.free(c);
-        }
+        if (!e.isIntersecting && !c._vis && c._ver) layDown(c);
       }
     },
     { rootMargin: (PHONE ? 1450 : TOUCH ? 2000 : 3400) + 'px 0px' }
   );
+  /* A sheet lies over the page and the page stands still under it: the menu, a ticket, the basket. What is outside the window cannot come into view as long as it is open, so on a phone it gives its memory back. When the sheet has gone it is drawn again, the nearest first.
+   all = the sheet hides the whole window: then what is behind it goes as well, as long as this phone draws all of it again in the time of one step. Asked once more without it, what one sees is drawn again before the sheet goes */
+  let bare = false;
+  V.cover = (sheet, all) => {
+    if (!TOUCH || V.soft) return;
+    const back = bare && !all;
+    bare = !!(sheet && all);
+    lid = sheet || null;
+    let room = all ? 14 : 0;
+    const quick = c => c._took < room && ((room -= c._took), true);
+    if (lid)
+      for (const c of document.querySelectorAll('canvas[data-on]'))
+        if (c._ver && !lid.contains(c) && (!c._vis || quick(c))) layDown(c);
+    if (back) for (const c of live) if (c._ver !== V.ver) make(c);
+    if (!lid) for (const c of close) if (c._ver !== V.ver) ask(c);
+    wake();
+  };
   /* when the page is open and nobody scrolls, what lies further down is drawn once on a small sheet of its own. Its letters, lines and photographs are ready then, and the first real drawing is as quick as the second */
   const cold = [],
     idle = window.requestIdleCallback ? f => requestIdleCallback(f, { timeout: 1500 }) : f => setTimeout(f, 90);
@@ -5476,7 +5502,7 @@ void main(){ ivec2 px=ivec2(gl_FragCoord.xy); px.y=H-1-px.y; vec4 m=texelFetch(M
   };
   const warm = () => {
     warming = 0;
-    if (document.hidden || V.rolls() || line.size || document.documentElement.classList.contains('opening'))
+    if (document.hidden || lid || V.rolls() || line.size || document.documentElement.classList.contains('opening'))
       return later(350);
     let c = cold[0];
     /* a phone only makes ready what comes next: the nearest one, not further away than three windows. The others follow when one has scrolled on */
@@ -5587,6 +5613,8 @@ void main(){ ivec2 px=ivec2(gl_FragCoord.xy); px.y=H-1-px.y; vec4 m=texelFetch(M
     live.clear();
     close.clear();
     line.clear();
+    lid = null;
+    bare = false;
     cold.length = 0;
     /* on a phone nothing of the last page is kept: its hand-written words, its menu, its photographs in their light */
     if (TOUCH) {
@@ -5625,7 +5653,8 @@ void main(){ ivec2 px=ivec2(gl_FragCoord.xy); px.y=H-1-px.y; vec4 m=texelFetch(M
     wake();
   });
   /* Safari paints a drawing once more onto a sheet as fine as the screen, up to three times over while it moves. On a screen with three points to one a drawing has two: there it is laid out at two thirds of its size and scaled up, and that sheet has just the points of the drawing. Only for drawings that fill their box */
-  const THIN = V.apple && PHONE && devicePixelRatio > 2.4 && !!(window.CSS && CSS.supports && CSS.supports('scale', '1.5')),
+  const THIN = (V.thin =
+      V.apple && PHONE && devicePixelRatio > 2.4 && !!(window.CSS && CSS.supports && CSS.supports('scale', '1.5'))),
     thin = c => {
       c._z = false;
       const o = c.offsetParent,
@@ -5870,8 +5899,10 @@ void main(){ ivec2 px=ivec2(gl_FragCoord.xy); px.y=H-1-px.y; vec4 m=texelFetch(M
   const tick = now => {
     raf = 0;
     watch(now);
-    const rest = rests(now);
-    if (now >= free && now >= restTill && !V.holds() && !behind()) {
+    const rest = rests(now),
+      /* what moves gives the card new work at every step, and what waits to be made ready would never have its turn. So after a while everything stands still for one step, only what the hand moves does not */
+      turn = kept && now - kept > 90 && ![...live].some(led);
+    if (now >= free && now >= restTill && !turn && !V.holds() && !behind()) {
       const due = [],
         v = now - rolled < 120 ? Math.max(-9, Math.min(9, speed)) : 0;
       /* what stands still again goes back into the ground of the page */
@@ -7396,4 +7427,4 @@ void main(){ ivec2 px=ivec2(gl_FragCoord.xy); px.y=H-1-px.y; vec4 m=texelFetch(M
     s.flush();
   };
 })();
-;window.VACV&&VACV('281145',document.currentScript);
+;window.VACV&&VACV('281419',document.currentScript);
