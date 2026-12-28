@@ -1046,6 +1046,8 @@ VAC.part(
         if (!a || e.metaKey || e.ctrlKey || e.shiftKey) return;
         const w = wants(a.href);
         if (!w) return;
+        /* the browser inside an Android app (Messenger, Instagram) may keep the finger for itself while a window lies over a page that is held: there the way leads to the page of the tickets, which scrolls by itself */
+        if (page !== 'tickets' && /Android.*(; wv\)|FB_IAB|FBAN|Instagram)/.test(navigator.userAgent)) return;
         e.preventDefault();
         if (page === 'tickets') {
           history.pushState({ box: 1 }, '');
@@ -1529,4 +1531,4 @@ VAC.part(
     stick();
   }
 );
-;window.VACV&&VACV('282140',document.currentScript);
+;window.VACV&&VACV('282203',document.currentScript);
