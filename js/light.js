@@ -5059,7 +5059,7 @@ void main(){ ivec2 px=ivec2(gl_FragCoord.xy); px.y=H-1-px.y; vec4 m=texelFetch(M
         );
       const big = areaOf(c) > GRAND;
       return Math.min(
-        c._few ? 24 : c._calm ? 30 : 60,
+        c._few && Q.lv ? 24 : c._calm ? 30 : 60,
         c._fps,
         [60, big ? 24 : 40, big ? 15 : 24, big ? 10 : 15, big ? 6 : 10][Q.lv]
       );
@@ -7428,4 +7428,4 @@ void main(){ ivec2 px=ivec2(gl_FragCoord.xy); px.y=H-1-px.y; vec4 m=texelFetch(M
     s.flush();
   };
 })();
-;window.VACV&&VACV('281553',document.currentScript);
+;window.VACV&&VACV('281603',document.currentScript);

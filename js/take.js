@@ -97,7 +97,7 @@ VAC.part(
             q.L.forEach((l, i) => s.text(l, 0, y0 - H * 0.48 + i * lh, q.z, { f: 'h', al: 'c', opt: true, c: K }))
           );
           s.flush();
-          if (c) c._fps = now() - born < 0.4 ? 60 : 20;
+          if (c) c._fps = now() - born < 0.4 ? 60 : 30;
         }
       });
 
@@ -175,4 +175,4 @@ VAC.part(
     };
   }
 );
-;window.VACV&&VACV('281553',document.currentScript);
+;window.VACV&&VACV('281603',document.currentScript);

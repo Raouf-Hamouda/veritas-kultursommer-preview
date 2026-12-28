@@ -373,7 +373,7 @@ VAC.part(
         });
         s.flush();
         place(L, P);
-        if (V.onto) V.onto._fps = moving ? 60 : 10;
+        if (V.onto) V.onto._fps = moving ? 60 : 24;
       }
     });
     /* the light of a line is cut on whole points of the picture, wherever the line stands: no seam between two of them, and all of them can be drawn in one go */
@@ -1277,7 +1277,7 @@ VAC.part(
             X.under();
           }
         }
-        if (c) c._fps = moving ? 60 : 12;
+        if (c) c._fps = moving ? 60 : 30;
       }
     });
     /* some lights beside one another, each a strip */
@@ -1301,7 +1301,7 @@ VAC.part(
           );
         });
         s.flush();
-        if (V.onto) V.onto._fps = 8;
+        if (V.onto) V.onto._fps = 24;
       }
     });
     /* a price as a length of light: the whole of it from edge to edge, or half of it */
@@ -1321,7 +1321,7 @@ VAC.part(
       draw(s, t, o) {
         V.shed(s, [0, 0, s.w / (o.part || 1), s.h], BAR, t);
         s.flush();
-        if (V.onto) V.onto._fps = 8;
+        if (V.onto) V.onto._fps = 24;
       }
     });
     /* the pass: one light as wide as the window, and the sun goes over the seven days. It comes to the day the hand points at */
@@ -1379,7 +1379,7 @@ VAC.part(
             x = lerp(x, c._x, k);
             up = lerp(up, 1, k);
           }
-          c._fps = c._hk > 0 ? 60 : 24;
+          c._fps = c._hk > 0 ? 60 : 30;
         }
         const up7 = Math.min(H * 0.22, 90),
           dn7 = Math.min(H * 0.34, 170),
@@ -1992,4 +1992,4 @@ VAC.part(
     };
   }
 );
-;window.VACV&&VACV('281553',document.currentScript);
+;window.VACV&&VACV('281603',document.currentScript);

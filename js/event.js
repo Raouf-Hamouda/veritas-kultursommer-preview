@@ -176,7 +176,7 @@ VAC.part(
           );
           s.flush();
         }
-        c._fps = u < 2.6 || !still() ? 60 : 16;
+        c._fps = u < 2.6 || !still() ? 60 : 30;
       }
     });
     const handOn = sec => {
@@ -496,4 +496,4 @@ VAC.part(
     };
   }
 );
-;window.VACV&&VACV('281553',document.currentScript);
+;window.VACV&&VACV('281603',document.currentScript);

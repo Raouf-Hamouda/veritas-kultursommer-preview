@@ -106,7 +106,7 @@ VAC.part(
           ],
           {}
         );
-        if (c) c._fps = mv ? 60 : 12;
+        if (c) c._fps = mv ? 60 : 30;
       }
     });
 
@@ -413,4 +413,4 @@ VAC.part(
     };
   }
 );
-;window.VACV&&VACV('281553',document.currentScript);
+;window.VACV&&VACV('281603',document.currentScript);

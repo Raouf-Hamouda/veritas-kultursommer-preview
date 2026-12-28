@@ -749,7 +749,7 @@ VAC.part(
           s.clip(S.rect(x, y, w, h), () => s.group([1, 0, 0, 1, x, y], () => figure(s, a.d, w, h, t + i * 1.7)));
           s.flush();
         });
-        if (V.onto) V.onto._fps = 20;
+        if (V.onto) V.onto._fps = 30;
       }
     });
     /* ---- the sky of one hour ---- */
@@ -2148,4 +2148,4 @@ VAC.part(
     }
   }
 );
-;window.VACV&&VACV('281553',document.currentScript);
+;window.VACV&&VACV('281603',document.currentScript);

@@ -280,7 +280,7 @@ VAC.part(
         });
         if (V.onto) {
           DAY.cv = V.onto;
-          V.onto._fps = moving || !DAY.t0 || q - DAY.t0 < 0.7 ? 60 : P.small ? 0.02 : 12;
+          V.onto._fps = moving || !DAY.t0 || q - DAY.t0 < 0.7 ? 60 : P.small ? 0.02 : 30;
         }
       }
     });
@@ -1109,8 +1109,8 @@ VAC.part(
               V.wordIn(s, str, [0, 0, B[2], B[3]], seg(u, 0.3, 2.3), { c: k })
             );
           }
-          if (c) c._fps = u < 2.6 ? 60 : 16;
-        } else if (c) c._fps = 16;
+          if (c) c._fps = u < 2.6 ? 60 : 30;
+        } else if (c) c._fps = 30;
       }
     });
     /* the night over the power house, at the end of every page. So late only purple is left, and it ends in black */
@@ -1179,4 +1179,4 @@ VAC.part(
     PAGE.lab = () => V.scenes();
   }
 );
-;window.VACV&&VACV('281553',document.currentScript);
+;window.VACV&&VACV('281603',document.currentScript);

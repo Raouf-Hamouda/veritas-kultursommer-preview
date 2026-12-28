@@ -1384,7 +1384,7 @@ VAC.part(
             })
         };
         V.glows(s, [{ box, see: box, l, t }], { foot: [H * 0.9, H, 'white'] });
-        if (c) c._fps = n < 1.7 ? 60 : 12;
+        if (c) c._fps = n < 1.7 ? 60 : 30;
       }
     });
     const lit = i => {
@@ -1521,4 +1521,4 @@ VAC.part(
     stick();
   }
 );
-;window.VACV&&VACV('281553',document.currentScript);
+;window.VACV&&VACV('281603',document.currentScript);

@@ -845,9 +845,7 @@ VAC.part(
                 now() - Math.max(sun.t0, START.up) < 4 ||
                 (ph && Z.u0 && (ph.k > 0 || Z.at !== Z.go))
               ? 60
-              : p > 0.4
-                ? 30
-                : 14;
+              : 30;
       }
     });
 
@@ -1226,4 +1224,4 @@ VAC.part(
     };
   }
 );
-;window.VACV&&VACV('281553',document.currentScript);
+;window.VACV&&VACV('281603',document.currentScript);

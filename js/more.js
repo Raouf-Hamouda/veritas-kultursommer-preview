@@ -402,7 +402,7 @@ VAC.part(
         s.sky(nightSky(D.h), { l: [0, 0, 0, 985] });
         V.power(s, D.h, 0, 0, 1800);
         showDay();
-        if (V.onto) V.onto._fps = D.hand ? 40 : Math.abs(D.h - D.to) > 0.003 || D.plays ? 24 : 4;
+        if (V.onto) V.onto._fps = D.hand || Math.abs(D.h - D.to) > 0.003 || D.plays ? 60 : 4;
       }
     });
     let dayKey = '';
@@ -494,7 +494,7 @@ VAC.part(
         free();
         const c = $('.house canvas', box);
         if (c) {
-          c._fps = 40;
+          c._fps = 60;
           if (calm) {
             D.h = D.to;
             again(c);
@@ -888,7 +888,7 @@ VAC.part(
         M1.tour = !!tour;
         $$('.air a[data-p],.sites a[data-p]').forEach(a => a.classList.toggle('on', a.dataset.p === k));
         $$('.air canvas').forEach(c => {
-          c._fps = 40;
+          c._fps = 60;
           again(c);
         });
       });
@@ -929,7 +929,7 @@ VAC.part(
         if (k > 0)
           for (let i = 0; i < 12; i++) s.flat(V.mark(i, x, y, 74 + 26 * (1 - k), 0.26, 0.1), W0, null, null, k);
         if (M1.tour && !M1.hold && el > 5.2 && !calm) go(TOUR[(TOUR.indexOf(M1.to) + 1) % TOUR.length], true);
-        if (V.onto) V.onto._fps = el < 3.2 ? 40 : 12;
+        if (V.onto) V.onto._fps = el < 3.2 ? 60 : 30;
       }
     });
     const air = (V.air = (box, keys, goal) => {
@@ -1049,7 +1049,7 @@ VAC.part(
         s.group([Math.cos(a), Math.sin(a), -Math.sin(a), Math.cos(a), 6.4, 108.6], () =>
           s.text(nm, 0, 0, z, { f: 'h', c: ink(h, 0.7), a: o.name ? 1 : 0.42 })
         );
-        if (V.onto) V.onto._fps = 12;
+        if (V.onto) V.onto._fps = 30;
       }
     });
     V.piece('site.pass', {
@@ -1108,7 +1108,7 @@ VAC.part(
           23,
           { f: 'm', c: at(by) }
         );
-        if (V.onto) V.onto._fps = 24;
+        if (V.onto) V.onto._fps = 30;
       }
     });
     /* a drawing becomes a picture that can be kept */
@@ -1164,7 +1164,7 @@ VAC.part(
         s.text(e.n, M, 459, nz, { f: 'm', c: k, ls: -0.018, opt: true });
         V.pic1(s, e.d, M, 482, 42, k);
         s.text(e.p, M + 58, 512, 24.5, { c: k, opt: true, f: 'm' });
-        if (V.onto) V.onto._fps = u < 2.4 ? 40 : 14;
+        if (V.onto) V.onto._fps = u < 2.4 ? 60 : 30;
       }
     });
     const card = (V.card = q =>
@@ -1384,7 +1384,7 @@ VAC.part(
           );
           s.flush();
         }
-        if (V.onto) V.onto._fps = q < 1.4 || q > n - 0.5 ? 40 : 20;
+        if (V.onto) V.onto._fps = q < 1.4 || q > n - 0.5 ? 60 : 30;
       }
     });
 
@@ -1845,4 +1845,4 @@ VAC.part(
     );
   }
 );
-;window.VACV&&VACV('281553',document.currentScript);
+;window.VACV&&VACV('281603',document.currentScript);

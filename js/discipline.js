@@ -129,7 +129,7 @@ VAC.part(
           foot: [H * 0.6, H - 2, 'white'],
           bow: W * 0.022
         });
-        if (c) c._fps = !still() ? 60 : 24;
+        if (c) c._fps = !still() ? 60 : 30;
       }
     });
     const handOn = sec => {
@@ -279,4 +279,4 @@ VAC.part(
     };
   }
 );
-;window.VACV&&VACV('281553',document.currentScript);
+;window.VACV&&VACV('281603',document.currentScript);

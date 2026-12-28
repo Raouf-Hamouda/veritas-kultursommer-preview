@@ -393,7 +393,7 @@ VAC.part(
           WAYS.k = 0;
           if (WAYS.on >= 0) WAYS.i = WAYS.on;
         }
-        if (c) c._fps = WAYS.k > 0 || WAYS.on >= 0 ? 60 : 12;
+        if (c) c._fps = WAYS.k > 0 || WAYS.on >= 0 ? 60 : 30;
         if (WAYS.k < 0.004) return;
         paint(light(WAYS.i, WAYS.k));
       }
@@ -440,4 +440,4 @@ VAC.part(
     };
   }
 );
-;window.VACV&&VACV('281553',document.currentScript);
+;window.VACV&&VACV('281603',document.currentScript);

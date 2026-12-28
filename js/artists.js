@@ -107,7 +107,7 @@ VAC.part(
           foot: [H * (small ? 0.66 : 0.58), H - 2, 'white'],
           bow: small ? 0 : W * 0.022
         });
-        if (c) c._fps = G.b || !still() ? 60 : 24;
+        if (c) c._fps = G.b || !still() ? 60 : 30;
       }
     });
 
@@ -187,4 +187,4 @@ VAC.part(
     };
   }
 );
-;window.VACV&&VACV('281553',document.currentScript);
+;window.VACV&&VACV('281603',document.currentScript);

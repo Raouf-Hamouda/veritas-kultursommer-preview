@@ -778,7 +778,7 @@ VAC.part(
         V.glows(s, [{ box: [0, 0, W, H], see: [0, 0, W, H], l: PASS, t: calm ? 0 : t * 0.6 }], {
           foot: [H * 0.92, H, 'white']
         });
-        if (V.onto) V.onto._fps = calm ? 0.2 : 24;
+        if (V.onto) V.onto._fps = calm ? 0.2 : 30;
       }
     });
 
@@ -1652,4 +1652,4 @@ VAC.part(
     };
   }
 );
-;window.VACV&&VACV('281553',document.currentScript);
+;window.VACV&&VACV('281603',document.currentScript);
