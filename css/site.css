@@ -1686,7 +1686,11 @@ main .inside + section {
     height: 100%;
   }
   .years1 {
-    height: calc(var(--scr) + 6 * 17svh);
+    height: calc(var(--scr) + 5.4 * 24svh);
+  }
+  /* the finger leads them (js/scenes.js) */
+  .years1.led9 .win .frame img {
+    transition: none;
   }
   .years1 .win p {
     height: 4.4em;

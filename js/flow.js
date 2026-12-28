@@ -926,6 +926,12 @@ VAC.part(
       }
     });
 
+    const park0 = PAGE.park;
+    PAGE.park = () => {
+      park0();
+      V.yearsScene($('.years1'));
+    };
+
     /* ==== photographs one after another: the page leafs through them while it is scrolled, a name one points at comes at once ==== */
     /* own: the photographs in their own colours, as they hang in an exhibition */
     V.leafScene = (sec, R, own) => {
